@@ -22,7 +22,7 @@ import pkg/bigints
 import ../[ast, bit_array, build, exhaustiveness, rust_enum, src_span]
 import ../hexpm/version
 import ../parse/literals
-import ./[expression, printer]
+import ./printer
 
 export bit_array
 
