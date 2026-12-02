@@ -5,6 +5,7 @@
 import std/[options, strutils, unicode]
 when isMainModule: import std/os
 import ../../../src/gleam_in_nim/toml_parser
+import ../../../src/gleam_in_nim/toml as tomlde
 
 proc esc(s: string): string =
   for c in s:
@@ -77,18 +78,52 @@ proc answer*(input: string): string =
   for e in errors[]: errs.add error(e)
   "T " & toks.join(" ") & "\tE " & evs.join(" ") & "\tD " & decoded.join("|") & "\tX " & errs.join(" ")
 
-proc answerHex*(line: string): string =
+proc deTable(t: DeTable): string
+proc deValue(v: DeValue): string =
+  case v.kind
+  of dvString: "s:" & esc(v.vString)
+  of dvInteger: "i" & $v.vInteger.radix & ":" & esc(v.vInteger.inner)
+  of dvFloat: "f:" & esc(v.vFloat.inner)
+  of dvBoolean: "b:" & $v.vBoolean
+  of dvDatetime: "d:" & $v.vDatetime
+  of dvArray:
+    var items: seq[string]
+    for x in v.vArray.items: items.add deValue(x.value) & "@" & span(x.span)
+    "[" & items.join(", ") & "]"
+  of dvTable: deTable(v.vTable)
+
+proc deTable(t: DeTable): string =
+  var items: seq[string]
+  for k, x in t:
+    items.add esc(k.value) & "@" & span(k.span) & "=" & deValue(x.value) & "@" & span(x.span)
+  "{" & items.join(", ") & "}"
+
+proc answerDe*(input: string): string =
+  ## What the Rust driver prints for one document in its `de` mode: the crate toml.
+  let (table, errors) = parseRecoverable(input)
+  var errs: seq[string]
+  for e in errors: errs.add esc($e)
+  var first = none(tomlde.Error)
+  discard tomlde.parse(input, first)
+  let firstText = if first.isSome: esc($first.get) else: "ok"
+  "V " & deTable(table.value.vTable) & "@" & span(table.span) & "\tE " & errs.join(" | ") &
+    "\tF " & firstText
+
+proc answerHex*(line: string, de = false): string =
   let text = parseHexStr(line.strip)
-  if text.validateUtf8 >= 0: "not utf-8" else: answer(text)
+  if text.validateUtf8 >= 0: "not utf-8"
+  elif de: answerDe(text)
+  else: answer(text)
 
 when isMainModule:
+  let de = paramCount() >= 3 and paramStr(3) == "de"
   let cases = readFile(paramStr(1)).splitLines
   let expected = readFile(paramStr(2)).splitLines
   var failed = 0
   var shown = 0
   for i, line in cases:
     if line.len == 0 and i == cases.high: break
-    let got = answerHex(line)
+    let got = answerHex(line, de)
     if got != expected[i]:
       inc failed
       if shown < 5:

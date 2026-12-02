@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 M | Every case, covered | Gleam's case compiler in Nim: the decision trees, the missing patterns and the patterns that can never match, identical to the Rust on every case of upstream's tests and on forty thousand random ones. The only differences left are the Rust disagreeing with itself.
+## devlog: 2 Dec 2026 N | Every case, covered | Gleam's case compiler in Nim: the decision trees, the missing patterns and the patterns that can never match, identical to the Rust on every case of upstream's tests and on forty thousand random ones. The only differences left are the Rust disagreeing with itself.
 ## kind: port
 import std/[json, options, os, sequtils, strformat, strutils, tables]
 import nimib
