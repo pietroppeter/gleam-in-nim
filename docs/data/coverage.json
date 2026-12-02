@@ -382,10 +382,10 @@
       "stage": "analyse",
       "rust_code": 16838,
       "rust_tests": 20090,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/typ.nim, typ/pretty.nim, typ/in_tree.nim, typ/in_tree_functions.nim, typ/prelude_in_tree.nim",
+      "post": "what-a-type-knows",
+      "notes": "Part 1: the functions on Type and TypeVar, accessors, type constructors, the type printer (pretty.rs, verified), checked against type_.rs on random types. Next: environment, prelude, unification."
     },
     {
       "module": "compiler-core/uid",
