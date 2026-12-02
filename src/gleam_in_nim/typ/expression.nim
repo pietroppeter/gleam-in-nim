@@ -1469,7 +1469,7 @@ proc doInferValueConstructor(
         location = moduleLocation,
         name = moduleName,
         suggestions = self.environment.suggestModules(
-          moduleName, variant(Imported, imp, Value, name)))
+          moduleName, variant(Imported, im, Value, name)))
     let importedModule = self.environment.importedModules[moduleName][1]
 
     self.environment.references.registerModuleReferenceByAlias(moduleName)
