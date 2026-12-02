@@ -824,7 +824,7 @@
           "kind": "port",
           "status": "planned",
           "title": "build, check, run, test, clean, export",
-          "what": "The everyday commands.",
+          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
@@ -1003,6 +1003,20 @@
         "components": [],
         "post": "",
         "pr": ""
+      },
+      {
+        "id": "side-how-tidy",
+        "kind": "side",
+        "status": "done",
+        "title": "How tidy is real Gleam?",
+        "what": "The port's formatter over the corpus: which files gleam format would change, how, and which files gleam 1.19.2 refuses.",
+        "done_when": "The post runs the port on its page and its lessons are carried out or filed.",
+        "components": [
+          "format"
+        ],
+        "post": "how-tidy-is-gleam",
+        "pr": "",
+        "owner": "Plan the compiler port"
       }
     ]
   }

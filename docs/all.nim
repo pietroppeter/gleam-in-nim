@@ -36,3 +36,4 @@ import devlog/the_resolver_changes_its_mind
 import devlog/what_code_generation_is
 import devlog/the_formatter
 import devlog/syntax_errors
+import devlog/how_tidy_is_gleam
