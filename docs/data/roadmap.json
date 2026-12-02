@@ -636,8 +636,8 @@
           "components": [
             "config"
           ],
-          "post": "reading-toml-tables",
-          "pr": "49",
+          "post": "reading-manifest",
+          "pr": "54",
           "owner": "Research Gleam, its community and corpus"
         },
         {
