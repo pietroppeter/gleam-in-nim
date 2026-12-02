@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Differential test of TOML: the documents of cases.py, answered by the Rust crate toml_parser
-# at the version of the reference compiler's Cargo.lock. The answers are the expected results
-# of tests/test_toml_parser.nim.
+# Differential test of TOML: the documents of cases.py, answered by the Rust crates toml_parser
+# (tokens, events, decoded values, errors: expected.txt) and toml (the table and the rendered
+# errors: expected_de.txt), at the versions of the reference compiler's Cargo.lock. The answers
+# are the expected results of tests/test_toml_parser.nim and tests/test_toml.nim.
 #
 #   tests/differential/toml/run.sh                  compare the committed goldens with the crate
 #   tests/differential/toml/run.sh golden           regenerate tests/golden/toml
@@ -23,8 +24,10 @@ crates="${CRATES:-$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/index.crate
 
 nim_against_rust() {
   "$rust" < "$work/cases.txt" > "$work/expected.txt"
+  "$rust" de < "$work/cases.txt" > "$work/expected_de.txt"
   nim c --hints:off --verbosity:0 -d:release -o:"$work/driver" driver.nim
   "$work/driver" "$work/cases.txt" "$work/expected.txt"
+  "$work/driver" "$work/cases.txt" "$work/expected_de.txt" de
 }
 
 case "${1:-check}" in
@@ -32,14 +35,17 @@ case "${1:-check}" in
     mkdir -p "$golden"
     python3 cases.py "$crates" "$ref" 1 1000 > "$golden/cases.txt"
     "$rust" < "$golden/cases.txt" > "$golden/expected.txt"
+    "$rust" de < "$golden/cases.txt" > "$golden/expected_de.txt"
     echo "toml: wrote $(wc -l < "$golden/cases.txt") cases to $golden"
     ;;
   check)
     "$rust" < "$golden/cases.txt" > "$work/expected.txt"
-    if cmp -s "$work/expected.txt" "$golden/expected.txt"; then
+    "$rust" de < "$golden/cases.txt" >> "$work/expected.txt"
+    cat "$golden/expected.txt" "$golden/expected_de.txt" > "$work/golden.txt"
+    if cmp -s "$work/expected.txt" "$work/golden.txt"; then
       echo "toml: $(wc -l < "$golden/cases.txt") committed cases agree with the crate"
     else
-      echo "ERROR toml: the committed goldens differ from the crate at $(cmp "$work/expected.txt" "$golden/expected.txt" || true)"
+      echo "ERROR toml: the committed goldens differ from the crate at $(cmp "$work/expected.txt" "$work/golden.txt" || true)"
       exit 1
     fi
     ;;
