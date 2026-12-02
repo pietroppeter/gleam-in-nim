@@ -1,6 +1,6 @@
-## port-part-of: compiler-core/src/parse.rs
-## (the rest of that file, the values of number literals, is in parse/literals.nim)
-## port-status: draft
+## port-of: compiler-core/src/parse.rs
+## port-status: verified
+## (the values of number literals, a small part of that file, are in parse/literals.nim)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors

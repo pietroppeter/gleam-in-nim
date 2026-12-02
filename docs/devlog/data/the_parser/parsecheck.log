@@ -1,0 +1,15 @@
+ok: harvest-module, 176 sources (15 parse, 161 are errors), 4662 lines identical
+ok: harvest-statements, 114 sources (46 parse, 68 are errors), 3605 lines identical
+ok: corpus, 560 sources (555 parse, 5 are errors), 2489945 lines identical
+ok: gen-module, 100000 sources (52128 parse, 47872 are errors), 18813370 lines identical
+ok: gen-statements, 100000 sources (54563 parse, 45437 are errors), 12164233 lines identical
+ok: gen-const, 100000 sources (67916 parse, 32084 are errors), 3560013 lines identical
+ok: gen-module, 100000 sources (52095 parse, 47905 are errors), 18909624 lines identical
+ok: gen-statements, 100000 sources (54875 parse, 45125 are errors), 12257798 lines identical
+ok: gen-const, 100000 sources (67835 parse, 32165 are errors), 3569453 lines identical
+ok: gen-module, 100000 sources (52142 parse, 47858 are errors), 18860884 lines identical
+ok: gen-statements, 100000 sources (54706 parse, 45294 are errors), 12183515 lines identical
+ok: gen-const, 100000 sources (67734 parse, 32266 are errors), 3525660 lines identical
+ok: mutate-module, 100000 sources (40954 parse, 59046 are errors), 16955422 lines identical
+ok: mutate-statements, 100000 sources (43889 parse, 56111 are errors), 11737460 lines identical
+ok: mutate-const, 100000 sources (32056 parse, 67944 are errors), 2173510 lines identical
