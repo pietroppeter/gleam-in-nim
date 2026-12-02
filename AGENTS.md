@@ -27,6 +27,9 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - The pull request that starts, ships or replans a step updates `docs/data/roadmap.json`; the
   one that ports a module updates its row in `docs/data/coverage.json`. Both are living pages
   (Roadmap, Coverage map), so the site always says where the port stands.
+- Claim a step before starting it: set its `owner` (the thread's title) and `status: started`
+  in `docs/data/roadmap.json` on `main`, in a small pull request of its own when the work is
+  long. A step with an owner is not started by anyone else; a doubt goes to the plan thread.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the coverage map, the devlog, decision records), not in a chat.
 
