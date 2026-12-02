@@ -1,0 +1,19 @@
+# The Rust half of the differential test of the Erlang code generator: a driver
+# over upstream's `erlang.rs` and the analysis before it, at the pinned checkout
+# (bash reference/fetch.sh).
+[package]
+name = "erlang-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+src-span = { path = "../../../reference/gleam/src-span" }
+erlang-generation = { path = "../../../reference/gleam/erlang-generation" }
+camino = "1"
+imbl = "*"
+ecow = "*"
+itertools = "*"
+
+[workspace]
