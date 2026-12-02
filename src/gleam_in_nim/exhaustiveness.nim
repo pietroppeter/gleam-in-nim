@@ -33,13 +33,6 @@ method getConstructorsForType*(
     self: CaseEnvironment, module, name: string): Option[TypeVariantConstructors] {.base.} =
   none(TypeVariantConstructors)
 
-proc collapseLinks(t: Type): Type =
-  ## Upstream's `type_::collapse_links`. Here until the `types` step ports
-  ## it with the rest of `type_.rs`.
-  if t.kind == tpVar and t.vVar.typ.kind == tvLink:
-    return collapseLinks(t.vVar.typ.vLink.typ)
-  t
-
 # -- Patterns -------------------------------------------------------------------
 
 type

@@ -631,13 +631,13 @@
           "kind": "port",
           "status": "started",
           "title": "Reading TOML",
-          "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half, and the part of serde Gleam's config types use, so that a broken gleam.toml fails with the same message.",
+          "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half (decision 0015), in two parts: toml_parser (lexer, parser, decoders), then toml (tables, errors with a caret) and readers for Gleam's config types, so that a broken gleam.toml fails with the same message.",
           "done_when": "The port reads every gleam.toml and manifest.toml of the corpus to the same values as the Rust, and gives the same error text as the Rust on broken and random TOML.",
           "components": [
             "config"
           ],
-          "post": "",
-          "pr": "",
+          "post": "reading-toml",
+          "pr": "46",
           "owner": "Research Gleam, its community and corpus"
         },
         {

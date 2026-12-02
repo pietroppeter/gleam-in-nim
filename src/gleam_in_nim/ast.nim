@@ -48,11 +48,11 @@ import std/[options, sets, strutils, tables]
 import pkg/bigints
 import ./[analyse, build, reference, rust_enum, src_span]
 import ./parse/literals
-import ./typ/[error, expression, fields, printer]
+import ./typ/[expression, fields, printer]
 
 export options, bigints, tables
 export analyse, build, reference, rust_enum, src_span
-export literals, error, expression, fields, printer
+export literals, expression, fields, printer
 
 const
   PIPE_VARIABLE* = "_pipe"
@@ -94,6 +94,7 @@ type
     of pbPublic, pbPrivate: discard
     of pbInternal: vInternal*: PublicityInternal
 
+include ./typ/error_in_tree
 include ./typ/in_tree
 
 type
@@ -1315,6 +1316,11 @@ func isImportable*(self: Publicity): bool =
   case self.kind
   of pbInternal, pbPublic: true
   of pbPrivate: false
+
+func `==`*(a, b: Publicity): bool =
+  ## Upstream's derived `PartialEq`: the location of `@internal` counts too.
+  a.kind == b.kind and
+    (a.kind != pbInternal or a.vInternal.attributeLocation == b.vInternal.attributeLocation)
 
 func fullLocation*[T, E](self: Function[T, E]): SrcSpan =
   initSrcSpan(self.location.start, self.endPosition)

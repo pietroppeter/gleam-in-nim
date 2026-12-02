@@ -9,6 +9,7 @@ import devlog/elm_roots
 import devlog/the_beam
 import devlog/the_erlang_builder
 import devlog/the_same_calls_in_bytes
+import devlog/what_a_type_knows
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -38,3 +39,4 @@ import devlog/what_code_generation_is
 import devlog/the_formatter
 import devlog/syntax_errors
 import devlog/how_tidy_is_gleam
+import devlog/reading_toml

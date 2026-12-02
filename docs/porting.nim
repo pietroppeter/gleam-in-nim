@@ -54,7 +54,11 @@ nbText: """
    crate is replaced by the standard library or by a small module of ours that is itself a port,
    never by a new dependency without a decision record. A port of a crate under another
    permissive licence keeps that licence, in a file of its own
-   ([decision 0014](../decisions/#0014-a-port-of-a-permissively-licensed-crate-keeps-the-crate-s-licence-and-notice)).
+   ([decision 0014](../decisions/#0014-a-port-of-a-permissively-licensed-crate-keeps-the-crate-s-licence-and-notice)). The TOML crates
+   (`toml_parser`, `toml`) are under "MIT OR Apache-2.0": their ports take Apache-2.0, at the
+   versions of the reference compiler's lock file, with a header naming the crate instead of
+   `port-of`
+   ([decision 0015](../decisions/#0015-toml-is-read-by-a-port-of-the-crates-gleam-uses)).
 7. **Three states.** `draft` when translated, `verified` when a second pass with fresh eyes has
    read it against the Rust, `conformant` when the upstream tests pass on it
    ([decision 0005](../decisions/#0005-every-file-goes-through-translate-verify-conform)).
@@ -163,6 +167,9 @@ nbText: """
 | `type_::int()`, `bool()`, `float()`, `string()`, `nil()`, `tuple(..)`, `bit_array()` | `intType()`, `boolType()`, `floatType()`, `stringType()`, `nilType()`, `tupleType(..)`, `bitArrayType()` | `int`, `bool`, `float`, `string` are types, `nil` and `tuple` keywords |
 | `finally` (a field of `TypedExpr::Pipeline`) | `final` | `finally` is a keyword |
 | `Type::Var { .. }` (its fields) | `TypeVarFields` | `TypeVar` is the variable itself |
+| `type_::list(..)`, `result(..)`, `fn_(..)`, `named(..)`, `utf_codepoint()`, `link(..)` | `listType(..)`, `resultType(..)`, `fnType(..)`, `namedType(..)`, `utfCodepointType()`, `linkType(..)` | like the other builders of `prelude.rs`; `result` is Nim's return variable |
+| `Type::list_type()` | `listInnerType` | `listType` builds a list type, as `Type::list` does |
+| `Type::is_nil()`, `TypeVar::is_nil()` | `isNilType` | an `isNil` on a `ref` replaces the system's, which `std/options` calls on every `Option[Type]` (a crash on the `nil` of a `none`) |
 | `BoundVariable::name()`, `TypedClause::location()` | `variableName`, `clauseLocation` | the type has a field of that name, and `x.name` is always the field in Nim |
 | `Visit::visit_typed_module(module)` | `visitTypedModule(definitions)` | it reads only the definitions, and `TypedModule` needs the type checker |
 
