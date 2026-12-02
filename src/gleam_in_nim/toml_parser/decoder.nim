@@ -36,7 +36,7 @@ func `==`*(a, b: ScalarKind): bool =
   case a.kind
   of skBoolean: a.vBoolean == b.vBoolean
   of skInteger: a.vInteger == b.vInteger
-  else: true
+  of skString, skDateTime, skFloat: true
 
 func scalarString*(): ScalarKind = ScalarKind(kind: skString)
 func scalarBoolean*(b: bool): ScalarKind = ScalarKind(kind: skBoolean, vBoolean: b)
@@ -252,7 +252,8 @@ proc decodeZeroPrefix(value: int, signed: bool, raw: Raw, output: var string,
       let prefix = case radix
         of irHex: "0x"
         of irOct: "0o"
-        else: "0b"
+        of irBin: "0b"
+        of irDec: ""
       error(newParseError("radix must be lowercase")
         .withContext(newSpan(0, raw.len))
         .withExpected([literal(prefix)])

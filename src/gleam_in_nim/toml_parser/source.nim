@@ -165,7 +165,9 @@ func encoding*(kind: TokenKind): Option[Encoding] =
   of tkBasicString: some(enBasicString)
   of tkMlLiteralString: some(enMlLiteralString)
   of tkMlBasicString: some(enMlBasicString)
-  else: none(Encoding)
+  of tkAtom, tkLeftSquareBracket, tkRightSquareBracket, tkDot, tkEquals, tkComma,
+     tkRightCurlyBracket, tkLeftCurlyBracket, tkWhitespace, tkNewline, tkComment, tkEof:
+    none(Encoding)
 
 # --- decoder/mod.rs: Encoding -----------------------------------------------
 

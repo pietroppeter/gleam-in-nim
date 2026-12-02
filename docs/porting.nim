@@ -52,7 +52,10 @@ nbText: """
    MPL-2.0 and are not ported
    ([decision 0011](../decisions/#0011-version-ranges-are-written-here-not-ported-from-version-ranges)). A Rust
    crate is replaced by the standard library or by a small module of ours that is itself a port,
-   never by a new dependency without a decision record.
+   never by a new dependency without a decision record. The TOML crates (`toml_parser`,
+   `toml`) are ported, at the versions of the reference compiler's lock file, with an SPDX
+   header naming the crate instead of `port-of`
+   ([decision 0015](../decisions/#0015-toml-is-read-by-a-port-of-the-crates-gleam-uses)).
 7. **Three states.** `draft` when translated, `verified` when a second pass with fresh eyes has
    read it against the Rust, `conformant` when the upstream tests pass on it
    ([decision 0005](../decisions/#0005-every-file-goes-through-translate-verify-conform)).

@@ -910,7 +910,9 @@ proc eof(tokens: var Stream, receiver: EventReceiver, error: ErrorSink) =
 
   case currentToken.kind
   of tkEof: discard
-  else:
+  of tkDot, tkEquals, tkComma, tkLeftSquareBracket, tkRightSquareBracket,
+     tkLeftCurlyBracket, tkRightCurlyBracket, tkLiteralString, tkBasicString,
+     tkMlLiteralString, tkMlBasicString, tkAtom, tkComment, tkWhitespace, tkNewline:
     error(newParseError("unexpected content")
       .withContext(currentToken.span)
       .withExpected([])
