@@ -8,6 +8,13 @@
 ##
 ##   nim r tools/erlcases.nim > build/erlang/cases.txt
 ##   nim r tools/erlcases.nim --all > build/erlang/more.txt
+##   nim r tools/erlcases.nim --js > build/javascript/cases.txt
+##
+## With `--js` it takes the cases of upstream's JavaScript tests instead
+## (`assert_js!` and `assert_ts_def!` under `compiler-core/src/javascript`),
+## for the JavaScript oracle (tests/differential/javascript). There a
+## dependency may be `("name", "source")`, of the package under test, and a
+## call may end with the expected JavaScript after the source.
 ##
 ## With `--all` it takes instead the modules of the other tests of the whole
 ## `compiler-core` (`assert_js!`, `assert_ts_def!`, `assert_warning!`,
@@ -20,9 +27,11 @@ import std/[os, strutils, tables]
 import common, harvest, lexdump
 
 proc dependency(code: string): seq[string] =
-  ## `("package", "name", "source")` written as Rust: its three literals.
+  ## `("package", "name", "source")` written as Rust: its three literals; or
+  ## `("name", "source")`, of the package under test (`assert_js!` only).
   let inner = harvestSource("assert_x!" & code)
-  if inner.len != 1 or inner[0].args.len != 3: return @[]
+  if inner.len != 1 or inner[0].args.len notin 2 .. 3: return @[]
+  if inner[0].args.len == 2: result.add "thepackage"
   for arg in inner[0].args:
     if arg.kind != akString: return @[]
     result.add arg.text
@@ -30,11 +39,18 @@ proc dependency(code: string): seq[string] =
 proc main() =
   let refDir = refDirFrom("")
   let all = "--all" in commandLineParams()
+  let js = "--js" in commandLineParams()
   let macros =
     if all: @["assert_js", "assert_ts_def", "assert_warning", "assert_no_warnings"]
+    elif js: @["assert_js", "assert_ts_def"]
     else: @["assert_erl"]
   var files: seq[string]
-  if all:
+  if js:
+    files.add "compiler-core/src/javascript/tests.rs"
+    for path in walkDirRec(refDir / "compiler-core/src/javascript/tests", relative = true):
+      if path.endsWith(".rs"):
+        files.add "compiler-core/src/javascript/tests/" & path.unixPath
+  elif all:
     for path in walkDirRec(refDir / "compiler-core/src", relative = true):
       if path.endsWith(".rs"):
         files.add "compiler-core/src/" & path.unixPath
@@ -49,8 +65,12 @@ proc main() =
     for c in harvestFile(refDir, file):
       if c.macroName notin macros: continue
       var fields: seq[string]
-      var ok = c.args.len >= 1 and c.args[^1].kind == akString
-      for arg in c.args[0 ..< ^1]:
+      var args = c.args
+      if js and args.len >= 2 and args[^1].kind == akString and args[^2].kind == akString:
+        # `assert_js!(source, expected)`: the source is the one before last.
+        args.setLen(args.len - 1)
+      var ok = args.len >= 1 and args[^1].kind == akString
+      for arg in args[0 ..< ^1]:
         let dep = if arg.kind == akCode: dependency(arg.text) else: @[]
         if dep.len != 3: ok = false
         fields.add dep
@@ -61,11 +81,11 @@ proc main() =
       if all: name = c.macroName & ":" & file.parentDir.splitPath.tail & "/" & name
       seen.inc name
       if seen[name] > 1: name.add "#" & $seen[name]
-      var line = escapeBytes(name) & "\t" & escapeBytes(c.args[^1].text)
+      var line = escapeBytes(name) & "\t" & escapeBytes(args[^1].text)
       for f in fields: line.add "\t" & escapeBytes(f)
       echo line
       inc cases
-  if not all:
+  if not all and not js:
     # The one test of erlang/tests.rs that calls `compile_test_project`
     # itself, from a Windows path (the oracle knows it by its name).
     echo escapeBytes("tests:windows_file_escaping_bug") & "\t" &
