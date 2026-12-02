@@ -1,0 +1,7 @@
+{
+ "answers_per_case": 35,
+ "same_as_true": 86473,
+ "cases": 200000,
+ "nim_lines_typ": 754,
+ "nim_lines_pretty": 128
+}

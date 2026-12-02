@@ -163,6 +163,9 @@ nbText: """
 | `type_::int()`, `bool()`, `float()`, `string()`, `nil()`, `tuple(..)`, `bit_array()` | `intType()`, `boolType()`, `floatType()`, `stringType()`, `nilType()`, `tupleType(..)`, `bitArrayType()` | `int`, `bool`, `float`, `string` are types, `nil` and `tuple` keywords |
 | `finally` (a field of `TypedExpr::Pipeline`) | `final` | `finally` is a keyword |
 | `Type::Var { .. }` (its fields) | `TypeVarFields` | `TypeVar` is the variable itself |
+| `type_::list(..)`, `result(..)`, `fn_(..)`, `named(..)`, `utf_codepoint()`, `link(..)` | `listType(..)`, `resultType(..)`, `fnType(..)`, `namedType(..)`, `utfCodepointType()`, `linkType(..)` | like the other builders of `prelude.rs`; `result` is Nim's return variable |
+| `Type::list_type()` | `listInnerType` | `listType` builds a list type, as `Type::list` does |
+| `Type::is_nil()`, `TypeVar::is_nil()` | `isNilType` | an `isNil` on a `ref` replaces the system's, which `std/options` calls on every `Option[Type]` (a crash on the `nil` of a `none`) |
 | `BoundVariable::name()`, `TypedClause::location()` | `variableName`, `clauseLocation` | the type has a field of that name, and `x.name` is always the field in Nim |
 | `Visit::visit_typed_module(module)` | `visitTypedModule(definitions)` | it reads only the definitions, and `TypedModule` needs the type checker |
 

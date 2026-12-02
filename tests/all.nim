@@ -19,3 +19,4 @@ import test_rust_debug
 import test_source_maps
 import test_src_span
 import test_tools
+import test_typ
