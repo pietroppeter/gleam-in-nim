@@ -146,3 +146,31 @@ func fieldMap*(self: ValueConstructor): Option[FieldMap] =
   of vcModuleFn: self.variant.vModuleFn.fieldMap
   of vcRecord: self.variant.vRecord.fieldMap
   of vcLocalVariable, vcModuleConstant: none(FieldMap)
+
+func fnTypes*(self: Type): Option[(seq[Type], Type)]
+
+func fnTypes*(self: TypeVar): Option[(seq[Type], Type)] =
+  case self.kind
+  of tvLink: self.vLink.typ.fnTypes
+  of tvUnbound, tvGeneric: none((seq[Type], Type))
+
+func fnTypes*(self: Type): Option[(seq[Type], Type)] =
+  case self.kind
+  of tpFn: some((self.vFn.arguments, self.vFn.returns))
+  of tpVar: self.vVar.typ.fnTypes
+  of tpNamed, tpTuple: none((seq[Type], Type))
+
+func constructorTypes*(self: Type): Option[seq[Type]]
+
+func constructorTypes*(self: TypeVar): Option[seq[Type]] =
+  case self.kind
+  of tvLink: self.vLink.typ.constructorTypes
+  of tvUnbound, tvGeneric: none(seq[Type])
+
+func constructorTypes*(self: Type): Option[seq[Type]] =
+  ## Gets the argument types for a type constructor. Returns `None` if the type
+  ## does not lead to a type constructor.
+  case self.kind
+  of tpNamed: some(self.vNamed.arguments)
+  of tpVar: self.vVar.typ.constructorTypes
+  of tpFn, tpTuple: none(seq[Type])

@@ -1,11 +1,13 @@
 ## Tests of ours for the typed tree (`ast/typed.nim`, `ast/typed_functions.nim`,
-## `ast/constant_typed.nim`, the typed half of `ast.nim`, `typ/in_tree.nim`):
+## `ast/constant_typed.nim`, the typed half of `ast.nim`, `typ/in_tree.nim`,
+## `ast/visit.nim`):
 ## small typed trees built by hand, the way the type checker will build them.
 ## Upstream tests these functions through the type checker and the language
 ## server (`ast/tests.rs`); those tests come with them.
 
-import std/[sets, tables]
+import std/sets
 import gleam_in_nim/typ # `typ` exports `ast`: one import gives the tree and its types.
+import gleam_in_nim/ast/visit
 
 func span(start, stop: int): SrcSpan =
   initSrcSpan(start, stop)
@@ -486,5 +488,154 @@ block truncatedSegments:
   bare.options = @[]
   doAssert bare.checkForTruncatedValue.get.truncatedInto == initBigInt(44)
   doAssert segment(1, 8).syntacticallyEq(segment(1, 8))
+
+# ---------------------------------------------------------------------------
+# The visitor.
+# ---------------------------------------------------------------------------
+
+type
+  Collector = ref object of Visit
+    ## Keeps the name of every variable, the value of every int, and every
+    ## annotation with the type that was inferred for it.
+    variables: seq[string]
+    ints: seq[string]
+    annotations: seq[string]
+
+  Shallow = ref object of Collector ## Does not look inside a call.
+
+method visitTypedExprVar(v: Collector, node: TypedExprVar) =
+  v.variables.add node.name
+
+method visitTypedPatternVariable(v: Collector, node: PatternVariable[Type]) =
+  v.variables.add "pattern " & node.name
+
+method visitTypedExprInt(v: Collector, node: TypedExprInt) =
+  v.ints.add node.value
+
+method visitTypedConstantInt(v: Collector, node: ConstantInt) =
+  v.ints.add "const " & node.value
+
+method visitTypeAstVar(v: Collector, node: TypeAstVar) =
+  v.annotations.add node.name
+
+method visitTypeAst(v: Collector, node: TypeAst, inferredType: Option[Type]) =
+  if node.kind == tyConstructor and inferredType.isSome and inferredType.get.kind == tpNamed:
+    v.annotations.add "is " & inferredType.get.vNamed.name
+  # Keep walking: the default.
+  procCall Visit(v).visitTypeAst(node, inferredType)
+
+method visitTypedExprCall(v: Shallow, node: TypedExprCall) =
+  discard
+
+block visitor:
+  func annotation(name: string, arguments: seq[TypeAst] = @[]): TypeAst =
+    TypeAst(
+      kind: tyConstructor,
+      vConstructor: TypeAstConstructor(
+        location: span(0, 1),
+        name: TypeAstConstructorName(
+          kind: tnUnqualified,
+          vUnqualified: TypeAstConstructorNameUnqualified(name: name, location: span(0, 1)),
+        ),
+        arguments: arguments,
+      ),
+    )
+
+  # fn(a: List(Int)) -> x { let b = wibble(a, 1)  case b { c if c > 2 -> [c, 3]  _ -> todo } }
+  let listOfInt = named("gleam", "List", @[intType()])
+  let assignment = TypedStatement(
+    kind: stAssignment,
+    vAssignment: box(
+      TypedAssignment(
+        location: span(0, 9),
+        value: call(localVar("wibble", wibble), listOfInt, localVar("a", listOfInt), intExpr(1)),
+        pattern: varPattern("b", listOfInt),
+        kind: AssignmentKind[TypedExpr](kind: akLet),
+        compiledCase: CompiledCase.failure,
+      )
+    ),
+  )
+  let guard = TypedClauseGuard(
+    kind: cgBinaryOperator,
+    vBinaryOperator: ClauseGuardBinaryOperator[Type](
+      location: span(0, 5),
+      operator: boGtInt,
+      left: box(
+        TypedClauseGuard(
+          kind: cgVar,
+          vVar: ClauseGuardVar[Type](location: span(0, 1), typ: intType(), name: "c", origin: origin("c")),
+        )
+      ),
+      right: box(
+        TypedClauseGuard(
+          kind: cgConstant,
+          vConstant: TypedConstant(kind: coInt, vInt: ConstantInt(location: span(4, 5), value: "2", intValue: initBigInt(2))),
+        )
+      ),
+    ),
+  )
+  let theCase = TypedExpr(
+    kind: teCase,
+    vCase: TypedExprCase(
+      location: span(0, 40),
+      typ: listOfInt,
+      subjects: @[localVar("b", listOfInt)],
+      clauses: @[
+        TypedClause(
+          location: span(0, 20),
+          pattern: @[varPattern("c", listOfInt)],
+          guard: some(guard),
+          then: TypedExpr(
+            kind: teList,
+            vList: TypedExprList(location: span(0, 6), typ: listOfInt, elements: @[localVar("c", intType()), intExpr(3)]),
+          ),
+        ),
+        TypedClause(
+          location: span(0, 20),
+          pattern: @[TypedPattern(kind: paDiscard, vDiscard: PatternDiscard[Type](name: "_", location: span(0, 1), typ: listOfInt))],
+          then: TypedExpr(kind: teTodo, vTodo: TypedExprTodo(location: span(0, 4), kind: TodoKind(kind: tdKeyword), typ: listOfInt)),
+        ),
+      ],
+      compiledCase: CompiledCase.failure,
+    ),
+  )
+  let function = TypedFunction(
+    location: span(0, 100),
+    name: some((span(3, 7), "main")),
+    arguments: @[
+      TypedArg(
+        names: ArgNames(kind: agNamed, vNamed: ArgNamesNamed(name: "a", location: span(8, 9))),
+        location: span(8, 20),
+        annotation: some(annotation("List", @[annotation("Int")])),
+        typ: listOfInt,
+      )
+    ],
+    body: @[assignment, expression(theCase)],
+    returnAnnotation: some(TypeAst(kind: tyVar, vVar: TypeAstVar(location: span(0, 1), name: "x"))),
+    returnType: listOfInt,
+  )
+  doAssert function.mainFunction.isSome
+
+  let definitions = TypedDefinitions(functions: @[function])
+  let collector = Collector()
+  collector.visitTypedModule(definitions)
+  doAssert collector.variables == @["wibble", "a", "pattern b", "b", "pattern c", "c"],
+    $collector.variables
+  doAssert collector.ints == @["1", "const 2", "3"], $collector.ints
+  # The annotation `List(Int)` is walked with the type inferred for it, and
+  # its argument `Int` with the argument of that type.
+  doAssert collector.annotations == @["is List", "is Int", "x"], $collector.annotations
+
+  # An override that does not call the default stops the walk there.
+  let shallow = Shallow()
+  shallow.visitTypedModule(definitions)
+  doAssert shallow.variables == @["pattern b", "b", "pattern c", "c"], $shallow.variables
+  doAssert shallow.ints == @["const 2", "3"]
+
+  # The visitor is dispatched at run time: a `Visit` that is a `Collector`
+  # collects.
+  let asBase: Visit = Collector()
+  asBase.visitTypedExpr(localVar("z", wibble))
+  doAssert Collector(asBase).variables == @["z"]
 
 echo "ok: ast_typed"
