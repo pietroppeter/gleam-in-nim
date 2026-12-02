@@ -565,7 +565,7 @@
         {
           "id": "erlang-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Erlang backend: modules, functions, expressions",
           "what": "Module header, exports, functions, calls, operators, strings, lists, tuples, blocks.",
           "done_when": "The matching assert_erl snapshots reproduce.",
@@ -573,7 +573,8 @@
             "erlang"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "explain-codegen",
