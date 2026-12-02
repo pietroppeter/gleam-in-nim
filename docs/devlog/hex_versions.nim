@@ -1,4 +1,4 @@
-## devlog: 12 Nov 2026 V | Hex versions and requirements | The first piece of reading gleam.toml: what `~> 1.2 and < 1.5.0` means, ported with its own little lexer and parser, and checked against the Rust on 2.4 million random inputs.
+## devlog: 12 Nov 2026 W | Hex versions and requirements | The first piece of reading gleam.toml: what `~> 1.2 and < 1.5.0` means, ported with its own little lexer and parser, and checked against the Rust on 2.4 million random inputs.
 ## kind: port
 import std/[json, options, os, sequtils, strutils, tables]
 import nimib
