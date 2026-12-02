@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 A | What code generation is | The last stage: a tree that is known to be right becomes a program in another language. Barlume learns to write Erlang and JavaScript, and what it writes is compared, byte for byte, with what Gleam writes.
+## devlog: 2 Dec 2026 E | What code generation is | The last stage: a tree that is known to be right becomes a program in another language. Barlume learns to write Erlang and JavaScript, and what it writes is compared, byte for byte, with what Gleam writes.
 ## kind: research
 import std/[strformat, strutils]
 import nimib
