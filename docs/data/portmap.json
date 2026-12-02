@@ -3,8 +3,8 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 113,
-      "code": 75173
+      "files": 110,
+      "code": 70252
     },
     "draft": {
       "files": 9,
@@ -15,8 +15,8 @@
       "code": 5086
     },
     "conformant": {
-      "files": 14,
-      "code": 15152
+      "files": 17,
+      "code": 20073
     },
     "skip": {
       "files": 0,
@@ -46,10 +46,10 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 48837,
+      "todo": 43916,
       "draft": 9966,
       "verified": 5086,
-      "conformant": 6139,
+      "conformant": 11060,
       "skip": 0
     },
     {
@@ -1078,8 +1078,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/echo.rs",
@@ -1091,8 +1093,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang/echo.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/pattern.rs",
@@ -1104,8 +1108,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang/pattern.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/tests.rs",

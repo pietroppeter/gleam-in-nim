@@ -1,0 +1,4 @@
+read: 470 typed modules read and printed back identical, 0 not
+gen: 470 modules with Erlang, binary output and record headers identical to upstream, 0 not
+gen: 1169 modules with Erlang, binary output and record headers identical to upstream, 0 not
+snap: 468 snapshots reproduced, 0 different, 0 without a case

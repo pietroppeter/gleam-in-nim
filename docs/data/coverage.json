@@ -222,10 +222,10 @@
       "stage": "erlang",
       "rust_code": 6750,
       "rust_tests": 6810,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/erlang.nim, erlang/pattern.nim, erlang/echo.nim",
+      "post": "the-erlang-generator",
+      "notes": "The whole generator: modules, functions, expressions, patterns, guards, bit arrays, type specs, records, documentation, assert, echo. Every snapshot of compiler-core/src/erlang reproduces (468 from assert_erl!, 6 unit tests); on the 470 cases of assert_erl! and 1,169 modules of other upstream tests, the Erlang source, the binary output and the record headers are identical to upstream's generator, run on the same typed tree (tools/erlgen.sh, oracle tests/differential/erlang)."
     },
     {
       "module": "compiler-core/error",

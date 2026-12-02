@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/strings.rs
-## (the functions the exhaustiveness checker needs: escapes, UTF-16 and UTF-32)
+## (escapes, UTF-16 and UTF-32, and the changes of case)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2024 The Gleam contributors
@@ -74,6 +74,37 @@ func convertStringEscapeChars*(str: string): string =
     of '"': result.add '"'
     of '\\': result.add '\\'
     else: result.add next
+
+func toSnakeCase*(str: string): string =
+  var isWordBoundary = true
+  for rune in str.runes:
+    if rune == Rune('_') or rune == Rune(' '):
+      isWordBoundary = true
+      continue
+    elif rune.isUpper:
+      isWordBoundary = true
+
+    if isWordBoundary:
+      # We don't want to push an underscore at the start of the string,
+      # even if it starts with a capital letter or other delimiter.
+      if result.len > 0:
+        result.add '_'
+      isWordBoundary = false
+    # `char::to_ascii_lowercase`: only ASCII letters change.
+    let text = $rune
+    result.add (if text.len == 1: $text[0].toLowerAscii else: text)
+
+func toUpperCamelCase*(str: string): string =
+  var isWordBoundary = true
+  for rune in str.runes:
+    let text = $rune
+    if text == "_":
+      isWordBoundary = true
+    elif isWordBoundary:
+      result.add (if text.len == 1: $text[0].toUpperAscii else: text)
+      isWordBoundary = false
+    else:
+      result.add text
 
 func addUnit(bytes: var seq[byte], unit: uint32, size: int, endianness: ast.Endianness) =
   ## The `size` low bytes of `unit`, in the given order.

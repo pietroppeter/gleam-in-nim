@@ -33,6 +33,7 @@ const renamedFields* = {
   "returns": "return_",
   "tupl": "tuple",
   "match": "match_",
+  "final": "finally",
 }.toTable
 
 func snakeCase*(name: string): string =
