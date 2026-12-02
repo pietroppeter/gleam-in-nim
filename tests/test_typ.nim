@@ -147,3 +147,111 @@ suite "typ/environment: upstream's unify test":
     # And this would add a link to the var of the new link
     check unify(t1, unboundVar(3)).isNone
     assertDirectLinkToUnbound(t1, 3)
+
+import gleam_in_nim/typ/type_printer
+
+proc preludeNamed(module, name: string, arguments: seq[Type] = @[]): Type =
+  namedType("", module, name, Publicity(kind: pbPublic), arguments)
+
+suite "typ/type_printer: upstream's tests":
+  test "test_local_type":
+    var names = initNames()
+    names.namedTypeInScope("mod", "Tiger", "Cat")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod", "Tiger")) == "Cat"
+
+  test "test_prelude_type":
+    var names = initNames()
+    names.namedTypeInScope("gleam", "Int", "Int")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("gleam", "Int")) == "Int"
+
+  test "test_shadowed_prelude_type":
+    var names = initNames()
+    names.namedTypeInScope("gleam", "Int", "Int")
+    names.namedTypeInScope("mod", "Int", "Int")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("gleam", "Int")) == "gleam.Int"
+
+  test "test_generic_type_annotation":
+    var names = initNames()
+    names.typeVariableInScope(0, "one")
+    var printer = newPrinter(names)
+    check printer.printType(genericVar(0)) == "one"
+
+  test "test_generic_type_var":
+    var printer = newPrinter(initNames())
+    check printer.printType(unboundVar(0)) == "a"
+    check printer.printType(unboundVar(1)) == "b"
+
+  test "test_tuple_type":
+    var printer = newPrinter(initNames())
+    check printer.printType(tupleType(@[preludeNamed("gleam", "Int"), preludeNamed("gleam", "String")])) ==
+      "#(gleam.Int, gleam.String)"
+
+  test "test_fn_type":
+    var names = initNames()
+    names.namedTypeInScope("gleam", "Int", "Int")
+    names.namedTypeInScope("gleam", "Bool", "Bool")
+    var printer = newPrinter(names)
+    check printer.printType(
+      fnType(@[preludeNamed("gleam", "Int"), preludeNamed("gleam", "String")], preludeNamed("gleam", "Bool"))
+    ) == "fn(Int, gleam.String) -> Bool"
+
+  test "test_module_alias":
+    var names = initNames()
+    check names.importedModule("mod1", "animals", SrcSpan(start: 50, stop: 63)).isNone
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod1", "Cat")) == "animals.Cat"
+
+  test "test_type_alias_and_generics":
+    var names = initNames()
+    names.namedTypeInScope("mod", "Tiger", "Cat")
+    names.typeVariableInScope(0, "one")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod", "Tiger", @[genericVar(0)])) == "Cat(one)"
+
+  test "test_unqualified_import_and_generic":
+    var names = initNames()
+    names.namedTypeInScope("mod", "Cat", "C")
+    names.typeVariableInScope(0, "one")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod", "Cat", @[genericVar(0)])) == "C(one)"
+
+  test "nested_module":
+    var printer = newPrinter(initNames())
+    check printer.printType(preludeNamed("one/two/three", "Cat")) == "three.Cat"
+
+  test "test_unqualified_import_and_module_alias":
+    var names = initNames()
+    check names.importedModule("mod1", "animals", SrcSpan(start: 76, stop: 93)).isNone
+    names.localTypes[("mod1", "Cat")] = "C"
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod1", "Cat")) == "C"
+
+  test "test_module_imports":
+    var names = initNames()
+    check names.importedModule("mod", "animals", SrcSpan(start: 76, stop: 93)).isNone
+    names.localTypes[("mod2", "Cat")] = "Cat"
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("mod", "Cat")) == "animals.Cat"
+    check printer.printType(preludeNamed("mod2", "Cat")) == "Cat"
+
+  test "test_multiple_generic_annotations":
+    var names = initNames()
+    names.typeVariableInScope(0, "one")
+    names.typeVariableInScope(1, "two")
+    var printer = newPrinter(names)
+    check printer.printType(preludeNamed("tigermodule", "Tiger", @[genericVar(0), genericVar(1)])) ==
+      "tigermodule.Tiger(one, two)"
+    check printer.printType(genericVar(2)) == "a"
+
+  test "test_variable_name_already_in_scope":
+    var names = initNames()
+    names.typeVariableInScope(1, "a")
+    names.typeVariableInScope(2, "b")
+    var printer = newPrinter(names)
+    check printer.printType(genericVar(0)) == "c"
+    check printer.printType(genericVar(1)) == "a"
+    check printer.printType(genericVar(2)) == "b"
+    check printer.printType(genericVar(3)) == "d"
