@@ -72,17 +72,22 @@ func pipeline*(c: Coverage): seq[(string, Status)] =
   ## The stages and their status, for `nbPipeline`.
   for s in c.stages: result.add (s.name, s.status)
 
+proc toPhase(p: JsonNode): Phase =
+  result = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
+  for s in p["steps"]:
+    let kind = s{"kind"}.getStr("port")
+    doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
+    result.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
+                          post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
+                          doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
+
 proc loadRoadmap*(): seq[Phase] =
   let j = parseFile(dataDir / "roadmap.json")
-  for p in j["phases"]:
-    var phase = Phase(id: p["id"].getStr, title: p["title"].getStr, goal: p{"goal"}.getStr)
-    for s in p["steps"]:
-      let kind = s{"kind"}.getStr("port")
-      doAssert kind in postKinds, "roadmap.json: step " & s["id"].getStr & ": kind must be one of " & postKinds.join(", ")
-      phase.steps.add Step(id: s["id"].getStr, kind: kind, title: s["title"].getStr, what: s{"what"}.getStr,
-                           post: s{"post"}.getStr, pr: s{"pr"}.getStr, status: toStatus(s{"status"}.getStr),
-                           doneWhen: s{"done_when"}.getStr, owner: s{"owner"}.getStr)
-    result.add phase
+  for p in j["phases"]: result.add toPhase(p)
+
+proc loadAlong*(): Phase =
+  ## The side quests (`along` in roadmap.json): steps that recur beside the phases.
+  toPhase(parseFile(dataDir / "roadmap.json")["along"])
 
 proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.

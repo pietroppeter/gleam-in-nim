@@ -1,5 +1,5 @@
 {
-  "about": "The roadmap of the port. The plan thread owns the phases and their order. To pick the next step: the first planned step whose earlier steps in the same phase it needs are done. `done_when` is the test a step must pass; `components` names rows of docs/devlog/data/the_port_plan/components.json. The pull request that starts, ships or replans a step edits this file. `owner` is the thread that has claimed a step: claim a step by writing your thread's title there, in a pull request, before you start.",
+  "about": "The roadmap of the port. The plan thread owns the phases and their order. To pick the next step: the first planned step whose earlier steps in the same phase it needs are done. `done_when` is the test a step must pass; `components` names rows of docs/devlog/data/the_port_plan/components.json. The pull request that starts, ships or replans a step edits this file. `owner` is the thread that has claimed a step: claim a step by writing your thread's title there, in a pull request, before you start. `along` is not a phase: it holds the side quests (posts of kind side), which recur beside the phases; each side quest is a step added and claimed there.",
   "pin": {
     "tag": "v1.19.2",
     "commit": "ed41eace2dd89054eb2d744c33925261d1eff32e",
@@ -416,7 +416,7 @@
           "what": "Type inference from nothing: type variables, unification, generalisation, and why Gleam needs no annotations.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
           "post": "what-a-type-checker-is",
-          "pr": "",
+          "pr": "21",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -490,11 +490,11 @@
         {
           "id": "explain-exhaustiveness",
           "kind": "research",
-          "status": "planned",
+          "status": "done",
           "title": "From scratch: checking a case",
           "what": "How a compiler knows a case forgot something: patterns, decision trees, missing patterns.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
-          "post": "",
+          "post": "checking-a-case",
           "pr": "",
           "owner": "Explain compiler stages from scratch"
         },
@@ -946,5 +946,34 @@
         }
       ]
     }
-  ]
+  ],
+  "along": {
+    "id": "A",
+    "title": "Along the way",
+    "goal": "Side quests: steps that recur while the port goes on, beside its phases and never in their way. Now and then a thread looks elsewhere, or uses what is ported so far for something it was not tested for, and writes a post of kind side. Using the compiler and looking around are ways to review it: what a side quest teaches becomes a rule in AGENTS.md or the porting guide, a decision record, a tool, or a step on this roadmap.",
+    "steps": [
+      {
+        "id": "side-research",
+        "kind": "side",
+        "status": "planned",
+        "title": "Side research, every once in a while",
+        "what": "A recurring step: after a milestone, or about every five port steps, one post that researches something recent work made us curious about (how another compiler solves what was just ported, a paper behind an algorithm, a tool worth borrowing). Each side quest is its own step in this phase, added and claimed here first; each proposes the next two or three.",
+        "done_when": "Never: it recurs while the port goes on. Each side quest ships its post, and its lessons are carried out or filed.",
+        "components": [],
+        "post": "",
+        "pr": ""
+      },
+      {
+        "id": "side-play",
+        "kind": "side",
+        "status": "planned",
+        "title": "Playing with the compiler, every once in a while",
+        "what": "A recurring step: one post that uses what is ported so far for something playful, preferring the parts no side quest has used yet. First ideas: what real Gleam is made of, counted by the lexer over the corpus; the pretty printer laying out something that is not Gleam; Erlang terms written by the term encoder and read back on the BEAM. Each side quest is its own step in this phase, added and claimed here first.",
+        "done_when": "Never: it recurs while the port goes on. Each side quest runs the port's own code on its page, and its lessons are carried out or filed.",
+        "components": [],
+        "post": "",
+        "pr": ""
+      }
+    ]
+  }
 }
