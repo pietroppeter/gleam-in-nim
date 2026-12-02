@@ -12,6 +12,7 @@
 ## in a cycle.
 
 import std/[options, strutils]
+import std/hashes
 import pkg/bigints
 
 type LiteralFloatValue* = distinct float
@@ -22,6 +23,10 @@ func value*(self: LiteralFloatValue): float =
   float(self)
 
 func `==`*(a, b: LiteralFloatValue): bool {.borrow.}
+
+func hash*(self: LiteralFloatValue): Hash =
+  ## Upstream hashes the bits of the `f64`.
+  hash(cast[uint64](float(self)))
 
 func parseIntValue*(value: string): Option[BigInt] =
   ## Parses an Int value to a bigint.

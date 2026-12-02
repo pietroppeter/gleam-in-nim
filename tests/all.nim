@@ -6,6 +6,7 @@ import test_ast_typed
 import test_diagnostic
 import test_erlang_generation
 import test_erlang_term_format
+import test_exhaustiveness
 import test_format
 import test_graphemes
 import test_hexpm_version
@@ -15,6 +16,8 @@ import test_parse
 import test_parse_errors
 import test_parse_extra
 import test_pretty
+import test_reference_tracker
+import test_hydrator
 import test_rust_debug
 import test_source_maps
 import test_src_span

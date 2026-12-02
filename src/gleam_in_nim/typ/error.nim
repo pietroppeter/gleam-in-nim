@@ -1343,26 +1343,6 @@ type
     topTodo
     topPanic
 
-  UnreachablePatternReasonKind* = enum
-    uprDuplicatePattern
-      ## The clause is unreachable because a previous pattern
-      ## matches the same case.
-    uprImpossibleVariant
-      ## The clause is unreachable because we have inferred the variant
-      ## of the custom type that we are matching on, and this matches
-      ## against one of the variants we know it isn't.
-    uprImpossibleSegments
-      ## The clause is unreachable because it is matching on a pattern segment
-      ## that we could tell is never going to match
-
-  UnreachablePatternReason* = object
-    case kind*: UnreachablePatternReasonKind
-    of uprDuplicatePattern:
-      discard
-    of uprImpossibleVariant:
-      discard
-    of uprImpossibleSegments:
-      vImpossibleSegments*: seq[ImpossibleBitArraySegmentPattern]
 
   UnknownValueConstructorErrorKind* = enum
     uvcVariable

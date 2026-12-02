@@ -1,0 +1,2981 @@
+value a type priv 13 15
+typecg a
+module b a 19 27 0 4 13 16
+value a alias:a priv 18 23
+modalias a
+type wibble ivalue:option int 8 15
+value wibble const int 29 37
+vref a b wibble 18 26 alias
+module b gleam/option 12 16 30 31
+module a wobble 8 14 12 18 40 44
+modalias wibble
+labeldef f:gleam/option:c option 23 23 -
+current c
+==
+value option ctor pub 8 13
+tref a option c 38 41 alias
+label f:gleam/option:a c 17 18 s
+begin
+modalias option
+vref wobble a wibble 27 35 alias
+label f:a:b c 18 22 s
+current wibble
+value wibble type pub 3 11
+aliased a option 36 38 28 31 31 39
+==
+value b ivalue:a pub 14 19
+typecg option
+type option ctor int 6 12
+constant option int 36 44
+current c
+module a gleam/option 17 19 35 42
+current option
+==
+value a alias:wobble priv 1 6
+current wibble
+aliased wibble gleam/option 18 18 22 26 19 26
+modalias b
+aliased a a 28 36 27 35 30 33
+typecg b
+type option fn pub 8 14
+==
+value option ivalue:wobble priv 31 37
+vref wobble option option 9 13 u
+label f:a:a option 16 20 s
+aliased b gleam/option 40 41 23 30 3 12
+tref gleam/option c option 13 21 u
+current c
+modalias c
+type c ivalue:a int 30 36
+current c
+typecg b
+tref gleam/option b b 39 48 q:option:10:14
+labeldef f:a:wibble c 14 14 V
+label r:wobble:c option 35 37 l
+label r:a:c wibble 30 38 s
+==
+value option const pub 32 36
+label f:wobble:b option 35 36 l
+aliased c a 24 24 33 35 0 7
+current wibble
+value wibble ctor pub 29 29
+==
+value c fn priv 7 16
+value a ctor priv 6 8
+constant wibble priv 31 40
+==
+value a type priv 7 9
+begin
+module c gleam/option 31 39 13 13
+label r:wobble:a wibble 28 30 l
+module a gleam/option 23 32 31 31
+aliased wibble option 15 22 2 4 30 35
+constant b pub 24 25
+labeldef r:option:b a 39 46 -
+begin
+type b imod:wobble pub 8 8
+current a
+tref a a b 40 42 u
+value b fn priv 40 43
+value b ctor priv 4 7
+vref gleam/option a c 20 27 imp:3:11
+value c const int 23 26
+==
+value wibble alias:option int 11 11
+typecg a
+vref gleam/option option option 7 12 def
+label r:a:b b 38 47 s
+type option fn priv 9 14
+begin
+module c gleam/option 26 32 21 28
+constant a pub 15 20
+labeldef r:wobble:wibble b 5 8 V
+modalias option
+tref a c option 33 42 imp:29:30
+modalias wibble
+label f:option:c c 6 13 s
+==
+value b alias:option pub 22 25
+label f:gleam/option:a option 12 16 l
+vref gleam/option b a 33 36 q:option:33:34
+aliased option a 6 12 15 17 24 24
+modalias c
+typecg wibble
+labeldef f:wobble:a b 32 37 V
+vref option c a 13 21 imp:23:29
+current a
+labeldef r:a:a b 30 35 V
+==
+value option imod:wobble int 38 39
+tref option b a 34 38 imp:36:42
+vref gleam/option b a 2 4 alias
+vref gleam/option option wibble 39 42 q:wobble:22:24
+value wibble alias:gleam/option int 8 8
+tref wobble a b 18 27 def
+begin
+begin
+begin
+tref gleam/option option b 18 21 u
+constant c pub 26 26
+tref option b a 18 18 q:maybe:12:14
+==
+value option ivalue:a int 9 18
+begin
+modalias b
+labeldef f:option:option wibble 21 27 -
+vref option c a 35 35 imp:21:30
+typecg b
+type b fn priv 34 39
+typecg option
+aliased b gleam/option 4 7 26 32 31 33
+begin
+modalias c
+aliased c a 1 1 19 27 3 11
+constant option int 29 33
+typecg b
+value c itype:option priv 35 43
+label r:gleam/option:c option 14 23 s
+==
+value b alias:option pub 18 22
+vref wobble b wibble 32 34 u
+constant option priv 18 24
+constant c pub 28 34
+tref option c a 14 17 def
+module a wobble 19 21 24 27
+current c
+aliased a wobble 5 7 36 36 31 40
+begin
+modalias option
+labeldef f:option:c wibble 13 21 -
+begin
+==
+value option ictor:wobble priv 39 40
+typecg c
+typecg c
+constant c int 24 32
+typecg option
+begin
+type b fn pub 5 5
+label r:gleam/option:option b 15 18 l
+value c ivalue:gleam/option pub 14 20
+typecg wibble
+constant a int 4 7
+type c ctor int 17 25
+type option ictor:wobble int 9 18
+current wibble
+labeldef r:wobble:b a 24 33 V
+==
+value c ictor:option pub 30 39
+vref option option wibble 36 45 imp:0:4
+aliased c gleam/option 19 28 23 23 11 19
+typecg wibble
+vref wobble b wibble 37 42 def
+label f:wobble:b wibble 15 15 l
+type option imod:option pub 26 29
+begin
+typecg wibble
+module c wobble 0 9 19 20 8 11
+vref a option c 27 35 alias
+modalias c
+==
+value option ctor priv 8 16
+typecg b
+==
+value a fn pub 2 3
+label r:wobble:b a 39 39 s
+label f:gleam/option:b c 39 46 l
+value a alias:wobble int 17 21
+vref gleam/option option a 40 43 q:maybe:19:25
+==
+value option ictor:a int 2 7
+type c imod:wobble int 15 18
+aliased a a 16 24 16 19 18 24
+tref gleam/option wibble wibble 5 5 imp:38:42
+tref wobble wibble wibble 25 28 q:maybe:20:24
+aliased b wobble 37 40 0 6 9 12
+label f:gleam/option:a b 29 33 l
+labeldef f:gleam/option:option option 8 13 V
+labeldef f:option:a c 15 16 -
+vref option b option 31 35 u
+label f:gleam/option:c wibble 9 16 l
+tref wobble c c 34 36 imp:12:18
+labeldef r:gleam/option:c wibble 34 39 V
+==
+aliased c gleam/option 31 39 2 10 26 28
+constant a int 2 8
+aliased wibble gleam/option 14 17 26 31 22 30
+==
+value wibble type priv 10 14
+current wibble
+current a
+constant a priv 20 20
+current option
+vref gleam/option b a 25 26 alias
+labeldef r:a:option a 7 9 -
+module b a 37 46 40 41 3 7
+typecg option
+begin
+==
+value b type int 26 29
+current b
+label f:wobble:wibble wibble 37 38 l
+vref wobble wibble a 15 17 u
+aliased c a 24 30 35 39 13 21
+typecg wibble
+type option imod:option int 20 23
+begin
+current option
+==
+value b itype:gleam/option priv 23 32
+begin
+module wibble option 12 12 13 21 9 18
+labeldef r:a:a c 39 46 V
+begin
+aliased a gleam/option 34 37 20 20 40 47
+value option fn priv 22 23
+constant option int 9 11
+typecg b
+modalias wibble
+aliased wibble wobble 20 29 27 32 29 31
+aliased c a 29 34 39 44 12 15
+labeldef r:wobble:c c 38 41 -
+==
+value option ivalue:option priv 27 33
+begin
+vref option wibble option 21 27 def
+==
+value wibble fn priv 3 8
+vref wobble option b 8 11 u
+labeldef f:gleam/option:b a 18 24 -
+modalias option
+modalias option
+vref gleam/option option wibble 4 10 alias
+tref a b b 19 25 imp:38:39
+labeldef f:a:c a 34 41 -
+module option option 33 39 32 38
+==
+constant a priv 23 23
+vref gleam/option c b 23 27 imp:31:33
+module a wobble 32 37 39 42 31 34
+vref gleam/option a a 17 18 q:a:22:24
+aliased c gleam/option 37 45 9 11 32 35
+vref option option b 8 10 imp:10:13
+aliased b option 15 23 24 30 39 42
+constant a int 31 36
+vref gleam/option c c 9 14 q:maybe:17:23
+type wibble type priv 17 22
+type b ctor int 28 37
+==
+value b type int 21 25
+constant a pub 35 37
+modalias wibble
+==
+value b ictor:a int 9 10
+value c type priv 40 49
+==
+value wibble type int 37 42
+constant b priv 15 23
+constant wibble int 9 16
+begin
+value b alias:option pub 12 19
+==
+value a ivalue:option int 33 36
+label f:gleam/option:option a 17 17 l
+aliased option option 3 10 21 22 23 25
+labeldef f:wobble:b a 5 12 -
+aliased option option 40 45 19 28 21 30
+vref gleam/option wibble c 0 2 q:wobble:37:42
+modalias wibble
+begin
+tref gleam/option c a 24 28 u
+==
+value c const priv 38 43
+label r:gleam/option:c wibble 35 36 s
+begin
+module option gleam/option 12 12 14 23
+begin
+value option imod:option priv 4 6
+typecg a
+==
+value c const pub 12 20
+aliased c option 23 29 14 14 29 38
+module b option 23 24 18 19
+begin
+label f:a:a a 25 33 s
+module wibble wobble 18 25 25 25 24 30
+module c wobble 37 44 5 6 36 43
+current c
+typecg b
+type a type pub 11 18
+==
+value wibble ivalue:option priv 10 10
+current option
+typecg wibble
+current option
+typecg a
+labeldef f:gleam/option:b wibble 0 1 V
+label f:gleam/option:option a 13 22 s
+labeldef f:wobble:option c 14 19 -
+==
+value option alias:a pub 13 15
+aliased c a 26 27 7 15 20 23
+==
+value wibble ictor:a pub 17 23
+labeldef f:gleam/option:c c 4 8 V
+current a
+module wibble a 1 8 3 3 14 20
+tref option option option 25 26 u
+tref option option wibble 9 17 alias
+==
+value a const priv 24 33
+tref wobble c b 20 25 def
+label r:gleam/option:option option 32 38 l
+modalias wibble
+value a ivalue:option priv 23 26
+current a
+labeldef r:option:wibble c 6 10 -
+begin
+module c option 15 23 11 12 11 15
+modalias b
+begin
+labeldef f:gleam/option:option a 25 28 -
+label f:gleam/option:option c 16 16 l
+labeldef f:wobble:wibble wibble 37 45 -
+==
+value c itype:option priv 33 39
+constant b priv 40 43
+current option
+vref gleam/option wibble wibble 37 37 alias
+typecg c
+vref option b c 11 15 imp:15:24
+typecg c
+modalias a
+modalias wibble
+typecg wibble
+constant b pub 35 40
+==
+type b fn pub 7 7
+aliased b option 21 21 25 34 23 32
+value option ctor int 14 17
+current a
+current c
+type wibble ctor pub 39 48
+vref wobble wibble option 25 31 imp:28:32
+current wibble
+modalias option
+type option ivalue:gleam/option int 9 18
+typecg c
+current c
+constant wibble priv 19 23
+label f:a:c c 35 44 s
+==
+typecg a
+labeldef r:wobble:a c 39 41 -
+module b option 27 36 7 8
+vref a wibble c 30 36 q:wobble:24:33
+aliased option a 40 40 1 2 3 5
+constant b int 30 32
+vref gleam/option a wibble 25 33 u
+aliased option gleam/option 24 27 1 7 37 46
+==
+value wibble ctor int 38 45
+begin
+constant wibble priv 37 38
+tref gleam/option option b 29 30 def
+type b ctor priv 4 4
+constant a int 36 45
+==
+value option ivalue:gleam/option int 25 31
+modalias option
+constant option int 40 49
+labeldef r:a:wibble b 39 41 V
+module a option 28 36 27 32
+begin
+current option
+value c ctor pub 40 43
+==
+value wibble type priv 0 7
+vref option a wibble 21 28 u
+constant wibble priv 38 40
+vref gleam/option a b 3 12 q:wobble:29:37
+aliased b option 33 38 33 39 0 2
+current a
+labeldef f:a:wibble b 40 44 -
+current b
+type option fn priv 10 17
+==
+value option ctor priv 40 43
+modalias b
+vref gleam/option option option 39 46 q:wobble:32:38
+type option itype:a pub 39 39
+modalias c
+vref gleam/option c wibble 27 32 u
+vref a a a 16 22 imp:27:31
+modalias wibble
+==
+value option ictor:gleam/option pub 11 11
+module a a 15 22 16 21 22 30
+begin
+type c const pub 20 20
+vref gleam/option b wibble 30 35 alias
+label r:option:a a 32 40 s
+labeldef f:option:c wibble 28 37 V
+typecg a
+vref gleam/option wibble option 10 19 def
+==
+value b ictor:wobble int 17 24
+current wibble
+modalias b
+labeldef f:gleam/option:c option 15 16 -
+label f:gleam/option:wibble b 30 30 s
+modalias b
+label f:option:option c 39 47 l
+label r:option:option b 24 28 s
+modalias option
+vref a b c 33 42 u
+==
+value b ictor:wobble pub 16 18
+labeldef r:gleam/option:option option 29 34 V
+==
+value c const int 26 34
+label r:wobble:a c 39 43 s
+value c type pub 13 13
+aliased c a 12 15 6 10 28 32
+label f:wobble:wibble a 37 45 s
+==
+value option alias:gleam/option int 9 15
+vref wobble a option 14 22 alias
+typecg b
+type b type priv 30 37
+current a
+current option
+type b ivalue:wobble priv 34 37
+typecg a
+modalias b
+value c type int 8 14
+module c gleam/option 21 27 21 26
+label f:a:option c 19 20 l
+typecg a
+==
+value b const pub 40 45
+type option type int 24 31
+aliased wibble wobble 23 30 19 24 0 8
+vref wobble wibble wibble 28 32 alias
+constant c int 40 42
+value wibble type pub 12 12
+==
+constant option priv 6 15
+tref gleam/option wibble option 37 44 imp:16:17
+vref a wibble c 28 36 imp:22:28
+module wibble a 0 5 15 21 29 38
+==
+value wibble fn int 23 23
+modalias c
+constant c pub 16 21
+modalias a
+type wibble alias:wobble priv 14 22
+modalias a
+aliased option gleam/option 0 5 18 19 25 34
+vref wobble c wibble 33 40 q:a:13:15
+typecg b
+labeldef r:gleam/option:option option 24 24 -
+type b ctor priv 12 18
+constant a priv 31 39
+value wibble fn priv 4 4
+value wibble alias:option priv 40 46
+tref option a option 6 6 q:wobble:39:41
+==
+value a alias:gleam/option pub 5 12
+value option type pub 39 44
+begin
+vref option a c 21 28 imp:39:48
+vref gleam/option a option 32 39 imp:28:36
+constant a priv 6 12
+constant c priv 40 48
+==
+value option itype:wobble priv 36 40
+vref option c b 6 7 q:option:39:42
+vref option option c 8 11 def
+constant c priv 17 18
+begin
+value b alias:a pub 28 36
+begin
+current c
+value b type int 24 27
+value b const priv 10 16
+module option a 10 16 21 23
+current a
+vref gleam/option wibble b 32 35 u
+==
+value b ivalue:gleam/option pub 11 13
+vref gleam/option b c 14 16 def
+typecg c
+vref a option c 5 5 alias
+current wibble
+current option
+typecg a
+==
+value b const pub 37 42
+module option gleam/option 38 45 9 16 5 10
+vref wobble wibble b 4 6 u
+value b itype:option pub 12 15
+==
+value option imod:wobble pub 9 17
+module option a 12 17 27 36 20 21
+module wibble gleam/option 5 7 22 22
+vref wobble b b 28 32 alias
+tref gleam/option option wibble 12 21 def
+constant b pub 12 16
+module c wobble 30 37 24 25
+begin
+tref wobble option a 24 30 def
+current c
+value a alias:a pub 36 40
+vref a wibble option 8 17 u
+==
+value c itype:gleam/option pub 36 43
+labeldef f:a:option wibble 39 40 V
+modalias b
+constant option priv 39 42
+type option const priv 2 3
+label f:wobble:wibble a 26 26 l
+module a gleam/option 30 37 15 15
+type option ctor int 34 37
+label f:wobble:option b 35 37 s
+typecg wibble
+tref gleam/option b b 1 3 def
+==
+value b imod:a priv 29 36
+tref gleam/option a a 35 43 imp:24:25
+aliased c a 0 3 28 28 4 11
+modalias wibble
+aliased option option 11 20 5 7 19 27
+current option
+modalias c
+tref wobble wibble c 0 8 alias
+modalias a
+labeldef r:a:wibble wibble 20 27 -
+vref wobble c a 40 47 u
+vref gleam/option option wibble 34 35 def
+typecg b
+begin
+tref wobble c a 5 8 u
+label f:gleam/option:c option 21 25 s
+==
+value a ctor pub 4 13
+aliased c a 17 26 38 38 39 48
+tref a b b 15 18 imp:29:30
+module c gleam/option 19 20 39 43
+module a gleam/option 4 10 24 25 26 34
+value c const int 21 23
+constant a pub 18 23
+==
+value option itype:option pub 11 20
+begin
+constant a pub 33 39
+labeldef r:option:c wibble 39 42 -
+typecg c
+aliased wibble a 28 30 37 39 21 21
+module a option 37 37 20 28 1 8
+label f:wobble:option b 24 26 l
+current c
+==
+value option ictor:gleam/option priv 8 15
+typecg wibble
+vref gleam/option a c 17 19 q:maybe:33:36
+==
+value wibble const int 11 18
+begin
+==
+value a ictor:gleam/option pub 24 32
+module a a 9 11 27 30
+modalias b
+tref wobble option a 35 44 alias
+vref a a c 10 10 u
+vref wobble option b 4 11 q:maybe:22:28
+label r:option:a option 26 35 l
+vref wobble wibble option 38 47 imp:2:9
+current option
+aliased wibble gleam/option 8 17 38 38 19 27
+modalias c
+vref option a b 21 21 def
+value wibble fn pub 9 15
+current wibble
+==
+begin
+labeldef f:a:c option 24 24 -
+current a
+aliased wibble gleam/option 19 19 33 37 33 39
+typecg a
+labeldef r:option:b a 38 40 -
+typecg b
+==
+value option const priv 25 25
+constant a priv 29 33
+vref gleam/option a wibble 5 5 imp:12:19
+aliased option option 13 16 31 39 26 26
+vref a option option 31 32 alias
+label r:gleam/option:c b 4 12 l
+value option itype:option priv 40 44
+type b ivalue:a pub 5 8
+begin
+value c ictor:wobble int 34 42
+labeldef r:option:option c 7 10 -
+current option
+vref wobble option b 24 29 def
+modalias option
+vref gleam/option wibble b 3 3 q:a:37:45
+current b
+==
+value c const priv 10 11
+module wibble a 10 15 20 29
+tref gleam/option option option 34 42 def
+vref wobble wibble b 14 14 imp:3:5
+==
+value a ictor:gleam/option priv 40 44
+vref a option a 10 17 u
+tref wobble c a 11 19 imp:28:29
+labeldef f:wobble:a option 18 18 -
+current wibble
+type b alias:gleam/option pub 0 6
+current b
+typecg b
+aliased a wobble 34 38 30 35 10 13
+label f:gleam/option:b b 4 12 s
+begin
+==
+value c ictor:wobble priv 22 25
+tref wobble a b 32 35 imp:9:10
+tref wobble b a 15 23 q:option:4:6
+begin
+tref gleam/option c a 15 16 q:a:17:18
+labeldef r:wobble:option a 9 9 -
+begin
+vref wobble option b 7 10 imp:7:7
+vref wobble wibble a 36 45 u
+value option ictor:wobble int 40 49
+type a alias:wobble pub 9 18
+type b ivalue:a priv 33 34
+==
+value option fn int 37 37
+vref wobble c c 31 32 def
+label r:gleam/option:a b 28 36 l
+vref a a wibble 39 43 u
+label r:wobble:option b 31 36 l
+tref option a b 36 37 q:maybe:40:45
+tref wobble c c 11 17 imp:24:32
+vref a c b 32 39 def
+aliased b a 0 9 6 14 18 23
+labeldef r:wobble:a b 26 32 V
+module a wobble 3 9 25 31 24 30
+vref a wibble option 4 11 def
+current option
+module a gleam/option 19 26 37 38
+current a
+current a
+==
+value option itype:gleam/option int 0 0
+type wibble type priv 4 6
+==
+value wibble fn int 5 9
+vref wobble a b 31 38 def
+aliased b option 6 15 10 11 21 26
+type wibble alias:gleam/option int 22 27
+aliased wibble gleam/option 37 39 3 4 19 26
+vref a b c 15 18 def
+labeldef r:option:option a 24 28 V
+current a
+labeldef r:wobble:wibble a 10 10 -
+label f:gleam/option:c b 19 25 s
+typecg option
+typecg b
+module option wobble 16 23 15 15 28 31
+vref gleam/option c b 40 48 q:a:19:26
+modalias option
+current wibble
+==
+value a ivalue:option int 40 47
+current b
+label r:wobble:b b 27 29 l
+type wibble alias:a priv 22 27
+label r:wobble:wibble c 34 37 l
+vref gleam/option b wibble 25 31 alias
+modalias a
+label f:option:a c 38 43 s
+constant a int 34 39
+tref a b b 33 38 q:option:32:38
+type option ctor int 24 30
+typecg c
+current wibble
+current a
+==
+value c alias:wobble priv 23 26
+begin
+current option
+==
+value wibble fn int 29 38
+aliased b gleam/option 7 12 36 37 40 42
+modalias wibble
+label f:wobble:c b 4 10 s
+modalias c
+aliased option option 15 15 29 31 18 20
+tref option b a 2 8 q:a:13:21
+tref gleam/option a b 24 33 alias
+modalias a
+label r:gleam/option:a a 29 37 l
+type wibble type priv 24 31
+vref wobble wibble c 34 39 imp:28:28
+==
+value wibble imod:option priv 0 3
+tref a option c 27 27 q:option:32:33
+aliased option gleam/option 21 21 33 42 27 34
+current wibble
+type a ictor:wobble priv 8 16
+typecg b
+begin
+==
+value b fn pub 8 14
+tref wobble a a 6 10 u
+tref a a b 11 11 alias
+vref a wibble b 2 2 u
+vref a option option 22 26 q:option:24:24
+label r:option:c b 18 19 l
+typecg wibble
+label f:gleam/option:option a 36 40 s
+type c ctor pub 10 18
+type option ivalue:gleam/option pub 32 38
+constant b priv 34 34
+modalias wibble
+begin
+vref gleam/option c a 36 41 q:option:17:20
+tref option b b 34 34 q:a:3:7
+module wibble gleam/option 29 36 20 22 33 41
+==
+value b imod:gleam/option priv 19 28
+value option ctor int 6 8
+modalias c
+typecg b
+tref option c option 31 40 alias
+typecg option
+==
+label f:option:option b 10 14 s
+tref option a b 5 9 u
+typecg b
+vref option option b 35 39 def
+vref wobble b option 36 38 u
+vref a b wibble 32 36 alias
+module b wobble 23 24 9 16 10 14
+tref gleam/option option c 10 16 u
+type wibble ictor:gleam/option int 32 39
+modalias a
+==
+value option type pub 40 41
+label r:gleam/option:a c 13 21 l
+labeldef f:option:wibble option 21 22 V
+vref a wibble a 14 15 u
+begin
+module c gleam/option 10 17 14 18
+vref option c b 28 32 def
+==
+value option const priv 27 31
+tref a b c 6 12 q:maybe:26:29
+constant wibble priv 21 28
+==
+value b type pub 5 10
+vref a wibble a 10 12 u
+vref a a option 4 9 u
+label f:gleam/option:option option 8 13 l
+aliased wibble gleam/option 10 18 28 34 0 5
+module option wobble 39 48 7 8
+module b option 0 8 10 17 11 13
+modalias option
+aliased option wobble 38 42 19 23 10 13
+tref gleam/option c c 23 26 u
+vref gleam/option c b 34 41 q:option:31:37
+label r:option:a wibble 0 2 l
+==
+value option ctor pub 31 39
+type c fn int 7 11
+aliased option option 6 10 25 25 11 16
+constant wibble priv 9 18
+value c ivalue:option priv 31 34
+modalias a
+current b
+typecg wibble
+vref a option wibble 6 7 alias
+tref wobble option b 8 11 def
+tref wobble option b 5 7 def
+==
+value option ictor:a priv 39 43
+constant wibble pub 6 11
+aliased wibble a 2 6 23 26 38 43
+type a alias:a priv 36 39
+aliased wibble option 20 27 27 27 2 11
+tref gleam/option b option 40 46 u
+constant a int 5 12
+vref a option option 2 8 def
+module a option 30 30 27 32 23 23
+typecg a
+vref option b a 1 4 imp:14:23
+==
+value b itype:a priv 3 11
+aliased wibble wobble 31 33 39 39 36 37
+label f:option:wibble option 36 36 l
+labeldef r:a:b option 33 40 V
+vref gleam/option c a 38 39 q:maybe:20:23
+labeldef r:option:b c 6 11 V
+current option
+labeldef r:a:option option 13 13 V
+module wibble a 21 29 5 10 23 28
+aliased b option 12 16 38 45 27 32
+aliased wibble wobble 3 11 17 21 16 25
+begin
+type a const priv 40 41
+aliased a option 9 16 38 43 16 20
+vref gleam/option b wibble 8 8 imp:31:38
+==
+value option ivalue:a priv 6 9
+vref option c wibble 11 15 alias
+current option
+modalias a
+value b fn int 28 34
+label f:option:b a 40 49 l
+label r:gleam/option:option c 27 30 s
+current c
+vref wobble option a 13 15 alias
+==
+value b fn int 25 31
+module b gleam/option 29 32 31 36 1 3
+labeldef f:a:a a 13 22 -
+==
+value a ictor:gleam/option priv 39 44
+label r:a:b a 37 39 s
+module b option 32 34 34 35 34 40
+module option a 24 30 21 24
+constant wibble pub 4 5
+==
+type b itype:a priv 16 16
+vref gleam/option c option 30 37 alias
+current c
+typecg wibble
+aliased b a 3 3 33 36 22 29
+==
+value option itype:option pub 25 25
+constant b int 24 28
+vref wobble option c 31 37 imp:14:18
+label r:gleam/option:option option 20 27 l
+aliased a wobble 26 26 22 23 11 20
+tref wobble c option 15 24 alias
+value wibble ictor:a priv 10 16
+modalias wibble
+==
+value option type int 21 27
+aliased b wobble 39 41 25 27 39 40
+value option ictor:option int 17 17
+current wibble
+constant option int 21 25
+current wibble
+value a alias:wobble int 9 15
+aliased c a 20 22 3 6 18 25
+vref option b option 13 19 q:a:0:5
+vref a c option 11 18 imp:38:38
+value c imod:gleam/option int 13 13
+vref option a c 13 22 u
+==
+begin
+vref a c c 39 44 def
+begin
+current option
+begin
+current option
+==
+labeldef f:option:a b 25 32 V
+vref option c c 4 11 alias
+aliased a a 27 34 13 22 20 26
+tref wobble option wibble 36 43 def
+constant option int 40 40
+begin
+aliased b wobble 31 36 4 11 10 10
+type c type priv 12 17
+current b
+modalias a
+vref a wibble wibble 9 15 u
+value b fn int 36 40
+value b itype:gleam/option priv 30 37
+typecg wibble
+==
+value wibble alias:option pub 16 16
+aliased option gleam/option 39 42 30 36 37 41
+vref a wibble option 22 24 q:maybe:0:3
+typecg option
+aliased c a 9 12 28 29 4 10
+value option ctor int 23 25
+modalias option
+aliased c option 9 9 34 37 8 9
+labeldef f:wobble:option b 3 8 -
+modalias option
+constant a pub 11 17
+label f:wobble:b a 12 14 s
+type a ivalue:wobble pub 27 30
+==
+value b itype:option priv 0 4
+begin
+label r:wobble:c wibble 36 40 l
+labeldef r:wobble:b option 23 26 V
+vref gleam/option a b 25 28 u
+tref wobble b option 18 23 imp:34:41
+value option itype:wobble priv 10 14
+aliased wibble a 0 0 7 13 9 13
+tref wobble a option 26 29 alias
+constant option priv 4 7
+value option ictor:wobble int 37 46
+vref a c a 10 18 u
+constant a pub 34 38
+current b
+modalias option
+==
+value a imod:a int 39 46
+modalias option
+module a wobble 37 46 14 21 31 40
+modalias b
+constant option int 3 4
+==
+value b const int 21 24
+label r:wobble:c c 20 22 l
+labeldef f:a:a wibble 10 13 V
+vref gleam/option option c 27 34 u
+module wibble option 17 19 33 37 17 21
+labeldef f:gleam/option:c wibble 4 4 -
+vref option c option 3 5 q:wobble:31:33
+value b ictor:wobble priv 18 19
+label f:a:b c 21 30 s
+labeldef f:option:c a 20 27 -
+==
+value option const pub 1 5
+current c
+tref a wibble a 20 22 alias
+value c imod:wobble pub 21 26
+modalias b
+label r:option:b b 22 29 s
+constant a priv 5 5
+label r:wobble:wibble option 0 4 l
+vref a b option 22 29 q:option:20:24
+aliased b gleam/option 15 23 23 30 3 8
+constant option int 2 3
+current wibble
+tref wobble option option 3 8 def
+label r:wobble:option option 29 35 s
+modalias wibble
+==
+value option alias:a pub 5 10
+typecg option
+type option itype:a pub 36 39
+module b gleam/option 0 2 2 7
+labeldef r:option:c option 32 37 -
+type b fn int 3 11
+module c gleam/option 14 22 13 13
+==
+value a itype:option int 12 13
+labeldef r:a:option wibble 16 25 -
+constant option pub 8 11
+labeldef r:option:b wibble 39 47 -
+current a
+label r:wobble:option wibble 21 22 s
+vref gleam/option option option 0 2 u
+modalias b
+tref option wibble c 22 25 imp:26:35
+modalias option
+type wibble type priv 16 24
+module b gleam/option 19 26 24 27
+module b gleam/option 19 24 31 35
+label f:gleam/option:a a 31 35 l
+==
+value wibble ivalue:a priv 8 14
+value a ctor pub 4 6
+label r:gleam/option:wibble wibble 17 17 s
+constant b pub 14 15
+vref gleam/option a b 6 10 q:option:23:23
+value c alias:gleam/option int 10 10
+module c a 21 29 39 42
+typecg c
+value c fn priv 7 11
+==
+value option imod:a pub 20 26
+vref a c wibble 28 36 alias
+begin
+value c ctor pub 2 10
+modalias b
+vref option c wibble 3 6 def
+modalias option
+==
+value b alias:wobble priv 6 10
+aliased wibble gleam/option 4 7 13 16 12 14
+module a a 9 15 27 28 37 38
+modalias wibble
+labeldef f:option:a option 30 32 V
+vref gleam/option wibble wibble 40 40 u
+value b ctor priv 18 25
+vref wobble b wibble 22 22 alias
+typecg c
+labeldef r:option:c c 32 39 -
+==
+value c itype:option priv 28 35
+tref option a a 33 42 def
+module a a 37 41 25 32
+begin
+modalias c
+label f:gleam/option:option wibble 16 20 s
+aliased option gleam/option 8 11 24 33 34 36
+aliased b gleam/option 33 42 38 43 8 12
+labeldef r:gleam/option:wibble b 13 15 -
+==
+value c type priv 34 36
+tref option wibble b 17 21 def
+typecg option
+constant wibble priv 13 14
+type wibble fn int 7 14
+begin
+labeldef r:a:c wibble 3 5 -
+vref option c a 20 27 q:option:9:10
+aliased c option 36 36 13 18 25 31
+label f:wobble:option wibble 20 24 l
+constant c priv 15 17
+vref a b option 3 7 imp:5:10
+aliased b wobble 28 37 14 15 39 45
+constant wibble pub 27 32
+current wibble
+vref a b wibble 29 30 alias
+==
+value c itype:gleam/option priv 6 11
+vref a option b 5 7 q:a:39:45
+labeldef r:option:c b 36 44 -
+current c
+typecg wibble
+constant a pub 6 11
+constant b priv 20 23
+typecg c
+constant c priv 11 17
+constant wibble priv 4 9
+label f:gleam/option:a option 14 17 l
+typecg option
+labeldef r:gleam/option:c c 1 1 -
+label f:option:b b 38 38 s
+module wibble option 11 19 39 39 16 23
+vref a option c 26 32 alias
+==
+value b type pub 25 29
+labeldef f:option:a wibble 18 23 -
+label f:wobble:wibble b 25 32 s
+tref gleam/option c option 12 12 imp:38:46
+tref wobble b c 3 9 q:a:32:36
+type b ctor pub 26 29
+aliased wibble a 16 18 31 35 22 22
+type option itype:a pub 33 42
+aliased option option 16 21 8 8 30 36
+tref wobble option option 2 6 alias
+vref wobble c c 23 29 def
+==
+value a alias:gleam/option priv 0 2
+begin
+value wibble fn pub 37 45
+constant option int 9 10
+vref wobble option b 18 18 q:wobble:3:9
+type wibble imod:gleam/option pub 27 34
+current c
+aliased option wobble 7 12 7 16 11 17
+module b option 40 44 16 25
+current b
+label r:a:b wibble 18 26 l
+module b option 7 9 0 9 9 13
+vref a wibble wibble 33 35 imp:12:16
+type c alias:wobble priv 18 20
+type wibble ictor:option priv 21 22
+==
+value wibble alias:a int 38 45
+vref wobble option b 33 36 alias
+labeldef r:gleam/option:b wibble 7 13 -
+label r:wobble:c c 7 16 s
+typecg b
+typecg c
+module option gleam/option 24 25 10 19
+==
+value option ctor pub 36 36
+label f:a:option a 17 17 s
+label r:wobble:c b 39 41 l
+vref option a wibble 18 18 alias
+==
+value option ctor pub 22 23
+constant c pub 38 42
+labeldef r:wobble:option wibble 20 28 V
+type wibble ctor int 27 33
+constant b int 24 26
+begin
+tref gleam/option option a 21 28 alias
+aliased option gleam/option 33 33 24 27 22 22
+vref wobble option c 1 8 q:a:16:19
+==
+value b ictor:gleam/option int 0 3
+vref wobble wibble c 2 3 q:a:40:46
+==
+value b ctor pub 35 44
+labeldef r:a:b option 36 41 V
+typecg b
+modalias b
+typecg a
+type b imod:wobble priv 2 3
+value c ctor priv 33 40
+vref a c c 18 22 def
+begin
+aliased c option 18 24 2 9 40 40
+modalias wibble
+modalias wibble
+value wibble const int 10 11
+tref gleam/option b a 31 31 imp:15:21
+label r:a:b wibble 38 40 l
+==
+value a type pub 37 41
+type c fn priv 9 17
+modalias b
+type a imod:wobble priv 32 34
+constant a priv 17 19
+value wibble ivalue:a pub 7 15
+constant b pub 5 10
+constant c pub 8 8
+vref option b c 4 8 q:wobble:35:38
+current wibble
+labeldef f:gleam/option:b c 26 33 -
+==
+value c fn int 21 27
+aliased b option 35 42 8 11 13 15
+current c
+==
+vref wobble a option 28 28 imp:17:19
+vref gleam/option c b 31 31 u
+constant a pub 1 5
+module a gleam/option 26 32 32 33 23 23
+module b gleam/option 11 16 28 33 39 47
+value wibble alias:wobble int 35 44
+vref a a b 7 13 imp:25:29
+current wibble
+begin
+begin
+type option ctor priv 30 37
+current c
+aliased c a 37 37 6 11 29 37
+constant option pub 11 14
+vref gleam/option wibble c 13 16 q:wobble:19:22
+==
+value a const priv 40 44
+module wibble a 26 27 29 38
+tref a b b 23 23 imp:1:3
+current c
+typecg wibble
+tref wobble wibble option 24 27 u
+vref option b option 17 24 q:option:37:38
+vref gleam/option a wibble 39 42 q:maybe:11:11
+modalias a
+==
+value c ivalue:option pub 32 37
+begin
+label r:option:c option 18 27 s
+aliased wibble gleam/option 10 18 24 24 32 38
+value wibble ivalue:option int 18 23
+modalias option
+vref gleam/option c wibble 17 24 q:option:21:30
+aliased c wobble 19 28 19 27 7 16
+modalias b
+type option ctor int 8 14
+modalias wibble
+==
+value wibble imod:gleam/option int 12 20
+begin
+current b
+tref wobble wibble a 6 14 q:wobble:5:13
+tref option a wibble 31 40 q:wobble:21:26
+labeldef f:a:c option 24 24 -
+value a imod:wobble pub 13 19
+labeldef f:a:option b 9 9 V
+label f:gleam/option:option b 31 37 s
+begin
+==
+value wibble const pub 9 11
+vref option c b 12 21 u
+value a ictor:option priv 18 21
+labeldef f:gleam/option:option wibble 38 45 -
+module c a 6 6 7 16
+tref a a b 11 14 u
+begin
+label f:option:b a 19 24 s
+==
+value b itype:a pub 35 43
+type a imod:a priv 15 20
+==
+value option ctor pub 12 20
+vref wobble a c 19 24 q:option:35:38
+modalias wibble
+typecg c
+label r:a:option wibble 19 20 s
+modalias a
+value b alias:gleam/option priv 34 38
+modalias option
+value wibble imod:wobble pub 20 24
+module b gleam/option 36 43 29 38 0 1
+value a itype:a int 40 46
+vref option option a 8 14 imp:16:20
+typecg c
+type wibble type pub 37 44
+typecg option
+vref option b option 19 28 u
+==
+value b fn int 26 29
+value wibble type int 20 25
+constant wibble priv 38 39
+modalias option
+vref a wibble c 23 32 q:option:24:26
+labeldef r:wobble:option wibble 4 5 V
+value option ctor priv 31 38
+typecg c
+begin
+module wibble a 35 43 30 39
+module option gleam/option 13 13 26 33 6 9
+typecg b
+labeldef f:option:a b 12 20 -
+modalias wibble
+type option itype:gleam/option pub 11 11
+==
+value a itype:gleam/option int 20 20
+typecg c
+type c imod:a priv 2 6
+module b option 1 2 0 5
+constant wibble int 27 30
+module option gleam/option 10 15 28 35
+label f:option:wibble c 35 40 s
+typecg b
+begin
+current wibble
+vref gleam/option b option 17 19 alias
+current b
+aliased c gleam/option 37 38 24 31 17 26
+aliased a a 37 39 13 18 8 9
+labeldef f:wobble:b wibble 17 17 V
+vref a c a 23 28 alias
+==
+value a const pub 35 35
+label f:wobble:option c 31 33 s
+vref a c c 29 30 alias
+vref option b wibble 4 10 imp:24:24
+typecg b
+constant b int 0 8
+label f:gleam/option:c a 6 12 s
+value wibble ictor:wobble priv 26 26
+aliased c option 4 8 25 30 34 38
+constant b pub 33 38
+vref option b option 33 35 q:a:15:22
+begin
+constant b int 8 8
+begin
+type wibble fn priv 4 12
+module b option 18 20 18 27 14 18
+==
+value a alias:a priv 9 11
+current b
+module c wobble 20 28 3 11 4 13
+tref option b wibble 27 27 u
+vref gleam/option b option 34 34 u
+typecg option
+current c
+label r:a:b b 38 45 s
+==
+value a type priv 3 3
+vref option option b 24 26 q:wobble:4:10
+current c
+tref a wibble option 29 36 def
+vref gleam/option wibble a 34 39 alias
+constant a int 14 19
+==
+value b ivalue:wobble pub 22 27
+typecg c
+tref a c a 14 22 alias
+current a
+label r:wobble:wibble option 21 24 s
+current c
+aliased wibble gleam/option 2 4 19 20 36 42
+begin
+==
+value c type int 2 4
+modalias a
+labeldef r:wobble:wibble c 16 24 -
+modalias option
+modalias wibble
+modalias option
+current b
+==
+value b fn priv 21 21
+vref option wibble c 39 47 u
+begin
+value a const pub 0 8
+vref gleam/option option c 23 23 q:option:6:10
+labeldef f:wobble:option a 22 29 V
+vref a option wibble 32 40 u
+constant wibble priv 18 18
+value c imod:wobble int 24 26
+type a type priv 7 12
+tref option c b 28 35 u
+constant a int 30 33
+current a
+vref gleam/option a c 20 24 q:a:0:2
+==
+value a ivalue:a priv 17 21
+current option
+value option alias:gleam/option priv 40 43
+type option ctor pub 2 6
+constant option int 14 17
+begin
+module wibble wobble 6 15 9 12
+value c ivalue:option pub 27 31
+modalias option
+module b wobble 17 17 9 10
+labeldef r:gleam/option:b wibble 38 44 V
+vref gleam/option b option 1 2 u
+typecg c
+==
+value a fn priv 18 27
+vref a a a 2 9 u
+current wibble
+label r:gleam/option:b b 27 27 s
+value c type pub 1 8
+constant b int 21 25
+begin
+==
+value a const priv 26 26
+constant a int 0 8
+==
+value option ictor:wobble priv 1 8
+typecg b
+==
+value a const pub 3 11
+label f:gleam/option:option b 37 45 l
+current b
+==
+value option ctor pub 37 40
+label r:a:a b 16 23 l
+type b alias:wobble pub 30 36
+aliased wibble wobble 29 34 15 19 1 2
+typecg c
+constant a int 12 19
+value option itype:wobble int 20 27
+vref a wibble c 22 26 alias
+constant b int 28 33
+vref option c b 6 14 imp:26:26
+module wibble a 22 31 29 36 36 45
+type a ictor:wobble pub 33 35
+typecg a
+vref a a wibble 11 19 u
+==
+value c type pub 4 7
+module c gleam/option 12 18 36 45
+vref option option b 7 15 def
+vref option c wibble 1 3 alias
+vref wobble b option 39 47 u
+==
+value b ictor:a priv 3 11
+begin
+modalias wibble
+current b
+vref gleam/option wibble a 24 29 imp:5:9
+value option imod:wobble pub 40 43
+labeldef f:gleam/option:b wibble 3 3 -
+module option wobble 9 18 8 13 38 46
+==
+value c imod:wobble priv 21 24
+tref option a a 28 33 alias
+value option const int 22 25
+typecg option
+typecg a
+vref a b b 32 40 u
+vref wobble a a 12 17 u
+==
+value option const int 36 44
+typecg b
+vref option wibble option 13 16 alias
+modalias b
+type b ivalue:option pub 6 12
+typecg wibble
+type b imod:gleam/option pub 34 40
+vref a a wibble 37 44 def
+aliased a option 39 46 0 9 0 1
+tref wobble wibble option 7 15 q:a:11:19
+==
+value wibble ivalue:a pub 15 15
+label f:gleam/option:option b 27 30 l
+label r:option:wibble option 8 14 s
+typecg wibble
+labeldef r:a:a wibble 7 12 V
+tref option b b 30 32 q:option:15:16
+typecg option
+aliased c a 33 41 27 29 11 20
+value wibble ictor:a int 27 27
+current c
+constant option pub 5 13
+tref wobble option b 21 29 imp:30:30
+vref option a b 12 12 def
+aliased wibble a 22 27 24 25 33 39
+begin
+typecg wibble
+==
+value c ctor priv 34 39
+modalias option
+module a a 14 14 35 40 15 21
+tref gleam/option a option 23 30 alias
+typecg option
+vref a wibble b 25 34 q:wobble:1:5
+type a itype:gleam/option int 13 18
+current a
+current b
+tref wobble option b 1 9 q:option:10:12
+tref option wibble b 15 17 q:option:30:36
+vref option a option 11 19 u
+modalias a
+type c itype:a int 35 41
+labeldef r:wobble:b b 15 18 V
+vref gleam/option a c 29 36 alias
+==
+value c type pub 37 39
+module a a 24 27 19 21
+type option const priv 13 21
+vref a wibble wibble 17 20 imp:22:24
+value c ivalue:gleam/option pub 17 18
+label f:gleam/option:wibble wibble 8 8 l
+module c a 33 35 14 16 15 19
+type wibble const pub 32 37
+module wibble wobble 4 12 14 20 1 7
+begin
+constant c int 33 35
+==
+value wibble const int 8 10
+module option gleam/option 38 43 10 14 31 40
+aliased a a 1 4 37 43 7 14
+vref option option c 26 29 q:wobble:8:14
+value wibble ivalue:a int 7 10
+current a
+label r:a:c option 8 11 s
+==
+vref wobble c wibble 23 23 u
+tref option c wibble 18 19 imp:14:17
+typecg a
+type a ctor pub 18 22
+vref wobble b b 25 31 alias
+aliased a wobble 33 34 7 15 36 36
+labeldef f:option:a wibble 33 33 -
+vref wobble a a 24 31 alias
+current option
+vref option b b 14 18 u
+aliased option a 39 43 20 28 5 9
+constant c int 27 33
+vref wobble option option 30 39 alias
+==
+value b type priv 39 43
+labeldef r:gleam/option:c b 24 24 -
+==
+value wibble itype:a priv 38 47
+labeldef f:gleam/option:wibble c 31 34 V
+==
+value wibble ictor:option priv 7 8
+constant c pub 23 24
+typecg wibble
+==
+value c type int 38 39
+vref option option option 22 25 alias
+label r:a:c option 13 15 l
+type b ivalue:a pub 24 28
+vref a b a 24 31 q:option:0:2
+value b ctor pub 18 20
+constant a int 26 32
+modalias c
+label r:option:a a 13 18 l
+aliased a wobble 3 7 2 6 21 22
+current wibble
+tref option option option 15 15 u
+label f:a:a c 19 21 l
+aliased a a 0 0 18 19 9 12
+vref gleam/option a b 7 12 q:a:18:26
+vref option wibble a 20 28 q:wobble:8:17
+==
+value c ictor:wobble priv 35 36
+tref option b b 15 24 q:option:25:32
+current wibble
+value wibble fn pub 0 4
+current wibble
+tref option wibble b 2 3 u
+modalias a
+==
+value option itype:a pub 15 23
+module a option 19 28 18 21 15 19
+vref option c a 38 45 def
+typecg a
+vref wobble wibble option 15 16 alias
+constant wibble priv 13 20
+modalias a
+modalias option
+tref a option option 16 21 alias
+labeldef r:a:option c 8 12 V
+aliased b wobble 9 13 31 35 30 32
+typecg option
+aliased b gleam/option 11 15 14 17 18 20
+vref a b b 31 34 q:maybe:3:7
+labeldef f:a:c wibble 20 28 -
+modalias option
+==
+value a imod:gleam/option int 14 19
+modalias a
+modalias b
+module option gleam/option 9 9 14 23 36 36
+current a
+tref wobble a b 23 27 imp:37:37
+vref option c b 31 32 def
+modalias wibble
+constant a pub 32 34
+value wibble ictor:gleam/option pub 37 42
+label r:wobble:b b 1 10 l
+tref gleam/option b c 23 29 alias
+labeldef r:gleam/option:option wibble 36 44 -
+aliased wibble wobble 35 35 38 39 1 10
+==
+value wibble fn pub 12 15
+tref option a c 25 31 def
+type c ictor:option int 32 35
+vref a b a 9 10 imp:1:9
+labeldef f:gleam/option:option a 30 38 V
+labeldef r:gleam/option:b a 12 19 V
+constant a pub 12 18
+aliased option wobble 3 11 38 43 39 41
+module a wobble 13 14 31 35 5 6
+tref wobble b c 21 27 q:maybe:5:6
+current wibble
+module option wobble 0 5 21 28
+labeldef r:a:a a 21 25 V
+tref a b option 32 40 q:a:30:30
+type a imod:option pub 9 9
+modalias b
+==
+value a fn priv 1 5
+constant option int 29 37
+label r:wobble:b wibble 19 24 l
+modalias a
+labeldef f:gleam/option:wibble a 23 25 V
+begin
+vref wobble c a 27 31 u
+vref option a a 5 11 def
+==
+value c alias:a pub 8 8
+type a const priv 24 24
+tref option option b 40 45 imp:8:17
+labeldef f:wobble:wibble a 18 25 -
+labeldef f:option:a a 32 38 -
+vref gleam/option a wibble 30 37 imp:24:27
+value b type pub 38 46
+tref a option b 13 22 alias
+labeldef f:wobble:option c 6 10 -
+type b const priv 21 30
+==
+value option imod:gleam/option priv 1 3
+begin
+constant c priv 25 25
+typecg wibble
+aliased a wobble 21 29 20 21 36 44
+vref option b a 16 18 imp:20:26
+modalias c
+current c
+label r:option:b option 40 44 l
+module b option 36 43 0 1 0 9
+constant a priv 29 30
+==
+value b ictor:a pub 16 21
+vref wobble a wibble 22 24 u
+vref wobble b option 16 23 imp:36:44
+typecg a
+tref a a b 33 37 q:maybe:11:15
+tref option a b 15 15 imp:7:14
+modalias c
+==
+value wibble alias:a int 19 28
+typecg option
+type c itype:a priv 13 16
+constant a int 28 34
+==
+value b type priv 13 22
+type a itype:gleam/option pub 38 46
+constant wibble int 9 11
+labeldef r:option:a a 21 21 V
+modalias option
+modalias a
+typecg wibble
+modalias a
+current wibble
+labeldef f:gleam/option:c c 24 26 -
+type c ivalue:option pub 28 34
+type b imod:wobble priv 20 22
+constant wibble pub 34 39
+==
+value b ictor:option int 34 38
+module option wobble 23 26 36 38
+tref a b c 13 17 q:option:2:3
+constant b int 13 18
+==
+value wibble fn priv 20 26
+modalias c
+current c
+current option
+tref gleam/option wibble option 9 17 imp:1:5
+type a itype:wobble pub 23 27
+type wibble ivalue:a pub 0 6
+vref a a a 15 17 q:wobble:37:45
+modalias option
+typecg c
+tref gleam/option b b 1 2 u
+==
+modalias option
+begin
+module b option 33 42 39 46 15 19
+type c type priv 11 12
+typecg option
+modalias wibble
+value wibble ictor:option pub 20 27
+begin
+type c type pub 9 12
+typecg option
+constant b int 5 10
+==
+value a itype:a int 31 32
+vref option wibble a 0 3 q:wobble:29:31
+begin
+label r:wobble:a option 21 28 l
+labeldef f:option:a a 13 21 -
+aliased c wobble 26 33 28 32 35 44
+current wibble
+label r:option:b wibble 38 39 s
+value wibble ictor:a pub 8 11
+aliased b option 6 8 19 28 11 11
+vref option c b 40 41 alias
+typecg wibble
+value option imod:a priv 13 22
+constant c pub 7 14
+vref a c b 12 19 q:a:0:9
+==
+value wibble ivalue:option int 36 41
+tref gleam/option c b 20 29 imp:24:29
+current a
+modalias c
+label f:a:a a 23 32 l
+current wibble
+label r:wobble:option option 32 40 l
+aliased wibble wobble 27 29 13 18 10 19
+vref a a b 0 2 def
+==
+value a fn pub 35 36
+aliased c a 21 29 17 26 15 16
+value c imod:option pub 25 29
+vref wobble a wibble 16 22 imp:24:24
+tref option b c 19 21 def
+typecg wibble
+modalias a
+labeldef f:a:c b 37 39 V
+value a imod:wobble priv 7 12
+modalias b
+value wibble ctor priv 20 23
+==
+value a ictor:wobble int 32 33
+constant c pub 33 40
+tref a option option 40 41 imp:27:28
+modalias b
+module option wobble 4 11 40 40 22 31
+constant a pub 27 36
+module option a 13 17 8 16 39 47
+vref option a wibble 20 28 alias
+module c wobble 19 23 19 25
+vref gleam/option c wibble 10 15 alias
+==
+value c ictor:wobble pub 25 32
+constant c pub 29 29
+current wibble
+module b wobble 18 18 23 31
+typecg b
+current option
+label r:gleam/option:option c 1 10 l
+aliased a a 30 39 13 17 2 8
+==
+value c fn priv 0 6
+vref option a b 26 34 u
+aliased c option 28 34 30 38 38 46
+aliased b a 22 22 23 28 13 19
+begin
+current a
+labeldef r:option:c wibble 2 7 -
+value c ivalue:a pub 33 39
+module option wobble 16 18 33 40
+vref wobble a b 5 5 u
+aliased b a 15 18 22 22 19 24
+current option
+labeldef r:a:option wibble 33 38 -
+==
+begin
+==
+value c ctor pub 11 18
+value wibble ivalue:a pub 9 16
+begin
+begin
+tref wobble option b 14 17 u
+typecg a
+modalias option
+label f:option:b a 34 36 l
+current c
+modalias wibble
+==
+constant b int 12 16
+typecg c
+vref wobble c c 2 7 q:maybe:2:7
+constant option priv 25 26
+value option imod:option pub 10 11
+constant c priv 9 16
+label f:wobble:a b 11 16 s
+begin
+type wibble ivalue:wobble priv 16 20
+vref wobble a b 29 34 def
+label f:option:b option 5 7 s
+constant wibble pub 16 24
+begin
+value option type priv 36 39
+==
+value option fn int 0 2
+constant wibble int 17 19
+vref wobble c option 9 12 alias
+modalias wibble
+==
+value option ictor:gleam/option int 9 15
+begin
+vref a c option 1 2 u
+current a
+modalias b
+begin
+label r:wobble:a wibble 39 41 l
+modalias wibble
+==
+value a fn priv 6 8
+labeldef r:option:wibble b 25 26 -
+constant c pub 5 8
+==
+value a imod:wobble pub 4 13
+begin
+current option
+modalias c
+modalias b
+tref a c wibble 26 32 def
+module wibble a 11 20 22 23
+module wibble gleam/option 35 42 37 46
+aliased option gleam/option 8 9 35 44 18 24
+==
+value a ivalue:wobble priv 28 37
+tref a option c 6 8 def
+vref gleam/option a c 3 12 imp:10:10
+module b option 12 19 18 26 4 11
+vref gleam/option a option 17 22 q:wobble:4:6
+labeldef r:option:c option 19 25 -
+modalias wibble
+aliased a option 9 10 20 29 3 12
+current a
+current option
+aliased c a 17 24 25 26 16 16
+labeldef f:gleam/option:c c 38 46 V
+modalias b
+==
+value a const pub 31 37
+label f:a:option a 39 41 s
+tref a b c 26 33 q:wobble:25:29
+current c
+value c ivalue:option pub 38 41
+begin
+labeldef f:wobble:b option 27 35 -
+aliased c gleam/option 22 26 17 21 26 28
+labeldef r:gleam/option:a a 30 39 V
+type c imod:a priv 40 49
+==
+value c const pub 2 4
+type c itype:gleam/option priv 24 33
+vref option c a 5 13 def
+typecg c
+vref a option wibble 1 10 u
+typecg a
+typecg c
+constant a pub 5 12
+vref wobble b b 6 14 def
+label f:gleam/option:a wibble 1 10 l
+labeldef r:gleam/option:option wibble 26 29 V
+vref wobble option c 16 18 u
+==
+value a alias:gleam/option pub 21 27
+type b alias:option int 29 31
+constant c int 25 30
+tref gleam/option a option 7 12 q:maybe:2:7
+type a ictor:a priv 16 18
+vref option b wibble 13 14 q:option:19:26
+type b ivalue:option priv 29 37
+vref gleam/option b wibble 17 22 imp:8:8
+label r:wobble:wibble a 36 38 l
+label r:option:b wibble 32 36 l
+begin
+vref a a wibble 30 35 imp:10:13
+modalias wibble
+vref option c wibble 5 11 def
+==
+value option fn int 2 8
+label r:option:b wibble 37 46 s
+==
+value c ictor:option int 30 38
+value c alias:wobble int 40 43
+typecg option
+value c imod:wobble pub 40 48
+begin
+constant wibble pub 21 25
+current c
+begin
+tref wobble c a 23 26 q:wobble:30:38
+current b
+==
+value c alias:option priv 39 43
+begin
+type c alias:a int 11 16
+label r:a:option option 29 36 s
+module wibble gleam/option 34 39 10 13 32 32
+current a
+current c
+value b ictor:gleam/option priv 38 39
+==
+value wibble ictor:a priv 3 3
+modalias b
+typecg b
+begin
+tref a option wibble 35 40 q:a:15:17
+module option option 38 40 15 23
+constant b priv 17 23
+vref option b wibble 36 44 u
+labeldef f:a:option wibble 11 14 -
+type wibble ivalue:a priv 40 49
+current b
+typecg c
+==
+current c
+typecg option
+label r:option:c c 11 13 s
+modalias b
+labeldef r:option:option a 16 23 V
+labeldef f:gleam/option:option a 22 27 -
+vref a b wibble 26 33 def
+module wibble gleam/option 37 40 37 40
+vref gleam/option option wibble 37 40 def
+value wibble ctor pub 28 34
+label r:wobble:a option 23 27 s
+value c imod:option pub 3 11
+label r:a:option wibble 24 29 s
+==
+value a itype:a priv 13 19
+vref wobble wibble b 20 27 alias
+value c itype:option int 40 41
+aliased c wobble 14 15 38 42 31 34
+begin
+vref option b c 38 40 u
+label r:gleam/option:c a 26 30 l
+typecg a
+==
+value c type pub 14 23
+labeldef f:gleam/option:c wibble 13 20 V
+begin
+label f:option:b a 35 42 l
+value c ivalue:wobble int 22 25
+==
+value c ictor:wobble pub 11 19
+tref gleam/option option wibble 6 15 alias
+modalias a
+typecg a
+begin
+type wibble ctor priv 18 25
+==
+value option type priv 39 48
+vref gleam/option b option 27 33 q:option:9:16
+vref a a c 16 24 alias
+vref a b c 33 35 q:wobble:27:31
+label f:wobble:b b 14 16 s
+current b
+typecg b
+begin
+module b a 20 20 9 12 17 18
+tref wobble option option 19 26 alias
+vref a a option 35 41 u
+==
+value a imod:gleam/option priv 2 4
+vref wobble c wibble 11 18 u
+begin
+vref a option option 22 31 alias
+type a alias:wobble priv 16 20
+type wibble imod:a pub 27 31
+type b alias:wobble int 31 32
+modalias c
+vref a c wibble 13 21 imp:0:8
+vref a option b 21 24 u
+current option
+label f:a:c wibble 16 23 s
+==
+value c const int 18 25
+module option a 29 36 2 3
+vref wobble a a 24 33 imp:26:27
+==
+value option const int 2 7
+typecg a
+typecg wibble
+labeldef r:gleam/option:a b 6 7 V
+labeldef r:gleam/option:option wibble 23 29 -
+type b alias:gleam/option int 37 43
+tref gleam/option b option 29 35 alias
+vref option option option 6 14 alias
+typecg c
+typecg b
+current b
+module c gleam/option 9 14 14 21 36 36
+typecg option
+==
+value wibble ictor:gleam/option pub 31 40
+vref option option c 3 10 imp:10:12
+modalias b
+modalias wibble
+labeldef f:a:c b 38 40 V
+tref option wibble option 38 46 alias
+aliased a option 11 20 5 6 26 33
+module option a 1 1 31 39 4 11
+vref wobble b c 28 36 def
+tref a b wibble 40 49 u
+type b imod:wobble int 19 24
+==
+value wibble imod:option int 13 16
+modalias c
+aliased wibble gleam/option 24 31 29 36 30 31
+labeldef r:option:a b 2 10 -
+value b ictor:gleam/option int 17 26
+==
+value c const pub 37 41
+vref option b wibble 36 42 imp:28:34
+labeldef r:option:wibble c 1 8 V
+value c alias:gleam/option priv 11 13
+aliased b a 9 11 5 5 29 34
+labeldef r:gleam/option:option wibble 18 27 V
+type option ctor priv 17 21
+aliased c wobble 29 34 33 39 7 10
+vref gleam/option b option 18 22 def
+tref a wibble option 5 13 def
+module a wobble 16 19 3 9 9 15
+labeldef f:a:option a 19 23 -
+labeldef r:a:c a 26 26 -
+value option const int 37 46
+==
+value c fn pub 23 30
+module option a 35 35 28 31 22 29
+type option itype:wobble int 20 23
+tref option option a 9 13 imp:11:19
+tref wobble option option 25 32 u
+constant b int 39 47
+labeldef f:gleam/option:c wibble 23 25 -
+label r:option:c wibble 8 12 s
+==
+value b fn priv 5 6
+aliased option wobble 25 34 19 25 23 25
+begin
+typecg option
+type c ivalue:a priv 12 17
+label f:option:c a 25 26 s
+begin
+begin
+module c a 35 38 9 17 34 42
+vref a c a 23 31 q:wobble:23:31
+modalias c
+type b ictor:gleam/option pub 29 37
+tref gleam/option c option 6 6 def
+tref wobble c option 40 41 q:a:34:43
+current a
+vref wobble option b 4 5 imp:3:11
+==
+value b ivalue:wobble priv 32 38
+tref option a wibble 40 42 alias
+labeldef f:a:b c 9 9 V
+vref a b b 25 31 imp:24:26
+==
+value c type pub 6 10
+aliased wibble wobble 29 33 19 22 20 27
+typecg option
+current a
+value b ictor:option int 29 29
+typecg a
+modalias c
+aliased wibble wobble 21 24 35 41 7 10
+type b fn priv 12 17
+label f:gleam/option:wibble b 7 10 l
+aliased wibble wobble 26 32 24 26 38 40
+vref option c wibble 17 22 u
+type c imod:a priv 18 26
+value b ictor:a int 38 46
+type c type int 21 26
+aliased b a 14 14 16 20 17 24
+==
+value option const int 17 23
+typecg c
+==
+value option imod:gleam/option pub 2 7
+tref option option c 6 7 q:maybe:19:21
+typecg b
+constant option int 10 16
+type a const priv 30 35
+vref gleam/option a a 6 13 q:wobble:40:47
+aliased c wobble 34 38 28 32 28 32
+label f:wobble:b b 3 12 s
+labeldef r:option:wibble wibble 38 38 V
+tref option option a 15 19 def
+tref option a b 19 22 imp:2:3
+modalias wibble
+labeldef r:a:b a 3 6 V
+==
+value b type int 28 28
+aliased b option 28 31 27 29 9 18
+vref option option wibble 26 29 u
+modalias c
+value wibble alias:option pub 35 43
+vref gleam/option b a 31 33 def
+typecg c
+begin
+module option wobble 1 2 40 49
+labeldef r:gleam/option:b c 29 33 -
+begin
+type c ctor int 31 39
+current option
+type c ctor int 11 15
+value wibble const priv 25 32
+current c
+==
+value c imod:a int 5 9
+current a
+type option const priv 23 25
+modalias wibble
+value wibble imod:a pub 9 10
+value option ivalue:option int 14 14
+constant option priv 7 8
+begin
+begin
+vref wobble option option 38 44 def
+tref gleam/option b c 5 11 q:maybe:26:26
+vref option wibble b 40 46 alias
+aliased c option 14 19 5 14 8 11
+typecg b
+==
+tref option wibble a 22 23 q:wobble:33:35
+label r:gleam/option:option c 31 32 s
+==
+value wibble const int 14 23
+tref a wibble c 21 21 imp:25:34
+labeldef f:wobble:c option 13 15 -
+==
+value b ictor:gleam/option int 32 41
+module wibble option 20 23 24 30 5 7
+vref gleam/option c c 39 48 alias
+tref gleam/option b c 29 29 q:maybe:36:37
+value wibble ivalue:gleam/option priv 26 29
+value option itype:gleam/option priv 3 4
+==
+vref gleam/option option wibble 22 30 q:option:8:15
+current wibble
+type b ivalue:gleam/option priv 16 22
+begin
+module b gleam/option 20 21 13 21 7 9
+current b
+==
+value a ivalue:wobble priv 19 22
+type b imod:option pub 38 47
+type option imod:wobble int 32 33
+modalias wibble
+constant b priv 13 16
+aliased wibble wobble 22 28 4 6 16 16
+modalias c
+constant b int 9 17
+tref wobble option option 12 19 imp:0:2
+label f:option:a b 12 19 s
+module c gleam/option 21 21 24 33 35 38
+aliased wibble wobble 1 7 11 16 3 11
+==
+value b ictor:a pub 16 21
+type option imod:a priv 10 10
+begin
+typecg a
+value c ctor priv 30 36
+current wibble
+aliased b gleam/option 5 9 21 29 32 33
+modalias option
+module b option 8 15 10 12
+constant a pub 37 46
+vref gleam/option b c 12 18 imp:30:35
+label f:a:wibble b 31 39 s
+vref a c option 37 44 def
+type c ctor priv 29 33
+==
+value wibble fn pub 26 29
+aliased wibble gleam/option 30 32 39 48 7 15
+current a
+labeldef f:wobble:b b 0 9 V
+type option ictor:a int 40 49
+modalias b
+label f:a:option wibble 33 33 s
+labeldef f:a:c b 31 35 V
+type a const priv 40 42
+tref gleam/option b a 6 12 alias
+begin
+begin
+labeldef r:option:option a 32 38 -
+module b option 39 46 12 16
+==
+constant option pub 5 10
+value option type priv 38 42
+aliased wibble option 1 6 0 4 4 4
+typecg wibble
+==
+value option const priv 5 12
+labeldef r:a:c c 17 23 -
+modalias wibble
+begin
+constant b int 2 6
+value wibble ictor:a pub 29 30
+vref option c c 25 32 imp:38:39
+==
+value a alias:wobble pub 39 46
+vref wobble b option 3 9 u
+begin
+vref a c option 3 8 def
+current c
+value c type pub 32 33
+tref option c c 21 21 def
+value a ictor:option pub 33 35
+modalias c
+==
+value option ictor:wobble priv 25 28
+vref gleam/option c a 34 43 u
+modalias b
+module option gleam/option 23 28 28 34 31 34
+type a alias:wobble int 33 39
+vref gleam/option b c 13 14 imp:20:26
+==
+value wibble alias:option priv 13 19
+vref option b b 34 40 q:a:34:43
+==
+value option itype:wobble pub 25 33
+aliased option a 22 25 36 40 10 18
+value b ctor pub 27 35
+==
+value b fn pub 14 20
+module wibble option 40 41 2 6 4 9
+tref gleam/option a a 30 38 def
+labeldef r:a:wibble wibble 18 27 -
+typecg c
+labeldef f:a:wibble wibble 4 8 V
+modalias b
+constant b priv 14 20
+label r:option:wibble wibble 10 12 s
+current option
+current b
+type c alias:wobble int 4 9
+tref a c wibble 16 25 u
+aliased wibble gleam/option 17 19 28 30 40 48
+label f:option:wibble option 11 14 s
+==
+value option ctor int 33 36
+constant option pub 25 32
+==
+value c imod:option priv 17 17
+constant c priv 27 33
+label r:a:a wibble 11 11 s
+label f:option:a b 38 43 s
+==
+value b ctor pub 12 14
+tref gleam/option wibble c 29 32 imp:17:26
+current b
+type c ctor priv 14 23
+value c const priv 9 9
+type b imod:wobble pub 24 27
+begin
+modalias c
+tref gleam/option a wibble 36 40 def
+type option type priv 2 5
+current a
+begin
+vref a b a 26 30 u
+==
+vref option a b 15 19 q:wobble:24:28
+modalias b
+aliased b wobble 31 33 20 29 5 10
+labeldef f:gleam/option:a wibble 24 27 -
+vref gleam/option b wibble 37 39 q:wobble:21:27
+type a type priv 5 8
+tref option wibble c 25 32 imp:14:22
+==
+value option ictor:wobble pub 32 39
+labeldef r:option:wibble wibble 6 6 -
+modalias option
+type wibble const priv 30 34
+constant c priv 35 36
+typecg c
+begin
+typecg option
+value a const pub 26 31
+tref a a a 37 38 def
+tref gleam/option a option 10 10 imp:25:26
+tref gleam/option b a 7 15 u
+==
+value b const priv 23 28
+vref option b c 13 21 q:option:1:6
+type a imod:option priv 8 9
+type c type pub 32 40
+tref wobble wibble option 11 11 alias
+begin
+current a
+label r:gleam/option:option option 2 10 s
+==
+value a type int 20 23
+modalias b
+==
+value wibble ictor:option pub 9 13
+current option
+aliased b wobble 15 20 13 14 32 39
+module a wobble 9 11 37 44
+current wibble
+modalias wibble
+==
+value option ivalue:wobble pub 12 21
+labeldef f:wobble:a c 23 32 V
+label r:gleam/option:a a 11 13 s
+==
+value a type int 16 19
+label f:a:a b 27 29 s
+begin
+constant wibble int 8 16
+module option gleam/option 14 23 6 6 23 28
+modalias wibble
+==
+typecg b
+begin
+value option alias:option priv 35 41
+modalias b
+begin
+==
+value a ictor:wobble pub 35 43
+value a fn priv 24 26
+==
+value a itype:option int 40 41
+value c ctor pub 13 13
+begin
+typecg b
+==
+value wibble fn priv 12 21
+modalias c
+current c
+type a alias:gleam/option int 6 10
+vref a c b 5 9 alias
+current option
+label r:wobble:c option 12 17 l
+begin
+tref option a a 20 21 alias
+begin
+vref wobble b b 5 10 q:a:14:15
+vref option b a 10 18 q:option:2:3
+==
+value c const priv 19 26
+current a
+==
+value b ivalue:wobble pub 18 26
+labeldef r:gleam/option:b option 9 16 -
+constant a int 31 34
+begin
+begin
+current b
+modalias option
+labeldef f:gleam/option:b a 5 14 V
+current b
+type wibble imod:option pub 3 11
+value a ictor:a priv 32 33
+==
+value b ictor:a pub 14 19
+begin
+vref wobble c wibble 14 22 q:a:5:14
+label f:wobble:c a 18 21 l
+==
+value c alias:option priv 21 22
+current b
+typecg a
+type wibble itype:a priv 28 35
+label r:option:wibble b 12 15 s
+modalias wibble
+type c alias:wobble priv 4 8
+label r:option:c c 25 26 l
+value wibble ictor:gleam/option int 10 15
+tref gleam/option option b 28 30 def
+vref option a option 32 40 u
+type c fn int 11 15
+vref wobble option c 15 17 def
+vref gleam/option option a 9 11 alias
+aliased a wobble 10 14 2 8 20 28
+aliased a option 37 42 26 29 8 15
+==
+value wibble type priv 39 41
+vref a b a 11 13 alias
+label f:a:a b 24 27 s
+vref gleam/option a wibble 21 21 u
+module c a 23 30 6 7 38 46
+vref gleam/option option b 39 44 imp:33:35
+label f:option:c a 5 6 s
+begin
+label r:a:a c 6 6 s
+current c
+modalias wibble
+module option option 23 25 25 29
+aliased wibble a 40 45 3 12 38 40
+==
+value wibble alias:option pub 22 27
+module a wobble 22 29 21 28
+==
+value b alias:wobble priv 19 26
+modalias b
+aliased wibble gleam/option 8 12 3 9 2 4
+current c
+vref gleam/option b option 37 42 q:wobble:15:19
+current b
+vref gleam/option option a 31 34 u
+current b
+module c option 15 21 38 38
+aliased c gleam/option 4 5 16 20 12 15
+module c gleam/option 8 13 2 8
+vref wobble c option 9 17 imp:10:11
+value wibble ivalue:a priv 40 43
+vref a a option 12 14 u
+==
+value wibble ictor:gleam/option priv 39 48
+begin
+tref a option a 33 36 q:maybe:3:9
+aliased b option 32 35 39 47 20 25
+vref gleam/option b option 4 10 imp:7:9
+typecg a
+module c gleam/option 28 31 32 40
+vref option option c 26 26 def
+current wibble
+value c fn int 22 26
+module wibble wobble 8 17 4 11 38 39
+tref option a wibble 12 20 imp:38:43
+module a a 2 5 40 47 17 17
+value wibble ictor:gleam/option int 13 17
+labeldef r:wobble:a wibble 0 3 -
+modalias wibble
+==
+value a fn priv 40 42
+modalias option
+module option gleam/option 2 4 34 43
+current c
+current wibble
+==
+value option itype:a priv 15 17
+constant c int 13 15
+value c ictor:a pub 20 25
+type wibble alias:a priv 15 21
+type wibble alias:gleam/option int 28 31
+labeldef r:wobble:a a 26 30 -
+module wibble gleam/option 2 4 40 41 5 9
+value b itype:option priv 16 23
+label f:option:b option 11 15 l
+vref gleam/option c b 13 20 q:maybe:31:39
+typecg a
+constant c int 39 43
+value option type pub 21 28
+vref a option option 34 39 u
+tref gleam/option option b 38 47 imp:8:9
+==
+value a type int 4 13
+typecg a
+vref gleam/option b option 29 29 u
+module a a 38 46 18 25
+value option alias:a int 14 16
+begin
+current b
+vref wobble c a 24 28 u
+label f:option:a option 20 25 l
+begin
+==
+value b const pub 25 32
+typecg c
+module a a 12 14 6 11 11 19
+current b
+labeldef r:option:b a 7 9 V
+==
+value b const priv 18 19
+value b type priv 28 35
+type a type int 33 34
+current a
+constant option int 11 12
+type wibble const pub 21 27
+typecg c
+vref wobble option option 25 34 u
+modalias wibble
+begin
+type c const int 36 39
+tref a wibble b 30 35 imp:23:25
+modalias c
+==
+value wibble ivalue:wobble pub 10 16
+vref a wibble a 1 9 def
+begin
+modalias b
+begin
+current a
+type wibble type int 14 20
+typecg option
+tref gleam/option c a 6 13 imp:2:2
+tref option b option 32 39 u
+begin
+label f:wobble:c c 27 31 l
+==
+value a imod:a pub 3 10
+value a imod:gleam/option int 9 16
+module c wobble 34 41 36 44
+aliased a option 38 42 7 16 36 44
+==
+value a fn int 3 5
+value wibble ctor pub 6 9
+tref a a option 27 28 u
+module b gleam/option 14 20 18 21 1 4
+labeldef f:option:a wibble 36 42 -
+tref gleam/option b b 26 35 u
+vref a b wibble 23 28 u
+modalias option
+current a
+value option type int 2 11
+vref option wibble c 6 7 u
+==
+begin
+vref wobble a b 24 25 u
+modalias a
+current wibble
+value wibble const int 34 35
+constant wibble pub 11 17
+module wibble option 12 15 30 31 12 14
+current a
+typecg wibble
+==
+value option fn int 19 26
+vref wobble option a 11 17 def
+vref gleam/option b c 22 24 def
+constant c priv 37 37
+label f:wobble:a c 2 2 l
+aliased option wobble 28 28 32 33 39 42
+labeldef f:wobble:b b 24 30 -
+typecg wibble
+label r:wobble:c b 3 3 l
+vref option wibble wibble 28 32 alias
+==
+vref a c b 19 22 alias
+vref wobble b option 38 42 imp:33:38
+begin
+constant option pub 11 19
+label r:gleam/option:option b 7 15 l
+modalias option
+value wibble fn pub 20 29
+==
+value a ivalue:option pub 9 9
+vref gleam/option c option 16 16 imp:11:16
+labeldef f:a:c a 3 7 -
+value c type int 25 31
+tref wobble wibble wibble 29 34 alias
+constant c pub 27 36
+vref wobble option c 39 39 q:wobble:31:33
+modalias b
+current b
+modalias c
+labeldef r:option:option a 5 5 -
+type c const pub 32 39
+tref gleam/option option a 32 41 alias
+==
+value a imod:option int 7 13
+aliased wibble gleam/option 6 7 10 19 4 10
+current c
+typecg option
+modalias a
+label r:option:a wibble 9 17 s
+tref option b a 15 15 alias
+labeldef r:option:b b 12 21 -
+current option
+constant a int 38 39
+begin
+typecg option
+module option wobble 13 19 32 41
+labeldef f:wobble:wibble wibble 9 17 V
+modalias option
+vref option a b 19 28 imp:14:16
+==
+value b ictor:gleam/option int 28 35
+labeldef r:option:a wibble 14 19 V
+label r:option:b c 18 22 l
+vref a a option 26 26 imp:4:13
+==
+value option fn pub 32 33
+type c ictor:gleam/option pub 30 37
+tref a c c 20 27 def
+value b ictor:option int 15 22
+type option itype:option pub 8 8
+type wibble imod:wobble priv 2 6
+modalias option
+aliased wibble a 10 10 33 39 6 15
+value option const pub 12 20
+label f:gleam/option:a b 35 44 s
+tref option wibble c 15 15 def
+vref a b b 28 32 u
+constant wibble priv 27 34
+value wibble ctor priv 29 37
+label r:gleam/option:a b 6 15 l
+==
+value option fn int 36 41
+tref a a c 32 32 imp:24:28
+value c imod:option int 27 36
+labeldef f:a:wibble b 40 45 V
+module b gleam/option 11 12 39 47 23 31
+constant wibble int 27 35
+current option
+module c wobble 6 8 30 38
+value option type priv 26 27
+label r:a:option wibble 5 13 l
+==
+value b ivalue:wobble int 11 16
+constant wibble priv 19 25
+value wibble ivalue:wobble pub 23 25
+vref a a wibble 13 17 def
+tref option wibble c 19 27 q:a:7:9
+label r:option:option option 16 21 s
+value b type int 16 25
+label r:wobble:option a 6 6 l
+module wibble a 24 24 19 20
+vref a wibble wibble 9 14 def
+vref wobble a a 15 18 alias
+type b type int 6 13
+type a ctor priv 15 20
+tref gleam/option wibble c 13 15 alias
+modalias wibble
+==
+value b type priv 3 3
+current a
+typecg wibble
+value wibble ctor int 17 24
+type a ivalue:a int 21 29
+current b
+typecg option
+==
+value option fn priv 18 27
+vref a option a 0 8 def
+begin
+type c ctor pub 36 42
+aliased c a 27 28 12 16 29 30
+vref a wibble option 11 11 def
+type wibble fn pub 8 15
+value c const int 13 15
+vref wobble option option 21 27 q:option:24:27
+labeldef f:wobble:wibble wibble 4 13 -
+module b a 24 28 18 22 23 32
+modalias wibble
+label f:wobble:c c 14 14 s
+value option type priv 24 33
+==
+value c ctor int 17 21
+value c imod:wobble priv 3 7
+module c a 17 24 34 36 2 5
+tref wobble b b 7 16 u
+==
+value a itype:gleam/option int 7 7
+module option option 7 7 10 17 38 45
+value option itype:a int 40 44
+==
+value wibble alias:gleam/option priv 27 31
+constant wibble int 3 7
+current wibble
+label f:a:a c 4 12 s
+==
+value b alias:a priv 12 15
+type c fn priv 14 21
+labeldef f:a:option a 22 30 -
+module a a 6 14 3 4
+vref option b a 34 35 def
+==
+value c ivalue:wobble priv 2 5
+vref option option option 32 39 q:maybe:10:11
+begin
+current b
+module c wobble 33 33 15 24 1 8
+current c
+type c ctor int 18 24
+aliased a a 8 14 6 8 0 6
+labeldef r:option:a c 37 41 -
+value wibble imod:option pub 15 23
+current b
+label f:gleam/option:c c 7 16 l
+aliased option option 19 26 32 32 24 24
+==
+value option ivalue:option pub 40 45
+type c itype:wobble pub 7 9
+==
+value b alias:a int 10 14
+vref gleam/option c c 16 25 u
+label r:option:c wibble 31 36 l
+aliased c a 15 17 18 20 29 34
+vref a a option 17 20 u
+modalias b
+current a
+tref option a b 11 18 imp:12:13
+typecg a
+vref wobble b c 29 31 def
+vref option b a 14 20 imp:9:9
+label f:wobble:c a 33 42 s
+==
+value a ictor:a pub 24 28
+modalias b
+typecg b
+current option
+value a ctor int 10 14
+module c a 29 37 9 18
+modalias b
+type wibble ctor pub 27 32
+==
+value wibble ivalue:wobble int 27 32
+labeldef f:wobble:wibble option 21 30 -
+tref option c b 20 25 q:maybe:0:8
+vref a option option 23 29 u
+modalias b
+vref a option a 1 1 imp:20:25
+typecg c
+type b ictor:wobble pub 25 33
+aliased a wobble 32 38 22 25 35 35
+==
+value wibble ivalue:gleam/option int 15 21
+type c ctor priv 20 29
+tref wobble a b 12 19 def
+typecg c
+==
+value a type pub 9 9
+vref a a b 24 28 alias
+current b
+==
+value b fn int 28 33
+type a const pub 22 26
+constant c pub 29 30
+==
+value option itype:option priv 19 21
+constant c priv 40 44
+type wibble type int 21 30
+constant c priv 6 13
+vref a wibble b 24 24 alias
+type c fn priv 6 7
+labeldef f:a:option option 1 9 -
+label r:a:option b 31 39 l
+constant c int 22 22
+vref gleam/option option c 21 25 alias
+vref a a a 28 34 q:maybe:38:47
+current wibble
+begin
+begin
+value b fn priv 20 25
+type wibble imod:a priv 19 24
+==
+value a imod:a int 30 34
+value a const pub 8 17
+type wibble alias:gleam/option int 30 31
+typecg option
+==
+value b ivalue:a pub 10 18
+constant c int 10 15
+constant b int 7 16
+value b const pub 18 21
+tref option a wibble 8 9 alias
+modalias c
+label f:gleam/option:a wibble 19 19 l
+labeldef f:a:a wibble 25 32 -
+aliased wibble a 35 36 7 7 31 38
+==
+value option fn int 20 27
+aliased a gleam/option 7 9 26 34 23 24
+value a ctor priv 0 5
+modalias option
+type c imod:option priv 39 43
+label f:gleam/option:c wibble 0 1 s
+label f:gleam/option:wibble c 24 27 s
+type c fn pub 6 13
+typecg b
+type b ivalue:option pub 23 23
+==
+value b fn priv 13 21
+constant b pub 10 10
+==
+value c type int 26 35
+begin
+typecg wibble
+vref gleam/option a b 15 24 alias
+constant option priv 14 16
+value a itype:gleam/option int 25 33
+module b wobble 13 20 4 5
+==
+value wibble ictor:a pub 21 28
+label r:wobble:b wibble 10 15 s
+label f:option:option b 3 5 s
+aliased wibble option 31 39 5 11 36 45
+constant wibble pub 26 29
+vref gleam/option option a 31 34 alias
+tref a c a 0 3 q:maybe:27:34
+==
+typecg c
+constant wibble priv 1 7
+begin
+vref wobble b option 18 23 u
+modalias a
+typecg c
+labeldef r:wobble:b a 13 13 -
+module b wobble 40 42 39 44 18 25
+constant wibble pub 5 9
+vref option c option 6 12 u
+modalias c
+==
+labeldef r:option:option option 39 41 V
+tref gleam/option a wibble 27 34 def
+label f:option:option option 36 45 l
+value a imod:option pub 20 26
+==
+value c ctor int 10 10
+type wibble ctor pub 4 12
+modalias a
+modalias a
+constant option priv 2 5
+aliased option option 19 23 4 7 24 28
+module option wobble 22 29 28 30
+begin
+==
+value a const priv 39 43
+module a option 1 7 40 47
+vref a wibble wibble 39 45 q:maybe:19:19
+constant b priv 28 28
+module b wobble 19 21 40 43 33 38
+vref gleam/option c b 40 41 u
+tref option a option 36 41 alias
+vref a c b 6 6 u
+typecg c
+current c
+tref a option c 29 37 def
+==
+value wibble const priv 36 39
+aliased a a 22 31 7 13 36 44
+value b ivalue:a priv 16 20
+modalias c
+constant c int 4 10
+typecg b
+vref wobble a b 15 15 def
+vref wobble wibble option 5 11 q:wobble:37:44
+label f:option:option wibble 11 17 l
+modalias wibble
+modalias b
+modalias a
+aliased a gleam/option 15 16 40 41 13 15
+tref option a b 25 28 def
+==
+value option itype:wobble priv 33 33
+begin
+==
+value wibble const priv 34 43
+constant wibble int 18 24
+aliased b wobble 39 46 14 23 29 35
+typecg c
+modalias b
+vref a a c 29 36 imp:7:12
+constant c priv 2 8
+module c a 34 41 9 11 21 28
+==
+value a ictor:a pub 12 19
+current c
+vref a b c 13 20 def
+type a itype:a priv 26 33
+value wibble alias:gleam/option pub 9 17
+label f:option:wibble a 26 34 l
+type c fn pub 0 1
+typecg option
+vref wobble b c 37 37 imp:22:26
+current wibble
+modalias wibble
+label f:wobble:b b 5 8 s
+label r:gleam/option:a wibble 23 23 s
+==
+aliased option a 24 26 9 14 33 40
+constant c priv 31 33
+type c const int 14 22
+aliased c option 38 45 24 31 30 32
+==
+value c ictor:option priv 10 12
+vref a option option 40 42 def
+tref option wibble a 26 35 alias
+label r:option:option b 29 34 s
+begin
+==
+value option ictor:wobble priv 35 36
+tref a b option 13 20 u
+typecg option
+label r:wobble:option wibble 3 11 l
+typecg option
+modalias wibble
+modalias wibble
+value a ivalue:wobble int 34 39
+==
+value wibble alias:wobble priv 35 39
+modalias option
+modalias b
+==
+value c const pub 6 9
+label r:gleam/option:wibble wibble 39 47 s
+constant b pub 28 35
+aliased c wobble 1 9 12 12 10 14
+tref option c c 15 15 imp:8:14
+labeldef f:a:c option 19 27 -
+current c
+vref wobble wibble c 23 32 u
+current wibble
+label f:wobble:c c 1 3 s
+value b itype:a pub 27 33
+vref wobble option option 27 31 alias
+vref wobble b wibble 27 33 imp:4:11
+current c
+aliased b wobble 1 1 4 13 40 45
+==
+value option alias:wobble priv 3 5
+typecg c
+modalias a
+value b fn priv 19 22
+module option a 34 36 17 17
+label r:option:option wibble 28 34 l
+type b imod:a int 40 40
+vref gleam/option option c 15 24 u
+tref option option a 32 33 q:a:23:24
+vref wobble b c 17 22 q:a:26:27
+==
+value c type priv 40 46
+module option option 25 32 14 21
+begin
+aliased c wobble 33 37 24 24 5 13
+type c itype:option priv 14 14
+==
+value b const pub 14 20
+vref a b option 25 30 u
+labeldef f:wobble:option c 1 7 -
+aliased wibble wobble 38 45 19 27 37 46
+begin
+typecg b
+tref wobble c wibble 8 11 u
+value a ictor:a pub 21 22
+current wibble
+constant b int 13 20
+type wibble ctor int 13 18
+type b imod:option priv 20 25
+tref wobble wibble b 15 24 q:option:27:32
+label r:gleam/option:c b 16 21 s
+constant wibble priv 20 26
+==
+value a fn priv 3 10
+vref wobble a c 30 33 imp:2:5
+typecg b
+tref a wibble b 17 24 def
+vref a option option 40 46 q:option:16:20
+begin
+value a type pub 25 32
+modalias b
+tref option wibble option 3 4 q:wobble:17:20
+vref option b wibble 12 20 def
+module a wobble 18 20 28 34
+vref gleam/option b c 9 17 u
+aliased b option 23 32 7 7 14 14
+tref gleam/option b a 29 32 imp:7:14
+constant a priv 14 19
+type b ivalue:option int 9 15
+==
+value option imod:gleam/option priv 26 31
+vref gleam/option a c 24 30 alias
+current c
+type c ictor:option priv 32 32
+type b type int 31 40
+vref a wibble b 35 36 u
+vref wobble wibble wibble 30 39 alias
+aliased wibble wobble 8 13 14 15 33 42
+module option option 4 8 22 23
+constant wibble priv 23 24
+current a
+type a ctor priv 24 29
+==
+value c ctor pub 29 36
+begin
+tref a option a 33 33 imp:36:45
+module a wobble 7 15 14 15 19 25
+==
+value c fn priv 4 7
+constant wibble int 4 7
+aliased a gleam/option 29 35 17 26 18 25
+vref gleam/option b c 10 14 alias
+vref a wibble a 40 45 q:a:15:16
+constant b int 3 8
+tref option c a 5 11 u
+modalias c
+module option a 15 18 2 10 4 11
+module b wobble 20 24 40 45 37 45
+==
+aliased b gleam/option 4 8 37 46 36 40
+module a option 22 26 7 8 35 44
+type option const int 35 37
+aliased option wobble 28 37 20 25 11 13
+aliased b wobble 18 27 22 27 13 13
+aliased c a 9 11 24 27 27 29
+constant c pub 19 24
+aliased c wobble 22 27 3 12 15 24
+modalias a
+tref option a c 28 32 q:wobble:35:44
+label f:gleam/option:a wibble 18 22 l
+constant c priv 21 28
+==
+value b fn priv 14 23
+type wibble const priv 14 19
+constant a priv 8 10
+modalias wibble
+current b
+==
+value c alias:wobble pub 14 18
+labeldef f:option:c b 33 34 -
+vref option option wibble 31 36 def
+==
+value c ivalue:option priv 16 21
+begin
+vref a c b 18 27 q:a:0:3
+typecg c
+vref a c a 19 25 def
+modalias a
+modalias c
+vref gleam/option option c 16 17 alias
+constant c pub 40 44
+module wibble wobble 33 33 5 6
+module c wobble 26 34 20 25 20 27
+labeldef r:a:c option 38 45 V
+current option
+value c const int 8 11
+type c fn priv 2 11
+==
+value a imod:a pub 36 42
+begin
+==
+labeldef r:option:option wibble 0 6 -
+constant wibble pub 14 19
+type wibble imod:wobble pub 40 46
+module option option 20 24 33 39
+label r:a:wibble wibble 10 15 s
+current option

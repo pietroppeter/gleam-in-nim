@@ -360,15 +360,15 @@
         {
           "id": "types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Types, prelude and unification",
           "what": "Type and TypeVar, the prelude types, environment, instantiate, unify, generalise, the type printer.",
           "done_when": "Unification and printing unit tests pass.",
           "components": [
             "types"
           ],
-          "post": "",
-          "pr": "",
+          "post": "types-meet",
+          "pr": "52",
           "owner": "Port the Erlang backend foundations"
         },
         {
@@ -478,15 +478,15 @@
         {
           "id": "exhaustiveness",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Exhaustiveness and decision trees",
           "what": "Compile case expressions to decision trees; report missing and unreachable patterns.",
           "done_when": "The exhaustiveness tests pass.",
           "components": [
             "exhaustiveness"
           ],
-          "post": "",
-          "pr": "",
+          "post": "exhaustiveness",
+          "pr": "51",
           "owner": "Learn from other compiler rewrites"
         },
         {

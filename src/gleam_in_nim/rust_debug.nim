@@ -32,6 +32,7 @@ const renamedFields* = {
   "typ": "type_",
   "returns": "return_",
   "tupl": "tuple",
+  "match": "match_",
 }.toTable
 
 func snakeCase*(name: string): string =
@@ -280,10 +281,31 @@ proc debugFmt*[T](x: T, indent: string, into: var string) =
     rustDebugHook(x, indent, into)
   elif T is Unit:
     into.add "()"
-  elif T is Table or T is HashSet:
-    # Only the empty ones are needed so far: the parser leaves them empty.
-    doAssert x.len == 0, "debugFmt: a map or set with items is not supported yet"
-    into.add "{}"
+  elif T is Table or T is OrderedTable:
+    # A map prints `{key: value, ...}`, in the order of the table: Rust's
+    # `HashMap` prints in an order of its own, so a comparison with Rust's
+    # output sorts the entries of both first.
+    if x.len == 0:
+      into.add "{}"
+    else:
+      into.add "{\n"
+      for key, value in x.pairs:
+        into.add indent & step
+        debugFmt(key, indent & step, into)
+        into.add ": "
+        debugFmt(value, indent & step, into)
+        into.add ",\n"
+      into.add indent & "}"
+  elif T is HashSet:
+    if x.len == 0:
+      into.add "{}"
+    else:
+      into.add "{\n"
+      for item in sets.items(x):
+        into.add indent & step
+        debugFmt(item, indent & step, into)
+        into.add ",\n"
+      into.add indent & "}"
   elif T is string:
     into.add rustString(x)
   elif T is bool:
@@ -347,6 +369,14 @@ proc debugFmt*[T](x: T, indent: string, into: var string) =
             fmtStruct(value, variant, indent, into)
           elif value is ref StructVariant:
             fmtStruct(value[], variant, indent, into)
+          elif value is tuple:
+            # tuple variant with several fields: `PatternSegment(a, b)`
+            into.add variant & "(\n"
+            for item in fields(value):
+              into.add indent & step
+              debugFmt(item, indent & step, into)
+              into.add ",\n"
+            into.add indent & ")"
           else:
             # tuple variant: `Function(...)`
             into.add variant & "(\n" & indent & step

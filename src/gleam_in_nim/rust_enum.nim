@@ -36,6 +36,9 @@
 ##   tree the way Rust's `{:#?}` does) can tell `Int { .. }` from
 ##   `Function(Function { .. })`.
 
+import std/hashes
+export hashes
+
 type
   StructVariant* {.inheritable, pure.} = object
     ## The marker of the object that holds the fields of a struct variant.
@@ -48,6 +51,25 @@ func box*[T](value: sink T): ref T =
   ## Rust's `Box::new`. A `Box<T>` is a `ref T` here.
   new result
   result[] = value
+
+func derivedEq*[T: object](a, b: T): bool =
+  ## Rust's `#[derive(PartialEq)]` for an object of this shape: the same
+  ## `kind`, then every field of the active variant equal. Nim's own `==`
+  ## does not compare objects with a `case`, so a type that upstream derives
+  ## `PartialEq` for says `proc `==`(a, b: T): bool = derivedEq(a, b)`.
+  when compiles(a.kind):
+    if a.kind != b.kind: return false
+  for name, valueA in fieldPairs(a):
+    for otherName, valueB in fieldPairs(b):
+      when name == otherName:
+        if valueA != valueB: return false
+  true
+func derivedHash*[T: object](self: T): Hash =
+  ## Rust's `#[derive(Hash)]`, the same way: every field of the active variant.
+  var h: Hash = 0
+  for name, value in fieldPairs(self):
+    h = h !& hash(value)
+  !$h
 
 import std/macros
 

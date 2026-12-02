@@ -86,7 +86,7 @@ func listType*(t: Type): Type =
   ## Upstream `type_::list` and `Type::list`.
   preludeType(LIST, arguments = @[t])
 
-func resultWithVariant(a, e: Type, variantIndex: Option[int]): Type =
+func resultWithVariant*(a, e: Type, variantIndex: Option[int]): Type =
   preludeType(RESULT, variantIndex, @[a, e])
 
 func resultType*(a, e: Type): Type =
