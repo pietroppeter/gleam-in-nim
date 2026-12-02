@@ -73,7 +73,8 @@ const
     ## identifier cannot end with an underscore.
 
   methodRenames* =
-    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location"}
+    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location",
+     "checkKind": "RuntimeCheck::kind"}
     ## The functions whose name is not the upstream one in camelCase: Nim name,
     ## Rust method. Upstream the type has a field and a method of the same
     ## name; in Nim `value.name` would always be the field.

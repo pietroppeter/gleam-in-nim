@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/exhaustiveness/missing_patterns.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2023 The Gleam contributors
