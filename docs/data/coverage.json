@@ -233,9 +233,9 @@
       "rust_code": 5568,
       "rust_tests": 291,
       "status": "started",
-      "nim": "src/gleam_in_nim/error.nim",
-      "post": "lexer",
-      "notes": "So far: text wrapping only."
+      "nim": "src/gleam_in_nim/error.nim, error/wrap.nim",
+      "post": "syntax-errors",
+      "notes": "So far: text wrapping and syntax errors (the Error::Parse arm). The other variants come with the stages that raise them."
     },
     {
       "module": "compiler-core/exhaustiveness",
@@ -315,7 +315,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/parse.nim, parse/literals.nim, parse/error.nim, parse/extra.nim",
       "post": "the-parser",
-      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Left: the wording of the parse errors (step parse-errors), then upstream's snapshots."
+      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Error messages as gleam prints them, on upstream's 203 error snapshots and on every source gleam format refuses (step parse-errors). Left: upstream's tree snapshots."
     },
     {
       "module": "compiler-core/parse/lexer",

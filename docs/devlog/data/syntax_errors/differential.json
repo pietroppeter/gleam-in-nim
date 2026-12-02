@@ -1,0 +1,11 @@
+{
+  "reference": "gleam 1.19.2",
+  "date": "2026-12-02",
+  "command": "nim r tools/difftest.nim format --candidate:$PWD/build/gleamfmt --corpus:DIR",
+  "groups": [
+    {"name": "upstream's tests", "cases": 3420, "refused_by_both": 621, "same_error": 621, "different": 0},
+    {"name": "real programs", "cases": 2807, "refused_by_both": 24, "same_error": 24, "different": 0},
+    {"name": "real programs, made untidy", "cases": 7880, "refused_by_both": 119, "same_error": 119, "different": 0}
+  ],
+  "rust_details_lines": 693
+}

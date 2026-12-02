@@ -1,0 +1,609 @@
+module
+\x0Aconst wibble = [2, 3]\x0Aconst wobble = [..wibble, 4, 5]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:17\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 const wobble = [..wibble, 4, 5]\x0A  \xE2\x94\x82                 ^^^^^^^^ I wasn't expecting elements after this\x0A\x0ALists are immutable and singly-linked, so to append items to them\x0Aall the elements of a list would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.\x0A\x0AHint: Prepend items to the list and then reverse it once you are done.
+statements
+\x0A1 + let a = 5\x0Aa\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:3\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 1 + let a = 5\x0A  \xE2\x94\x82   ^ This operator has no value on its right side\x0A\x0AHint: Remove it or put a value after it.
+statements
+assert let a = 10
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:8\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 assert let a = 10\x0A  \xE2\x94\x82        ^^^ I was not expecting this\x0A\x0AFound the keyword `let`, expected one of: \x0A- An expression
+statements
+assert
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:6\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 assert\x0A  \xE2\x94\x82      ^ The module ended unexpectedly
+statements
+case "" {\x0A    "prefix" <> infix <> "suffix" -> infix\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:23\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82     "prefix" <> infix <> "suffix" -> infix\x0A  \xE2\x94\x82                       ^^^^^^^^^^^ This pattern is not allowed\x0A\x0AA string pattern can only match on a literal string prefix.\x0A\x0AMatching on a literal suffix is not possible, because `infix` would have an\x0Aunknown size.
+statements
+\x0A        case "" {\x0A          first <> rest -> rest\x0A        }\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:11\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82           first <> rest -> rest\x0A  \xE2\x94\x82           ^^^^^ This must be a string literal\x0A\x0AWe can't tell what size this prefix should be so we don't know\x0Ahow to handle this pattern.\x0A\x0AIf you want to match one character consider using `pop_grapheme`\x0Afrom the stdlib's `gleam/string` module.
+module
+\x0Afn main() {\x0A    let <<b1, pub>> = <<24, 3>>\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:15\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     let <<b1, pub>> = <<24, 3>>\x0A  \xE2\x94\x82               ^^^ I was not expecting this\x0A\x0AFound the keyword `pub`, expected one of: \x0A- `>>`\x0A- a bit array segment pattern
+module
+\x0Afn main() {\x0A    let #(a, case, c) = #(1, 2, 3)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:14\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     let #(a, case, c) = #(1, 2, 3)\x0A  \xE2\x94\x82              ^^^^ I was not expecting this\x0A\x0AFound the keyword `case`, expected one of: \x0A- `)`\x0A- a pattern
+module
+\x0A@deprecated("1")\x0A@external(erlang, "module", "fun")\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82  \x0A2 \xE2\x94\x82 \xE2\x95\xAD @deprecated("1")\x0A3 \xE2\x94\x82 \xE2\x94\x82 @external(erlang, "module", "fun")\x0A  \xE2\x94\x82 \xE2\x95\xB0\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80^ I was expecting a function definition after this
+module
+\x0A@deprecated("1")\x0A@target(erlang)\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82  \x0A2 \xE2\x94\x82 \xE2\x95\xAD @deprecated("1")\x0A3 \xE2\x94\x82 \xE2\x94\x82 @target(erlang)\x0A  \xE2\x94\x82 \xE2\x95\xB0\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80^ I was expecting a definition after this
+module
+\x0Afn main() {\x0A    <<72, 101, 108, 108, 111, 44, 32, 74, 111, 101, const>>\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:53\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     <<72, 101, 108, 108, 111, 44, 32, 74, 111, 101, const>>\x0A  \xE2\x94\x82                                                     ^^^^^ I was not expecting this\x0A\x0AFound the keyword `const`, expected one of: \x0A- `>>`\x0A- a bit array segment
+module
+\x0Apub type Wibble { Wibble(Int) }\x0Apub const wibble = Wibble\x0Apub const a = wibble(1)\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:15\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82 pub const a = wibble(1)\x0A  \xE2\x94\x82               ^^^^^^^^^ Functions can only be called within other functions
+module
+\x0Apub fn main() {\x0A  add(_name, 1)\x0A}\x0A\x0Afn add(x, y) {\x0A  x + y\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:7\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   add(_name, 1)\x0A  \xE2\x94\x82       ^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- An expression\x0A- An underscore
+module
+\x0Afn main() {\x0A    case 1 {\x0A      1 | -> 1\x0A      _ -> 1\x0A    }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:9\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82       1 | -> 1\x0A  \xE2\x94\x82         ^ I was expecting a pattern after this
+module
+\x0Afn main() {\x0A    case 1 {\x0A      -> 1\x0A      _ -> 2\x0A    }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:7\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82       -> 1\x0A  \xE2\x94\x82       ^^ I was not expecting this\x0A\x0AFound `->`, expected one of: \x0A- `}`\x0A- a case clause
+statements
+case 1 {\x0A  _ if a || {}  -> 1\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:13\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82   _ if a || {}  -> 1\x0A  \xE2\x94\x82             ^^ A clause guard block cannot be empty
+module
+\x0Afn main() {\x0A    case 1 {\x0A        -> -> 0\x0A    }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:9\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82         -> -> 0\x0A  \xE2\x94\x82         ^^ I was not expecting this\x0A\x0AFound `->`, expected one of: \x0A- `}`\x0A- a case clause
+module
+\x0Afn main() {\x0A    case 1, type {\x0A        _, _ -> 0\x0A    }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:13\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     case 1, type {\x0A  \xE2\x94\x82             ^^^^ I was not expecting this\x0A\x0AFound the keyword `type`, expected one of: \x0A- `}`
+module
+\x0Afn main() {\x0A    case somelist {\x0A        [..rest, last] -> 1\x0A        _ -> 2\x0A    }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:10\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82         [..rest, last] -> 1\x0A  \xE2\x94\x82          ^^^^^^ I wasn't expecting elements after this\x0A\x0ALists are immutable and singly-linked, so to match on the end\x0Aof a list would require the whole list to be traversed. This\x0Awould be slow, so there is no built-in syntax for it. Pattern\x0Amatch on the start of the list instead.
+module
+\x0Aconst a = <<1, 2, <->>\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:19\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 const a = <<1, 2, <->>\x0A  \xE2\x94\x82                   ^^ I was not expecting this\x0A\x0AFound `<-`, expected one of: \x0A- `>>`\x0A- a bit array segment
+module
+\x0Aconst a = [1, 2, <-]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:18\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 const a = [1, 2, <-]\x0A  \xE2\x94\x82                  ^^ I was not expecting this\x0A\x0AFound `<-`, expected one of: \x0A- `]`\x0A- a constant value
+module
+\x0Atype A {\x0A    A(String, Int)\x0A}\x0Aconst a = A("a", let)\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:5:18\x0A  \xE2\x94\x82\x0A5 \xE2\x94\x82 const a = A("a", let)\x0A  \xE2\x94\x82                  ^^^ I was not expecting this\x0A\x0AFound the keyword `let`, expected one of: \x0A- `)`\x0A- a constant record argument
+module
+\x0Aconst a = #(1, 2, <-)\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:19\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 const a = #(1, 2, <-)\x0A  \xE2\x94\x82                   ^^ I was not expecting this\x0A\x0AFound `<-`, expected one of: \x0A- `)`\x0A- a constant value
+module
+\x0Aconst no_cute_bee = "cute" <>\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:28\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 const no_cute_bee = "cute" <>\x0A  \xE2\x94\x82                            ^^ This operator has no value on its right side\x0A\x0AHint: Remove it or put a value after it.
+module
+\x0Apub fn wibble() { 123 }\x0Aconst wib: Int = wibble()\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:18\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 const wib: Int = wibble()\x0A  \xE2\x94\x82                  ^^^^^^^^ Functions can only be called within other functions
+module
+\x0Apub fn wibble() { 123 }\x0Aconst wib: Int = wibble(1, "wobble")\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:18\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 const wib: Int = wibble(1, "wobble")\x0A  \xE2\x94\x82                  ^^^^^^^^^^^^^^^^^^^ Functions can only be called within other functions
+module
+\x0Apub fn main() {\x0A  const x = 10\x0A  x\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   const x = 10\x0A  \xE2\x94\x82   ^^^^^ Constants are not allowed inside functions\x0A\x0AAll variables are immutable in Gleam, so constants inside functions are not\x0Anecessary.\x0A\x0AHint: Either move this into the global scope or use `let` binding instead.
+module
+\x0A@deprecated\x0Apub fn main() -> Nil {\x0A  Nil\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @deprecated\x0A  \xE2\x94\x82 ^^^^^^^^^^^ A deprecation attribute must have a string message.\x0A\x0ASee: https://tour.gleam.run/functions/deprecations/
+module
+\x0Apub type HashAlgorithm {\x0A  @deprecated\x0A  Md5\x0A  Sha224\x0A  Sha512\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   @deprecated\x0A  \xE2\x94\x82   ^^^^^^^^^^^ A deprecation attribute must have a string message.\x0A\x0ASee: https://tour.gleam.run/functions/deprecations/
+module
+\x0A@deprecated()\x0Apub fn main() -> Nil {\x0A  Nil\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @deprecated()\x0A  \xE2\x94\x82 ^^^^^^^^^^^ A deprecation attribute must have a string message.\x0A\x0ASee: https://tour.gleam.run/functions/deprecations/
+statements
+case "" {\x0A    "prefix" <> _ <> "suffix" -> Nil\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:19\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82     "prefix" <> _ <> "suffix" -> Nil\x0A  \xE2\x94\x82                   ^^^^^^^^^^^ This pattern is not allowed\x0A\x0AA string pattern can only match on a literal string prefix.\x0A\x0AMatching on a literal suffix is not possible, because `_` would have an\x0Aunknown size.
+statements
+\x0A        case "" {\x0A          _ <> rest -> rest\x0A        }\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:11\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82           _ <> rest -> rest\x0A  \xE2\x94\x82           ^ This must be a string literal\x0A\x0AWe can't tell what size this prefix should be so we don't know\x0Ahow to handle this pattern.\x0A\x0AIf you want to match one character consider using `pop_grapheme`\x0Afrom the stdlib's `gleam/string` module.
+module
+import one/two.three
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:16\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 import one/two.three\x0A  \xE2\x94\x82                ^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- `{`
+statements
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if string.length(my_string) > 2 -> io.debug("doesn't work')\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:10\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     _ if string.length(my_string) > 2 -> io.debug("doesn't work')\x0A  \xE2\x94\x82          ^^^^^^^^^^^^^^^^^^^^^^^^ Unsupported expression\x0A\x0AFunctions cannot be called in clause guards.
+module
+\x0A  pub fn main() {\x0A    let val = _func_starting_with_underscore(1)\x0A  }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:15\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     let val = _func_starting_with_underscore(1)\x0A  \xE2\x94\x82               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA variable name must start with a lowercase letter, and can contain a-z,\x0A0-9, or _.
+module
+\x0A  pub fn main() {\x0A    case 1 {\x0A      1 -> _with_underscore(1)\x0A    }\x0A  }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:12\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82       1 -> _with_underscore(1)\x0A  \xE2\x94\x82            ^^^^^^^^^^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA variable name must start with a lowercase letter, and can contain a-z,\x0A0-9, or _.
+module
+pub fn main() {\x0A  case todo {\x0A    wibble as _wobble -> todo\x0A  }\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:15\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     wibble as _wobble -> todo\x0A  \xE2\x94\x82               ^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA name after `as` must start with a lowercase letter, and can contain a-z,\x0A0-9, or _.
+module
+const _wibble = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const _wibble = 1\x0A  \xE2\x94\x82       ^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA constant name must start with a lowercase letter, and can contain a-z,\x0A0-9, or _.
+module
+fn _wibble() -> Nil
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:4\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 fn _wibble() -> Nil\x0A  \xE2\x94\x82    ^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA function name must start with a lowercase letter, and can contain a-z,\x0A0-9, or _.
+module
+import _wibble
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:8\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 import _wibble\x0A  \xE2\x94\x82        ^^^^^^^ I'm expecting a lowercase name here\x0A\x0AA module name must start with a lowercase letter, and can contain a-z, 0-9,\x0Aor _.
+module
+\x0Atype Wibble {\x0A    @external(erlang, "one", "two")\x0A    Wibble1\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     @external(erlang, "one", "two")\x0A  \xE2\x94\x82     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This attribute cannot be used on a variant.\x0A\x0AHint: Did you mean `@deprecated`?
+module
+\x0A@external(erlang, "module", "fun")\x0Apub type Fun = Fun\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @external(erlang, "module", "fun")\x0A  \xE2\x94\x82 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ I was expecting a function definition after this
+module
+\x0A@external\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @external\x0A  \xE2\x94\x82 ^^^^^^^^^ This attribute is incomplete\x0A\x0AHint: See https://tour.gleam.run/advanced-features/externals/
+statements
+let wobble: Int = 32\x0A>>>>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 >>>>>\x0A  \xE2\x94\x82 ^^ I was not expecting this\x0A\x0AFound `>>`, expected one of: \x0A- An import, const, type, or function.
+statements
+let wobble: Int = 32\x0A<<<<<
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:5\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 <<<<<\x0A  \xE2\x94\x82     ^ I was not expecting this\x0A\x0AFound `<`, expected one of: \x0A- `>>`\x0A- a bit array segment
+statements
+1.32e
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:1\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 1.32e\x0A  \xE2\x94\x82 ^^^^^ This float is missing an exponent\x0A\x0AHint: Add an exponent or remove the trailing `e`
+statements
+let wobble: Int = 32\x0A>>>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 >>>>\x0A  \xE2\x94\x82 ^^ I was not expecting this\x0A\x0AFound `>>`, expected one of: \x0A- An import, const, type, or function.
+statements
+let wobble: Int = 32\x0A<<<<
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:4\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 <<<<\x0A  \xE2\x94\x82    ^ The module ended unexpectedly
+statements
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if length(my_string) > 2 -> io.debug("doesn't work')\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:10\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     _ if length(my_string) > 2 -> io.debug("doesn't work')\x0A  \xE2\x94\x82          ^^^^^^^^^^^^^^^^^ Unsupported expression\x0A\x0AFunctions cannot be called in clause guards.
+module
+fn id<T>(x: T) { x }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:6\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 fn id<T>(x: T) { x }\x0A  \xE2\x94\x82      ^ I was expecting `(` here.\x0A\x0AGeneric function type variables do not need to be predeclared like they\x0Awould be in some other languages, instead they are written with lowercase\x0Anames.\x0A\x0A    fn example(argument: generic) -> generic\x0A\x0ASee: https://tour.gleam.run/functions/generic-functions/
+module
+\x0Atype Wibble {\x0A  fn wobble() {}\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   fn wobble() {}\x0A  \xE2\x94\x82   ^^ I was not expecting this\x0A\x0AFound the keyword `fn`, expected one of: \x0A- `}`\x0A- a record constructor\x0A\x0AHint: Gleam is not an object oriented programming language so\x0Afunctions are declared separately from types.
+module
+\x0Afn f(a, "b") -> String {\x0A    a <> b\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:9\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 fn f(a, "b") -> String {\x0A  \xE2\x94\x82         ^^^ I was not expecting this\x0A\x0AFound a String, expected one of: \x0A- `)`\x0A- a function parameter
+module
+\x0Afn f(g: fn(Int, 1) -> Int) -> Int {\x0A  g(0, 1)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:17\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 fn f(g: fn(Int, 1) -> Int) -> Int {\x0A  \xE2\x94\x82                 ^ I was not expecting this\x0A\x0AFound an Int, expected one of: \x0A- `)`\x0A- a type
+module
+\x0Apub fn main() {\x0A  let a = if wibble {\x0A    wobble\x0A  }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:11\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let a = if wibble {\x0A  \xE2\x94\x82           ^^ Gleam doesn't have if expressions\x0A\x0AIf you want to write a conditional expression you can use a `case`:\x0A\x0A    case condition {\x0A      True -> todo\x0A      False -> todo\x0A    }\x0A\x0ASee: https://tour.gleam.run/flow-control/case-expressions/
+statements
+fn()
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:1\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 fn()\x0A  \xE2\x94\x82 ^^^^ This function does not have a body
+statements
+case "" {\x0A    "prefix" <> wibble <> -> wibble\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:24\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82     "prefix" <> wibble <> -> wibble\x0A  \xE2\x94\x82                        ^^ This pattern is not allowed\x0A\x0AA string pattern can only match on a literal string prefix.\x0A\x0AMatching on a literal suffix is not possible, because `wibble` would have\x0Aan unknown size.
+module
+\x0Atype Wibble {\x0A    @internal\x0A    Wibble1\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     @internal\x0A  \xE2\x94\x82     ^^^^^^^^^ This attribute cannot be used on a variant.\x0A\x0AHint: Did you mean `@deprecated`?
+statements
+let wobble: Int = 32\x0Awobble /= 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble /= 1\x0A  \xE2\x94\x82        ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+statements
+let wobble: Int = 32\x0Awobble -= 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble -= 1\x0A  \xE2\x94\x82        ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+statements
+let wobble: Int = 32\x0Awobble %= 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble %= 1\x0A  \xE2\x94\x82        ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+statements
+let wobble: Int = 32\x0Awobble += 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble += 1\x0A  \xE2\x94\x82        ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+statements
+let wobble: Int = 32\x0Awobble++
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:7\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble++\x0A  \xE2\x94\x82       ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+statements
+let wobble: Int = 32\x0Awobble *= 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 wobble *= 1\x0A  \xE2\x94\x82        ^^ Unknown operator\x0A\x0AGleam is an immutable language and does not have any operators that\x0Achange the value of an existing variable. You might want to create a\x0Anew variable with the same name as the previous one:\x0A\x0A    let wibble = 10\x0A    let blobby = wibble\x0A    let wibble = wibble + 20\x0A    assert wibble == 30\x0A    assert blobby == 10
+module
+\x0Apub fn main() {\x0A  wibble(:)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:10\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(:)\x0A  \xE2\x94\x82          ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  wibble(:,)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:10\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(:,)\x0A  \xE2\x94\x82          ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  wibble(:arg)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:10\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(:arg)\x0A  \xE2\x94\x82          ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  wibble(arg::)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:14\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(arg::)\x0A  \xE2\x94\x82              ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  wibble(arg::arg)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:14\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(arg::arg)\x0A  \xE2\x94\x82              ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+statements
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if string.length( > 2 -> io.debug("doesn't work')\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:23\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     _ if string.length( > 2 -> io.debug("doesn't work')\x0A  \xE2\x94\x82                       ^ I was not expecting this\x0A\x0AFound `(`, expected one of: \x0A- `->`\x0A\x0AHint: Did you mean to wrap a multi line clause in curly braces?
+module
+\x0Apub fn main() {\x0A  let Wibble(:) = todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:14\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let Wibble(:) = todo\x0A  \xE2\x94\x82              ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  let Wibble(:arg) = todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:14\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let Wibble(:arg) = todo\x0A  \xE2\x94\x82              ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  let Wibble(arg::) = todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:18\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let Wibble(arg::) = todo\x0A  \xE2\x94\x82                  ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  let Wibble(arg: arg:) = todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:22\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let Wibble(arg: arg:) = todo\x0A  \xE2\x94\x82                      ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() {\x0A  let Wibble(arg1: arg2:) = todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:24\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   let Wibble(arg1: arg2:) = todo\x0A  \xE2\x94\x82                        ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `)`
+module
+\x0Apub fn main() -> Nil {\x0A  let xs = [1, 2, 3]\x0A  [..xs, 3 + 3, 4]\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:4\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82   [..xs, 3 + 3, 4]\x0A  \xE2\x94\x82    ^^^^ I wasn't expecting elements after this\x0A\x0ALists are immutable and singly-linked, so to append items to them\x0Aall the elements of a list would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.\x0A\x0AHint: Prepend items to the list and then reverse it once you are done.
+module
+\x0Apub fn main() -> Nil {\x0A  let xs = [1, 2, 3]\x0A  let ys = [5, 6, 7]\x0A  [..xs, 4, ..ys]\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:5:4\x0A  \xE2\x94\x82\x0A5 \xE2\x94\x82   [..xs, 4, ..ys]\x0A  \xE2\x94\x82    ^^^^ I wasn't expecting elements after this\x0A\x0ALists are immutable and singly-linked, so to append items to them\x0Aall the elements of a list would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.\x0A\x0AHint: Prepend items to the list and then reverse it once you are done.
+module
+\x0Apub fn main() -> Nil {\x0A  let xs = [1, 2, 3]\x0A  [1, 2, ..xs, 3 + 3, 4]\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:10\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82   [1, 2, ..xs, 3 + 3, 4]\x0A  \xE2\x94\x82          ^^^^ I wasn't expecting elements after this\x0A\x0ALists are immutable and singly-linked, so to append items to them\x0Aall the elements of a list would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.\x0A\x0AHint: Prepend items to the list and then reverse it once you are done.
+module
+\x0Apub fn main() -> Nil {\x0A  let xs = [1, 2, 3]\x0A  let ys = [5, 6, 7]\x0A  [1, ..xs, ..ys]\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:5:13\x0A  \xE2\x94\x82\x0A5 \xE2\x94\x82   [1, ..xs, ..ys]\x0A  \xE2\x94\x82       --    ^^ I wasn't expecting a second list here\x0A  \xE2\x94\x82       \xE2\x94\x82      \x0A  \xE2\x94\x82       You're using a list here\x0A\x0ALists are immutable and singly-linked, so to join two or more lists\x0Aall the elements of the lists would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.
+module
+\x0Apub fn main() -> Nil {\x0A  let xs = [1, 2, 3]\x0A  [1, 2, .., 3 + 3, 4]\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:10\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82   [1, 2, .., 3 + 3, 4]\x0A  \xE2\x94\x82          ^^ I was expecting a value after this spread\x0A\x0AIf a list expression has a spread then a tail must also be given.
+module
+\x0Apub type Wibble {\x0A  wibble(Int, String)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   wibble(Int, String)\x0A  \xE2\x94\x82   ^^^^^^ I'm expecting a type name here\x0A\x0AHint: Type names start with a uppercase letter, and can contain a-z, A-Z,\x0Aor 0-9.
+statements
+let wobble: Int = 32\x0A=======
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 =======\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+statements
+<<<<<<< HEAD\x0A  io.println("Hello Wibble!")\x0A=======\x0A  io.println("Hello Wobble!")\x0A>>>>>>> main
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:1\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 <<<<<<< HEAD\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+statements
+let wobble: Int = 32\x0A>>>>>>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 >>>>>>>\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+statements
+let wobble: Int = 32\x0A>>>>>>> main
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 >>>>>>> main\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+statements
+let wobble: Int = 32\x0A<<<<<<<
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 <<<<<<<\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+statements
+let wobble: Int = 32\x0A<<<<<<< HEAD
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 <<<<<<< HEAD\x0A  \xE2\x94\x82 ^^^^^^^ Merge conflict marker found\x0A\x0AYour code appears to have a merge conflict. Resolve it by removing\x0Athe code you do not want to keep.\x0A\x0AIf you are in a merge, the top chunk is the checked-out code, and the\x0Abottom chunk is the new code being merged.\x0A\x0AIf you are in a rebase, the top chunk is the code being rebased onto,\x0Aand the chunk section is the checked-out code which is being rebased.\x0A\x0AMore information can be found in the official git documentation:\x0Ahttps://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_checking_out_conflicts
+module
+\x0Apub type Wibble(a) {\x0A  field: Int,\x0A  other: a\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82  \x0A3 \xE2\x94\x82 \xE2\x95\xAD   field: Int,\x0A4 \xE2\x94\x82 \xE2\x94\x82   other: a\x0A  \xE2\x94\x82 \xE2\x95\xB0\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80^ I was not expecting this\x0A\x0AEach custom type variant must have a constructor:\x0A\x0Apub type Wibble {\x0A  Wibble(\x0A    field: Int,\x0A    other: a,\x0A  )\x0A}
+module
+\x0A@target()\x0Apub fn one() {}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @target()\x0A  \xE2\x94\x82        ^ I was expecting a target name after this\x0A\x0ATry `erlang`, `javascript`.
+module
+\x0A@target(\x0Apub fn one() {}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:8\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @target(\x0A  \xE2\x94\x82        ^ I was expecting a target name after this\x0A\x0ATry `erlang`, `javascript`.
+module
+pub const wibble = todo as
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:25\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = todo as\x0A  \xE2\x94\x82                         ^^ I was expecting to see a constant expression after this `as`
+module
+pub const wibble = todo as\x0Apub fn wibble() {}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:25\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = todo as\x0A  \xE2\x94\x82                         ^^ I was expecting to see a constant expression after this `as`
+module
+\x0Apub type A() {\x0A  A(Int)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:11\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 pub type A() {\x0A  \xE2\x94\x82           ^^ I was expecting generic parameters here\x0A\x0AA generic type must have at least a generic parameter.\x0A\x0AHint: If a type is not generic you should omit the `()`.
+module
+\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A\x0Apub const wibble = Wibble\x0Apub const invalid = wibble(1)\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:7:21\x0A  \xE2\x94\x82\x0A7 \xE2\x94\x82 pub const invalid = wibble(1)\x0A  \xE2\x94\x82                     ^^^^^^^^^ Functions can only be called within other functions
+module
+\x0Atype Wibble {\x0A    @deprecated("1")\x0A    @deprecated("2")\x0A    Wibble1\x0A    Wibble2\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:5\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     @deprecated("2")\x0A  \xE2\x94\x82     ^^^^^^^^^^^ Duplicate attribute\x0A\x0AThis attribute has already been given.
+module
+\x0A@deprecated("1")\x0A@deprecated("2")\x0Apub fn main() -> Nil {\x0A  Nil\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:1\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 @deprecated("2")\x0A  \xE2\x94\x82 ^^^^^^^^^^^ Duplicate attribute\x0A\x0AThis attribute has already been given.
+module
+\x0A@external(erlang, "one", "two")\x0A@external(erlang, "three", "four")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:1\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 @external(erlang, "three", "four")\x0A  \xE2\x94\x82 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Duplicate attribute\x0A\x0AThis attribute has already been given.
+module
+\x0A@external(javascript, "one", "two")\x0A@external(javascript, "three", "four")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:1\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 @external(javascript, "three", "four")\x0A  \xE2\x94\x82 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Duplicate attribute\x0A\x0AThis attribute has already been given.
+module
+\x0A@internal\x0A@internal\x0Apub fn main() -> Nil {\x0A  Nil\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:1\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 @internal\x0A  \xE2\x94\x82 ^^^^^^^^^ Duplicate attribute\x0A\x0AThis attribute has already been given.
+module
+\x0Atype Wibble {\x0A    @external(erlang, "one", "two")\x0A    @target(erlang)\x0A    @internal\x0A    Wibble1\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82  \x0A3 \xE2\x94\x82 \xE2\x95\xAD     @external(erlang, "one", "two")\x0A4 \xE2\x94\x82 \xE2\x94\x82     @target(erlang)\x0A5 \xE2\x94\x82 \xE2\x94\x82     @internal\x0A  \xE2\x94\x82 \xE2\x95\xB0\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80\xE2\x94\x80^ This attribute cannot be used on a variant.\x0A\x0AHint: Did you mean `@deprecated`?
+statements
+let wibble
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:5\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 let wibble\x0A  \xE2\x94\x82     ^^^^^^ I was expecting a '=' after this
+statements
+let wibble\x0A        wibble = 4
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:5\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 let wibble\x0A  \xE2\x94\x82     ^^^^^^ I was expecting a '=' after this
+statements
+wibble = 4
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:8\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 wibble = 4\x0A  \xE2\x94\x82        ^ There must be a 'let' to bind variable to value\x0A\x0ASee: https://tour.gleam.run/basics/assignments/\x0A\x0AHint: Use let for binding.
+statements
+wibble:Int = 4
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 wibble:Int = 4\x0A  \xE2\x94\x82       ^ There must be a 'let' to bind variable to value\x0A\x0ASee: https://tour.gleam.run/basics/assignments/\x0A\x0AHint: Use let for binding.
+statements
+let wobble:Int = 32\x0A        wobble = 42
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:16\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82         wobble = 42\x0A  \xE2\x94\x82                ^ There must be a 'let' to bind variable to value\x0A\x0ASee: https://tour.gleam.run/basics/assignments/\x0A\x0AHint: Use let for binding.
+module
+\x0Apub fn main() {\x0A  fn my() { 1 }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:6\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   fn my() { 1 }\x0A  \xE2\x94\x82      ^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- `(`\x0A\x0AHint: Only module-level functions can be named.
+module
+\x0Apub fn main() {\x0A  fn @() { 1 }  // wrong token and not a name\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:6\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   fn @() { 1 }  // wrong token and not a name\x0A  \xE2\x94\x82      ^ I was not expecting this\x0A\x0AFound `@`, expected one of: \x0A- `(`
+module
+pub fn main() -> wibble.<a> { todo }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:25\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() -> wibble.<a> { todo }\x0A  \xE2\x94\x82                         ^ I was expecting a type name here
+module
+pub fn main() -> wibble.() { todo }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:25\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() -> wibble.() { todo }\x0A  \xE2\x94\x82                         ^ I was expecting a type name here
+module
+pub fn main() -> wibble.(a, b) { todo }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:25\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() -> wibble.(a, b) { todo }\x0A  \xE2\x94\x82                         ^ I was expecting a type name here
+module
+pub const wibble = <<1:Upname>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:24\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = <<1:Upname>>\x0A  \xE2\x94\x82                        ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- A valid bit array segment type\x0A- See: https://tour.gleam.run/data-types/bit-arrays/
+module
+pub const wibble = <<1:size(something)>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:29\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = <<1:size(something)>>\x0A  \xE2\x94\x82                             ^^^^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- An int
+module
+pub const wibble = <<1:unit(something)>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:29\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = <<1:unit(something)>>\x0A  \xE2\x94\x82                             ^^^^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- A positive int
+module
+pub fn wibble() {\x0A  let assert <<1:size(Upname)>> = todo\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:23\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82   let assert <<1:size(Upname)>> = todo\x0A  \xE2\x94\x82                       ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- A variable name or an int
+module
+pub fn wibble() {\x0A  <<1:unit(Upname)>>\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:12\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82   <<1:unit(Upname)>>\x0A  \xE2\x94\x82            ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- A positive int
+module
+pub fn wibble() {\x0A  let assert <<1:unit(Upname)>> = todo\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:23\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82   let assert <<1:unit(Upname)>> = todo\x0A  \xE2\x94\x82                       ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- A positive int
+module
+\x0A@deprecated(Upname)\x0Afn wibble() -> Nil\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @deprecated(Upname)\x0A  \xE2\x94\x82 ^^^^^^^^^^^ A deprecation attribute must have a string message.\x0A\x0ASee: https://tour.gleam.run/functions/deprecations/
+module
+\x0A@external(erlang, "module", Upname)\x0Afn wibble() -> Nil\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:29\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @external(erlang, "module", Upname)\x0A  \xE2\x94\x82                             ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- a string
+module
+\x0A@external(erlang, Upname, [])\x0Afn wibble() -> Nil\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:19\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @external(erlang, Upname, [])\x0A  \xE2\x94\x82                   ^^^^^^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- a string
+module
+pub const wibble = 1 |> wobble
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:22\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub const wibble = 1 |> wobble\x0A  \xE2\x94\x82                      ^^ I was not expecting this\x0A\x0AFound `|>`, expected one of: \x0A- <>\x0A- A new definition\x0A\x0AHint: Pipelines are not allowed in constants
+module
+\x0Aconst wibble = [2, 3]\x0Aconst wobble = [..wibble]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:16\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 const wobble = [..wibble]\x0A  \xE2\x94\x82                ^^^^^^^^^^ This spread does nothing\x0A\x0ASee: https://tour.gleam.run/basics/lists/\x0A\x0AHint: Try prepending some elements [1, 2, ..list].
+module
+\x0Aconst wibble = [2, 3]\x0Aconst wobble = [0, 1]\x0Aconst wubble = [..wobble, ..wibble]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:27\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82 const wubble = [..wobble, ..wibble]\x0A  \xE2\x94\x82                 --        ^^ I wasn't expecting a second list here\x0A  \xE2\x94\x82                 \xE2\x94\x82          \x0A  \xE2\x94\x82                 You're using a list here\x0A\x0ALists are immutable and singly-linked, so to join two or more lists\x0Aall the elements of the lists would need to be copied into a new list.\x0AThis would be slow, so there is no built-in syntax for it.
+module
+\x0Aconst wibble = [1, 2, ..]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:23\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 const wibble = [1, 2, ..]\x0A  \xE2\x94\x82                       ^^ I was expecting a value after this spread\x0A\x0AIf a list expression has a spread then a tail must also be given.
+module
+\x0Aconst wibble = [2, 3]\x0Aconst wobble = [1 ..wibble]\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:19\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82 const wobble = [1 ..wibble]\x0A  \xE2\x94\x82                   ^^ I was not expecting this\x0A\x0AFound `..`, expected one of: \x0A- `]`\x0A- a constant value
+module
+\x0A@internal\x0Aconst wibble = 1\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @internal\x0A  \xE2\x94\x82 ^^^^^^^^^ Redundant internal attribute\x0A\x0AOnly a public definition can be annotated as internal.\x0A\x0AHint: Remove the `@internal` annotation.
+module
+\x0A@internal\x0Afn wibble() { todo }\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @internal\x0A  \xE2\x94\x82 ^^^^^^^^^ Redundant internal attribute\x0A\x0AOnly a public definition can be annotated as internal.\x0A\x0AHint: Remove the `@internal` annotation.
+module
+\x0A@internal\x0Atype Wibble {\x0A  Wibble\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @internal\x0A  \xE2\x94\x82 ^^^^^^^^^ Redundant internal attribute\x0A\x0AOnly a public definition can be annotated as internal.\x0A\x0AHint: Remove the `@internal` annotation.
+module
+\x0A@internal\x0Atype Alias = Int\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @internal\x0A  \xE2\x94\x82 ^^^^^^^^^ Redundant internal attribute\x0A\x0AOnly a public definition can be annotated as internal.\x0A\x0AHint: Remove the `@internal` annotation.
+module
+\x0Atype Wibble {\x0A  pub fn wobble() {}\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:3\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   pub fn wobble() {}\x0A  \xE2\x94\x82   ^^^ I was not expecting this\x0A\x0AFound the keyword `pub`, expected one of: \x0A- `}`\x0A- a record constructor\x0A\x0AHint: Gleam is not an object oriented programming language so\x0Afunctions are declared separately from types.
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Aconst wibble = Wibble(1, 2)\x0Aconst wobble = Wibble(field1: 0, ..)\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:7:34\x0A  \xE2\x94\x82\x0A7 \xE2\x94\x82 const wobble = Wibble(field1: 0, ..)\x0A  \xE2\x94\x82                                  ^^ I was not expecting this\x0A\x0AFound `..`, expected one of: \x0A- `)`
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(1, 2)\x0A  let wobble = Wibble(field1: 0, ..)\x0A}\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:8:34\x0A  \xE2\x94\x82\x0A8 \xE2\x94\x82   let wobble = Wibble(field1: 0, ..)\x0A  \xE2\x94\x82                                  ^^ I was not expecting this\x0A\x0AFound `..`, expected one of: \x0A- `)`
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Aconst wibble = Wibble(1, 2)\x0Aconst wobble = Wibble(field1: 0, ..wibble)\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:7:34\x0A  \xE2\x94\x82\x0A7 \xE2\x94\x82 const wobble = Wibble(field1: 0, ..wibble)\x0A  \xE2\x94\x82                                  ^^^^^^^^ I wasn't expecting a record update here\x0A\x0AWhen updating a record, the previous record comes before the fields to change\x0A\x0A    let record = Record(field1:, field2:)\x0A    let updated_record = Record(..record, field1: "new_value")\x0A\x0ASee: https://tour.gleam.run/data-types/record-updates/
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Aconst wibble = Wibble(1, 2)\x0Aconst wobble = Wibble(field1: 0, ..wibble\x0A\x0Apub fn main() {\x0A  todo\x0A}\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:9:1\x0A  \xE2\x94\x82\x0A9 \xE2\x94\x82 pub fn main() {\x0A  \xE2\x94\x82 ^^^ I was not expecting this\x0A\x0AFound the keyword `pub`, expected one of: \x0A- `)`\x0A- a constant record argument
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(1, 2)\x0A  let wobble = Wibble(field1: 0, ..wibble\x0A}\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:9:1\x0A  \xE2\x94\x82\x0A9 \xE2\x94\x82 }\x0A  \xE2\x94\x82 ^ I was not expecting this\x0A\x0AFound `}`, expected one of: \x0A- `)`
+module
+\x0Apub type Wibble {\x0A    Wibble(field1: Int, field2: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(1, 2)\x0A  let wobble = Wibble(field1: 0, ..wibble)\x0A}\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:8:34\x0A  \xE2\x94\x82\x0A8 \xE2\x94\x82   let wobble = Wibble(field1: 0, ..wibble)\x0A  \xE2\x94\x82                                  ^^^^^^^^ I wasn't expecting a record update here\x0A\x0AWhen updating a record, the previous record comes before the fields to change\x0A\x0A    let record = Record(field1:, field2:)\x0A    let updated_record = Record(..record, field1: "new_value")\x0A\x0ASee: https://tour.gleam.run/data-types/record-updates/
+module
+const auto = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const auto = 1\x0A  \xE2\x94\x82       ^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const delegate = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const delegate = 1\x0A  \xE2\x94\x82       ^^^^^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const derive = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const derive = 1\x0A  \xE2\x94\x82       ^^^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const echo = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const echo = 1\x0A  \xE2\x94\x82       ^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const else = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const else = 1\x0A  \xE2\x94\x82       ^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const implement = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const implement = 1\x0A  \xE2\x94\x82       ^^^^^^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const macro = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const macro = 1\x0A  \xE2\x94\x82       ^^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+module
+const test = 1
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:7\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 const test = 1\x0A  \xE2\x94\x82       ^^^^ This is a reserved word\x0A\x0AHint: I was expecting to see a name here.
+statements
+{ 2 + 3; - -5; }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:8\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 { 2 + 3; - -5; }\x0A  \xE2\x94\x82        ^ Remove this semicolon\x0A\x0AHint: Semicolons used to be whitespace and did nothing.\x0AYou can safely remove them without your program changing.
+statements
+let wobble: Int = 32\x0A======
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 ======\x0A  \xE2\x94\x82 ^^ This operator has no value on its right side\x0A\x0AHint: Remove it or put a value after it.
+statements
+let wobble: Int = 32\x0A>>>>>>
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 >>>>>>\x0A  \xE2\x94\x82 ^^ I was not expecting this\x0A\x0AFound `>>`, expected one of: \x0A- An import, const, type, or function.
+statements
+let wobble: Int = 32\x0A<<<<<<
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:6\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 <<<<<<\x0A  \xE2\x94\x82      ^ The module ended unexpectedly
+module
+import gleam.io
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:13\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 import gleam.io\x0A  \xE2\x94\x82             ^ I was expecting either `/` or `.{` here.\x0A\x0APerhaps you meant one of:\x0A\x0A    import gleam/io\x0A    import gleam.{item}
+module
+import one.two.three
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:11\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 import one.two.three\x0A  \xE2\x94\x82           ^ I was expecting either `/` or `.{` here.\x0A\x0APerhaps you meant one of:\x0A\x0A    import one/two\x0A    import one.{item}
+module
+\x0A    pub fn main() {\x0A        let a = 'example'\x0A      }\x0A    
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:17\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82         let a = 'example'\x0A  \xE2\x94\x82                 ^ Unexpected single quote\x0A\x0AHint: Strings are written with double quotes.
+module
+\x0Atype Wibble {\x0A    @target(erlang)\x0A    Wibble2\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     @target(erlang)\x0A  \xE2\x94\x82     ^^^^^^^^^^^^^^^ This attribute cannot be used on a variant.\x0A\x0AHint: Did you mean `@deprecated`?
+module
+\x0Afn main() {\x0A    #(1, 2, const)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:13\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     #(1, 2, const)\x0A  \xE2\x94\x82             ^^^^^ I was not expecting this\x0A\x0AFound the keyword `const`, expected one of: \x0A- `)`\x0A- an expression
+module
+\x0Apub fn main() {\x0A    let triple = (1, 2.2, "three")\x0A    io.debug(triple)\x0A    let (a, *, *) = triple\x0A    io.debug(a)\x0A    io.debug(triple.1)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:18\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     let triple = (1, 2.2, "three")\x0A  \xE2\x94\x82                  ^ This parenthesis cannot be understood here\x0A\x0AHint: To group expressions in Gleam, use "{" and "}"; tuples are created\x0Awith `#(` and `)`.
+module
+\x0Atype Either<a, b> {\x0A    This(a)\x0A    That(b)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:12\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 type Either<a, b> {\x0A  \xE2\x94\x82            ^ I was expecting `(` here.\x0A\x0AType parameters use lowercase names and are surrounded by parentheses.\x0A\x0A    type Either(a, b) {\x0A\x0ASee: https://tour.gleam.run/data-types/generic-custom-types/
+module
+\x0Atype Either<type A, type B> {\x0A    This(A)\x0A    That(B)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:12\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 type Either<type A, type B> {\x0A  \xE2\x94\x82            ^ I was expecting `(` here.\x0A\x0AType parameters use lowercase names and are surrounded by parentheses.\x0A\x0A    type Either(value) {\x0A\x0ASee: https://tour.gleam.run/data-types/generic-custom-types/
+module
+\x0Atype Either<A, B> {\x0A    This(A)\x0A    That(B)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:12\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 type Either<A, B> {\x0A  \xE2\x94\x82            ^ I was expecting `(` here.\x0A\x0AType parameters use lowercase names and are surrounded by parentheses.\x0A\x0A    type Either(a, b) {\x0A\x0ASee: https://tour.gleam.run/data-types/generic-custom-types/
+statements
+let set: set.Set<Int> = set.new()
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 let set: set.Set<Int> = set.new()\x0A  \xE2\x94\x82                 ^ I was expecting `(` here.\x0A\x0AType parameters use lowercase names and are surrounded by parentheses.\x0A\x0A    set.Set(Int)\x0A\x0ASee: https://tour.gleam.run/data-types/generic-custom-types/
+statements
+let list: List<Int, String> = []
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:15\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 let list: List<Int, String> = []\x0A  \xE2\x94\x82               ^ I was expecting `(` here.\x0A\x0AType parameters use lowercase names and are surrounded by parentheses.\x0A\x0A    List(Int, String)\x0A\x0ASee: https://tour.gleam.run/data-types/generic-custom-types/
+module
+\x0Atype A {\x0A    A(String)\x0A    type\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:5\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     type\x0A  \xE2\x94\x82     ^^^^ I was not expecting this\x0A\x0AFound the keyword `type`, expected one of: \x0A- `}`\x0A- a record constructor
+module
+\x0Atype A {\x0A    A(type: String)\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:7\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     A(type: String)\x0A  \xE2\x94\x82       ^^^^ I was not expecting this\x0A\x0AFound the keyword `type`, expected one of: \x0A- `)`\x0A- a constructor argument name
+module
+\x0Atype A {\x0A    One\x0A    Two\x0A    3\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:5:5\x0A  \xE2\x94\x82\x0A5 \xE2\x94\x82     3\x0A  \xE2\x94\x82     ^ I was not expecting this\x0A\x0AFound an Int, expected one of: \x0A- `}`\x0A- a record constructor
+module
+\x0Apub type User {\x0A    name: String,\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     name: String,\x0A  \xE2\x94\x82     ^^^^^^^^^^^^ I was not expecting this\x0A\x0AEach custom type variant must have a constructor:\x0A\x0Apub type User {\x0A  User(\x0A    name: String,\x0A  )\x0A}
+module
+\x0Atype User {\x0A    name: "Test User",\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     name: "Test User",\x0A  \xE2\x94\x82     ^^^^ I'm expecting a type name here\x0A\x0AHint: Type names start with a uppercase letter, and can contain a-z, A-Z,\x0Aor 0-9.
+module
+\x0Apub opaque type User {\x0A    name\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     name\x0A  \xE2\x94\x82     ^^^^ I was not expecting this\x0A\x0AEach custom type variant must have a constructor:\x0A\x0Apub opaque type User {\x0A  User(\x0A    name,\x0A  )\x0A}
+module
+\x0Atype A(a, type) {\x0A    A\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:11\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 type A(a, type) {\x0A  \xE2\x94\x82           ^^^^ I was not expecting this\x0A\x0AFound the keyword `type`, expected one of: \x0A- `)`\x0A- a name
+module
+pub fn main() { 1\xE2\x88\x972 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:18\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1\xE2\x88\x972 }\x0A  \xE2\x94\x82                  ^ Unexpected character\x0A\x0AThis looks like ascii asterisk, but it is actually the unicode asterisk\x0Aoperator.
+module
+pub fn main() { \xD0\xB0 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xD0\xB0 }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii latin letter a, but it is actually the unicode\x0ACyrillic letter \xD0\xB0.
+module
+pub fn main() { \xD0\xB5 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xD0\xB5 }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii latin letter e, but it is actually the unicode\x0ACyrillic letter \xD0\xB5.
+module
+pub fn main() { \xD0\xBE }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xD0\xBE }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii latin letter o, but it is actually the unicode\x0ACyrillic letter \xD0\xBE.
+module
+pub fn main() { \xD1\x80 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xD1\x80 }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii latin letter p, but it is actually the unicode\x0ACyrillic letter \xD1\x80.
+module
+pub fn main() { 1\xE2\x88\x952 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:18\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1\xE2\x88\x952 }\x0A  \xE2\x94\x82                  ^ Unexpected character\x0A\x0AThis looks like ascii forward slash, but it is actually the unicode\x0Adivision slash.
+module
+pub fn main() { 1\xE2\x80\x942 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:18\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1\xE2\x80\x942 }\x0A  \xE2\x94\x82                  ^ Unexpected character\x0A\x0AThis looks like ascii minus sign, but it is actually the unicode em dash.
+module
+pub fn main() { 1\xE2\x80\x932 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:18\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1\xE2\x80\x932 }\x0A  \xE2\x94\x82                  ^ Unexpected character\x0A\x0AThis looks like ascii minus sign, but it is actually the unicode en dash.
+module
+\xEF\xBC\xA0deprecated("old")\x0Apub fn main() { Nil }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:1\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 \xEF\xBC\xA0deprecated("old")\x0A  \xE2\x94\x82 ^^ Unexpected character\x0A\x0AThis looks like ascii at sign, but it is actually the unicode fullwidth\x0Acommercial at.
+module
+pub fn main() { 0b1 \xEF\xBC\xBE 0b1 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:21\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 0b1 \xEF\xBC\xBE 0b1 }\x0A  \xE2\x94\x82                     ^^ Unexpected character\x0A\x0AThis looks like ascii caret, but it is actually the unicode fullwidth\x0Acircumflex accent.
+module
+pub fn wibble(x\xEF\xBC\x9A Int) { x }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:16\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn wibble(x\xEF\xBC\x9A Int) { x }\x0A  \xE2\x94\x82                ^^ Unexpected character\x0A\x0AThis looks like ascii colon, but it is actually the unicode fullwidth\x0Acolon.
+module
+pub fn main() { #(1\xEF\xBC\x8C 2) }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:20\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { #(1\xEF\xBC\x8C 2) }\x0A  \xE2\x94\x82                    ^^ Unexpected character\x0A\x0AThis looks like ascii comma, but it is actually the unicode fullwidth\x0Acomma.
+module
+pub fn main() { \xEF\xBC\x81= True }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xEF\xBC\x81= True }\x0A  \xE2\x94\x82                 ^^ I can't figure out what to do with this character\x0A\x0AHint: Is it a typo?
+module
+pub fn main() { io\xEF\xBC\x8Eprintln("hi") }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:19\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { io\xEF\xBC\x8Eprintln("hi") }\x0A  \xE2\x94\x82                   ^^ Unexpected character\x0A\x0AThis looks like ascii dot, but it is actually the unicode fullwidth full\x0Astop.
+module
+pub fn main() { 1 \xEF\xBC\x9E 2 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:19\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1 \xEF\xBC\x9E 2 }\x0A  \xE2\x94\x82                   ^^ Unexpected character\x0A\x0AThis looks like ascii greater-than sign, but it is actually the unicode\x0Afullwidth greater-than sign.
+module
+pub fn main\xEF\xBC\x88) { Nil }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:12\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main\xEF\xBC\x88) { Nil }\x0A  \xE2\x94\x82            ^^ Unexpected character\x0A\x0AThis looks like ascii left parenthesis, but it is actually the unicode\x0Afullwidth left parenthesis.
+module
+pub fn main() { \xEF\xBC\xBB1, 2] }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xEF\xBC\xBB1, 2] }\x0A  \xE2\x94\x82                 ^^ Unexpected character\x0A\x0AThis looks like ascii left square bracket, but it is actually the unicode\x0Afullwidth left square bracket.
+module
+pub fn main() { 1 \xEF\xBC\x9C 2 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:19\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { 1 \xEF\xBC\x9C 2 }\x0A  \xE2\x94\x82                   ^^ Unexpected character\x0A\x0AThis looks like ascii less-than sign, but it is actually the unicode\x0Afullwidth less-than sign.
+module
+pub fn main(\xEF\xBC\x89 { Nil }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:13\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main(\xEF\xBC\x89 { Nil }\x0A  \xE2\x94\x82             ^^ Unexpected character\x0A\x0AThis looks like ascii right parenthesis, but it is actually the unicode\x0Afullwidth right parenthesis.
+module
+pub fn main() { [1, 2\xEF\xBC\xBD }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:22\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { [1, 2\xEF\xBC\xBD }\x0A  \xE2\x94\x82                      ^^ Unexpected character\x0A\x0AThis looks like ascii right square bracket, but it is actually the unicode\x0Afullwidth right square bracket.
+module
+pub fn main() { True \xEF\xBD\x9C\xEF\xBD\x9C False }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:22\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { True \xEF\xBD\x9C\xEF\xBD\x9C False }\x0A  \xE2\x94\x82                      ^^ Unexpected character\x0A\x0AThis looks like ascii pipe, but it is actually the unicode fullwidth\x0Avertical line.
+module
+pub fn main() { #(1\xE3\x80\x81 2) }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:20\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { #(1\xE3\x80\x81 2) }\x0A  \xE2\x94\x82                    ^^ Unexpected character\x0A\x0AThis looks like ascii comma, but it is actually the unicode ideographic\x0Acomma.
+module
+pub fn main() { io\xE3\x80\x82println("hi") }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:19\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { io\xE3\x80\x82println("hi") }\x0A  \xE2\x94\x82                   ^^ Unexpected character\x0A\x0AThis looks like ascii dot, but it is actually the unicode ideographic full\x0Astop.
+module
+pub fn main() { \xE2\x80\x9Chello\xE2\x80\x9D }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xE2\x80\x9Chello\xE2\x80\x9D }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii double quote, but it is actually the unicode double\x0Aquotation mark.
+module
+pub fn main() { \xE2\x80\x98hello\xE2\x80\x99 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xE2\x80\x98hello\xE2\x80\x99 }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii single quote, but it is actually the unicode single\x0Aquotation mark.
+module
+pub fn main() { #(1\xE2\x80\x9A 2) }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:20\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { #(1\xE2\x80\x9A 2) }\x0A  \xE2\x94\x82                    ^ Unexpected character\x0A\x0AThis looks like ascii comma, but it is actually the unicode low single\x0Acomma quotation mark.
+module
+pub fn main() { \xE1\xB4\xB5 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xE1\xB4\xB5 }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii latin letter I, but it is actually the unicode\x0Amodifier letter capital I.
+module
+pub fn main() { let\xC2\xA0x = 1\x0A  x }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:20\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { let\xC2\xA0x = 1\x0A  \xE2\x94\x82                    ^ Unexpected character\x0A\x0AThis looks like ascii space, but it is actually the unicode non-breaking\x0Aspace.
+module
+pub fn main() { \xE2\x80\x9Dhello }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xE2\x80\x9Dhello }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii double quote, but it is actually the unicode double\x0Aquotation mark.
+module
+pub fn main() { \xE2\x80\x99hello }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:17\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { \xE2\x80\x99hello }\x0A  \xE2\x94\x82                 ^ Unexpected character\x0A\x0AThis looks like ascii single quote, but it is actually the unicode single\x0Aquotation mark.
+module
+pub fn main() { let\xE2\x80\x8Bx = 1\x0A  x }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:20\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 pub fn main() { let\xE2\x80\x8Bx = 1\x0A  \xE2\x94\x82                     Unexpected character\x0A\x0AThis looks like ascii space, but it is actually the unicode zero-width\x0Aspace.
+module
+@go_faster()\x0Apub fn main() { 1 }
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:1\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 @go_faster()\x0A  \xE2\x94\x82 ^^^^^^^^^^ I don't recognise this attribute\x0A\x0AHint: Try `deprecated`, `external` or `internal` instead.
+module
+\x0A@external(erl, "one", "two")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:1\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @external(erl, "one", "two")\x0A  \xE2\x94\x82 ^^^^^^^^^ I don't recognise this target\x0A\x0ATry `erlang`, `javascript`.
+module
+\x0A@target(abc)\x0Apub fn one() {}
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:9\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 @target(abc)\x0A  \xE2\x94\x82         ^^^ I don't recognise this target\x0A\x0ATry `erlang`, `javascript`.
+module
+\x0Afn main() {\x0A    use fn <- result.try(get_username())\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:9\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82     use fn <- result.try(get_username())\x0A  \xE2\x94\x82         ^ I was expecting a pattern after this
+statements
+let x = [1, 2, 3, ..]
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:1:19\x0A  \xE2\x94\x82\x0A1 \xE2\x94\x82 let x = [1, 2, 3, ..]\x0A  \xE2\x94\x82                   ^^ I was expecting a value after this spread\x0A\x0AIf a list expression has a spread then a tail must also be given.
+module
+\x0Apub fn main(): Nil {}\x0A        
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:2:14\x0A  \xE2\x94\x82\x0A2 \xE2\x94\x82 pub fn main(): Nil {}\x0A  \xE2\x94\x82              ^ I was not expecting this\x0A\x0AFound `:`, expected one of: \x0A- `->`\x0A\x0AHint: Return type annotations are written using `->`, not `:`
+module
+\x0Apub fn main() {\x0A  case wibble {\x0A    wibble.thing -> 1\x0A  }\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:4:5\x0A  \xE2\x94\x82\x0A4 \xE2\x94\x82     wibble.thing -> 1\x0A  \xE2\x94\x82     ^^^^^^^^^^^^ Invalid pattern\x0A\x0AI'm expecting a pattern here,\x0Aor a variable to bind a value to, etc.\x0A\x0AHint: A pattern can be a constructor name, a literal value\x0ASee: https://tour.gleam.run/flow-control/case-expressions/
+module
+\x0Apub fn main() {\x0A  # a python-style comment\x0A}\x0A
+error: Syntax error\x0A  \xE2\x94\x8C\xE2\x94\x80 /src/parse/error.gleam:3:5\x0A  \xE2\x94\x82\x0A3 \xE2\x94\x82   # a python-style comment\x0A  \xE2\x94\x82     ^ I was not expecting this\x0A\x0AFound a name, expected one of: \x0A- `(`\x0A\x0AHint: Maybe you meant to create a comment?\x0AComments in Gleam start with `//`, not `#`

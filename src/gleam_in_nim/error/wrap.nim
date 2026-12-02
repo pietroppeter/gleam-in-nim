@@ -9,7 +9,7 @@
 ## their own. Upstream, `error.rs` uses `diagnostic.rs` and `parse/error.rs`,
 ## and both use `wrap` from `error.rs`: Rust allows modules in a circle, Nim
 ## does not. So what the others need of `error.rs` lives here, in a module
-## that imports nothing, and `error.nim` exports it again (decision 0012).
+## that imports nothing, and `error.nim` exports it again (decision 0014).
 
 func floorCharBoundary(s: string, index: int): int =
   ## The closest UTF-8 character boundary at or before `index`.

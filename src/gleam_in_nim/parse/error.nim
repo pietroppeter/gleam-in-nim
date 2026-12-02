@@ -1,13 +1,13 @@
-## port-part-of: compiler-core/src/parse/error.rs
-## (only a part of that file is ported so far: when the rest is, this becomes `port-of` with a `port-status`)
+## port-of: compiler-core/src/parse/error.rs
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/parse/error.rs.
 
-## Errors of the lexer and of the parser. The types are ported, and the
-## messages of the lexical errors. The messages of the parser's errors
-## (`ParseErrorType::details`) are not ported yet.
+## Errors of the lexer and of the parser: the types, and the messages of
+## both (`LexicalError::to_parse_error_info`, `ParseErrorType::details`).
+## tests/test_parse_errors.nim replays upstream's 203 syntax error snapshots.
 ##
 ## The lexer's types were ported before the rule for enums with data
 ## (decision 0010), and keep their own shape: `rustDebugHook` below prints
