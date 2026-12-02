@@ -44,14 +44,14 @@
 ##   `Constant` needs it.
 ## - There is no `==` on the tree: compare two trees by their `debugRepr`.
 
-import std/[options, sets, strutils]
+import std/[options, sets, strutils, tables]
 import pkg/bigints
-import ./[analyse, build, exhaustiveness, reference, rust_enum, src_span]
+import ./[analyse, build, reference, rust_enum, src_span]
 import ./parse/literals
 import ./typ/[error, expression, fields, printer]
 
-export options, bigints
-export analyse, build, exhaustiveness, reference, rust_enum, src_span
+export options, bigints, tables
+export analyse, build, reference, rust_enum, src_span
 export literals, error, expression, fields, printer
 
 const
@@ -555,6 +555,7 @@ type
 func precedence*(self: BinOp): uint8
   # Defined with the other functions, below; the two included files call it.
 
+include ./exhaustiveness/in_tree
 include ./ast/constant
 
 type
