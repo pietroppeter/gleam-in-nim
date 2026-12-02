@@ -503,7 +503,7 @@
         {
           "id": "type-errors",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Type errors",
           "what": "Every type error message, in upstream wording.",
           "done_when": "The type error snapshots reproduce.",
@@ -511,7 +511,7 @@
             "errors",
             "typer"
           ],
-          "post": "",
+          "post": "type-error-messages",
           "pr": "",
           "owner": "Set dev practices, port the parser"
         },

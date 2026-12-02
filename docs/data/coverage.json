@@ -233,9 +233,9 @@
       "rust_code": 5568,
       "rust_tests": 291,
       "status": "started",
-      "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim",
-      "post": "syntax-errors",
-      "notes": "So far: text wrapping and syntax errors (the Error::Parse arm). The other variants come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
+      "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim, error/type_errors.nim",
+      "post": "type-error-messages",
+      "notes": "So far: text wrapping, syntax errors (the Error::Parse arm, post syntax-errors) and type errors (the Error::Type arm: every message of the type checker, identical to the reference on all 665 recorded errors and the 623 error snapshots, post type-error-messages). The other variants come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
     },
     {
       "module": "compiler-core/exhaustiveness",
@@ -372,10 +372,10 @@
       "stage": "errors",
       "rust_code": 183,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
+      "status": "started",
+      "nim": "src/gleam_in_nim/strings.nim",
       "post": "",
-      "notes": ""
+      "notes": "So far: escapes, UTF-16 and UTF-32 (exhaustiveness) and the changes of case (error messages)."
     },
     {
       "module": "compiler-core/type_",
