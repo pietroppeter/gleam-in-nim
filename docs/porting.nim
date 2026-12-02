@@ -85,6 +85,7 @@ nbText: """
 | `'a` lifetimes | nothing |
 | `#[derive(Debug, Clone, PartialEq, Eq, Hash)]` | nothing for values; `==` and `hash` by hand for refs. *See the traps* |
 | `impl Display` | `proc `$`` |
+| `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
 | `tracing::...` | leave out |
@@ -92,17 +93,40 @@ nbText: """
 | `insta::assert_snapshot!` | compare with the upstream `.snap` through `tools/snapshots.nim`. *Do not create new snapshot files* |
 """
 
-nbNote("""
-`Result<T, E>` and the `?` operator appear on 417 lines of the core. Two ways to write them in
-Nim: exceptions (short, but they hide the early returns that the Rust shows) or a small `Result`
-type with a `?` template (the Nim then reads like the Rust, line by line). This guide recommends
-the second, because the port is verified by reading the two files side by side.
+nbText: """
+### Errors
 
-The lexer, the first step, has few of them and took a middle way: inside the module a private
-exception is raised where the Rust has `?`, and it is caught once, in `next`, which returns the
-error as a value (`LexResult`). Nothing outside the module sees an exception. The parser has
-hundreds of `?` and settles the general rule.
-""", nkQuestion, "Errors: the lexer's way, and what the parser must settle")
+`Result<T, E>` and the `?` operator appear on 417 lines of the core. The lexer and the parser
+settled how they are written here, and the parser has about two hundred `?` alone:
+
+| Rust | Nim |
+| --- | --- |
+| `fn f(&mut self) -> Result<T, E>` inside a module | `proc f(self: var S): T`, which raises the module's private exception (`ParseFailure`, carrying the `ParseError`) |
+| `x()?` | `x()`. *The early return is the exception* |
+| `return Err(e)`, `parse_error(..)` | `raise`, through a small proc with upstream's name (`parseError`) |
+| `Result<Option<T>, E>` | `Option[T]` |
+| `match x() { Ok(v) => .., Err(e) => .. }`, `if let Ok(v) = x()`, `.ok()` | `try: .. except ParseFailure: ..`. *Only where upstream looks at the `Result`* |
+| a public entry point returning `Result<T, E>` | returns a value: `ParseResult[T]` with `isOk`, `value`, `error`. *The exception is caught once, there* |
+
+Nothing outside a module sees its exception. What makes this safe to read against the Rust is
+that a `?` does nothing but return: so a Nim line can raise exactly where the Rust line has a
+`?`, and nowhere else. Two things to keep to the letter:
+
+- **State after an error that is swallowed.** Where upstream catches an error and goes on
+  (the parser does, to give a better message), whatever was changed before the `?` stays
+  changed. `self.token0.take()` empties the slot, and the Rust puts the token back only in some
+  arms: port the `take` and each putting back as written, do not "tidy" them.
+- **Order.** `f(a()?, b()?)` leaves from `a` before `b` is called. Unfold it in that order.
+"""
+
+nbNote("""
+A small `Result` type with a `?` template was the other candidate, and this guide recommended
+it before the parser was written. In the parser nearly every call can fail, so the template
+would have been on nearly every line, and Nim's templates cannot return from the middle of an
+expression the way `?` does: each nested call would have needed a line of its own. The
+exception keeps one Nim line per Rust line. The price: an early return is no longer visible in
+the Nim, so the reader must know that any call into the module may leave.
+""", nkNim, "Why exceptions inside, values outside")
 
 nbText: """
 ## Names that change
@@ -175,7 +199,9 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
 - **Evaluation order of `?` in arguments.** `f(a()?, b()?)` returns early from `a` before calling
   `b`. Keep that order when unfolding it.
 - **String formatting.** `format!("{:?}", s)` is Rust's debug form (quotes, escapes), not `$`.
-  Where an output contains a debug form, port the escaping rules, do not approximate them.
+  Where an output contains a debug form, use `rust_debug`: it has the escaping rules (with
+  Rust's own table of the code points it escapes) and Rust's shortest digits for a float, which
+  differ from Nim's `$` on a tie (`2.9802322387695313e-8` in Rust ends in `312` in Nim).
 - **Integer division and remainder** agree for positive numbers and both truncate toward zero
   (`div`, `mod`). Shifts on signed numbers do not: use the unsigned type upstream uses.
 
@@ -202,6 +228,7 @@ nim r tools/snapcorpus.nim list compiler-core/src/parse   # upstream snapshots o
 nim r tools/harvest.nim cases format/src --macro:assert_format   # upstream test cases as JSON
 nim r -d:release tools/difftest.nim format --candidate:PATH --fast:10   # compare with gleam
 nim r tools/golden.nim list | nim r tools/difftest.nim erlang --candidate:PATH --cases:-   # compare with the corpus goldens
+tools/parsecheck.sh gen 20000 1            # the parser against the Rust parser, on random sources
 nim r tests/all.nim                        # our tests
 ```
 
