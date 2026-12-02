@@ -1,0 +1,21 @@
+# The Rust half of the differential test of dependency resolution: a driver over
+# upstream's `resolve_versions` (compiler-core/src/dependency.rs in the pinned
+# checkout of reference/gleam), which solves with the pubgrub crate at the
+# version of Gleam's Cargo.lock. See run.sh.
+[package]
+name = "dependency-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+hexpm = { path = "../../../reference/gleam/hexpm" }
+ecow = "0.3"
+serde_json = "1"
+
+[workspace]
+
+# pubgrub with ordered maps, made by vendor.sh: see there for why.
+[patch.crates-io]
+pubgrub = { path = "vendor/pubgrub" }

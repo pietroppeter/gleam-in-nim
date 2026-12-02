@@ -3,8 +3,8 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 129,
-      "code": 95179
+      "files": 125,
+      "code": 90639
     },
     "draft": {
       "files": 4,
@@ -15,8 +15,8 @@
       "code": 4596
     },
     "conformant": {
-      "files": 5,
-      "code": 3068
+      "files": 9,
+      "code": 7608
     },
     "skip": {
       "files": 0,
@@ -78,10 +78,10 @@
     },
     {
       "crate": "format",
-      "todo": 3669,
+      "todo": 0,
       "draft": 0,
       "verified": 0,
-      "conformant": 0,
+      "conformant": 3669,
       "skip": 0
     },
     {
@@ -94,10 +94,10 @@
     },
     {
       "crate": "hexpm",
-      "todo": 2349,
+      "todo": 1478,
       "draft": 0,
       "verified": 0,
-      "conformant": 0,
+      "conformant": 871,
       "skip": 0
     },
     {
@@ -2832,8 +2832,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/format.nim"
+      ]
     },
     {
       "path": "format/src/tests.rs",
@@ -3248,8 +3250,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/hexpm/version.nim"
+      ]
     },
     {
       "path": "hexpm/src/version/lexer.rs",
@@ -3261,8 +3265,10 @@
       "test": false,
       "snaps": 0,
       "cases": 25,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/hexpm/version/lexer.nim"
+      ]
     },
     {
       "path": "hexpm/src/version/parser.rs",
@@ -3274,8 +3280,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/hexpm/version/parser.nim"
+      ]
     },
     {
       "path": "hexpm/src/version/tests.rs",
