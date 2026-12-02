@@ -407,7 +407,7 @@
             "typer"
           ],
           "post": "inferring-expressions",
-          "pr": "",
+          "pr": "55",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
