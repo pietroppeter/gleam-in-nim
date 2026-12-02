@@ -10,7 +10,8 @@
 ##
 ## The types of upstream's file that the syntax tree holds (`Implementations`,
 ## `Purity`, `CallKind`, `ArgumentKind`, `ComparisonOutcome`) are in
-## `expression_in_tree.nim`, included by `ast.nim` (decision 0013).
+## `expression_in_tree.nim`, included by `ast.nim` (decision 0013), with
+## `FunctionDefinition`, which the pattern typer needs too.
 ##
 ## Step `infer-core` ports the expression core: literals, variables,
 ## functions, calls, `let`, blocks, operators, tuples and lists. The branches
@@ -28,69 +29,10 @@ import ../hexpm/version
 import ../parse/literals
 import ../analyse/name
 import ../typ
-import ./[environment, error, fields, hydrator]
+import ./[environment, error, fields, hydrator, pattern]
+import ../exhaustiveness/missing_patterns
 
 const StdlibPackageName = "gleam_stdlib" ## upstream's `STDLIB_PACKAGE_NAME`
-
-# -- FunctionDefinition and Implementations -----------------------------------
-
-type
-  FunctionDefinition* = object
-    ## Information about the definition of the function being typed: whether
-    ## it has a body and which externals it has. This is used to determine
-    ## whether an error should be raised in the case when a value is used
-    ## that does not have an implementation for the current target.
-    hasBody*: bool ## The function has { ... } after the function head
-    hasErlangExternal*: bool ## The function has @external(erlang, "...", "...")
-    hasJavascriptExternal*: bool ## The function has @external(JavaScript, "...", "...")
-
-func hasExternalForTarget*(self: FunctionDefinition, target: Target): bool =
-  case target
-  of tgErlang: self.hasErlangExternal
-  of tgJavaScript: self.hasJavascriptExternal
-
-proc updateFromUse*(
-    self: var Implementations,
-    implementations: Implementations,
-    currentFunctionDefinition: FunctionDefinition,
-) =
-  ## Given the implementations of a function update those with taking into
-  ## account the `implementations` of another function (or constant) used
-  ## inside its body.
-  let gleam = implementations.gleam
-  let otherUsesErlangExternals = implementations.usesErlangExternals
-  let otherUsesJavascriptExternals = implementations.usesJavascriptExternals
-  let otherCanRunOnErlang = implementations.canRunOnErlang
-  let otherCanRunOnJavascript = implementations.canRunOnJavascript
-  let hasErlangExternal = currentFunctionDefinition.hasErlangExternal
-  let hasJavascriptExternal = currentFunctionDefinition.hasJavascriptExternal
-
-  # If a pure-Gleam function uses a function that doesn't have a pure
-  # Gleam implementation, then it's no longer pure-Gleam.
-  self.gleam = self.gleam and gleam
-
-  # A function can run on a target if the code that it uses can run on on
-  # the same target,
-  self.canRunOnErlang =
-    hasErlangExternal or (self.canRunOnErlang and (gleam or otherCanRunOnErlang))
-  self.canRunOnJavascript =
-    hasJavascriptExternal or (self.canRunOnJavascript and (gleam or otherCanRunOnJavascript))
-
-  # If a function uses a function that relies on external code (be it
-  # JavaScript or Erlang) then it's considered as using external code as
-  # well.
-  self.usesErlangExternals = self.usesErlangExternals or otherUsesErlangExternals
-  self.usesJavascriptExternals = self.usesJavascriptExternals or otherUsesJavascriptExternals
-
-func supports*(self: Implementations, target: Target): bool =
-  ## Returns true if the current target is supported by the given
-  ## implementations.
-  ## If something has a pure gleam implementation then it supports all
-  ## targets automatically.
-  self.gleam or (
-    case target
-    of tgErlang: self.canRunOnErlang
-    of tgJavaScript: self.canRunOnJavascript)
 
 # -- The typer -----------------------------------------------------------------
 
