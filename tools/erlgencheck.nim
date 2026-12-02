@@ -23,11 +23,11 @@
 ##
 ## CASES is what tools/erlcases.nim writes, ORACLE what the oracle prints for
 ## it.
-import std/[options, os, sets, strutils, tables]
+import std/[options, sets, strutils, tables]
 import gleam_in_nim/[ast, erlang, exhaustiveness, rust_debug, src_span, typ]
 import gleam_in_nim/typ/module_interface
 import debugread
-import common, lexdump, snapshots
+import lexdump
 import ../tests/exhaustiveness_oracle
 
 type GeneratorInput* = object
@@ -130,6 +130,9 @@ proc differences*(c: OracleCase, generated: Generated): seq[string] =
   if generated.records != c.records.strip(leading = false): result.add "record headers"
 
 when isMainModule:
+  import std/os
+  import common, snapshots
+
   let args = commandLineParams()
   if args.len == 2 and args[0] == "read":
     var good, bad = 0
