@@ -1,20 +1,26 @@
-## Tests of the Erlang source builder (`src/gleam_in_nim/erlang_generation.nim`).
+## Tests of the two Erlang builders (`src/gleam_in_nim/erlang_generation.nim`):
+## `ErlangSourceBuilder`, which writes Erlang source, and `ErlangBinaryBuilder`,
+## which writes the abstract format (the bytes of an `.abstr` file).
 ##
-## Upstream has no tests in the crate `erlang-generation`: the builder is
+## Upstream has no tests in the crate `erlang-generation`: the builders are
 ## tested through the snapshot tests of the Erlang backend, which the port
 ## cannot run yet. So the tests here are of three kinds:
 ##
-## - golden: 400 random scripts of builder calls, with the output recorded from
-##   the reference builder at the pinned commit (`tools/erlcheck.sh golden`
-##   regenerates them; `tools/erlcheck.sh fuzz COUNT SEED` runs the same
+## - golden: random scripts of builder calls (400 for the source builder, 100
+##   for the binary one), with the output recorded from the reference builders
+##   at the pinned commit (`tools/erlcheck.sh golden` regenerates them;
+##   `tools/erlcheck.sh fuzz COUNT SEED` and `binary COUNT SEED` run the same
 ##   comparison live on as many scripts as you like);
-## - a real module: `shapes.erl`, written by the reference `gleam` 1.19.2 for
-##   the BEAM post, rebuilt here call by call and compared byte for byte;
-## - the small functions: floats, atoms, escapes.
+## - a real module, written by the reference `gleam` 1.19.2 for the BEAM post:
+##   `shapes.erl` rebuilt here call by call, and `shapes.abstr` rebuilt from
+##   the calls that `tools/abstr2calls.escript` reads back from it, both
+##   compared byte for byte (`tools/abstrcheck.sh` does the second with whole
+##   packages, the standard library first);
+## - the small functions: floats, atoms, escapes, line numbers.
 import std/[options, os, strutils, unittest]
 import pkg/bigints
 import ../tools/erldump
-import gleam_in_nim/src_span
+import gleam_in_nim/[src_span, erlang_term_format]
 import gleam_in_nim/erlang_generation {.all.}
 
 const here = currentSourcePath().parentDir
@@ -488,3 +494,132 @@ suite "erlang source builder: the small functions":
     except AssertionDefect as error:
       check error.msg ==
         "internal error: entered unreachable code: tried type, position: Some(Tuple { first: true })"
+
+suite "erlang binary builder: golden files from the reference builder":
+  test "random scripts of calls":
+    var expected: seq[string]
+    for line in readFile(golden / "binary.expected").splitLines:
+      if line.startsWith("== "): expected.add ""
+      elif line.len > 0: expected[^1].add line & "\n"
+    let scripts = parseScripts(readFile(golden / "binary.txt"))
+    check scripts.len == 100
+    check expected.len == scripts.len
+    var failures = 0
+    var errors = 0
+    for i, script in scripts:
+      # a script with a wrong escape prints the string before failing, as upstream:
+      # that goes to the output of the tests
+      let output = dump(script.calls, binary = true)
+      if output.startsWith("! "): inc errors
+      if output != expected[i]:
+        inc failures
+        if failures <= 5: checkpoint "script " & script.name
+    check failures == 0
+    # the scripts with a line deleted, repeated or swapped reach the internal errors
+    check errors > 10
+
+suite "erlang binary builder: a real module":
+  test "shapes.abstr as the reference compiler wrote it":
+    let scripts = parseScripts(readFile(golden / "shapes.calls.txt"))
+    check scripts.len == 1
+    let expected = readFile(
+      here.parentDir / "docs" / "devlog" / "data" / "the_beam" / "generated" / "erlang" / "shapes.abstr")
+    let output = replayBinary(scripts[0].calls)
+    check output.len == expected.len
+    check cast[string](output) == expected
+
+suite "erlang binary builder: the small functions":
+  # What a module with one function `main() -> BODY` must be, written with the
+  # term encoder: `[{function,LINE,main,0,[{clause,LINE,[],[],[BODY]}]}]`.
+  template moduleWith(line: uint, body: untyped): seq[uint8] =
+    block:
+      var t {.inject.} = newTermBuilder()
+      let forms = t.startList()
+      t.smallTuple(5); t.atom("function"); t.usize(line); t.atom("main"); t.usize(0)
+      let clauses = t.startList()
+      t.smallTuple(5); t.atom("clause"); t.usize(line)
+      # the arguments are a list that was opened and closed, the guards the empty list
+      let arguments = t.startList()
+      t.endList(arguments, 0)
+      t.emptyList()
+      let statements = t.startList()
+      body
+      t.endList(statements, 1)
+      t.endList(clauses, 1)
+      t.endList(forms, 1)
+      t.intoVec()
+
+  template built(lines: Option[LineNumbers], at: SrcSpan, body: untyped): seq[uint8] =
+    block:
+      var b {.inject.} = newErlangBinaryBuilder(lines)
+      let f = b.startFunction(at, "main", 0, newSeq[(SrcSpan, string)]())
+      body
+      b.endFunction(f)
+      b.intoOutput()
+
+  test "a location becomes the number of its line, or 0 without a source":
+    let lines = some(initLineNumbers("one\ntwo\nthree\n"))
+    let onLineTwo = initSrcSpan(4, 7)
+    check built(lines, onLineTwo, b.atomExpression(onLineTwo, "ok")) ==
+      moduleWith(2, (t.smallTuple(3); t.atom("atom"); t.usize(2); t.atom("ok")))
+    check built(none(LineNumbers), onLineTwo, b.atomExpression(onLineTwo, "ok")) ==
+      moduleWith(0, (t.smallTuple(3); t.atom("atom"); t.usize(0); t.atom("ok")))
+
+  test "the escapes of a string are decoded":
+    let at = initSrcSpan(0, 0)
+    # "\n\u{1F600}\\é" is a new line, a face, a backslash and an e with an accent
+    check built(none(LineNumbers), at, b.stringExpression(at, "\\n\\u{1F600}\\\\é")) ==
+      moduleWith(0, (block:
+        t.smallTuple(3); t.atom("bin"); t.usize(0)
+        let segments = t.startList()
+        t.smallTuple(5); t.atom("bin_element"); t.usize(0)
+        t.smallTuple(3); t.atom("string"); t.usize(0)
+        let characters = t.startList()
+        t.usize(10); t.usize(0x1F600); t.usize(92); t.usize(0xE9)
+        t.endList(characters, 4)
+        t.atom("default")
+        let options = t.startList()
+        t.atom("utf8")
+        t.endList(options, 1)
+        t.endList(segments, 1)))
+
+  test "a zero is a sign applied to 0.0":
+    let at = initSrcSpan(0, 0)
+    check built(none(LineNumbers), at, b.floatExpression(at, -0.0)) ==
+      moduleWith(0, (block:
+        t.smallTuple(4); t.atom("op"); t.usize(0); t.atom("-")
+        t.smallTuple(3); t.atom("float"); t.usize(0); t.newFloat(0.0)))
+
+  test "an internal error says what was tried and where":
+    let at = initSrcSpan(0, 0)
+    var b = newErlangBinaryBuilder(none(LineNumbers))
+    discard b.startFunction(at, "main", 0, newSeq[(SrcSpan, string)]())
+    discard b.startTuple(at)
+    try:
+      b.typeVariable("A")
+      check false
+    except AssertionDefect as error:
+      check error.msg ==
+        "internal error: entered unreachable code: tried new type, position: Some(Tuple { items: 0 })"
+
+  test "the error of the specifiers shows the position under the wrong one, as upstream":
+    let at = initSrcSpan(0, 0)
+    var b = newErlangBinaryBuilder(none(LineNumbers))
+    discard b.startFunction(at, "main", 0, newSeq[(SrcSpan, string)]())
+    discard b.startBitArray(at)
+    try:
+      b.bitArraySegmentSpecifiers(newSeq[BitArraySegmentSpecifier]())
+      check false
+    except AssertionDefect as error:
+      check error.msg == "internal error: entered unreachable code: " &
+        "tried bit array segment specifier, position: Some(Function { statements: 1 })"
+
+  test "a wrong unicode escape fails with Rust's message":
+    let at = initSrcSpan(0, 0)
+    var b = newErlangBinaryBuilder(none(LineNumbers))
+    discard b.startFunction(at, "main", 0, newSeq[(SrcSpan, string)]())
+    try:
+      b.stringExpression(at, "\\u{}")
+      check false
+    except AssertionDefect as error:
+      check error.msg == "invalid escape unicode codepoint: ParseIntError { kind: Empty }"
