@@ -96,7 +96,7 @@ block:
 nbText: """
 Almost nobody leaves trailing spaces or wrong indentation (my guess: editors that format on
 save). What is left is where lines break, and small things like a trailing
-comma. The usual story is a file edited after the last run of the formatter, or formatted by a
+comma. My guess at the usual story: a file edited after the last run of the formatter, or formatted by a
 different version of gleam.
 """
 
