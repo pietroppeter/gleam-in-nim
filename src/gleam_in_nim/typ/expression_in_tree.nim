@@ -9,6 +9,9 @@
 ## of call and argument and `ComparisonOutcome` (the type errors hold them).
 ## Included by `ast.nim` (decision 0013), so `ast` exports them; the typing
 ## of expressions, which needs the tree, is in `typ/expression.nim`.
+## `FunctionDefinition` and the functions of `Implementations` are here too,
+## at the end: both typers need them, and the expression typer imports the
+## pattern typer.
 
 type
   Implementations* = object
@@ -126,3 +129,62 @@ type
     cmoAlwaysFails
     cmoAlwaysSucceeds
 
+# Not held by the tree: see the top of the file.
+
+type
+  FunctionDefinition* = object
+    ## Information about the definition of the function being typed: whether
+    ## it has a body and which externals it has. This is used to determine
+    ## whether an error should be raised in the case when a value is used
+    ## that does not have an implementation for the current target.
+    hasBody*: bool ## The function has { ... } after the function head
+    hasErlangExternal*: bool ## The function has @external(erlang, "...", "...")
+    hasJavascriptExternal*: bool ## The function has @external(JavaScript, "...", "...")
+
+func hasExternalForTarget*(self: FunctionDefinition, target: Target): bool =
+  case target
+  of tgErlang: self.hasErlangExternal
+  of tgJavaScript: self.hasJavascriptExternal
+
+proc updateFromUse*(
+    self: var Implementations,
+    implementations: Implementations,
+    currentFunctionDefinition: FunctionDefinition,
+) =
+  ## Given the implementations of a function update those with taking into
+  ## account the `implementations` of another function (or constant) used
+  ## inside its body.
+  let gleam = implementations.gleam
+  let otherUsesErlangExternals = implementations.usesErlangExternals
+  let otherUsesJavascriptExternals = implementations.usesJavascriptExternals
+  let otherCanRunOnErlang = implementations.canRunOnErlang
+  let otherCanRunOnJavascript = implementations.canRunOnJavascript
+  let hasErlangExternal = currentFunctionDefinition.hasErlangExternal
+  let hasJavascriptExternal = currentFunctionDefinition.hasJavascriptExternal
+
+  # If a pure-Gleam function uses a function that doesn't have a pure
+  # Gleam implementation, then it's no longer pure-Gleam.
+  self.gleam = self.gleam and gleam
+
+  # A function can run on a target if the code that it uses can run on on
+  # the same target,
+  self.canRunOnErlang =
+    hasErlangExternal or (self.canRunOnErlang and (gleam or otherCanRunOnErlang))
+  self.canRunOnJavascript =
+    hasJavascriptExternal or (self.canRunOnJavascript and (gleam or otherCanRunOnJavascript))
+
+  # If a function uses a function that relies on external code (be it
+  # JavaScript or Erlang) then it's considered as using external code as
+  # well.
+  self.usesErlangExternals = self.usesErlangExternals or otherUsesErlangExternals
+  self.usesJavascriptExternals = self.usesJavascriptExternals or otherUsesJavascriptExternals
+
+func supports*(self: Implementations, target: Target): bool =
+  ## Returns true if the current target is supported by the given
+  ## implementations.
+  ## If something has a pure gleam implementation then it supports all
+  ## targets automatically.
+  self.gleam or (
+    case target
+    of tgErlang: self.canRunOnErlang
+    of tgJavaScript: self.canRunOnJavascript)
