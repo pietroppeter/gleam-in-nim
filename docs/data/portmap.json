@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 128,
-      "code": 101009
+      "files": 126,
+      "code": 94308
     },
     "draft": {
-      "files": 3,
-      "code": 586
+      "files": 4,
+      "code": 2691
     },
     "verified": {
-      "files": 0,
-      "code": 0
+      "files": 1,
+      "code": 4596
     },
     "conformant": {
       "files": 8,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 67741,
-      "draft": 429,
-      "verified": 0,
+      "todo": 61040,
+      "draft": 2534,
+      "verified": 4596,
       "conformant": 1858,
       "skip": 0
     },
@@ -684,8 +684,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/ast/visit.nim"
+      ]
     },
     {
       "path": "compiler-core/src/ast_folder.rs",
@@ -2103,8 +2105,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/parse.nim"
+      ]
     },
     {
       "path": "compiler-core/src/parse/error.rs",

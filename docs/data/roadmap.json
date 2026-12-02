@@ -1,5 +1,5 @@
 {
-  "about": "The roadmap of the port. The plan thread owns the phases and their order. To pick the next step: the first planned step whose earlier steps in the same phase it needs are done. `done_when` is the test a step must pass; `components` names rows of docs/devlog/data/the_port_plan/components.json. The pull request that starts, ships or replans a step edits this file. `owner` is the thread that has claimed a step: claim a step by writing your thread's title there, in a pull request, before you start.",
+  "about": "The roadmap of the port. The plan thread owns the phases and their order. To pick the next step: the first planned step whose earlier steps in the same phase it needs are done. `done_when` is the test a step must pass; `components` names rows of docs/devlog/data/the_port_plan/components.json. The pull request that starts, ships or replans a step edits this file. `owner` is the thread that has claimed a step: claim a step by writing your thread's title there, in a pull request, before you start. `along` is not a phase: it holds the side quests (posts of kind side), which recur beside the phases; each side quest is a step added and claimed there.",
   "pin": {
     "tag": "v1.19.2",
     "commit": "ed41eace2dd89054eb2d744c33925261d1eff32e",
@@ -241,30 +241,30 @@
         {
           "id": "parser-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: expressions and statements",
           "what": "Expression units, operator precedence, blocks, let, use, assert, case, patterns, bit arrays.",
           "done_when": "parse_statement_sequence accepts every expression test input.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "parser-modules",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: modules",
           "what": "Definitions, attributes, imports, custom types, type annotations, constants, doc comments and the extra comment table.",
           "done_when": "Every file of gleam_stdlib and the corpus parses.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-parser",
@@ -294,7 +294,7 @@
         {
           "id": "parse-errors",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Parse errors",
           "what": "Every parse error message, in upstream wording, through the renderer.",
           "done_when": "The parse error snapshots reproduce byte for byte.",
@@ -304,7 +304,7 @@
           ],
           "post": "",
           "pr": "",
-          "owner": "Learn from other compiler rewrites"
+          "owner": "Plan the compiler port"
         },
         {
           "id": "pretty-printer",
@@ -323,7 +323,7 @@
         {
           "id": "formatter",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Formatter",
           "what": "gleam format: syntax tree and comments back to canonical text.",
           "done_when": "The 918 upstream formatter assertions pass.",
@@ -384,20 +384,21 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
           "components": [
             "ast"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-typed-tree",
+          "pr": "33",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "infer-core",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: the expression core",
           "what": "Literals, variables, functions, calls, let, blocks, operators, tuples, lists.",
           "done_when": "The matching assert_infer tests pass.",
@@ -405,7 +406,8 @@
             "typer"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-types",
@@ -483,7 +485,8 @@
             "exhaustiveness"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "explain-exhaustiveness",
@@ -493,7 +496,7 @@
           "what": "How a compiler knows a case forgot something: patterns, decision trees, missing patterns.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
           "post": "checking-a-case",
-          "pr": "",
+          "pr": "24",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -574,12 +577,12 @@
         {
           "id": "explain-codegen",
           "kind": "research",
-          "status": "planned",
+          "status": "done",
           "title": "From scratch: what code generation is",
           "what": "A typed tree to a program in another language, as text: Erlang and JavaScript, and the pretty printer that lays it out.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
-          "post": "",
-          "pr": "",
+          "post": "what-code-generation-is",
+          "pr": "31",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -756,7 +759,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
@@ -765,7 +768,8 @@
             "pretty"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "m5-js-parity",
@@ -844,7 +848,7 @@
         {
           "id": "dependency-resolution",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Hex versions and dependency resolution",
           "what": "Version and requirement parsing, the PubGrub solver, the manifest.",
           "done_when": "Resolver tests pass.",
@@ -853,7 +857,8 @@
             "config"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set up explainer workflow and repo"
         },
         {
           "id": "hex-client",
@@ -956,5 +961,34 @@
         }
       ]
     }
-  ]
+  ],
+  "along": {
+    "id": "A",
+    "title": "Along the way",
+    "goal": "Side quests: steps that recur while the port goes on, beside its phases and never in their way. Now and then a thread looks elsewhere, or uses what is ported so far for something it was not tested for, and writes a post of kind side. Using the compiler and looking around are ways to review it: what a side quest teaches becomes a rule in AGENTS.md or the porting guide, a decision record, a tool, or a step on this roadmap.",
+    "steps": [
+      {
+        "id": "side-research",
+        "kind": "side",
+        "status": "planned",
+        "title": "Side research, every once in a while",
+        "what": "A recurring step: after a milestone, or about every five port steps, one post that researches something recent work made us curious about (how another compiler solves what was just ported, a paper behind an algorithm, a tool worth borrowing). Each side quest is its own step in this phase, added and claimed here first; each proposes the next two or three.",
+        "done_when": "Never: it recurs while the port goes on. Each side quest ships its post, and its lessons are carried out or filed.",
+        "components": [],
+        "post": "",
+        "pr": ""
+      },
+      {
+        "id": "side-play",
+        "kind": "side",
+        "status": "planned",
+        "title": "Playing with the compiler, every once in a while",
+        "what": "A recurring step: one post that uses what is ported so far for something playful, preferring the parts no side quest has used yet. First ideas: what real Gleam is made of, counted by the lexer over the corpus; the pretty printer laying out something that is not Gleam; Erlang terms written by the term encoder and read back on the BEAM. Each side quest is its own step in this phase, added and claimed here first.",
+        "done_when": "Never: it recurs while the port goes on. Each side quest runs the port's own code on its page, and its lessons are carried out or filed.",
+        "components": [],
+        "post": "",
+        "pr": ""
+      }
+    ]
+  }
 }

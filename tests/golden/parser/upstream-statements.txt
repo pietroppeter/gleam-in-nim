@@ -1,0 +1,114 @@
+0b012
+0o12345678
+0x
+1_000_
+"\x5Cg"
+"\x5C\x5C\x5Cg"
+"\x5Cu"
+"\x5Cu65"
+"\x5Cu{z}"
+"\x5Cu{039a"
+"\x5Cu{}"
+"\x5Cu{0011f601}"
+"\x5Cu{110000}"
+let x = <<1:unit(0)>> x
+let x = <<1:unit(257)>> x
+case <<>> { <<<<1>>:bits>> -> 1 }
+let wobble:Int = 32\x0A        wobble === 42
+let wobble:Int = 32\x0A        wobble ==     = 42
+let wobble: Int = 32\x0Awobble += 1
+let wobble: Int = 32\x0Awobble++
+let wobble: Int = 32\x0Awobble -= 1
+let wobble: Int = 32\x0Awobble *= 1
+let wobble: Int = 32\x0Awobble /= 1
+let wobble: Int = 32\x0Awobble %= 1
+<<<<<<< HEAD\x0A  io.println("Hello Wibble!")\x0A=======\x0A  io.println("Hello Wobble!")\x0A>>>>>>> main
+let wobble: Int = 32\x0A=======
+let wobble: Int = 32\x0A======
+let wobble: Int = 32\x0A<<<<<<<
+let wobble: Int = 32\x0A<<<<<<< HEAD
+let wobble: Int = 32\x0A<<<<
+let wobble: Int = 32\x0A<<<<<
+let wobble: Int = 32\x0A<<<<<<
+let wobble: Int = 32\x0A>>>>>>>
+let wobble: Int = 32\x0A>>>>>>> main
+let wobble: Int = 32\x0A>>>>
+let wobble: Int = 32\x0A>>>>>
+let wobble: Int = 32\x0A>>>>>>
+let xs = [] [..xs]
+let anon_subtract = fn (minuend a: Int, subtrahend b: Int) -> Int {\x0A  a - b\x0A}
+wibble = 32
+wibble:Int = 32
+let wobble:Int = 32\x0A        wobble = 42
+[x] = [2]
+let assert [x] = [2]
+let assert [x]: List(Int) = [2]
+let wibble
+let wibble\x0A        wibble = 4
+echo wibble
+echo wibble as message
+echo wibble as "message"
+echo wibble as { this <> complex }
+echo
+echo as message
+echo { 1 + 1 }
+echo 1 + 1
+[] |> echo |> wibble
+echo wibble |> wobble |> woo
+[] |> echo fun |> wibble
+panic as echo "string"
+panic as echo wibble as message
+echo panic as "a"
+echo panic as "a"
+echo panic as "a" as "b"
+assert 1 == echo 2 as this_belongs_to_echo
+assert echo True as this_belongs_to_echo
+assert 1 == echo 2 as this_belongs_to_echo as this_belongs_to_assert
+assert echo True as this_belongs_to_echo as this_belongs_to_assert
+assert echo 1 == 2 as this_belongs_to_echo as this_belongs_to_assert
+let assert 1 = echo 2 as this_belongs_to_echo
+let assert 1 = echo 1 as this_belongs_to_echo as this_belongs_to_assert
+echo echo echo 1
+echo 1 |> wibble |> wobble
+wibble = 4
+wibble:Int = 4
+let wobble:Int = 32\x0A        wobble = 42
+let wibble
+let wibble\x0A        wibble = 4
+\x0A        case "" {\x0A          _ <> rest -> rest\x0A        }\x0A        
+\x0A        case "" {\x0A          first <> rest -> rest\x0A        }\x0A        
+case "" {\x0A    "prefix" <> _ <> "suffix" -> Nil\x0A}
+case "" {\x0A    "prefix" <> infix <> "suffix" -> infix\x0A}
+case "" {\x0A    "prefix" <> wibble <> -> wibble\x0A}
+let x = [1, 2, 3, ..]
+{ 2 + 3; - -5; }
+1
+{ 1 }
+{ 1 2 }
+{ 1 { 1.0 2.0 } 3 }
+\x0A1 + let a = 5\x0Aa\x0A
+fn()
+\x0Alet tup = #(#(5, 6))\x0A{tup.0}.1\x0A
+\x0Alet tup = #(#(5, 6))\x0Atup.0.1\x0A
+\x0Alet tup = #(#(#(#(4))))\x0A{{{tup.0}.0}.0}.0\x0A
+\x0Alet tup = #(#(#(#(4))))\x0Atup.0.0.0.0\x0A
+\x0Alet a = "inner 'quotes'"\x0A
+\x0Acase 2, 3 {\x0A    x, y if x + y == 1 -> True\x0A}
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if length(my_string) > 2 -> io.debug("doesn't work')\x0A}
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if string.length(my_string) > 2 -> io.debug("doesn't work')\x0A}
+\x0Alet my_string = "hello"\x0Acase my_string {\x0A    _ if string.length( > 2 -> io.debug("doesn't work')\x0A}
+\x0Alet my_string = "hello "\x0Acase my_string {\x0A    _ if my_string <> "world" == "hello world" -> io.debug("ok")\x0A}
+1.32e
+tuple().0.1
+case a
+assert 10 != 11
+assert False as "Uh oh"
+assert
+assert let a = 10
+let assert <<size, payload:size(size - 1)>> = <<>>
+let assert <<size, payload:size(size + 2 * 8)>> = <<>>
+case 1 {\x0A  _ if { 1 || { 1 || 1 } } || 1  -> 1\x0A}
+case 1 {\x0A  _ if a || {}  -> 1\x0A}
+let list: List<Int, String> = []
+let set: set.Set<Int> = set.new()
+\xEF\xBB\xBFtodo
