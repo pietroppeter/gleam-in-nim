@@ -7,6 +7,7 @@ import index, roadmap, coverage, agents, decisions, porting
 import devlog/index as devlogIndex
 import devlog/elm_roots
 import devlog/the_beam
+import devlog/the_erlang_builder
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -16,6 +17,7 @@ import devlog/gleam_and_its_people
 import devlog/where_gleam_decisions_live
 import devlog/a_corpus_of_real_gleam
 import devlog/how_gleam_compiles
+import devlog/the_error_renderer
 import devlog/the_port_plan
 import devlog/the_pretty_printer
 import devlog/the_syntax_tree
