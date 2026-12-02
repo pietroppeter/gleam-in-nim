@@ -384,21 +384,21 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
           "components": [
             "ast"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-typed-tree",
+          "pr": "33",
           "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "infer-core",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: the expression core",
           "what": "Literals, variables, functions, calls, let, blocks, operators, tuples, lists.",
           "done_when": "The matching assert_infer tests pass.",
@@ -406,7 +406,8 @@
             "typer"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-types",
@@ -744,7 +745,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
