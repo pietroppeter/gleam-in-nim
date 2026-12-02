@@ -1,0 +1,1 @@
+ok: 300000 cases, 10800000 answers identical

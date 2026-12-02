@@ -10,6 +10,8 @@
 ## `tests/test_typ.nim` replays a golden file of cases with `answers`.
 import std/[options, os, random, strutils]
 import gleam_in_nim/typ
+import gleam_in_nim/typ/[environment, error]
+import gleam_in_nim/error/edit_distance
 
 type Reader = object
   tokens: seq[string]
@@ -106,6 +108,34 @@ proc show*(t: Type): string =
 proc opt[T](value: Option[T], f: proc(x: T): string): string =
   if value.isNone: "none" else: f(value.get)
 
+proc showUnify(unified: Option[UnifyError]): string =
+  if unified.isNone:
+    return "ok"
+  let e = unified.get
+  case e.kind
+  of uniRecursiveType:
+    "recursive"
+  of uniCouldNotUnify:
+    let v = e.vCouldNotUnify
+    let situation =
+      if v.situation.isNone:
+        "none"
+      elif v.situation.get.kind == uesFunctionsMismatch:
+        let reason = v.situation.get.vFunctionsMismatch.reason
+        case reason.kind
+        of fmrResults:
+          "results " & show(reason.vResults.expected) & " / " & show(reason.vResults.given)
+        of fmrArity:
+          "arity " & $reason.vArity.expected & " / " & $reason.vArity.given
+        of fmrArgument:
+          "argument " & show(reason.vArgument.expected) & " / " & show(reason.vArgument.given) &
+            " / " & $reason.vArgument.position
+      else:
+        "other " & $v.situation.get.kind
+    "could not unify " & show(v.expected) & " / " & show(v.given) & " / " & situation
+  else:
+    "other " & $e.kind
+
 proc answer*(line: string): string =
   ## The port's answers to one case, as the Rust driver prints them.
   let parts = line.split(" ; ")
@@ -174,6 +204,9 @@ proc answer*(line: string): string =
   var general = b
   general.generaliseCustomTypeVariant()
   answers.add show(general) & " / " & show(a) & " / " & show(b)
+  # Unification changes the variables: last.
+  let unified = unify(a, b)
+  answers.add showUnify(unified) & " / " & show(a) & " / " & show(b)
   answers.join(" | ")
 
 # ---------------------------------------------------------------------------
@@ -232,9 +265,42 @@ proc genCase*(): string =
   let b = if chance(30): a else: genType(rng.rand(4), cells.len)
   cells.join(" , ") & " ; " & a & " ; " & b & " ; " & $rng.rand(3)
 
+proc genEditCase*(): string =
+  ## A case of `edit_distance`: two names, often close to each other (a
+  ## letter changed, dropped, added or swapped), and a limit.
+  const letters = ["a", "b", "c", "_", "/", "é", "ß", "💜"]
+  proc word(): seq[string] =
+    for _ in 0 ..< rng.rand(7):
+      result.add letters[rng.rand(letters.high)]
+  let a = word()
+  var b = a
+  for _ in 0 ..< rng.rand(3):
+    let i = if b.len == 0: 0 else: rng.rand(b.len - 1)
+    case rng.rand(3)
+    of 0: b.insert(letters[rng.rand(letters.high)], i)
+    of 1: (if b.len > 0: b.delete(i))
+    of 2: (if b.len > 0: b[i] = letters[rng.rand(letters.high)])
+    else: (if i + 1 < b.len: swap(b[i], b[i + 1]))
+  if chance(15): b = word()
+  a.join("") & "\t" & b.join("") & "\t" & $rng.rand(5)
+
+proc answerEdit*(line: string): string =
+  let parts = line.split('\t')
+  let distance = editDistance(parts[0], parts[1], parseInt(parts[2]))
+  if distance.isSome: $distance.get else: "-"
+
 when isMainModule:
   let args = commandLineParams()
-  if args.len == 3 and args[0] == "gen":
+  if args.len == 3 and args[0] == "gen-edit":
+    rng = initRand(parseInt(args[2]))
+    for _ in 1 .. parseInt(args[1]):
+      echo genEditCase()
+  elif args.len == 3 and args[0] == "answer-edit":
+    var output = ""
+    for line in lines(args[1]):
+      output.add answerEdit(line) & "\n"
+    writeFile(args[2], output)
+  elif args.len == 3 and args[0] == "gen":
     rng = initRand(parseInt(args[2]))
     for _ in 1 .. parseInt(args[1]):
       echo genCase()

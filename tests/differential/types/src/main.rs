@@ -20,7 +20,8 @@ use std::sync::Arc;
 
 use ecow::EcoString;
 use gleam_core::ast::Publicity;
-use gleam_core::type_::{Type, TypeVar, collapse_links, generalise};
+use gleam_core::type_::error::{FunctionsMismatchReason, UnifyError, UnifyErrorSituation};
+use gleam_core::type_::{Type, TypeVar, collapse_links, generalise, unify};
 use src_span::SrcSpan;
 
 struct Reader<'a> {
@@ -122,11 +123,57 @@ fn shows(types: &[Arc<Type>]) -> String {
     types.iter().map(|t| show(t)).collect::<Vec<_>>().join(", ")
 }
 
+fn show_unify(result: &Result<(), UnifyError>) -> String {
+    match result {
+        Ok(()) => "ok".to_string(),
+        Err(UnifyError::RecursiveType) => "recursive".to_string(),
+        Err(UnifyError::CouldNotUnify { expected, given, situation }) => {
+            let situation = match situation {
+                None => "none".to_string(),
+                Some(UnifyErrorSituation::FunctionsMismatch { reason }) => match reason {
+                    FunctionsMismatchReason::Results { expected, given } => {
+                        format!("results {} / {}", show(expected), show(given))
+                    }
+                    FunctionsMismatchReason::Arity { expected, given } => {
+                        format!("arity {expected} / {given}")
+                    }
+                    FunctionsMismatchReason::Argument { expected, given, position } => {
+                        format!("argument {} / {} / {position}", show(expected), show(given))
+                    }
+                },
+                Some(other) => format!("other {other:?}"),
+            };
+            format!("could not unify {} / {} / {situation}", show(expected), show(given))
+        }
+        Err(other) => format!("other {other:?}"),
+    }
+}
+
 fn opt(value: Option<String>) -> String {
     value.unwrap_or_else(|| "none".to_string())
 }
 
+mod refs;
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("refs") {
+        std::panic::set_hook(Box::new(|_| {}));
+        return refs::main();
+    }
+    if std::env::args().nth(1).as_deref() == Some("edit") {
+        // One case per line: `a<TAB>b<TAB>limit`; the answer is the distance or `-`.
+        let mut out = io::BufWriter::new(io::stdout().lock());
+        for line in io::stdin().lock().lines() {
+            let line = line.unwrap();
+            let parts: Vec<&str> = line.split('\t').collect();
+            let limit: usize = parts[2].parse().unwrap();
+            match gleam_core::error::edit_distance(parts[0], parts[1], limit) {
+                Some(d) => writeln!(out, "{d}").unwrap(),
+                None => writeln!(out, "-").unwrap(),
+            }
+        }
+        return;
+    }
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
@@ -190,6 +237,13 @@ fn main() {
         let mut general = b.clone();
         Arc::make_mut(&mut general).generalise_custom_type_variant();
         answers.push(format!("{} / {} / {}", show(&general), show(&a), show(&b)));
+
+        // Unification changes the variables: last.
+        let unified = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unify(a.clone(), b.clone())));
+        match unified {
+            Ok(result) => answers.push(format!("{} / {} / {}", show_unify(&result), show(&a), show(&b))),
+            Err(_) => answers.push("panic".to_string()),
+        }
 
         writeln!(out, "{}", answers.join(" | ")).unwrap();
     }

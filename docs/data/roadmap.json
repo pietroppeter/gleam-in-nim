@@ -360,15 +360,15 @@
         {
           "id": "types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Types, prelude and unification",
           "what": "Type and TypeVar, the prelude types, environment, instantiate, unify, generalise, the type printer.",
           "done_when": "Unification and printing unit tests pass.",
           "components": [
             "types"
           ],
-          "post": "",
-          "pr": "",
+          "post": "types-meet",
+          "pr": "52",
           "owner": "Port the Erlang backend foundations"
         },
         {
