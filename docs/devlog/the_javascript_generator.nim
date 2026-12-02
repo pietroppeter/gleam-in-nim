@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 R | Gleam, written in JavaScript | The port's JavaScript code generator and its TypeScript declarations: all of upstream's, checked on every typed module upstream's tests make, and every JavaScript snapshot upstream keeps reproduces.
+## devlog: 2 Dec 2026 T | Gleam, written in JavaScript | The port's JavaScript code generator and its TypeScript declarations: all of upstream's, checked on every typed module upstream's tests make, and every JavaScript snapshot upstream keeps reproduces.
 ## kind: port
 import std/[os, strutils, tables]
 import nimib
