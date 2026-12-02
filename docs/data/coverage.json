@@ -242,10 +242,10 @@
       "stage": "analyse",
       "rust_code": 5185,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/exhaustiveness.nim, exhaustiveness/in_tree.nim, exhaustiveness/missing_patterns.nim, exhaustiveness/printer.nim",
+      "post": "exhaustiveness",
+      "notes": "The case compiler, the missing patterns and their printer. Identical to the reference on every case of upstream's type checker tests (recorded by tests/differential/exhaustiveness) and on about 42,000 random cases; the one difference is the reference's own, 0.0 against -0.0 (docs/divergences.md). The environment is a stand-in (CaseEnvironment) until the types step ports it."
     },
     {
       "module": "compiler-core/hex",

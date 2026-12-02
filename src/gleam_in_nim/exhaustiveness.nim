@@ -1,15 +1,76 @@
-## port-part-of: compiler-core/src/exhaustiveness.rs
-## (the case compiler; the types of the decision tree are in `exhaustiveness/in_tree.nim`)
+## port-of: compiler-core/src/exhaustiveness.rs
+## port-status: conformant
+## (the types of the decision tree are in `exhaustiveness/in_tree.nim`, a `port-part-of` this file)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2023 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/exhaustiveness.rs.
 
-## The case compiler: it turns the patterns of a `case` (or of a `let`) into
-## a decision tree, and finds the patterns that are missing and the ones that
-## can never match.
+## An implementation of the algorithm described in:
 ##
-## The types of the decision tree are on the tree's side
+## - How to compile pattern matching, Jules Jacobs.
+##   <https://julesjacobs.com/notes/patternmatching/patternmatching.pdf>
+##
+## - Efficient manipulation of binary data using pattern matching,
+##   Per Gustafsson and Konstantinos Sagonas.
+##   <https://user.it.uu.se/~kostis/Papers/JFP_06.pdf>
+##
+## - Compiling Pattern Matching to good Decision Trees, Luc Maranget.
+##   <https://www.cs.tufts.edu/~nr/cs257/archive/luc-maranget/jun08.pdf>
+##
+## The first implementation of the decision tree was adapted from Yorick
+## Peterse's implementation at
+## <https://github.com/yorickpeterse/pattern-matching-in-rust>.
+## Thank you Yorick!
+##
+## > This module comment (and all the following doc comments) are a rough
+## > explanation. It's great to set some expectations on what to expect from
+## > the following code and why the data looks the way it does.
+## > If you want a more detailed explanation, the original paper is a lot more
+## > detailed!
+##
+## A case to be compiled looks a bit different from the case expressions we're
+## used to in Gleam: instead of having a variable to match on and a series of
+## branches, a `CaseToCompile` is made up of a series of branches that can each
+## contain multiple pattern checks. With a psedo-Gleam syntax, this is what it
+## would look like:
+##
+## ```txt
+## case {
+##   a is Some, b is 1, c is _ -> todo
+##   a is wibble -> todo
+## }
+## ```
+##
+## > You may wonder, why are we writing branches like this? Usually a case
+## > expression matches on a single variable and each branch refers to it. For
+## > example in gleam you'd write:
+## >
+## > ```gleam
+## > case a {
+## >   Some(_) -> todo
+## >   None -> todo
+## > }
+## > ```
+## >
+## > In out representation that would turn into:
+## >
+## > ```txt
+## > case {
+## >   a is Some(_) -> todo
+## >   a is None -> todo
+## > }
+## > ```
+## >
+## > This change makes it way easier to compile the pattern matching into a
+## > decision tree, because now we can add multiple checks on different
+## > variables in each branch.
+##
+## Starting from this data structure, we'll be splitting all the branches into
+## a decision tree that can be used to perform exhaustiveness checking and code
+## generation.
+##
+## In the port, the types of the decision tree are on the tree's side
 ## (`exhaustiveness/in_tree.nim`, included by `ast.nim`): import this module,
 ## or `ast`, to use them.
 
@@ -1825,13 +1886,13 @@ proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
 
 type
   ReachabilityKind* = enum
-    reReachable
-    reUnreachable
+    reaReachable
+    reaUnreachable
 
   Reachability* = object
     case kind*: ReachabilityKind
-    of reReachable: discard
-    of reUnreachable: vUnreachable*: UnreachablePatternReason
+    of reaReachable: discard
+    of reaUnreachable: vUnreachable*: UnreachablePatternReason
 
   CompileCaseResult* = object
     compiledCase*: CompiledCase
@@ -1841,16 +1902,16 @@ func `==`*(a, b: Reachability): bool = derivedEq(a, b)
 
 func isReachable*(self: CompileCaseResult, clause, patternIndex: int): Reachability =
   if (clause, patternIndex) in self.diagnostics.reachable:
-    Reachability(kind: reReachable)
+    Reachability(kind: reaReachable)
   elif (clause, patternIndex) in self.diagnostics.matchImpossibleVariants:
-    Reachability(kind: reUnreachable,
+    Reachability(kind: reaUnreachable,
       vUnreachable: UnreachablePatternReason(kind: uprImpossibleVariant))
   elif (clause, patternIndex) in self.diagnostics.matchImpossibleSegments:
-    Reachability(kind: reUnreachable,
+    Reachability(kind: reaUnreachable,
       vUnreachable: UnreachablePatternReason(kind: uprImpossibleSegments,
         vImpossibleSegments: self.diagnostics.matchImpossibleSegments[(clause, patternIndex)]))
   else:
-    Reachability(kind: reUnreachable,
+    Reachability(kind: reaUnreachable,
       vUnreachable: UnreachablePatternReason(kind: uprDuplicatePattern))
 
 # -- Getting a case ready to compile ------------------------------------------------

@@ -288,8 +288,12 @@ type Mismatch* = object
   what*: string     ## `tree`, `missing`, `missing patterns` or `reachability`
   expected*, got*: string
 
-proc checkRecord*(record: JsonNode): seq[Mismatch] =
-  ## Runs the port's case compiler on a recorded case: the differences.
+type Compiled* = object
+  result*: CompileCaseResult
+  environment*: CaseEnvironment
+
+proc compileRecord*(record: JsonNode): Compiled =
+  ## Runs the port's case compiler on what a recorded case was given.
   let environment = environmentFromJson(record)
   var subjects: seq[Type]
   for subject in record["subjects"]:
@@ -309,7 +313,13 @@ proc checkRecord*(record: JsonNode): seq[Mismatch] =
       if clauseJson["guard"].getBool:
         clause.guard = some(ClauseGuard[Type]())
       case0.addClause(clause)
-  let compiled = case0.compile(environment)
+  Compiled(result: case0.compile(environment), environment: environment)
+
+proc checkRecord*(record: JsonNode): seq[Mismatch] =
+  ## Runs the port's case compiler on a recorded case: the differences.
+  let run = compileRecord(record)
+  let compiled = run.result
+  let environment = run.environment
 
   let expected = record["expected"]
   let tree = normalise(debugRepr(compiled.compiledCase))

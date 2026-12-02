@@ -19,6 +19,10 @@ nim r --hints:off -d:release tools/exhaustcheck.nim build/exhaustiveness/oracle.
 if [ "${1:-}" = "--golden" ]; then
   python3 - <<'PY'
 import json
+sources = {}
+for line in open("build/exhaustiveness/cases.jsonl"):
+    case = json.loads(line)
+    sources[case["name"]] = case["src"]
 seen, out = set(), []
 for line in open("build/exhaustiveness/oracle.jsonl"):
     module = json.loads(line)
@@ -29,7 +33,8 @@ for line in open("build/exhaustiveness/oracle.jsonl"):
             seen.add(key)
             records.append(record)
     if records:
-        out.append(json.dumps({"name": module["name"], "records": records},
+        out.append(json.dumps({"name": module["name"], "src": sources[module["name"]],
+                               "records": records},
                               sort_keys=True, separators=(",", ":")))
 open("tests/golden/exhaustiveness/oracle.jsonl", "w").write("\n".join(out) + "\n")
 print(f"exhaustoracle: golden has {sum(len(json.loads(l)['records']) for l in out)} cases")

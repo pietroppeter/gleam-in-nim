@@ -218,6 +218,11 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
 - **Order of a hash table.** Rust's `HashMap` iterates in a random order, so upstream already
   sorts, or uses an ordered map, wherever the order can be seen in an output. Port the sort with
   its exact key. Never iterate a `Table` or a `HashSet` on the way to an output without one.
+- **A hash that disagrees with `==`.** Upstream hashes a float literal by its bits but compares
+  it as a float, so `0.0` and `-0.0` are equal with different hashes, and a `HashMap` finds one
+  from the other only when the random seed makes their hashes collide. Keep the bit hash and
+  let Nim's table compare hashes first: it gives the answer the Rust gives in almost every run
+  (`docs/divergences.md`, found by the exhaustiveness oracle).
 - **Copies.** Assigning a Nim `object`, `seq`, `string` or `Table` copies it; assigning a `ref`
   shares it. Rust makes this visible (`clone()`, `&`, `&mut`), Nim does not. When upstream
   mutates through `&mut` something it got from a collection, take it with `addr` or `mitems`, or
@@ -258,6 +263,7 @@ nim r tools/snapcorpus.nim list compiler-core/src/parse   # upstream snapshots o
 nim r tools/harvest.nim cases format/src --macro:assert_format   # upstream test cases as JSON
 nim r -d:release tools/difftest.nim format --candidate:PATH --fast:10   # compare with gleam
 nim r tools/golden.nim list | nim r tools/difftest.nim erlang --candidate:PATH --cases:-   # compare with the corpus goldens
+bash tools/exhaustoracle.sh                # the case compiler against the Rust one, on recorded cases
 tools/parsecheck.sh gen 20000 1            # the parser against the Rust parser, on random sources
 nim r tests/all.nim                        # our tests
 ```

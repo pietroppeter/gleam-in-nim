@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/exhaustiveness/printer.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2024 The Gleam contributors

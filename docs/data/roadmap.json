@@ -478,14 +478,14 @@
         {
           "id": "exhaustiveness",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Exhaustiveness and decision trees",
           "what": "Compile case expressions to decision trees; report missing and unreachable patterns.",
           "done_when": "The exhaustiveness tests pass.",
           "components": [
             "exhaustiveness"
           ],
-          "post": "",
+          "post": "exhaustiveness",
           "pr": "",
           "owner": "Learn from other compiler rewrites"
         },
