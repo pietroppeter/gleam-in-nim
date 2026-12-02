@@ -743,7 +743,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
@@ -752,7 +752,8 @@
             "pretty"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "m5-js-parity",
