@@ -28,7 +28,10 @@ import devlog/what_the_reference_says
 import devlog/what_a_lexer_is
 import devlog/what_a_parser_is
 import devlog/erlang_in_ci
+import devlog/hex_versions
 import devlog/names_and_scopes
 import devlog/what_a_type_checker_is
 import devlog/checking_a_case
+import devlog/the_resolver_changes_its_mind
 import devlog/what_code_generation_is
+import devlog/the_formatter
