@@ -27,6 +27,15 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - The pull request that starts, ships or replans a step updates `docs/data/roadmap.json`; the
   one that ports a module updates its row in `docs/data/coverage.json`. Both are living pages
   (Roadmap, Coverage map), so the site always says where the port stands.
+- **Side quests.** After a milestone, or about every five port steps, one thread takes a side
+  quest: a post of kind `side` that either researches something recent work made us curious
+  about, or uses what is ported so far for something playful. It is its own step in *Along the
+  way* (`along` in `docs/data/roadmap.json`), added and claimed there first, and it never holds
+  up a port step.
+- A side quest ends with `## What this taught the port`, before the sources. Each lesson there
+  is carried out in the same pull request or filed: a rule in this file or in the porting
+  guide, a decision record, a roadmap step that says which post found it, or a tool. "Nothing
+  to change" is a fine answer, said plainly. It also proposes the next two or three side quests.
 - The work must survive a session reset. What a later session needs is in the repository (this
   file, the roadmap, the coverage map, the devlog, decision records), not in a chat.
 
@@ -97,7 +106,7 @@ docs/                  the site: every page is a nimib notebook
   them in): take the next free one, also counting the posts of open pull requests. The devlog
   index and the home page find the post from this line and show the letter; two posts of one
   day with the same letter fail the build.
-- Its second line is `## kind: research` (or `plan`, `port`, `tooling`).
+- Its second line is `## kind: research` (or `plan`, `port`, `tooling`, `side` for a side quest).
 - After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
 
@@ -121,7 +130,8 @@ nbSave
 - A post tells one step as it happened. It is dated and not rewritten afterwards; typos, links
   and small corrections are fine. What must stay true goes in a living page or in this file.
 - Lead with the findings. Readable on a phone in ten to fifteen minutes; long listings and raw
-  data go in `nbFold`. End with `## What this changes for the port` and `## Sources`.
+  data go in `nbFold`. End with `## What this changes for the port` (in a side quest, `## What
+  this taught the port`) and `## Sources`.
 - Nim code that can run, runs (`nbCode`), so the page proves itself. Numbers in the text come
   from code or a data file, not typed by hand. Code in other languages is a fence with its
   language (`gleam`, `rust`, `erlang`, `elixir`, `js`, `python`, `sh`, `toml`, `json`), highlighted
