@@ -22,10 +22,11 @@
 ## upstream raises `TypeFailure` (in `typ/error.nim`) here, and the procs that
 ## look at the result upstream catch it.
 
-import std/[options, sets, strutils, tables]
+import std/[math, options, sets, strutils, tables]
 import pkg/bigints
-import ../[ast, build, exhaustiveness, reference, rust_enum, src_span]
+import ../[ast, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
 import ../hexpm/version
+import ../parse
 import ../parse/literals
 import ../analyse/name
 import ../typ
@@ -455,8 +456,8 @@ proc inferTodo(
   # Emit a warning that there is a todo in the code.
   let warningLocation =
     case kind.kind
-    of tkKeyword, tkIncompleteUse, tkEmptyBlock: location
-    of tkEmptyFunction: kind.vEmptyFunction.functionLocation
+    of tdKeyword, tdIncompleteUse, tdEmptyBlock: location
+    of tdEmptyFunction: kind.vEmptyFunction.functionLocation
   self.problems[].warning variant(Warning, wa, Todo,
     kind = kind,
     location = warningLocation,
@@ -596,7 +597,7 @@ proc inferStatements*(
     self: var ExprTyper, untyped: seq[UntypedStatement]
 ): seq[TypedStatement] =
   ## `untyped` is upstream a `Vec1`: never empty.
-  let location = SrcSpan.new(untyped[0].location.start, untyped[^1].location.stop)
+  let location = initSrcSpan(untyped[0].location.start, untyped[^1].location.stop)
   self.inferIterStatements(location, untyped)
 
 # -- Negations -----------------------------------------------------------------
@@ -904,7 +905,7 @@ proc doInferValueConstructor(
   registerReference: ReferenceRegistration,
 ): ValueConstructor
 proc narrowImplementations(
-  self: var ExprTyper, location: SrcSpan, variant: ValueConstructorVariant
+  self: var ExprTyper, location: SrcSpan, valueVariant: ValueConstructorVariant
 )
 
 proc inferVar(
@@ -921,13 +922,13 @@ proc inferVar(
   variant(TypedExpr, te, Var, constructor = constructor, location = location, name = name)
 
 proc narrowImplementations(
-    self: var ExprTyper, location: SrcSpan, variant: ValueConstructorVariant
+    self: var ExprTyper, location: SrcSpan, valueVariant: ValueConstructorVariant
 ) =
   ## Raises `TypeFailure`.
   let variantImplementations =
-    case variant.kind
-    of vcModuleConstant: variant.vModuleConstant.implementations
-    of vcModuleFn: variant.vModuleFn.implementations
+    case valueVariant.kind
+    of vcModuleConstant: valueVariant.vModuleConstant.implementations
+    of vcModuleFn: valueVariant.vModuleFn.implementations
     of vcRecord, vcLocalVariable: return
 
   self.implementations.updateFromUse(variantImplementations, self.currentFunctionDefinition)
@@ -1160,7 +1161,7 @@ proc inferBinop(
   # - if we're using a float operator on int values
   # - if we're using an int operator on float values
   # - if we're using `+` on strings
-  let operatorLocation = SrcSpan.new(operatorStart, operatorStart + operator.size)
+  let operatorLocation = initSrcSpan(operatorStart, operatorStart + operator.size)
   if operator.isFloatOperator and left.typ.isInt and right.typ.isInt:
     self.problems[].error variant(Error, er, FloatOperatorOnInts,
       operator = operator, location = operatorLocation)
@@ -1275,7 +1276,7 @@ proc inferAssignment(self: var ExprTyper, assignment: UntypedAssignment): TypedA
       # If we're asserting but the pattern already covers all cases then the
       # `assert` is redundant and can be safely removed.
       self.problems[].warning variant(Warning, wa, RedundantAssertAssignment,
-        location = SrcSpan.new(kind.vAssert.assertKeywordStart, kind.vAssert.location.stop))
+        location = initSrcSpan(kind.vAssert.assertKeywordStart, kind.vAssert.location.stop))
     else:
       # Otherwise, if the pattern is never reachable (through variant inference),
       # we can warn the user about this.
@@ -1393,7 +1394,7 @@ proc reportNameError(
 proc checkRecursiveArgumentUsage(
     self: var ExprTyper,
     name: string,
-    variant: ValueConstructorVariant,
+    valueVariant: ValueConstructorVariant,
     registerReference: ReferenceRegistration,
 ) =
   # If we are registering references for a call argument
@@ -1403,9 +1404,9 @@ proc checkRecursiveArgumentUsage(
   let argumentIndex = registerReference.vVariableArgument.argumentIndex
 
   # If the passed argument is a function's parameter.
-  if variant.kind != vcLocalVariable:
+  if valueVariant.kind != vcLocalVariable:
     return
-  let origin = variant.vLocalVariable.origin
+  let origin = valueVariant.vLocalVariable.origin
 
   if origin.declaration.kind != vdFunctionParameter:
     return
@@ -1420,18 +1421,18 @@ proc checkRecursiveArgumentUsage(
 proc registerValueConstructorReference(
     self: var ExprTyper,
     referencedName: string,
-    variant: ValueConstructorVariant,
+    valueVariant: ValueConstructorVariant,
     location: SrcSpan,
     kind: ReferenceKind,
 ) =
   var module, valueName: string
-  case variant.kind
+  case valueVariant.kind
   of vcModuleFn:
-    (module, valueName) = (variant.vModuleFn.module, variant.vModuleFn.name)
+    (module, valueName) = (valueVariant.vModuleFn.module, valueVariant.vModuleFn.name)
   of vcRecord:
-    (module, valueName) = (variant.vRecord.module, variant.vRecord.name)
+    (module, valueName) = (valueVariant.vRecord.module, valueVariant.vRecord.name)
   of vcModuleConstant:
-    (module, valueName) = (variant.vModuleConstant.module, variant.vModuleConstant.name)
+    (module, valueName) = (valueVariant.vModuleConstant.module, valueVariant.vModuleConstant.name)
   of vcLocalVariable:
     self.environment.incrementUsage(referencedName)
     return
@@ -1484,11 +1485,11 @@ proc doInferValueConstructor(
     constructor = importedModule.values[name]
 
   let publicity = constructor.publicity
-  let variant = constructor.variant
+  let valueVariant = constructor.variant
   let typ = constructor.typ
   let deprecation = constructor.deprecation
 
-  self.checkRecursiveArgumentUsage(name, variant, registerReference)
+  self.checkRecursiveArgumentUsage(name, valueVariant, registerReference)
 
   # Emit a warning if the value being used is deprecated.
   if deprecation.kind == dpDeprecated:
@@ -1497,7 +1498,7 @@ proc doInferValueConstructor(
       message = deprecation.vDeprecated.message,
       layer = laValue)
 
-  self.narrowImplementations(location, variant)
+  self.narrowImplementations(location, valueVariant)
 
   case registerReference.kind
   of rrDoNotRegister:
@@ -1509,12 +1510,12 @@ proc doInferValueConstructor(
           moduleAlias = module.get[0], moduleLocation = module.get[1])
       else:
         variant(ReferenceKind, rk, Unqualified)
-    self.registerValueConstructorReference(name, variant, location, kind)
+    self.registerValueConstructorReference(name, valueVariant, location, kind)
 
   # Instantiate generic variables into unbound variables for this usage
   let instantiated = self.instantiate(typ)
   ValueConstructor(
-    publicity: publicity, deprecation: deprecation, variant: variant, typ: instantiated)
+    publicity: publicity, deprecation: deprecation, variant: valueVariant, typ: instantiated)
 
 # -- Calls, continued ----------------------------------------------------------
 
@@ -2254,8 +2255,11 @@ proc staticCompare(one, other: TypedExpr): StaticComparison =
 
   if one.kind == teModuleSelect and other.kind == teModuleSelect:
     return
+      # Upstream's derived `PartialEq` on `ModuleValueConstructor`: two
+      # values are equal when they print the same (the tree has no `==`).
       if one.vModuleSelect.moduleName == other.vModuleSelect.moduleName and
-          one.vModuleSelect.constructor == other.vModuleSelect.constructor:
+          debugRepr(one.vModuleSelect.constructor) ==
+            debugRepr(other.vModuleSelect.constructor):
         scCertainlyEqual
       else:
         scCantTell

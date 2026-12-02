@@ -257,28 +257,29 @@ proc unify(
     pattern: UntypedPattern,
     typ: Type,
     subjectVariable: Option[string],
-      ## The name of the variable this pattern matches on, if any. Used for variant inference.
 ): TypedPattern =
+  ## `subjectVariable`: the name of the variable this pattern matches on, if
+  ## any. Used for variant inference.
   case pattern.kind
   of paDiscard:
     let name = pattern.vDiscard.name
     let location = pattern.vDiscard.location
     self.checkNameCase(location, name, nmDiscard)
     self.environment.discardedNames[name] = location
-    variant(TypedPattern, pa, Discard, typ = typ, name = name, location = location)
+    variant(Pattern[Type], pa, Discard, typ = typ, name = name, location = location)
 
   of paInvalid:
-    variant(TypedPattern, pa, Invalid, typ = typ, location = pattern.vInvalid.location)
+    variant(Pattern[Type], pa, Invalid, typ = typ, location = pattern.vInvalid.location)
 
   of paVariable:
     let v = pattern.vVariable
     case v.name
     of "true", "false":
       self.error variant(Error, er, LowercaseBoolPattern, location = v.location)
-      variant(TypedPattern, pa, Invalid, location = v.location, typ = typ)
+      variant(Pattern[Type], pa, Invalid, location = v.location, typ = typ)
     else:
       self.insertVariable(v.name, typ, v.location, v.origin)
-      variant(TypedPattern, pa, Variable,
+      variant(Pattern[Type], pa, Variable,
         typ = typ, name = v.name, location = v.location, origin = v.origin)
 
   of paBitArraySize:
@@ -292,7 +293,7 @@ proc unify(
     # The left hand side may assign a variable, which is the prefix of the string
     if v.leftSideAssignment.isSome:
       let left = v.leftSideAssignment.get
-      let leftNameLocation = SrcSpan.new(left.nameStartPosition, left.location.stop)
+      let leftNameLocation = initSrcSpan(left.nameStartPosition, left.location.stop)
       self.insertVariable(left.name, stringType(), leftNameLocation, VariableOrigin(
         syntax: variant(VariableSyntax, vs, AssignmentPattern,
           name = left.name, location = left.location),
@@ -329,7 +330,7 @@ proc unify(
         name = v.name, location = fullLocation),
       declaration: self.position.toDeclaration,
     ))
-    variant(TypedPattern, pa, Assign,
+    variant(Pattern[Type], pa, Assign,
       name = v.name, pattern = box(inner), location = v.location)
 
   of paInt:
@@ -373,7 +374,7 @@ proc unify(
           pattern: self.unify(t.pattern, listTyp, none(string)),
         )))
 
-      variant(TypedPattern, pa, List,
+      variant(Pattern[Type], pa, List,
         location = v.location, elements = elements, tail = tail, typ = listTyp)
     else:
       self.problems[].error variant(Error, er, CouldNotUnify,
@@ -383,7 +384,7 @@ proc unify(
         location = v.location)
       self.errorEncountered = true
 
-      variant(TypedPattern, pa, Invalid, location = v.location, typ = typ)
+      variant(Pattern[Type], pa, Invalid, location = v.location, typ = typ)
 
   of paTuple:
     let v = pattern.vTuple
@@ -398,12 +399,12 @@ proc unify(
           context = iacPattern,
           expected = typeElements.len,
           given = v.elements.len)
-        return variant(TypedPattern, pa, Invalid, location = v.location, typ = typ)
+        return variant(Pattern[Type], pa, Invalid, location = v.location, typ = typ)
 
       var elements: seq[TypedPattern]
       for i, pattern in v.elements:
         elements.add self.unify(pattern, typeElements[i], none(string))
-      variant(TypedPattern, pa, Tuple, elements = elements, location = v.location)
+      variant(Pattern[Type], pa, Tuple, elements = elements, location = v.location)
 
     of tpVar:
       var elementsTypes: seq[Type]
@@ -413,7 +414,7 @@ proc unify(
       var elements: seq[TypedPattern]
       for i, pattern in v.elements:
         elements.add self.unify(pattern, elementsTypes[i], none(string))
-      variant(TypedPattern, pa, Tuple, elements = elements, location = v.location)
+      variant(Pattern[Type], pa, Tuple, elements = elements, location = v.location)
 
     of tpNamed, tpFn:
       var elementsTypes: seq[Type]
@@ -425,7 +426,7 @@ proc unify(
         expected = typ,
         situation = none(UnifyErrorSituation),
         location = v.location)
-      variant(TypedPattern, pa, Invalid, location = v.location, typ = typ)
+      variant(Pattern[Type], pa, Invalid, location = v.location, typ = typ)
 
   of paBitArray:
     raiseAssert "bit array patterns are typed in step infer-patterns"
