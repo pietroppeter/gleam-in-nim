@@ -154,6 +154,7 @@ nbText: """
 | `lexer::Error`, `parser::Error` (Hex versions) | `LexerError`, `ParserError` | the two submodules are included in one Nim module |
 | `and` (Hex version lexer) | `andToken` | `and` is a keyword |
 | `Result<T, parser::Error>` (Hex versions) | `ParseResult[T]` | a private exception inside the module, a value outside, as in the lexer |
+| `int`, `float`, `string`, `tuple`, `block`, `case`, `pattern`, `use_`, `assert`, `echo`, `pub_`, `doc_comments` (formatter) | the name and `Doc`: `intDoc`, `tupleDoc`, `useDoc`, `pubDoc`, `docCommentsDoc`... | keywords, types or routines of Nim's `system` |
 | `ErlangBuilder` (the trait of `erlang-generation`) | no type: each builder has procs with the names of the trait's functions | two implementations, so plain procs; code for both builders is generic |
 | `()` as the associated types of `ErlangBuilder` | `Unit` of `rust_enum` | a `start` proc must return a value for its `end` proc to take |
 | `string` (the function of `ErlangBuilder`) | `stringExpression` | `string` is the type |

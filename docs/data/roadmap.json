@@ -323,15 +323,15 @@
         {
           "id": "formatter",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Formatter",
           "what": "gleam format: syntax tree and comments back to canonical text.",
-          "done_when": "The 918 upstream formatter assertions pass.",
+          "done_when": "The sources of the upstream formatter tests, of the snapshots and of the corpus are formatted like gleam does.",
           "components": [
             "format"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-formatter",
+          "pr": "32",
           "owner": "Plan the compiler port"
         },
         {

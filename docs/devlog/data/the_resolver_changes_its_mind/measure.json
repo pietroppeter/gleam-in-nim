@@ -1,0 +1,64 @@
+{
+ "about": "What tests/differential/dependency/measure.py printed on 2 Dec 2026: random package universes, each resolved several times by upstream as it is (target-asis) and twice by upstream with ordered maps (vendor.sh). Rust 1.97.0, Gleam v1.19.2, pubgrub 0.3.0.",
+ "runs": [
+  {
+   "seed": 1,
+   "universes": 20000,
+   "runs": 8,
+   "solved": 11497,
+   "ordered_stable": true,
+   "one_answer": 19635,
+   "another_error": 268,
+   "other_versions": 93,
+   "solved_or_not": 4,
+   "ordered_answer_seen_as_is": 19671
+  },
+  {
+   "seed": 2,
+   "universes": 20000,
+   "runs": 8,
+   "solved": 11549,
+   "ordered_stable": true,
+   "one_answer": 19629,
+   "another_error": 262,
+   "other_versions": 105,
+   "solved_or_not": 4,
+   "ordered_answer_seen_as_is": 19676
+  },
+  {
+   "seed": 3,
+   "universes": 20000,
+   "runs": 8,
+   "solved": 11505,
+   "ordered_stable": true,
+   "one_answer": 19619,
+   "another_error": 284,
+   "other_versions": 91,
+   "solved_or_not": 6,
+   "ordered_answer_seen_as_is": 19648
+  }
+ ],
+ "examples": {
+  "another_error": {
+   "universe": "{\"root\":\"app\",\"requirements\":[[\"a\",\">= 0.0.0\"],[\"c\",\"~> 0.0 or ~> 1.2\"],[\"b\",\"< 2.0.0\"]],\"locked\":{},\"packages\":{\"a\":[{\"version\":\"1.0.0\",\"retired\":false,\"requirements\":[[\"b\",\"!= 2.2.1+b2\",false]]},{\"version\":\"2.1.0\",\"retired\":false,\"requirements\":[]}],\"c\":[{\"version\":\"2.0.1\",\"retired\":false,\"requirements\":[]}]}}",
+   "answers": [
+    "error \"error: Dependency resolution failed\\n\\nAn error occurred while choosing the version of b: the package b was not\\nfound in the package repository\\n\\n\"",
+    "error \"error: Dependency resolution failed\\n\\nThe package `c` has no versions in the range >= 0.0.0 and < 1.0.0 or >=\\n1.2.0 and < 2.0.0.\\n\\n\""
+   ]
+  },
+  "other_versions": {
+   "universe": "{\"root\":\"app\",\"requirements\":[[\"b\",\"< 4.0.0\"],[\"c\",\">= 0.0.0\"]],\"locked\":{},\"packages\":{\"a\":[{\"version\":\"2.0.0\",\"retired\":true,\"requirements\":[[\"c\",\">= 0.0.0\",true],[\"b\",\"~> 2.1\",false]]},{\"version\":\"2.0.1\",\"retired\":false,\"requirements\":[[\"c\",\"< 3.0.0\",false]]}],\"b\":[{\"version\":\"0.2.0\",\"retired\":false,\"requirements\":[]},{\"version\":\"1.3.1\",\"retired\":true,\"requirements\":[]},{\"version\":\"0.1.0-rc2\",\"retired\":false,\"requirements\":[]},{\"version\":\"2.2.1+b1\",\"retired\":false,\"requirements\":[[\"c\",\"< 2.0.0\",false]]}],\"c\":[{\"version\":\"2.2.1+b1\",\"retired\":false,\"requirements\":[]},{\"version\":\"0.0.0\",\"retired\":false,\"requirements\":[]}]}}",
+   "answers": [
+    "ok b=0.2.0 c=2.2.1+b1",
+    "ok b=2.2.1+b1 c=0.0.0"
+   ]
+  },
+  "solved_or_not": {
+   "universe": "{\"root\":\"app\",\"requirements\":[[\"c\",\">= 0.0.0\"],[\"b\",\">= 0.0.0\"]],\"locked\":{},\"packages\":{\"b\":[{\"version\":\"1.3.0\",\"retired\":false,\"requirements\":[[\"c\",\">= 0.0.0\",false]]},{\"version\":\"1.3.1\",\"retired\":false,\"requirements\":[[\"a\",\">= 2.0.0 and < 3.0.0\",false],[\"c\",\"!= 0.3.1\",false]]},{\"version\":\"2.1.0-rc2\",\"retired\":false,\"requirements\":[[\"c\",\"< 3.1.0\",false]]}],\"c\":[{\"version\":\"0.2.1\",\"retired\":false,\"requirements\":[]},{\"version\":\"0.3.1\",\"retired\":false,\"requirements\":[[\"b\",\"< 3.0.0\",false]]}]}}",
+   "answers": [
+    "error \"error: Dependency resolution failed\\n\\nAn error occurred while choosing the version of a: the package a was not\\nfound in the package repository\\n\\n\"",
+    "ok b=1.3.0 c=0.3.1"
+   ]
+  }
+ }
+}
