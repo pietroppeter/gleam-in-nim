@@ -143,7 +143,7 @@ type
     location*: SrcSpan
     firstValue*: TypedPipelineAssignment
     assignments*: seq[(TypedPipelineAssignment, PipelineAssignmentKind)]
-    finally*: ref TypedExpr
+    final*: ref TypedExpr
     finallyKind*: PipelineAssignmentKind
 
   TypedExprVar* = object of StructVariant

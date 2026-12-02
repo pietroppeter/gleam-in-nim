@@ -59,10 +59,18 @@ const
 
   PIPE_PRECEDENCE*: uint8 = 6
 
-  fieldRenames* = {"typ": "type_", "returns": "return_", "stop": "end", "tupl": "tuple"}
+  fieldRenames* = {
+    "typ": "type_", "returns": "return_", "stop": "end", "tupl": "tuple", "final": "finally"
+  }
     ## The fields whose name is not the upstream one in camelCase: Nim name,
-    ## Rust name. `type`, `return`, `end` and `tuple` are keywords, and a Nim
+    ## Rust name. `type`, `return`, `end`, `tuple` and `finally` are keywords, and a Nim
     ## identifier cannot end with an underscore.
+
+  methodRenames* =
+    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location"}
+    ## The functions whose name is not the upstream one in camelCase: Nim name,
+    ## Rust method. Upstream the type has a field and a method of the same
+    ## name; in Nim `value.name` would always be the field.
 
 type
   # `Publicity` is upstream among the small enums below. It is here because
@@ -1065,12 +1073,6 @@ type
     positional*: seq[Type]
     labelled*: seq[(string, Type)]
 
-  BitArraySegmentTruncation* = object
-    truncatedValue*: BigInt ## The value that would end up being truncated.
-    truncatedInto*: BigInt ## What the value would be truncated into.
-    valueLocation*: SrcSpan ## The span of the segment's value being truncated.
-    segmentBits*: int64 ## The size of the segment.
-
 type
   UntypedClauseGuard* = ClauseGuard[Unit]
   UntypedPattern* = Pattern[Unit]
@@ -1912,3 +1914,890 @@ func startByteIndex*(self: UntypedStatement): int =
     self.vUse.location.start
   of stAssert:
     self.vAssert.location.start
+
+# ---------------------------------------------------------------------------
+# The typed tree: what upstream implements for the `Typed*` types, in
+# upstream order. Not here: `find_node` and `find_statement`, which wait for
+# the language server (see `ast/typed.nim`), and `TypedModule`, which needs
+# `type_::ModuleInterface` and is defined with it.
+# ---------------------------------------------------------------------------
+
+include ./typ/prelude_in_tree
+include ./typ/in_tree_functions
+
+template pairwiseAll*(xs, ys: untyped, predicate: untyped): bool =
+  ## Checks that two sequences have the same number of items and that
+  ## `predicate` holds for all pairs of items: inside it, `one` is the item of
+  ## `xs` and `other` the item of `ys`. Upstream a function that takes a
+  ## closure, in `ast/typed.rs`.
+  block:
+    let left {.cursor.} = xs
+    let right {.cursor.} = ys
+    var all = left.len == right.len
+    if all:
+      for index in 0 ..< left.len:
+        template one(): untyped {.inject, used.} =
+          left[index]
+
+        template other(): untyped {.inject, used.} =
+          right[index]
+
+        if not predicate:
+          all = false
+          break
+    all
+
+template optionsAre(a, b: untyped, predicate: untyped): bool =
+  ## Not upstream: its `match (a, b)` on two options, true when both are none,
+  ## or both are some and `predicate` holds for `one` and `other`.
+  block:
+    let left {.cursor.} = a
+    let right {.cursor.} = b
+    var equal = left.isSome == right.isSome
+    if equal and left.isSome:
+      template one(): untyped {.inject, used.} =
+        left.get
+
+      template other(): untyped {.inject, used.} =
+        right.get
+
+      equal = predicate
+    equal
+
+# Defined in the two files included at the end.
+func typ*(self: TypedConstant): Type
+func definitionLocation*(self: TypedConstant): Option[DefinitionLocation]
+func referencedVariables*(self: TypedConstant): HashSet[string]
+func syntacticallyEq*(self, other: TypedConstant): bool
+func isPrintln*(self: TypedExpr): bool
+func location*(self: TypedExpr): SrcSpan
+func typeDefiningLocation*(self: TypedExpr): SrcSpan
+func definitionLocation*(self: TypedExpr): Option[DefinitionLocation]
+func typ*(self: TypedExpr): Type
+func isPureValueConstructor*(self: TypedExpr): bool
+func lastLocation*(self: TypedExpr): SrcSpan
+func syntacticallyEq*(self, other: TypedExpr): bool
+
+func mainFunction*(self: TypedFunction): Option[TypedFunction] =
+  if self.name.isSome and self.name.get[1] == "main":
+    some(self)
+  else:
+    none(TypedFunction)
+
+func isCaptureHole*(self: CallArg[TypedExpr]): bool =
+  case self.value.kind
+  of teVar:
+    self.value.vVar.name == CAPTURE_VARIABLE
+  of teInt, teFloat, teString, teBlock, tePipeline, teFn, teList, teCall, teBinOp, teCase,
+      teRecordAccess, tePositionalAccess, teModuleSelect, teTuple, teTupleIndex, teTodo,
+      tePanic, teEcho, teBitArray, teRecordUpdate, teNegateBool, teNegateInt, teInvalid:
+    false
+
+# -- Patterns ---------------------------------------------------------------
+
+func syntacticallyEq*(self, other: TypedPattern): bool
+
+func syntacticallyEq*(self, other: TypedPatternBitArraySegment): bool =
+  self.value[].syntacticallyEq(other.value[]) and
+    pairwiseAll(
+      self.options,
+      other.options,
+      one.syntacticallyEq(
+        other,
+        proc(size, otherSize: TypedPattern): bool {.noSideEffect.} =
+          size.syntacticallyEq(otherSize),
+      ),
+    )
+
+func syntacticallyEq*(self, other: TypedPattern): bool =
+  case self.kind
+  of paInt:
+    other.kind == paInt and self.vInt.intValue == other.vInt.intValue
+  of paFloat:
+    other.kind == paFloat and self.vFloat.floatValue == other.vFloat.floatValue
+  of paString:
+    other.kind == paString and self.vString.value == other.vString.value
+  of paVariable:
+    other.kind == paVariable and self.vVariable.name == other.vVariable.name
+  of paBitArraySize:
+    other.kind == paBitArraySize and
+      self.vBitArraySize.syntacticallyEq(other.vBitArraySize)
+  of paAssign:
+    other.kind == paAssign and self.vAssign.name == other.vAssign.name and
+      self.vAssign.pattern[].syntacticallyEq(other.vAssign.pattern[])
+  of paDiscard:
+    other.kind == paDiscard and self.vDiscard.name == other.vDiscard.name
+  of paList:
+    if other.kind != paList:
+      return false
+    let tailsAreEqual = optionsAre(
+      self.vList.tail, other.vList.tail, one.pattern.syntacticallyEq(other.pattern)
+    )
+    tailsAreEqual and
+      pairwiseAll(self.vList.elements, other.vList.elements, one.syntacticallyEq(other))
+  of paConstructor:
+    if other.kind != paConstructor:
+      return false
+    let modulesAreEqual = optionsAre(
+      self.vConstructor.module, other.vConstructor.module, one[0] == other[0]
+    )
+    modulesAreEqual and self.vConstructor.name == other.vConstructor.name and
+      pairwiseAll(
+        self.vConstructor.arguments,
+        other.vConstructor.arguments,
+        one.label == other.label and one.value.syntacticallyEq(other.value),
+      )
+  of paTuple:
+    other.kind == paTuple and
+      pairwiseAll(self.vTuple.elements, other.vTuple.elements, one.syntacticallyEq(other))
+  of paBitArray:
+    other.kind == paBitArray and
+      pairwiseAll(
+        self.vBitArray.segments, other.vBitArray.segments, one.syntacticallyEq(other)
+      )
+  of paStringPrefix:
+    if other.kind != paStringPrefix:
+      return false
+    let a = self.vStringPrefix
+    let b = other.vStringPrefix
+    let leftSideAssignmentsAreEqual =
+      optionsAre(a.leftSideAssignment, b.leftSideAssignment, one.name == other.name)
+    let rightSideAssignmentsAreEqual =
+      a.rightSideAssignment.kind == b.rightSideAssignment.kind and
+      a.rightSideAssignment.name == b.rightSideAssignment.name
+    a.leftSideString == b.leftSideString and leftSideAssignmentsAreEqual and
+      rightSideAssignmentsAreEqual
+  of paInvalid:
+    false
+
+func variableName*(self: BoundVariable): string =
+  ## Upstream `BoundVariable::name()`. Not `name` here: the field has that
+  ## name, and in Nim `variable.name` is always the field.
+  case self.name.kind
+  of bvShorthandLabel: self.name.vShorthandLabel.name
+  of bvListTail: self.name.vListTail.name
+  of bvRegular: self.name.vRegular.name
+
+func definitionLocation*(self: TypedPattern): Option[DefinitionLocation] =
+  case self.kind
+  of paInt, paFloat, paString, paVariable, paBitArraySize, paAssign, paDiscard, paList,
+      paTuple, paBitArray, paStringPrefix, paInvalid:
+    none(DefinitionLocation)
+  of paConstructor:
+    self.vConstructor.constructor.definitionLocation
+
+func getDocumentation*(self: TypedPattern): Option[string] =
+  case self.kind
+  of paInt, paFloat, paString, paVariable, paBitArraySize, paAssign, paDiscard, paList,
+      paTuple, paBitArray, paStringPrefix, paInvalid:
+    none(string)
+  of paConstructor:
+    self.vConstructor.constructor.getDocumentation
+
+func typ*(self: TypedPattern): Type =
+  case self.kind
+  of paInt:
+    intType()
+  of paFloat:
+    floatType()
+  of paString:
+    stringType()
+  of paBitArray:
+    bitArrayType()
+  of paStringPrefix:
+    stringType()
+  of paVariable:
+    self.vVariable.typ
+  of paList:
+    self.vList.typ
+  of paConstructor:
+    self.vConstructor.typ
+  of paInvalid:
+    self.vInvalid.typ
+  of paAssign:
+    self.vAssign.pattern[].typ
+  of paBitArraySize:
+    # Bit array sizes should always be integers
+    intType()
+  of paDiscard:
+    self.vDiscard.typ
+  of paTuple:
+    var elements: seq[Type]
+    for element in self.vTuple.elements:
+      elements.add element.typ
+    tupleType(elements)
+
+func unusedArguments*(self: TypedPattern): Option[PatternUnusedArguments] =
+  if self.kind != paConstructor or self.vConstructor.spread.isNone:
+    return none(PatternUnusedArguments)
+
+  var unused: PatternUnusedArguments
+  for argument in self.vConstructor.arguments:
+    # We only want to display the arguments that were ignored using `..`.
+    # Any argument ignored that way is marked as implicit, so if it is
+    # not implicit we just ignore it.
+    if not argument.isImplicit:
+      continue
+    let typ = argument.value.typ
+    if argument.label.isSome:
+      unused.labelled.add (argument.label.get, typ)
+    else:
+      unused.positional.add typ
+  some(unused)
+
+func alwaysMatches*(self: TypedPattern): bool =
+  ## Whether the pattern always matches. For example, a tuple or simple
+  ## variable assignment always match and can never fail.
+  case self.kind
+  of paVariable, paDiscard:
+    true
+  of paAssign:
+    self.vAssign.pattern[].alwaysMatches
+  of paTuple:
+    for element in self.vTuple.elements:
+      if not element.alwaysMatches:
+        return false
+    true
+  of paInt, paFloat, paString, paBitArraySize, paList, paConstructor, paBitArray,
+      paStringPrefix, paInvalid:
+    false
+
+func regular(name: string): BoundVariableName =
+  BoundVariableName(kind: bvRegular, vRegular: BoundVariableNameRegular(name: name))
+
+func collectBoundVariables(self: TypedPattern, variables: var seq[BoundVariable]) =
+  case self.kind
+  of paInt, paFloat, paString, paDiscard, paInvalid:
+    discard
+  of paVariable:
+    variables.add BoundVariable(
+      name: regular(self.vVariable.name),
+      location: self.vVariable.location,
+      typ: self.vVariable.typ,
+    )
+  of paBitArraySize:
+    discard
+  of paAssign:
+    variables.add BoundVariable(
+      name: regular(self.vAssign.name),
+      location: self.vAssign.location,
+      typ: self.vAssign.pattern[].typ,
+    )
+    self.vAssign.pattern[].collectBoundVariables(variables)
+  of paList:
+    for element in self.vList.elements:
+      element.collectBoundVariables(variables)
+    if self.vList.tail.isSome:
+      let tail = self.vList.tail.get
+      if tail.pattern.kind == paVariable:
+        variables.add BoundVariable(
+          name: BoundVariableName(
+            kind: bvListTail,
+            vListTail: BoundVariableNameListTail(
+              name: tail.pattern.vVariable.name, tailLocation: tail.location
+            ),
+          ),
+          location: tail.pattern.vVariable.location,
+          typ: self.vList.typ,
+        )
+  of paConstructor:
+    for argument in self.vConstructor.arguments:
+      let name = argument.labelShorthandName
+      if name.isSome:
+        variables.add BoundVariable(
+          name: BoundVariableName(
+            kind: bvShorthandLabel,
+            vShorthandLabel: BoundVariableNameShorthandLabel(name: name.get),
+          ),
+          location: argument.location,
+          typ: argument.value.typ,
+        )
+      else:
+        argument.value.collectBoundVariables(variables)
+  of paTuple:
+    for element in self.vTuple.elements:
+      element.collectBoundVariables(variables)
+  of paBitArray:
+    for segment in self.vBitArray.segments:
+      segment.value[].collectBoundVariables(variables)
+  of paStringPrefix:
+    if self.vStringPrefix.leftSideAssignment.isSome:
+      let left = self.vStringPrefix.leftSideAssignment.get
+      variables.add BoundVariable(
+        name: regular(left.name),
+        location: SrcSpan(start: left.nameStartPosition, stop: left.location.stop),
+        typ: stringType(),
+      )
+    case self.vStringPrefix.rightSideAssignment.kind
+    of anVariable:
+      variables.add BoundVariable(
+        name: regular(self.vStringPrefix.rightSideAssignment.vVariable),
+        location: self.vStringPrefix.rightLocation,
+        typ: stringType(),
+      )
+    of anDiscard:
+      discard
+
+func boundVariables*(self: TypedPattern): seq[BoundVariable] =
+  self.collectBoundVariables(result)
+
+# -- Clause guards ----------------------------------------------------------
+
+func typ*(self: TypedClauseGuard): Type =
+  case self.kind
+  of cgVar:
+    self.vVar.typ
+  of cgTupleIndex:
+    self.vTupleIndex.typ
+  of cgFieldAccess:
+    self.vFieldAccess.typ
+  of cgModuleSelect:
+    self.vModuleSelect.typ
+  of cgConstant:
+    self.vConstant.typ
+  of cgBlock:
+    self.vBlock.value[].typ
+  of cgInvalid:
+    self.vInvalid.typ
+  of cgNot:
+    boolType()
+  of cgBinaryOperator:
+    case self.vBinaryOperator.operator
+    of boAddInt, boSubInt, boMultInt, boDivInt, boRemainderInt:
+      intType()
+    of boAddFloat, boSubFloat, boMultFloat, boDivFloat:
+      floatType()
+    of boConcatenate:
+      stringType()
+    of boOr, boAnd, boEq, boNotEq, boGtInt, boGtEqInt, boLtInt, boLtEqInt, boGtFloat,
+        boGtEqFloat, boLtFloat, boLtEqFloat:
+      boolType()
+
+func referencedVariables*(self: TypedClauseGuard): HashSet[string] =
+  case self.kind
+  of cgVar:
+    [self.vVar.name].toHashSet
+  of cgBlock:
+    self.vBlock.value[].referencedVariables
+  of cgNot:
+    self.vNot.expression[].referencedVariables
+  of cgTupleIndex:
+    self.vTupleIndex.tupl[].referencedVariables
+  of cgFieldAccess:
+    self.vFieldAccess.container[].referencedVariables
+  of cgConstant:
+    self.vConstant.referencedVariables
+  of cgModuleSelect, cgInvalid:
+    initHashSet[string]()
+  of cgBinaryOperator:
+    self.vBinaryOperator.left[].referencedVariables +
+      self.vBinaryOperator.right[].referencedVariables
+
+func syntacticallyEq*(self, other: TypedClauseGuard): bool =
+  case self.kind
+  of cgBlock:
+    other.kind == cgBlock and self.vBlock.value[].syntacticallyEq(other.vBlock.value[])
+  of cgBinaryOperator:
+    other.kind == cgBinaryOperator and
+      self.vBinaryOperator.left[].syntacticallyEq(other.vBinaryOperator.left[]) and
+      self.vBinaryOperator.right[].syntacticallyEq(other.vBinaryOperator.right[])
+  of cgNot:
+    other.kind == cgNot and
+      self.vNot.expression[].syntacticallyEq(other.vNot.expression[])
+  of cgVar:
+    other.kind == cgVar and self.vVar.name == other.vVar.name
+  of cgTupleIndex:
+    other.kind == cgTupleIndex and self.vTupleIndex.index == other.vTupleIndex.index and
+      self.vTupleIndex.tupl[].syntacticallyEq(other.vTupleIndex.tupl[])
+  of cgFieldAccess:
+    other.kind == cgFieldAccess and self.vFieldAccess.label == other.vFieldAccess.label and
+      self.vFieldAccess.container[].syntacticallyEq(other.vFieldAccess.container[])
+  of cgModuleSelect:
+    other.kind == cgModuleSelect and
+      self.vModuleSelect.label == other.vModuleSelect.label and
+      self.vModuleSelect.moduleAlias == other.vModuleSelect.moduleAlias
+  of cgConstant:
+    other.kind == cgConstant and self.vConstant.syntacticallyEq(other.vConstant)
+  of cgInvalid:
+    # An invalid guard is never the same as another one
+    false
+
+func definitionLocation*(self: TypedClauseGuard): Option[DefinitionLocation] =
+  case self.kind
+  of cgBlock, cgBinaryOperator, cgNot, cgTupleIndex, cgInvalid, cgFieldAccess:
+    none(DefinitionLocation)
+  of cgConstant:
+    self.vConstant.definitionLocation
+  of cgVar:
+    some(DefinitionLocation(module: none(string), span: self.vVar.definitionLocation))
+  of cgModuleSelect:
+    some(
+      DefinitionLocation(
+        module: some(self.vModuleSelect.moduleName),
+        span: self.vModuleSelect.definitionLocation,
+      )
+    )
+
+# -- Clauses ----------------------------------------------------------------
+
+func clauseLocation*(self: TypedClause): SrcSpan =
+  ## Upstream `TypedClause::location()`: from the first pattern to the end of
+  ## the body. Not `location` here: the field has that name, and in Nim
+  ## `clause.location` is always the field.
+  SrcSpan(
+    start: (if self.pattern.len > 0: self.pattern[0].location.start else: 0),
+    stop: self.then.location.stop,
+  )
+
+iterator patterns*(self: TypedClause): seq[TypedPattern] =
+  ## Returns an iterator over all the patterns of a case clause.
+  yield self.pattern
+  for alternative in self.alternativePatterns:
+    yield alternative
+
+func patternLocation*(self: TypedClause): SrcSpan =
+  let start = if self.pattern.len > 0: self.pattern[0].location.start else: 0
+  let stop =
+    if self.alternativePatterns.len > 0 and self.alternativePatterns[^1].len > 0:
+      self.alternativePatterns[^1][^1].location.stop
+    elif self.pattern.len > 0:
+      self.pattern[^1].location.stop
+    else:
+      0
+  SrcSpan(start: start, stop: stop)
+
+func patternAndExpressionAreTheSame(pattern: TypedPattern, expression: TypedExpr): bool =
+  ## Returns true if a pattern and an expression are the same: that is the expression
+  ## would be building the exact matched value back.
+  ## For example, if I had a branch like this:
+  ##
+  ## ```gleam
+  ## [a, b, c] -> [a, b, c]
+  ## ```
+  ##
+  ## The pattern and the expression would indeed be the same. However, if I had
+  ## something like this:
+  ##
+  ## ```gleam
+  ## [first, ..rest] -> [first]
+  ## ```
+  ##
+  ## They wouldn't be the same! I'm not building back exactly the value the
+  ## pattern can match on.
+  if expression.kind == teBlock:
+    # A pattern could be the same as a block if the block is wrapping just
+    # a single expression that is the same as the pattern itself!
+    # If the block has many statements then it can never be the same as a
+    # pattern.
+    let statements = expression.vBlock.statements
+    if statements.len != 1:
+      return false
+    case statements[0].kind
+    of stAssignment, stUse, stAssert:
+      return false
+    of stExpression:
+      return patternAndExpressionAreTheSame(pattern, statements[0].vExpression)
+
+  case pattern.kind
+  of paVariable:
+    # A pattern and an expression are the same if they're a simple variable
+    # with exactly the same name: `x -> x`, `a -> a`
+    expression.kind == teVar and pattern.vVariable.name == expression.vVar.name
+  # Floats, Ints, and Strings are the same if they are exactly the same
+  # literal.
+  # `1 -> 1`
+  # `1.1 -> 1.1`
+  # `"wibble" -> "wibble"`
+  of paFloat:
+    expression.kind == teFloat and pattern.vFloat.floatValue == expression.vFloat.floatValue
+  of paInt:
+    expression.kind == teInt and pattern.vInt.intValue == expression.vInt.intValue
+  of paString:
+    expression.kind == teString and pattern.vString.value == expression.vString.value
+  of paStringPrefix:
+    # A string prefix is equivalent to building the string back:
+    # `"wibble" <> wobble -> "wibble" <> wobble`
+    # `"wibble" as a <> wobble -> a <> wobble`
+    if expression.kind != teBinOp or expression.vBinOp.operator != boConcatenate:
+      return false
+    let prefix = pattern.vStringPrefix
+    let left = expression.vBinOp.left[]
+    let right = expression.vBinOp.right[]
+    let leftSideMatches =
+      if left.kind == teString:
+        left.vString.value == prefix.leftSideString
+      elif prefix.leftSideAssignment.isSome and left.kind == teVar:
+        prefix.leftSideAssignment.get.name == left.vVar.name
+      else:
+        false
+    let rightSideMatches =
+      prefix.rightSideAssignment.kind == anVariable and right.kind == teVar and
+      right.vVar.name == prefix.rightSideAssignment.vVariable
+    leftSideMatches and rightSideMatches
+  of paTuple:
+    # Two tuples where each element is equivalent to the other:
+    # `#(a, 1, "wibble") -> #(a, 1, "wibble")`
+    # `#(a, b) -> #(a, b)`
+    expression.kind == teTuple and
+      pairwiseAll(
+        pattern.vTuple.elements,
+        expression.vTuple.elements,
+        patternAndExpressionAreTheSame(one, other),
+      )
+  of paList:
+    # Two lists are the same if each element is equivalent to the other:
+    # `[] -> []`
+    # `[a, b] -> [a, b]`
+    # `[1, ..rest] -> [1, ..rest]`
+    if expression.kind != teList:
+      return false
+    let tailsAreTheSame = optionsAre(
+      pattern.vList.tail,
+      expression.vList.tail,
+      patternAndExpressionAreTheSame(one.pattern, other[]),
+    )
+    tailsAreTheSame and
+      pairwiseAll(
+        pattern.vList.elements,
+        expression.vList.elements,
+        patternAndExpressionAreTheSame(one, other),
+      )
+  of paConstructor:
+    let fields = pattern.vConstructor
+    if fields.constructor.kind != inKnown or fields.spread.isSome:
+      return false
+    let patternModule = fields.constructor.vKnown.module
+    let patternName = fields.constructor.vKnown.name
+
+    # The module and the name of the record an expression builds, if it is
+    # a record constructor (regardless of qualification).
+    func record(expression: TypedExpr): Option[(string, string)] =
+      if expression.kind == teVar and expression.vVar.constructor.variant.kind == vcRecord:
+        let record = expression.vVar.constructor.variant.vRecord
+        some((record.module, record.name))
+      elif expression.kind == teModuleSelect and
+          expression.vModuleSelect.constructor.kind == mvRecord:
+        some(
+          (
+            expression.vModuleSelect.moduleName,
+            expression.vModuleSelect.constructor.vRecord.name,
+          )
+        )
+      else:
+        none((string, string))
+
+    if expression.kind == teCall:
+      # Two constructors are the same if the expression is building exactly
+      # the same value being matched on (regardless of qualification).
+      # `Ok(a) -> Ok(a)`
+      # `Ok(1) -> Ok(1)`
+      # `Wibble(a, b, c) -> Wibble(a, b, c)`
+      # `Ok(a) -> gleam.Ok(a)`
+      # `gleam.Ok(1) -> Ok(1)`
+      let built = record(expression.vCall.fun[])
+      built.isSome and patternModule == built.get[0] and patternName == built.get[1] and
+        pairwiseAll(
+          fields.arguments,
+          expression.vCall.arguments,
+          patternAndExpressionAreTheSame(one.value, other.value),
+        )
+    else:
+      # A pattern for a constructor with no arguments:
+      # `Nil -> Nil`
+      # `gleam.Nil -> Nil`
+      # `Nil -> gleam.Nil`
+      # `Wibble -> Wibble`
+      let built = record(expression)
+      built.isSome and patternModule == built.get[0] and patternName == built.get[1] and
+        fields.arguments.len == 0
+  of paAssign:
+    # An assignment is the same if the corresponding expression is a
+    # variable with the same name, or if the inner pattern is the same:
+    # `Ok(1) as a -> a`
+    # `Ok(1) as a -> Ok(1)`
+    if expression.kind == teVar:
+      pattern.vAssign.name == expression.vVar.name
+    else:
+      patternAndExpressionAreTheSame(pattern.vAssign.pattern[], expression)
+  of paBitArray, paBitArraySize:
+    # Bit arrays are trickier as they can use existing variables in their
+    # pattern and shadow existing variables so for now we just ignore
+    # those.
+    false
+  of paDiscard, paInvalid:
+    # A discard is never the same as an expression, same goes for an
+    # invalid pattern: there's no way to check if it matches an expression!
+    false
+
+func returnedSubject*(self: TypedClause): Option[int] =
+  ## If the branch is rebuilding exactly one of the matched subjects and
+  ## returning it, this will return the index of that subject.
+  ##
+  ## For example:
+  ## - `n -> n`, `1 -> 1`, `Ok(1) -> Ok(1)` all return `Some(0)`
+  ## - `"a", n -> n`, `n, m if n == m -> a` all return `Some(1)`
+  ## - `_ -> 1`, `Ok(1), _ -> Ok(2)` all return `None`
+  # The pattern must not have any alternative patterns.
+  if self.alternativePatterns.len > 0:
+    return none(int)
+
+  for position, pattern in self.pattern:
+    if patternAndExpressionAreTheSame(pattern, self.then):
+      return some(position)
+  none(int)
+
+func boundVariables*(self: TypedClause): seq[BoundVariable] =
+  ## This returns the names of all the variables bound in this case clause.
+  ## For example if we had `#(a, b) | c` this will return "a", "b", and "c".
+  for patterns in self.patterns:
+    for pattern in patterns:
+      pattern.collectBoundVariables(result)
+
+func syntacticallyEq*(self, other: TypedClause): bool =
+  let patternsAreEqual =
+    pairwiseAll(self.pattern, other.pattern, one.syntacticallyEq(other))
+
+  var alternativesAreEqual =
+    self.alternativePatterns.len == other.alternativePatterns.len
+  if alternativesAreEqual:
+    for index in 0 ..< self.alternativePatterns.len:
+      if not pairwiseAll(
+        self.alternativePatterns[index],
+        other.alternativePatterns[index],
+        one.syntacticallyEq(other),
+      ):
+        alternativesAreEqual = false
+        break
+
+  let guardsAreEqual = optionsAre(self.guard, other.guard, one.syntacticallyEq(other))
+
+  patternsAreEqual and alternativesAreEqual and guardsAreEqual and
+    self.then.syntacticallyEq(other.then)
+
+# -- Bit array segments -----------------------------------------------------
+
+func asIntLiteral*[A](self: Constant[A]): Option[BigInt] =
+  ## Upstream `impl bit_array::GetLiteralValue for Constant<A>`, in
+  ## `ast/constant.rs`.
+  if self.kind == coInt:
+    some(self.vInt.intValue)
+  else:
+    none(BigInt)
+
+func asIntLiteral*(self: TypedPattern): Option[BigInt] =
+  ## Upstream `impl GetLiteralValue for ast::TypedPattern`, in `bit_array.rs`.
+  case self.kind
+  of paInt:
+    some(self.vInt.intValue)
+  of paBitArraySize:
+    if self.vBitArraySize.kind == bsInt:
+      some(self.vBitArraySize.vInt.intValue)
+    else:
+      none(BigInt)
+  of paFloat, paString, paVariable, paAssign, paDiscard, paList, paConstructor, paTuple,
+      paBitArray, paStringPrefix, paInvalid:
+    none(BigInt)
+
+func asIntLiteral*(self: TypedExpr): Option[BigInt] =
+  ## Upstream `impl bit_array::GetLiteralValue for TypedExpr`, in
+  ## `ast/typed.rs`.
+  if self.kind == teInt:
+    some(self.vInt.intValue)
+  else:
+    none(BigInt)
+
+func syntacticallyEq*(self, other: TypedExprBitArraySegment): bool =
+  self.value[].syntacticallyEq(other.value[]) and
+    pairwiseAll(
+      self.options,
+      other.options,
+      one.syntacticallyEq(
+        other,
+        proc(size, otherSize: TypedExpr): bool {.noSideEffect.} =
+          size.syntacticallyEq(otherSize),
+      ),
+    )
+
+func bitsSize[TypedValue](self: BitArraySegment[TypedValue, Type]): Option[BigInt] =
+  ## If the segment size is a compile-time known constant this returns the
+  ## segment size in bits, taking the segment's unit into consideration!
+  mixin asIntLiteral
+  let segmentSize = self.size
+  var size: BigInt
+  if segmentSize.isNone:
+    size = if self.typ.isInt: initBigInt(8) else: initBigInt(64)
+  else:
+    let literal = segmentSize.get[].asIntLiteral
+    if literal.isNone:
+      return none(BigInt)
+    size = literal.get
+
+  some(size * initBigInt(int(self.unit)))
+
+func checkForTruncatedValue*[TypedValue](
+    self: BitArraySegment[TypedValue, Type]
+): Option[BitArraySegmentTruncation] =
+  ## For a segment whose value is a `TypedExpr`, a `TypedConstant` or a
+  ## `TypedPattern`: upstream, any value that has a type, a location and an
+  ## int literal.
+  mixin asIntLiteral, location
+  # Both the size and the value must be two compile-time known constants.
+  let bits = self.bitsSize
+  if bits.isNone:
+    return none(BitArraySegmentTruncation)
+  let segmentBitsOption = toInt[int64](bits.get)
+  if segmentBitsOption.isNone:
+    return none(BitArraySegmentTruncation)
+  let segmentBits = segmentBitsOption.get
+  let literal = self.value[].asIntLiteral
+  if literal.isNone:
+    return none(BitArraySegmentTruncation)
+  let literalValue = literal.get
+  if segmentBits <= 0:
+    return none(BitArraySegmentTruncation)
+
+  let zero = initBigInt(0)
+  let one = initBigInt(1)
+  # The safe range, its end not included.
+  var first, last: BigInt
+  if literalValue == zero:
+    return none(BitArraySegmentTruncation)
+  elif literalValue < zero:
+    first = -(one shl int(segmentBits - 1))
+    last = (one shl int(segmentBits - 1)) - one
+  else:
+    first = zero
+    last = one shl int(segmentBits)
+
+  if not (first <= literalValue and literalValue < last):
+    some(
+      BitArraySegmentTruncation(
+        truncatedValue: literalValue,
+        truncatedInto: truncate(literalValue, segmentBits),
+        valueLocation: self.value[].location,
+        segmentBits: segmentBits,
+      )
+    )
+  else:
+    none(BitArraySegmentTruncation)
+
+func syntacticallyEq*(self, other: TypedConstantBitArraySegment): bool =
+  self.value[].syntacticallyEq(other.value[]) and
+    pairwiseAll(
+      self.options,
+      other.options,
+      one.syntacticallyEq(
+        other,
+        proc(size, otherSize: TypedConstant): bool {.noSideEffect.} =
+          size.syntacticallyEq(otherSize),
+      ),
+    )
+
+func referencedVariables(self: BitArrayOption[TypedConstant]): HashSet[string] =
+  case self.kind
+  of baBytes, baInt, baFloat, baBits, baUtf8, baUtf16, baUtf32, baUtf8Codepoint,
+      baUtf16Codepoint, baUtf32Codepoint, baSigned, baUnsigned, baBig, baLittle, baUnit,
+      baNative:
+    initHashSet[string]()
+  of baSize:
+    self.vSize.value[].referencedVariables
+
+# -- Statements -------------------------------------------------------------
+
+func callbackArguments*(self: TypedUse): Option[seq[TypedArg]] =
+  if self.call[].kind != teCall or self.call[].vCall.arguments.len == 0:
+    return none(seq[TypedArg])
+  let callback = self.call[].vCall.arguments[^1]
+  if callback.value.kind != teFn:
+    # The expression might be invalid so we have to return a None here
+    return none(seq[TypedArg])
+  some(callback.value.vFn.arguments)
+
+func isPrintln*(self: TypedStatement): bool =
+  case self.kind
+  of stExpression: self.vExpression.isPrintln
+  of stAssignment, stUse, stAssert: false
+
+func location*(self: TypedStatement): SrcSpan =
+  case self.kind
+  of stExpression:
+    self.vExpression.location
+  of stAssignment:
+    self.vAssignment.location
+  of stUse:
+    # A use statement covers the entire block: `use_.location` covers
+    # just the use's first line and not what comes after it.
+    self.vUse.location.merge(self.vUse.call[].location)
+  of stAssert:
+    self.vAssert.location
+
+func lastLocation*(self: TypedStatement): SrcSpan =
+  ## Returns the location of the last element of a statement. This means that
+  ## if the statement is a use you'll get the location of the last item at
+  ## the end of its block.
+  case self.kind
+  of stExpression: self.vExpression.lastLocation
+  of stAssignment: self.vAssignment.value.lastLocation
+  of stUse: self.vUse.call[].lastLocation
+  of stAssert: self.vAssert.value.lastLocation
+
+func typ*(self: TypedAssignment): Type =
+  self.value.typ
+
+func typ*(self: TypedPipelineAssignment): Type =
+  self.value[].typ
+
+func typ*(self: TypedStatement): Type =
+  case self.kind
+  of stExpression: self.vExpression.typ
+  of stAssignment: self.vAssignment[].typ
+  of stUse: self.vUse.call[].typ
+  of stAssert: nilType()
+
+func definitionLocation*(self: TypedStatement): Option[DefinitionLocation] =
+  case self.kind
+  of stExpression: self.vExpression.definitionLocation
+  of stAssignment: none(DefinitionLocation)
+  of stUse: self.vUse.call[].definitionLocation
+  of stAssert: none(DefinitionLocation)
+
+func typeDefiningLocation*(self: TypedStatement): SrcSpan =
+  case self.kind
+  of stExpression: self.vExpression.typeDefiningLocation
+  of stAssignment: self.vAssignment.location
+  of stUse: self.vUse.location
+  of stAssert: self.vAssert.location
+
+func isPureValueConstructor*(self: TypedStatement): bool =
+  case self.kind
+  of stExpression:
+    self.vExpression.isPureValueConstructor
+  of stAssignment:
+    # A let assert is not considered a pure value constructor
+    # as it could crash the program!
+    not self.vAssignment.kind.isAssert and self.vAssignment.value.isPureValueConstructor
+  of stUse:
+    self.vUse.call[].isPureValueConstructor
+  of stAssert:
+    # Assert statements by definition are not pure
+    false
+
+func syntacticallyEq*(self, other: TypedStatement): bool =
+  case self.kind
+  of stExpression:
+    other.kind == stExpression and self.vExpression.syntacticallyEq(other.vExpression)
+  of stAssignment:
+    other.kind == stAssignment and
+      self.vAssignment.pattern.syntacticallyEq(other.vAssignment.pattern) and
+      self.vAssignment.value.syntacticallyEq(other.vAssignment.value)
+  of stUse:
+    other.kind == stUse and self.vUse.call[].syntacticallyEq(other.vUse.call[])
+  of stAssert:
+    if other.kind != stAssert:
+      return false
+    let messagesAreEqual =
+      optionsAre(self.vAssert.message, other.vAssert.message, one.syntacticallyEq(other))
+    messagesAreEqual and self.vAssert.value.syntacticallyEq(other.vAssert.value)
+
+include ./ast/constant_typed
+include ./ast/typed_functions
