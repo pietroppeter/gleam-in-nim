@@ -477,7 +477,7 @@
         {
           "id": "exhaustiveness",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Exhaustiveness and decision trees",
           "what": "Compile case expressions to decision trees; report missing and unreachable patterns.",
           "done_when": "The exhaustiveness tests pass.",
