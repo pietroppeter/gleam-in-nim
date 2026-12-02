@@ -713,34 +713,35 @@
         {
           "id": "js-expressions",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "JavaScript: modules, imports, functions, expressions",
           "what": "The generator skeleton and the expression printer, on top of the pretty printer.",
           "done_when": "The matching assert_js snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-javascript-generator",
+          "pr": "59",
           "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-custom-types",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: custom types, equality, records, constants",
           "what": "Classes for custom types, the prelude contract, constants.",
           "done_when": "Custom type and constant snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-decision-trees",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: case and let assert from decision trees",
           "what": "Turn the decision trees of step 2.8 into if/else chains and bindings.",
           "done_when": "Case and assignment snapshots reproduce.",
@@ -748,34 +749,37 @@
             "javascript",
             "exhaustiveness"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-rest",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: bit arrays, echo, runtime errors",
           "what": "The remaining expression forms.",
           "done_when": "All 789 JavaScript snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "typescript",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "TypeScript declarations",
           "what": "The .d.mts printer.",
           "done_when": "The 46 TypeScript snapshots reproduce.",
           "components": [
             "typescript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "source-maps",

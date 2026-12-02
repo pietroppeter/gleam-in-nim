@@ -1,0 +1,246 @@
+lists:long_list_literals	\x0Apub fn go() {\x0A  [111111111111111111111111111111111111111111111111111111111111111111111111]\x0A  [11111111111111111111111111111111111111111111, 1111111111111111111111111111111111111111111]\x0A}\x0A
+lists:multi_line_list_literals	\x0Apub fn go(x) {\x0A    [{True 1}]\x0A}\x0A
+lists:list_constants	\x0Apub const a = []\x0Apub const b = [1, 2, 3]\x0A
+lists:list_constants_typescript	\x0Apub const a = []\x0Apub const b = [1, 2, 3]\x0A
+externals:type_	pub type Thing
+externals:module_fn	\x0A@external(javascript, "utils", "inspect")\x0Afn show(x: anything) -> Nil
+externals:at_namespace_module	\x0A@external(javascript, "@namespace/package", "inspect")\x0Afn show(x: anything) -> Nil
+externals:pub_module_fn	\x0A@external(javascript, "utils", "inspect")\x0Apub fn show(x: anything) -> Nil
+externals:pub_module_fn_typescript	\x0A@external(javascript, "utils", "inspect")\x0Apub fn show(x: anything) -> Nil
+externals:same_name_external	\x0A@external(javascript, "thingy", "fetch")\x0Apub fn fetch(request: Nil) -> Nil
+externals:same_module_multiple_imports	\x0A@external(javascript, "./the/module.mjs", "one")\x0Apub fn one() -> Nil\x0A\x0A@external(javascript, "./the/module.mjs", "two")\x0Apub fn two() -> Nil\x0A
+externals:duplicate_import	\x0A@external(javascript, "./the/module.mjs", "dup")\x0Apub fn one() -> Nil\x0A\x0A@external(javascript, "./the/module.mjs", "dup")\x0Apub fn two() -> Nil\x0A
+externals:name_to_escape	\x0A@external(javascript, "./the/module.mjs", "one")\x0Apub fn class() -> Nil\x0A
+externals:external_type_typescript	pub type Queue(a)\x0A\x0A@external(javascript, "queue", "new")\x0Apub fn new() -> Queue(a)\x0A
+externals:external_fn_escaping	\x0A@external(javascript, "./ffi.js", "then")\x0Apub fn then(a: a) -> b
+externals:tf_type_name_usage	\x0Apub type TESTitem\x0A\x0A@external(javascript, "it", "one")\x0Apub fn one(a: TESTitem) -> TESTitem\x0A
+externals:no_body	\x0A@external(javascript, "one", "one")\x0Apub fn one(x: Int) -> Int\x0A
+externals:discarded_names_in_external_are_passed_correctly	\x0A@external(javascript, "wibble", "wobble")\x0Apub fn woo(_ignored: a) -> Nil\x0A
+functions:exported_functions	\x0Apub fn add(x, y) {\x0A    x + y\x0A}
+functions:recursion_with_discards	pub fn main(f, _) {\x0A  f()\x0A  main(f, 1)\x0A}\x0A
+functions:no_recur_in_anon_fn	pub fn main() {\x0A  fn() { main() }\x0A  1\x0A}\x0A
+functions:reserved_word_fn	pub fn class() {\x0A  Nil\x0A}\x0A
+functions:reserved_word_imported	import for.{class}\x0A\x0Apub fn export() {\x0A  class()\x0A}\x0A	thepackage	for	pub fn class() { 1 }
+functions:reserved_word_const	const in = 1\x0A\x0Apub fn export() {\x0A  in\x0A}\x0A
+functions:reserved_word_argument	pub fn main(with) {\x0A  with\x0A}\x0A
+functions:multiple_discard	pub fn main(_, _, _) {\x0A  1\x0A}\x0A
+functions:reserved_word_in_function_arguments	pub fn main(arguments, eval) {\x0A  #(arguments, eval)\x0A}\x0A
+functions:let_last	pub fn main() {\x0A  let x = 1\x0A}\x0A
+functions:assert_last	pub fn main() {\x0A  let assert x = 1\x0A}\x0A
+functions:public_function_gets_jsdoc	\x0A/// Hello! This is the documentation of the `main`\x0A/// function.\x0A///\x0Apub fn main() { 1 }\x0A
+functions:internal_function_gets_ignored_jsdoc	\x0A/// Hello! This is the documentation of the `main`\x0A/// function, which is internal!\x0A///\x0A@internal\x0Apub fn main() { 1 }\x0A
+functions:star_slash_in_jsdoc	\x0A/// */\x0A///\x0Apub fn main() { 1 }\x0A
+generics:fn_generics_typescript	pub fn identity(a) -> a {\x0A  a\x0A}\x0A
+generics:task_typescript	pub type Promise(value)\x0A    pub type Task(a) = fn() -> Promise(a)
+bools:expressions	\x0Apub fn go() {\x0A    True\x0A    False\x0A    Nil\x0A}\x0A
+bools:constants	\x0Apub const a = True\x0Apub const b = False\x0Apub const c = Nil\x0A
+bools:constants_typescript	\x0Apub const a = True\x0Apub const b = False\x0Apub const c = Nil\x0A
+bools:negation	pub fn negate(x) {\x0A    !x\x0A}
+bools:negation_block	pub fn negate(x) {\x0A  !{\x0A    123\x0A    x\x0A  }\x0A}
+bools:binop_panic_right	pub fn negate(x) {\x0A    x && panic\x0A}
+bools:binop_panic_left	pub fn negate(x) {\x0A    panic && x\x0A}
+bools:binop_todo_right	pub fn negate(x) {\x0A    x && todo\x0A}
+bools:binop_todo_left	pub fn negate(x) {\x0A    todo && x\x0A}
+bools:negate_panic	pub fn negate(x) {\x0A  !panic\x0A}
+bools:negate_todo	pub fn negate(x) {\x0A  !todo\x0A}
+assignments:let_assert_string_prefix	\x0Apub fn main() {\x0A  let assert "Game " <> id = "Game 1"\x0A}\x0A
+assignments:escaped_variables_in_constants	\x0Apub const class = 5\x0Apub const something = class\x0A
+custom_types:zero_arity_literal	\x0Apub type Mine {\x0A    This\x0A    ThatOneIsAMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchLongerVariant\x0A}\x0A\x0Apub fn go() {\x0A    This\x0A    ThatOneIsAMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchMuchLongerVariant\x0A}\x0A
+custom_types:zero_arity_imported	import other\x0Apub fn main() {\x0A  other.Two\x0A}	thepackage	other	pub type One { Two }
+custom_types:zero_arity_imported_typscript	import other\x0Apub fn main() {\x0A  other.Two\x0A}	thepackage	other	pub type One { Two }
+custom_types:zero_arity_imported_unqualified	import other.{Two}\x0Apub fn main() {\x0A  Two\x0A}	thepackage	other	pub type One { Two }
+custom_types:zero_arity_imported_unqualified_typescript	import other.{Two}\x0Apub fn main() {\x0A  Two\x0A}	thepackage	other	pub type One { Two }
+custom_types:zero_arity_imported_unqualified_aliased	import other.{Two as Three}\x0Apub fn main() {\x0A  Three\x0A}	thepackage	other	pub type One { Two }
+custom_types:zero_arity_imported_unqualified_aliased_typescript	import other.{Two as Three}\x0Apub fn main() {\x0A  Three\x0A}	thepackage	other	pub type One { Two }
+custom_types:const_zero_arity_imported	import other\x0Apub const x = other.Two\x0A	thepackage	other	pub type One { Two }
+custom_types:const_zero_arity_imported_unqualified	import other.{Two}\x0Apub const a = Two\x0A	thepackage	other	pub type One { Two }
+custom_types:unnamed_fields_typescript	\x0Apub type Ip{\x0A    Ip(String)\x0A}\x0A\x0Apub const local = Ip("0.0.0.0")\x0A\x0A
+custom_types:imported_no_label	import other\x0Apub fn main() {\x0A  other.Two(1)\x0A}	thepackage	other	pub type One { Two(Int) }
+custom_types:imported_ignoring_label	import other\x0Apub fn main() {\x0A  other.Two(1)\x0A}	thepackage	other	pub type One { Two(field: Int) }
+custom_types:imported_using_label	import other\x0Apub fn main() {\x0A  other.Two(field: 1)\x0A}	thepackage	other	pub type One { Two(field: Int) }
+custom_types:unqualified_imported_no_label	import other.{Two}\x0Apub fn main() {\x0A  Two(1)\x0A}	thepackage	other	pub type One { Two(Int) }
+custom_types:unqualified_imported_no_label_typescript	import other.{Two}\x0Apub fn main() {\x0A  Two(1)\x0A}	thepackage	other	pub type One { Two(Int) }
+custom_types:unqualified_imported_ignoring_label	import other.{Two}\x0Apub fn main() {\x0A  Two(1)\x0A}	thepackage	other	pub type One { Two(field: Int) }
+custom_types:unqualified_imported_using_label	import other.{Two}\x0Apub fn main() {\x0A  Two(field: 1)\x0A}	thepackage	other	pub type One { Two(field: Int) }
+custom_types:constructor_as_value	import other\x0Apub fn main() {\x0A  other.Two\x0A}	thepackage	other	pub type One { Two(a: Int, b: Int, c: Int) }
+custom_types:unqualified_constructor_as_value	import other.{Two}\x0Apub fn main() {\x0A  Two\x0A}	thepackage	other	pub type One { Two(a: Int, b: Int, c: Int) }
+custom_types:const_imported_no_label	import other\x0Apub const main = other.Two(1)\x0A	thepackage	other	pub type One { Two(Int) }
+custom_types:const_imported_ignoring_label	import other\x0Apub const main = other.Two(1)\x0A	thepackage	other	pub type One { Two(field: Int) }
+custom_types:const_imported_using_label	import other\x0Apub const main = other.Two(field: 1)\x0A	thepackage	other	pub type One { Two(field: Int) }
+custom_types:const_imported_multiple_fields	import other\x0Apub const main = other.Two(b: 2, c: 3, a: 1)\x0A	thepackage	other	pub type One { Two(a: Int, b: Int, c: Int) }
+custom_types:const_unqualified_imported_no_label	import other.{Two}\x0Apub const main = Two(1)\x0A	thepackage	other	pub type One { Two(Int) }
+custom_types:const_unqualified_imported_ignoring_label	import other.{Two}\x0Apub const main = Two(1)\x0A	thepackage	other	pub type One { Two(field: Int) }
+custom_types:const_unqualified_imported_using_label	import other.{Two}\x0Apub const main = Two(field: 1)\x0A	thepackage	other	pub type One { Two(field: Int) }
+custom_types:const_unqualified_imported_multiple_fields	import other.{Two}\x0Apub const main = Two(b: 2, c: 3, a: 1)\x0A	thepackage	other	pub type One { Two(a: Int, b: Int, c: Int) }
+custom_types:keyword_label_name	pub type Thing {\x0A  Thing(in: Int, class: Nil)\x0A}\x0A
+custom_types:qualified	import other\x0A\x0Apub fn main() {\x0A  other.One\x0A}\x0A	thepackage	other	pub type One { One }
+custom_types:opaque_types_typescript	pub opaque type Animal {\x0A  Cat(goes_outside: Bool)\x0A  Dog(plays_fetch: Bool)\x0A}\x0A
+custom_types:types_must_be_rendered_before_functions	\x0Apub fn one() { One }\x0Apub type One { One }\x0A
+custom_types:new_type_import_syntax	\x0Aimport a.{type A, A}\x0A\x0Apub fn main() {\x0A  A\x0A}\x0A	package	a	pub type A { A }
+custom_types:variant_defined_in_another_module_qualified_expression	\x0Aimport other_module\x0A\x0Apub fn check(x) -> Bool {\x0A  x == other_module.Variant\x0A}\x0A	thepackage	other_module	pub type Thingy { Variant OtherVariant }
+custom_types:variant_defined_in_another_module_unqualified_expression	\x0Aimport other_module.{Variant}\x0A\x0Apub fn check(x) -> Bool {\x0A  x == Variant\x0A}\x0A	thepackage	other_module	pub type Thingy { Variant Other(Int) }
+custom_types:variant_defined_in_another_module_aliased_expression	\x0Aimport other_module.{Variant as Aliased}\x0A\x0Apub fn check(x) -> Bool {\x0A  x == Aliased\x0A}\x0A	thepackage	other_module	pub type Thingy { Variant Other(Int) }
+custom_types:external_annotation	\x0A@external(javascript, "./gleam_stdlib.d.ts", "Dict")\x0Apub type Dict(key, value)\x0A
+custom_types:unused_opaque_constructor_is_generated_correctly	\x0Atype Wibble {\x0A  Wibble\x0A}\x0A\x0Apub opaque type Wobble {\x0A  Wobble(Wibble)\x0A}\x0A
+custom_types:type_with_constructor_as_field_is_properly_escaped	\x0Apub type Box {\x0A  Box(constructor: Int)\x0A}\x0A
+custom_types:type_with_constructor_as_field_is_properly_escaped_in_ts_def	\x0Apub type Box {\x0A  Box(constructor: Int)\x0A}\x0A
+custom_types:singleton_constant_used_in_const	\x0Apub opaque type Wibble {\x0A  Wibble\x0A  Wobble(Int)\x0A}\x0A\x0Apub const wibble = Wibble\x0A
+custom_types:singleton_constant_from_other_module_used_in_const	\x0Aimport wibble.{Wobble}\x0A\x0Apub const wibble = wibble.Wibble\x0A\x0Apub const wobble = Wobble\x0A	thepackage	wibble	pub type Wibble { Wibble Wobble }
+numbers:int_literals	\x0Apub fn go() {\x0A  1\x0A  2\x0A  -3\x0A  4001\x0A  0b00001111\x0A  0o17\x0A  0xF\x0A  1_000\x0A}\x0A
+numbers:float_literals	\x0Apub fn go() {\x0A  1.5\x0A  2.0\x0A  -0.1\x0A  1.\x0A}\x0A
+numbers:float_scientific_literals	\x0Apub fn go() {\x0A  0.01e-1\x0A  0.01e-0\x0A  -10.01e-1\x0A  -10.01e-0\x0A  -100.001e-523\x0A  -100.001e-123_456_789\x0A}\x0A
+numbers:wide_float_div	\x0Apub fn go() {\x0A  111111111111111111111111111111. /. 22222222222222222222222222222222222.\x0A}\x0A
+numbers:int_equality	\x0Apub fn go() {\x0A  1 != 2\x0A  1 == 2\x0A}\x0A
+numbers:float_equality	\x0Apub fn go() {\x0A  1.0 != 2.0\x0A  1.0 == 2.0\x0A}\x0A
+numbers:operator_precedence	\x0Apub fn go() {\x0A  2.4 *. { 3.5 +. 6.0 }\x0A}\x0A
+numbers:remainder	\x0Apub fn go() {\x0A  5 % 0 // => 0\x0A}\x0A
+numbers:preceeding_zeros_int	\x0Apub fn main() {\x0A  09_179\x0A}\x0A
+numbers:many_preceeding_zeros_int	\x0Apub fn main() {\x0A  0000_000_00_9_179\x0A}\x0A
+numbers:preceeding_zeros_float	\x0Apub fn main() {\x0A  09_179.1\x0A}\x0A
+numbers:many_preceeding_zeros_float	\x0Apub fn main() {\x0A  0000_000_00_9_179.1\x0A}\x0A
+numbers:preceeding_zeros_int_const	\x0Apub const x = 09_179\x0A
+numbers:many_preceeding_zeros_int_const	\x0Apub const x = 0000_000_00_9_179\x0A
+numbers:preceeding_zeros_float_const	\x0Apub const x = 09_179.1\x0A
+numbers:many_preceeding_zeros_float_const	\x0Apub const x = 0000_000_00_9_179.1\x0A
+numbers:underscore_after_hexadecimal_prefix	\x0Apub fn main() {\x0A  0x_12_34\x0A}\x0A
+numbers:underscore_after_octal_prefix	\x0Apub fn main() {\x0A  0o_12_34\x0A}\x0A
+numbers:underscore_after_binary_prefix	\x0Apub fn main() {\x0A  0b_10_01\x0A}\x0A
+numbers:underscore_after_zero_after_hex_prefix	\x0Apub fn main() {\x0A  0x0_1_2_3\x0A}\x0A
+numbers:underscore_after_zero_after_octal_prefix	\x0Apub fn main() {\x0A  0o0_1_2_3\x0A}\x0A
+numbers:underscore_after_zero_after_binary_prefix	\x0Apub fn main() {\x0A  0b0_1_0_1\x0A}\x0A
+numbers:underscore_after_zero	\x0Apub fn main() {\x0A  0_1_2_3\x0A}\x0A
+numbers:zero_after_underscore_after_hex_prefix	\x0Apub fn main() {\x0A  0x_0_1_2_3\x0A}\x0A
+numbers:zero_after_underscore_after_octal_prefix	\x0Apub fn main() {\x0A  0o_0_1_2_3\x0A}\x0A
+numbers:zero_after_underscore_after_binary_prefix	\x0Apub fn main() {\x0A  0b_0_1_0_1\x0A}\x0A
+numbers:underscore_after_decimal_point	\x0Apub fn main() {\x0A  0._1\x0A}\x0A
+numbers:division_by_zero_float	pub fn main() {\x0A  1.1 /. 0.0\x0A}
+numbers:division_by_non_zero_float	pub fn main() {\x0A  1.1 /. 2.3\x0A}
+numbers:complex_division_by_non_zero_float	pub fn main() {\x0A  { 1.1 +. 2.0 } /. 2.3\x0A}
+numbers:division_by_zero_int	pub fn main() {\x0A  1 / 0\x0A}
+numbers:division_by_non_zero_int	pub fn main() {\x0A  1 / 2\x0A}
+numbers:complex_division_by_non_zero_int	pub fn main() {\x0A  { 1 + 2 } / 3\x0A}
+numbers:remainder_by_zero_int	pub fn main() {\x0A  1 % 0\x0A}
+numbers:remainder_by_non_zero_int	pub fn main() {\x0A  1 % 2\x0A}
+numbers:complex_remainder_by_non_zero_int	pub fn main() {\x0A  { 1 + 2 } % 3\x0A}
+panic:bare	\x0Apub fn go() {\x0A  panic\x0A}\x0A
+panic:panic_as	\x0Apub fn go() {\x0A  let x = "wibble"\x0A  panic as x\x0A}\x0A
+panic:bare_typescript	\x0Apub fn go() {\x0A  panic\x0A}\x0A
+panic:sequence	\x0Apub fn go(at_the_disco) {\x0A  panic\x0A  at_the_disco\x0A}\x0A
+panic:case	\x0Apub fn go(x) {\x0A  case x {\x0A    _ -> panic\x0A  }\x0A}\x0A
+consts:custom_type_constructor_imported_and_aliased	import other_module.{A as B}\x0A\x0Apub const local = B\x0A	package	other_module	pub type T { A }
+consts:imported_ok	import gleam\x0A\x0Apub type X {\x0A  Ok\x0A}\x0A\x0Apub const y = gleam.Ok\x0A
+consts:literal_int_does_not_get_constant_annotation	pub const a = 1
+consts:literal_float_does_not_get_constant_annotation	pub const a = 1.1
+consts:literal_string_does_not_get_constant_annotation	pub const a = "1"
+consts:literal_bool_does_not_get_constant_annotation	\x0A        pub const a = True\x0A        pub const b = False\x0A    
+consts:literal_list_does_not_get_constant_annotation	pub const a = [1, 2, 3]
+consts:literal_tuple_does_not_get_constant_annotation	pub const a = #(1, 2, 3)
+consts:literal_nil_does_not_get_constant_annotation	pub const a = Nil
+consts:constructor_function_in_constant	pub const a = Ok
+consts:constants_get_their_own_jsdoc_comment	\x0A/// 11 is clearly the best number!\x0Apub const jaks_favourite_number = 11\x0A
+consts:list_prepend_literal	\x0Apub const wibble = [0, 1, ..[2, 3, 4]]\x0A
+echo:echo_with_a_simple_expression_and_a_message	\x0Apub fn main() {\x0A  echo 1 as "hello!"\x0A}\x0A
+typescript:typescript_is_variant_function_has_overload_for_values_with_known_type_2	\x0Apub type Box(value) {\x0A    Full(value)\x0A    Empty\x0A}\x0A
+typescript:typescript_is_variant_function_overload_is_not_added_to_functions_with_no_generics	\x0Apub type Twin {\x0A    Jak\x0A    Tom\x0A}\x0A
+typescript:type_from_renamed_module	\x0Aimport x as y\x0Apub fn foo() -> y.Obj { }\x0A	thepackage	x	pub type Obj
+assert:assert_literal	\x0Apub fn main() {\x0A  assert False\x0A}\x0A
+assert:assert_binary_operation3	\x0Apub fn assert_answer(x) {\x0A  assert x == 42\x0A}\x0A
+assert:assert_function_call	\x0Afn bool() {\x0A  True\x0A}\x0A\x0Apub fn main() {\x0A  assert bool()\x0A}\x0A
+assert:assert_with_message	\x0Apub fn main() {\x0A  assert True as "This shouldn't fail"\x0A}\x0A
+assert:assert_with_logical_and_binary_rhs_1	\x0Apub fn main() {\x0A  assert True && 3 < 4\x0A}\x0A
+assert:assert_with_logical_and_binary_rhs_2	\x0Apub fn main() {\x0A  assert True && "wibble" == "wibble"\x0A}\x0A
+assert:assert_with_logical_and_binary_rhs_3	\x0Apub fn main() {\x0A  assert True && "wobble" != "wobble"\x0A}\x0A
+recursion:shadowing_so_not_recursive	\x0Apub fn map(map) {\x0A  map()\x0A}\x0A
+blocks:block	\x0Apub fn go() {\x0A  let x = {\x0A    1\x0A    2\x0A  }\x0A  x\x0A}\x0A
+blocks:nested_simple_blocks	\x0Apub fn go() {\x0A  let x = {\x0A    {\x0A      3\x0A    }\x0A  }\x0A  x\x0A}\x0A
+blocks:sequences	\x0Apub fn go() {\x0A  "one"\x0A  "two"\x0A  "three"\x0A}\x0A
+blocks:left_operator_sequence	\x0Apub fn go() {\x0A  1 == {\x0A    1\x0A    2\x0A  }\x0A}\x0A
+blocks:right_operator_sequence	\x0Apub fn go() {\x0A  {\x0A    1\x0A    2\x0A  } == 1\x0A}\x0A
+blocks:block_with_parenthesised_expression_returning_from_function	\x0Apub fn b() {\x0A  {\x0A    1 + 2\x0A  }\x0A}\x0A
+bit_arrays:empty	\x0Apub fn go() {\x0A  <<>>\x0A}\x0A
+bit_arrays:one	\x0Apub fn go() {\x0A  <<256>>\x0A}\x0A
+bit_arrays:two	\x0Apub fn go() {\x0A  <<256, 4>>\x0A}\x0A
+bit_arrays:integer	\x0Apub fn go() {\x0A  <<256:int>>\x0A}\x0A
+bit_arrays:float	\x0Apub fn go() {\x0A  <<1.1:float>>\x0A}\x0A
+bit_arrays:float_big_endian	\x0Apub fn go() {\x0A  <<1.1:float-big>>\x0A}\x0A
+bit_arrays:float_little_endian	\x0Apub fn go() {\x0A  <<1.1:float-little>>\x0A}\x0A
+bit_arrays:float_sized	\x0Apub fn go() {\x0A  <<1.1:float-32>>\x0A}\x0A
+bit_arrays:float_sized_big_endian	\x0Apub fn go() {\x0A  <<1.1:float-32-big>>\x0A}\x0A
+bit_arrays:float_sized_little_endian	\x0Apub fn go() {\x0A  <<1.1:float-32-little>>\x0A}\x0A
+bit_arrays:sized_constant_value	\x0Apub fn go() {\x0A  <<256:64>>\x0A}\x0A
+bit_arrays:sized_dynamic_value	\x0Apub fn go(i: Int) {\x0A  <<i:64>>\x0A}\x0A
+bit_arrays:sized_constant_value_positive_overflow	\x0Apub fn go() {\x0A  <<80_000:16>>\x0A}\x0A
+bit_arrays:sized_constant_value_negative_overflow	\x0Apub fn go() {\x0A  <<-80_000:16>>\x0A}\x0A
+bit_arrays:sized_constant_value_max_size_for_compile_time_evaluation	\x0Apub fn go() {\x0A  <<-1:48>>\x0A}\x0A
+bit_arrays:sized_big_endian_constant_value	\x0Apub fn go() {\x0A  <<256:16-big>>\x0A}\x0A
+bit_arrays:sized_big_endian_dynamic_value	\x0Apub fn go(i: Int) {\x0A  <<i:16-big>>\x0A}\x0A
+bit_arrays:sized_little_endian_constant_value	\x0Apub fn go() {\x0A  <<256:16-little>>\x0A}\x0A
+bit_arrays:sized_little_endian_dynamic_value	\x0Apub fn go(i: Int) {\x0A  <<i:16-little>>\x0A}\x0A
+bit_arrays:explicit_sized_constant_value	\x0Apub fn go() {\x0A  <<256:size(32)>>\x0A}\x0A
+bit_arrays:explicit_sized_dynamic_value	\x0Apub fn go(i: Int) {\x0A  <<i:size(32)>>\x0A}\x0A
+bit_arrays:bit_string	\x0Apub fn go(x) {\x0A  <<x:bits>>\x0A}\x0A
+bit_arrays:bits	\x0Apub fn go(x) {\x0A  <<x:bits>>\x0A}\x0A
+bit_arrays:bit_array_sliced	\x0Apub fn go(x) {\x0A  <<<<0xAB>>:bits-4>>\x0A}\x0A
+bit_arrays:bit_string_typescript	\x0Apub fn go(x) {\x0A  <<x:bits>>\x0A}\x0A
+bit_arrays:bits_typescript	\x0Apub fn go(x) {\x0A  <<x:bits>>\x0A}\x0A
+bit_arrays:bit_array_literal_string_constant_is_treated_as_utf8	pub const a = <<"hello", " ", "world">>
+bit_arrays:bit_array_literal_string_is_treated_as_utf8	\x0Apub fn main() {\x0A  <<"hello", " ", "world">>\x0A}
+bit_arrays:with_unit	\x0Apub fn main() {\x0A  <<1:size(2)-unit(2), 2:size(3)-unit(4)>>\x0A}\x0A
+bit_arrays:utf16	\x0Apub fn main() {\x0A  <<"Hello, world!":utf16>>\x0A}\x0A
+bit_arrays:utf32	\x0Apub fn main() {\x0A  <<"Hello, world!":utf32>>\x0A}\x0A
+bit_arrays:const_utf16	\x0Apub const message = <<"Hello, world!":utf16>>\x0A
+bit_arrays:const_utf32	\x0Apub const message = <<"Hello, world!":utf32>>\x0A
+bit_arrays:utf16_little_endian	\x0Apub fn main() {\x0A  <<"Hello, world!":utf16-little>>\x0A}\x0A
+bit_arrays:utf32_little_endian	\x0Apub fn main() {\x0A  <<"Hello, world!":utf32-little>>\x0A}\x0A
+bit_arrays:unit_with_bits_option	\x0Apub fn go(x) {\x0A  <<x:bits-size(4)-unit(8)>>\x0A}\x0A
+bit_arrays:utf16_codepoint_little_endian	\x0Apub fn go(codepoint) {\x0A  <<codepoint:utf16_codepoint-little>>\x0A}\x0A
+bit_arrays:utf32_codepoint_little_endian	\x0Apub fn go(codepoint) {\x0A  <<codepoint:utf32_codepoint-little>>\x0A}\x0A
+bit_arrays:zero_size_int_segment	\x0Apub fn go() {\x0A  <<0:size(0), 1:size(8)>>\x0A}\x0A
+bit_arrays:zero_size_int_segment_constant	\x0Apub const value = <<0:size(0), 1:size(8)>>\x0A
+strings:unicode1	\x0Apub fn emoji() -> String {\x0A  "\x5Cu{1f600}"\x0A}\x0A
+strings:unicode2	\x0Apub fn y_with_dieresis() -> String {\x0A  "\x5Cu{0308}y"\x0A}\x0A
+strings:ascii_as_unicode_escape_sequence	\x0Apub fn y() -> String {\x0A  "\x5Cu{79}"\x0A}\x0A
+strings:unicode_escape_sequence_6_digits	\x0Apub fn unicode_escape_sequence_6_digits() -> String {\x0A  "\x5Cu{10abcd}"\x0A}\x0A
+strings:string_literals	\x0Apub fn go() {\x0A  "Hello, Gleam!"\x0A}\x0A
+strings:string_concat	\x0Apub fn go() {\x0A  "Hello, " <> "Joe"\x0A}\x0A
+todo:without_message	\x0Apub fn go() {\x0A    todo\x0A}\x0A
+todo:without_message_typescript	\x0Apub fn go() {\x0A    todo\x0A}\x0A
+todo:with_message	\x0Apub fn go() {\x0A  todo as "I should do this"\x0A}\x0A
+todo:inside_fn	\x0Apub fn main() {\x0A  fn() { todo }\x0A}\x0A
+records:field_named_x0	\x0Apub type Wibble {\x0A  Wibble(Int, x0: String)\x0A}\x0A
+records:field_named_then_is_escaped	\x0Apub type Wibble {\x0A  Wibble(then: fn() -> Int)\x0A}\x0A
+records:field_named_constructor_is_escaped	\x0Apub type Wibble {\x0A  Wibble(constructor: fn() -> Wibble)\x0A}\x0A
+records:field_named_prototype_is_escaped	\x0Apub type Wibble {\x0A  Wibble(prototype: String)\x0A}\x0A
+results:ok_fn	pub fn main() { Ok }
+results:error_fn	pub fn main() { Error }
+results:qualified_ok_fn	import gleam\x0Apub fn main() { gleam.Ok }
+results:qualified_error_fn	import gleam\x0Apub fn main() { gleam.Error }
+results:aliased_ok_fn	import gleam.{Ok as Thing}\x0Apub fn main() { Thing }
+results:aliased_error_fn	import gleam.{Error as Thing}\x0Apub fn main() { Thing }
+tuples:tuple	\x0Apub fn go() {\x0A  #("1", "2", "3")\x0A}\x0A
+tuples:tuple_typescript	\x0Apub fn go() {\x0A  #("1", "2", "3")\x0A}\x0A
+tuples:tuple_access	\x0Apub fn go() {\x0A  #(1, 2).0\x0A}\x0A
+tuples:tuple_with_block_element	\x0Apub fn go() {\x0A  #(\x0A    "1",\x0A    {\x0A      "2"\x0A      "3"\x0A    },\x0A  )\x0A}\x0A
+tuples:constant_tuples	\x0Apub const a = "Hello"\x0Apub const b = 1\x0Apub const c = 2.0\x0Apub const e = #("bob", "dug")\x0A        
+tuples:constant_tuples1	\x0Apub const e = #(\x0A  "loooooooooooooong", "loooooooooooong", "loooooooooooooong",\x0A  "loooooooooooooong", "loooooooooooong", "loooooooooooooong",\x0A)\x0A
+type_alias:type_alias	\x0Apub type Headers = List(#(String, String))\x0A
+type_alias:private_type_in_opaque_type	\x0Atype PrivateType {\x0A  PrivateType\x0A}\x0A\x0Apub opaque type OpaqueType {\x0A  OpaqueType(PrivateType)\x0A}\x0A
+type_alias:import_indirect_type_alias	\x0Aimport wobble\x0A\x0Apub fn main(x: wobble.Wobble) {\x0A  Nil\x0A}\x0A	wibble	wibble	\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A	wobble	wobble	\x0Aimport wibble\x0Apub type Wobble = wibble.Wibble\x0A
+prelude:qualified_nil	import gleam\x0Apub fn go() { gleam.Nil }\x0A
+prelude:qualified_nil_typescript	import gleam\x0Apub fn go() { gleam.Nil }\x0A
+modules:empty_module	
+modules:unqualified_fn_call	import rocket_ship.{launch}\x0Apub fn go() { launch() }\x0A	thepackage	rocket_ship	pub fn launch() { 1 }
+modules:aliased_unqualified_fn_call	import rocket_ship.{launch as boom_time}\x0Apub fn go() { boom_time() }\x0A	thepackage	rocket_ship	pub fn launch() { 1 }
+modules:constant	\x0Aimport rocket_ship\x0Apub fn go() { rocket_ship.x }\x0A	thepackage	rocket_ship	pub const x = 1
+modules:alias_aliased_constant	\x0Aimport rocket_ship.{ x as y }\x0Apub const z = y\x0A	thepackage	rocket_ship	pub const x = 1
+modules:renamed_module	\x0Aimport x as y\x0Apub const z = y.v\x0A	thepackage	x	pub const v = 1
+modules:nested_module_constant	\x0Aimport rocket_ship/launcher\x0Apub fn go() { launcher.x }\x0A	thepackage	rocket_ship/launcher	pub const x = 1
+modules:alias_constant	\x0Aimport rocket_ship as boop\x0Apub fn go() { boop.x }\x0A	thepackage	rocket_ship	pub const x = 1
+modules:alias_fn_call	\x0Aimport rocket_ship as boop\x0Apub fn go() { boop.go() }\x0A	thepackage	rocket_ship	pub fn go() { 1 }
+modules:nested_fn_call	import one/two\x0Apub fn go() { two.go() }	thepackage	one/two	pub fn go() { 1 }
+modules:nested_nested_fn_call	import one/two/three\x0Apub fn go() { three.go() }	thepackage	one/two/three	pub fn go() { 1 }
+modules:different_package_import	import one\x0Apub fn go() { one.go() }\x0A	other_package	one	pub fn go() { 1 }
+modules:nested_same_package	import one/two/three\x0Apub fn go() { three.go() }\x0A	thepackage	one/two/three	pub fn go() { 1 }
+modules:discarded_duplicate_import	\x0Aimport esa/rocket_ship\x0Aimport nasa/rocket_ship as _nasa_rocket\x0Apub fn go() { rocket_ship.go() }\x0A	thepackage	esa/rocket_ship	pub fn go() { 1 }	thepackage	nasa/rocket_ship	pub fn go() { 1 }
+modules:constant_module_access_with_keyword	\x0Aimport rocket_ship\x0Apub const variable = rocket_ship.class\x0A	thepackage	rocket_ship	pub const class = 1
+case_clause_guards:alternative_patterns	pub fn main(xs) {\x0A  case xs {\x0A    1 | 2 -> 0\x0A    _ -> 1\x0A  }\x0A}\x0A
