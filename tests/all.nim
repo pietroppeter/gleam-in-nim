@@ -16,4 +16,5 @@ import test_parse_extra
 import test_pretty
 import test_rust_debug
 import test_src_span
+import test_toml_parser
 import test_tools
