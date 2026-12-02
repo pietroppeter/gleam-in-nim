@@ -1,0 +1,353 @@
+True
+False
+1
+-2
+1.0
+-8.0
+"ok"
+[]
+4 % 1
+4 > 1
+4 >= 1
+4 <= 1
+4 < 1
+1000_000
+1_000
+1_000.
+10_000.001
+100_000.
+Nil
+todo
+1 == todo
+todo != 1
+todo + 1
+todo("test") + 1
+0xF
+0o11
+0b1010
+6.02e23
+6.02e-23
+let assert [] = [] 1
+let assert [a] = [1] a
+let assert [a, 2] = [1] a
+let assert [a, .._] = [1] a
+let assert [a, .._,] = [1] a
+fn(x) { let assert [a] = x a }
+fn(x) { let assert [a] = x a + 1 }
+let assert _x = 1 2.0
+let assert _ = 1 2.0
+let assert #(tag, x) = #(1.0, 1) x
+fn(x) { let assert #(a, b) = x a }
+let assert 5: Int = 5 5
+[1]
+[1, 2, 3]
+[[]]
+[[1.0, 2.0]]
+[fn(x) { x }]
+[fn(x) { x + 1 }]
+[fn(x) { x }, fn(x) { x + 1 }]
+[fn(x) { x + 1 }, fn(x) { x }]
+[[], []]
+[[], [1]]
+[1, ..[2, ..[]]]
+[fn(x) { x }, ..[]]
+let x = [1, ..[]] [2, ..x]
+[1, ..[2, ..[],]]
+[fn(x) { x },..[]]
+let f = fn(x) { x } [f, f]
+[#([], [])]
+#(1)
+#(1, 2.0)
+#(1, 2.0, 3)
+#(1, 2.0, #(1, 1))
+fn(x) { x }
+fn(x, y) { x }
+fn(x, y) { [] }
+let x = 1.0 1
+let id = fn(x) { x } id(1)
+let x = fn() { 1.0 } x()
+fn(x) { x }(1)
+fn() { 1 }
+fn() { 1.1 }
+fn(x) { 1.1 }
+let x = fn(x) { 1.1 } x
+fn(x, y, z) { 1 }
+fn(x) { let y = x y }
+let constant = fn(x) { fn(y) { x } } let one = constant(1) one(2.0)
+fn(f) { f(1) }
+fn(f, x) { f(x) }
+fn(f) { fn(x) { f(x) } }
+fn(f) { fn(x) { fn(y) { f(x, y) } } }
+fn(f) { fn(x, y) { f(x)(y) } }
+fn(f) { fn(x) { let ff = f ff(x) } }
+fn(f) { fn(x, y) { let ff = f(x) ff(y) } }
+fn(x) { fn(y) { x } }
+fn(f) { f() }
+fn(f, x) { f(f(x)) }
+let id = fn(a) { a } fn(x) { x(id) }
+let add = fn(x, y) { x + y } add(_, 2)
+fn(x) { #(1, x) }
+fn(x, y) { #(x, y) }
+fn(x) { #(x, x) }
+fn(x) -> Int { x }
+fn(x) -> a { x }
+fn() -> Int { 2 }
+case 1 { a -> 1 }
+case 1 { a -> 1.0 b -> 2.0 c -> 3.0 }
+case 1 { a -> a }
+case 1 { 1 -> 10 2 -> 20 x -> x * 10 }
+case 2.0 { 2.0 -> 1 x -> 0 }
+case "ok" { "ko" -> 1 x -> 0 }
+case 1, 2.0 { a, b -> a }
+case 1, 2.0 { a, b -> b }
+case 1, 2.0, 3 { a, b, c -> a + c }
+#(1, 2.0).0
+#(1, 2.0).1
+1 |> fn(x) { x }
+1.0 |> fn(x) { x }
+let id = fn(x) { x } 1 |> id
+let id = fn(x) { x } 1.0 |> id
+let add = fn(x, y) { x + y } 1 |> add(_, 2)
+let add = fn(x, y) { x + y } 1 |> add(2, _)
+let add = fn(x, y) { x + y } 1 |> add(2)
+let id = fn(x) { x } 1 |> id()
+let add = fn(x) { fn(y) { y + x } } 1 |> add(1)
+let add = fn(x, _, _) { fn(y) { y + x } } 1 |> add(1, 2, 3)
+let assert <<x>> = <<1>> x
+let assert <<x:float>> = <<1>> x
+let assert <<x:bytes>> = <<1>> x
+let assert <<x:bits>> = <<1>> x
+let assert <<x:utf8_codepoint>> = <<128013:32>> x
+let assert <<x:utf16_codepoint>> = <<128013:32>> x
+let assert <<x:utf32_codepoint>> = <<128013:32>> x
+let a = <<1>> let assert <<x:bits>> = <<1, a:2-bits>> x
+let x = <<<<1>>:bits, <<2>>:bits>> x
+let x = 1
+let x = { let x = 1 }
+let x = { let x = 1. }
+ "1" <> "2" 
+\x0Alet value = True\x0Aassert value\x0A
+\x0Alet value = 10\x0Aassert value == 10\x0A
+\x0Alet value = 4\x0Aassert value < 5\x0A
+assert True as "This should never panic"
+assert 1 == 2 as { "one" <> " is never equal to " <> "two" }
+let x = 1 2
+let x = 1 x
+let x = 2.0 x
+let x = 2 let y = x y
+let #(#(_, _) as x, _) = #(#(0, 1.0), []) x
+let x: String = "" x
+let x: #(Int, Int) = #(5, 5) x
+let x: #(Int, Float) = #(5, 5.0) x
+let assert [1, 2, ..x]: List(Int) = [1,2,3] x
+let assert #(5, [..x]): #(Int, List(Int)) = #(5, [1,2,3]) x
+let assert #(5.0, [..x]): #(Float, List(Int)) = #(5.0, [1,2,3]) x
+let x: List(_) = [] x
+let x: List(_) = [1] x
+let assert [a, .. b] = [1] a
+let assert [a, .. _] = [1] a
+let _x = 1 2.0
+let _ = 1 2.0
+let #(tag, x) = #(1.0, 1) x
+fn(x) { let #(a, b) = x a }
+let assert Ok(..) = Ok(10)
+let assert "hello" as a <> _ = "" a
+let x = 1 { let x = 1.0 } x
+let assert [a, ..] = [1] a
+let assert Ok(x) = Error(1)
+let assert x = 1
+let assert x = { let assert x = 1 }
+let assert x = { let assert x = 1. }
+let assert 1 = 1
+\x0Alet assert Ok(inner) = Ok(10) as "This clearly never fails"\x0Ainner\x0A
+\x0Alet call = fn(f) { f() }\x0Ause <- call\x0A123\x0A
+\x0Ause <- fn(f) { f() }\x0A123.0\x0A
+\x0Alet f = fn(a, b) { a() + b }\x0Ause <- f(_, 123)\x0A123\x0A
+\x0Alet x = fn(f) { f(123) }\x0Ause _ <- x()\x0ANil\x0A
+\x0Alet x = fn(f) { f(123) }\x0Ause _wibble <- x()\x0ANil\x0A
+ "1" <> 2 
+ 1 <> "2" 
+assert 10
+assert True as 10
+let <<x:utf8>> = <<1>>
+let <<x:utf16>> = <<1>>
+let <<x:utf32>> = <<1>>
+case <<1>> { <<a:float>> if a > 1 -> 1 _ -> 2 }
+case <<1>> { <<a:bytes>> if a > 1 -> 1 _ -> 2 }
+case <<1>> { <<a:utf16_codepoint>> if a == "test" -> 1 _ -> 2 }
+case <<1>> { <<_:bytes, _:bytes>> -> 1 }
+case <<1>> { <<_:bits, _:bytes>> -> 1 }
+case <<1>> { <<_:bytes, _:bits>> -> 1 }
+let x = <<1:int-bytes>> x
+case <<1>> { <<1:bits-bytes>> -> 1 }
+let x = <<1:signed-unsigned>> x
+case <<1>> { <<1:unsigned-signed>> -> 1 }
+let x = <<1:big-little>> x
+case <<1>> { <<1:native-big>> -> 1 }
+let x = <<1:8-size(5)>> x
+case <<1>> { <<1:size(2)-size(8)>> -> 1 }
+let x = <<1:unit(2)-unit(5)>> x
+let x = <<1:utf8_codepoint-unit(5)>> x
+let x = <<1:utf16_codepoint-unit(5)>> x
+case <<1>> { <<1:utf32_codepoint-unit(2)>> -> 1 }
+let x = <<1:utf8_codepoint-size(5)>> x
+let x = <<1:utf16_codepoint-size(5)>> x
+case <<1>> { <<1:utf32_codepoint-size(5)>> -> 1 }
+let x = <<1:utf8-unit(5)>> x
+let x = <<1:utf16-unit(5)>> x
+case <<1>> { <<1:utf32-unit(2)>> -> 1 }
+let x = <<1:utf8-size(5)>> x
+let x = <<1:utf16-size(5)>> x
+case <<1>> { <<1:utf32-size(5)>> -> 1 }
+case <<>> { <<a:utf8>> -> 1 _ -> 2 }
+case <<>> { <<_ as a:utf8>> -> 1 _ -> 2 }
+let x = <<1:unit(5)>> x
+let x = <<1:size("1")>> x
+let a = 2.0 case <<1>> { <<1:size(a)>> -> a }
+let x = <<1:8-float>> x
+let x = <<<<1:1>>:bytes>> x
+let x = <<"test":size(1)>> x
+let x = <<"test":unit(5)>> x
+1 + 1.0
+1 +. 1.0
+1 == 1.0
+1 > 1.0
+1.0 >. 1
+fn() { 1 } == fn(x) { x + 1 }
+x
+Int
+case 1 { x -> 1 1 -> x }
+let add = fn(x, y) { x + y } 1 |> add(unknown)
+let id = fn(x) { x } id()
+let id = fn(x) { x } id(1, 2)
+case 1 { a -> 1 b -> 2.0 }
+case 1.0 { 1 -> 1 }
+case 1 { 1.0 -> 1 }
+case 1, 2.0 { a, b -> a + b }
+case 1, 2.0 { a, b -> a 1, 2 -> 0 }
+let f = fn(x: Int) { x } f(1.0)
+fn() -> Int { 2.0 }
+fn(x: Int) -> Float { x }
+case #(1, 2, 3) { x if x == #(1, 1.0) -> 1 }
+case [1] { x if x == [1, 2.0] -> 1 _ -> 2 }
+case #(1, 2) { x if x == #(1, 1.0) -> 1 }
+case 1 { x if x == #() -> 1 }
+case 1 { _, _ -> 1 }
+case 1 { _, _ | _ | _, _, _ -> 1 }
+case 1, 2 { _ -> 1 }
+let id = fn(x) { x(x) } 1
+let True(x) = 1
+let Ok(1, x) = 1
+let x = 1 x.whatever
+#(1, 2) == #(1, 2, 3)
+#(1.0, 2, 3) == #(1, 2, 3)
+let #(a, b) = 1
+[1.0] == [1]
+let x = 1 let y = 1.0 case x { _ if x == y -> 1 }
+let x = 1.0 let y = 1 case x { _ if x == y -> 1 }
+let x = 1.0 case x { _ if x -> 1 }
+case #(1, 1.0) { #(x, _) | #(_, x) -> 1 }
+case [3.33], 1 { x, y if x > y -> 1 }
+case 1, 2.22, "three" { x, _, y if x > y -> 1 }
+case [3.33], 1 { x, y if x >= y -> 1 }
+case 1, 2.22, "three" { x, _, y if x >= y -> 1 }
+case [3.33], 1 { x, y if x < y -> 1 }
+case 1, 2.22, "three" { x, _, y if x < y -> 1 }
+case [3.33], 1 { x, y if x <= y -> 1 }
+case 1, 2.22, "three" { x, _, y if x <= y -> 1 }
+case [3], 1.1 { x, y if x >. y -> 1 }
+case 2.22, 1, "three" { x, _, y if x >. y -> 1 }
+case [3], 1.1 { x, y if x >=. y -> 1 }
+case 2.22, 1, "three" { x, _, y if x >=. y -> 1 }
+case [3], 1.1 { x, y if x <. y -> 1 }
+case 2.22, 1, "three" { x, _, y if x <. y -> 1 }
+case [3], 1.1 { x, y if x <=. y -> 1 }
+case 2.22, 1, "three" { x, _, y if x <=. y -> 1 }
+case 3.0 { x if x > 2.0 -> "a" _ -> "b" }
+case 3 { x if x +. 2 == 5.0 -> "a" _ -> "b" }
+case 1 { x if x == "x" -> 1 }
+case [1] { [x] | x -> 1 }
+case [1] { [x] | [] as x -> 1 }
+case [1] { [x] | [x, y] -> 1 }
+case #(1, 2) { #(1, y) | #(x, y) -> 1 }
+let x = 1 case #(1, 2) { #(1, y) | #(x, y) -> 1 }
+case #(1, 2) { #(1, _, _, _) -> 1 }
+case #(1, 2) { #(x, x) -> 1 }
+case [3.33], 1 { x, x -> 1 }
+case [1, 2, 3] { [x, x, y] -> 1 }
+#(0, 1).2
+Nil.2
+fn(a) { a.2 }
+fn(a) { a.field }
+fn(a: a) { a.field }
+let add = fn(numA: Int, num_b: Int) { numA + num_b }
+let ignore = fn(_ignoreMe: Bool) { 98 }
+let theAnswer = 42
+let _boringNumber = 72
+let assert 42 as theAnswer = 42
+let assert [theElement] = [9.4]
+let assert [_elemOne] = [False]
+let #(a, secondValue) = #(1, 2)
+let #(a, _secondValue) = #(1, 2)
+let assert <<bitValue>> = <<73>>
+let assert <<_iDontCare>> = <<97>>
+let assert "prefix" <> coolSuffix = "prefix-suffix"
+let assert "prefix" <> _boringSuffix = "prefix-suffix"
+let assert "prefix" as thePrefix <> _suffix = "prefix-suffix"
+case 21 { twentyOne -> {Nil} }
+case 21 { _twentyOne -> {Nil} }
+case [] { [x] | [] -> x _ -> 0 }
+!"Hello Gleam"
+\x0Afn(x, x) {\x0A  Nil\x0A}\x0A
+\x0Afn() {\x0A  let a = True\x0A  let b = -a\x0A}\x0A
+\x0Afn() {\x0A  let a = 3.0\x0A  let b = -a\x0A}\x0A
+[1, 2.0]
+["wibble", ..[1, 2]]
+\x0Ause [1, 2, 3] <- todo\x0Atodo\x0A
+1.8e308
+let assert [1.8e308, b] = [x, y]
+-1.8e308
+let assert [-1.8e308, b] = [x, y]
+case True
+echo
+echo as "wibble"
+echo as 1
+echo 11 as { True || False }
+1 +. 2
+1 <. 2
+1.1 + 2.0
+1.1 > 2.0
+"Hello, " + "Jak"
+let assert <<a as b>> = <<>>
+let assert <<1:size(-1)>> = <<>>
+let assert <<1:size(0)>> = <<>>
+let assert #(a, <<b:size(a)>>) = #(2, <<2:2>>)
+let assert #(<<a>>, <<b:size(a)>>) = #(<<2>>, <<2:2>>)
+let assert <<"Hello" as message:utf16>> = <<>>
+\x0Alet list = []\x0Acase list {}\x0A
+\x0Alet num = 24\x0Acase num {}\x0A
+\x0Alet age = 10.6\x0Acase age {}\x0A
+\x0Alet name = "John Doe"\x0Acase name {}\x0A
+\x0Alet a = Ok(1)\x0Alet b = True\x0Acase a, b {\x0A  Error(_), _ -> Nil\x0A}\x0A
+\x0Alet a = Ok(1)\x0Alet b = True\x0Acase a, b {\x0A  _, False -> Nil\x0A}\x0A
+\x0Acase todo {\x0A  #(a, b) | #(a, a as b) -> todo\x0A}\x0A
+let assert 1 = 2 as 3
+\x0Ause <- 123\x0A123\x0A
+\x0Alet f = fn(callback) { callback(1, 2) }\x0Ause <- f\x0A123\x0A
+\x0Alet f = fn(a) { a + 1 }\x0Ause <- f\x0A123\x0A
+\x0Alet f = fn() { 1 }\x0Ause <- f\x0A123\x0A
+\x0Alet f = fn(a, b) { a + b }\x0Ause <- f(1)\x0A123\x0A
+\x0Alet f = fn(a, b) { 1 }\x0Ause <- f\x0A123\x0A
+\x0Alet f = fn(a, b, c) { 1 }\x0Ause <- f(1)\x0A123\x0A
+\x0Alet f = fn(a, b) { 1 }\x0Ause <- f(1, 2)\x0A123\x0A
+\x0Alet f = fn(a, b) { 1 }\x0Ause <- f(1, 2, 3)\x0A123\x0A
+\x0Alet x = fn(f) { f() + 1 }\x0Ause <- x()\x0ANil\x0A
+\x0Alet x = fn(f) { "Hello, " <> f() }\x0Ause <- x()\x0Alet n = 1\x0An + 2\x0A
+\x0Alet x = fn(f) { "Hello, " <> f() }\x0Alet y = fn(f) { 1 + f() }\x0Ause <- x()\x0Ause <- y()\x0Alet n = 1\x0An + 1\x0A
+\x0Alet x = fn(f) { "Hello, " <> f() }\x0Alet y = fn(f) { 1 + f() }\x0Alet z = fn(f) { 1.0 +. f() }\x0Ause <- x()\x0Ause <- y()\x0Alet n = 1\x0Ause <- z()\x0A1.0\x0A
+\x0Alet x = fn(f) { "Hello, " <> f() }\x0Ause _ <- x()\x0A"Giacomo!"\x0A
+\x0Alet x = fn(f) { "Hello, " <> f(1) }\x0Ause <- x()\x0A"Giacomo!"\x0A
+\x0Alet x = fn(f) { "Hello, " <> f(1) }\x0Ause _, _ <- x()\x0A"Giacomo!"\x0A
+\x0Alet x = fn(f) { "Hello, " <> f(1) }\x0Ause n <- x()\x0An <> "Giacomo!"\x0A
+\x0Alet x = fn(f) { "Hello, " <> f(1) }\x0Ause n: String <- x()\x0An <> "Giacomo!"\x0A
+\x0Alet x = fn(f) { f() + 1 }\x0Ause <- x()\x0A\x0A1 + 2.0\x0A3.0 + 4\x0A5\x0A

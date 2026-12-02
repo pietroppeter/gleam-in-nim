@@ -9,6 +9,11 @@
 ## syntax tree carries one, and the parser always puts `CompiledCase::failure()`
 ## there. `Decision` has only its `Fail` variant and `Variable` is a
 ## placeholder: the rest comes with the exhaustiveness checker.
+## `ImpossibleBitArraySegmentPattern` is here too: the type checker's warnings
+## hold it.
+
+import pkg/bigints
+import ./[rust_enum, src_span]
 
 type
   DecisionKind* = enum
@@ -27,3 +32,23 @@ type
 
 func failure*(_: typedesc[CompiledCase]): CompiledCase =
   CompiledCase(tree: Decision(kind: deFail), subjectVariables: @[])
+
+type
+  ImpossibleBitArraySegmentPatternKind* = enum
+    ibsUnrepresentableInteger
+
+  ImpossibleBitArraySegmentPatternUnrepresentableInteger* = object of StructVariant
+    value*: BigInt
+    size*: int
+    location*: SrcSpan
+    signed*: bool
+
+  ImpossibleBitArraySegmentPattern* = object
+    case kind*: ImpossibleBitArraySegmentPatternKind
+    of ibsUnrepresentableInteger:
+      vUnrepresentableInteger*: ImpossibleBitArraySegmentPatternUnrepresentableInteger
+
+
+func location*(self: ImpossibleBitArraySegmentPattern): SrcSpan =
+  case self.kind
+  of ibsUnrepresentableInteger: self.vUnrepresentableInteger.location
