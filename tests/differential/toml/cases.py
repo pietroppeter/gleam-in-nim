@@ -93,6 +93,31 @@ PIECES = ["[", "]", "[[", "]]", "{", "}", "=", ",", ".", '"', "'", '"""', "'''",
           "1.5", "00", "a.b", "x = ", "[t]\n", "[[t]]\n", "\ufeff"]
 
 
+# Documents for the second layer (crate toml): tables defined twice, dotted keys into other
+# values, arrays of tables, dates, and columns after wide characters.
+TABLES = [
+    "[a]\n[a]\n", "[a.b]\n[a]\n", "[a]\n[a.b]\n", "a.b = 1\n[a]\n", "[a]\nb.c = 1\n[a.b]\n",
+    "[[a]]\n[a]\n", "[a]\n[[a]]\n", "[[a]]\n[[a]]\nb = 1\n[a.c]\n", "[[a.b]]\n[a]\nc = 1\n",
+    "a = [1]\n[a.b]\n", "a = 1\na.b = 2\n", "x = {a = 1}\n[x.b]\n", "x = {a = 1}\nx.b = 2\n",
+    "x = {a.b = 1, a.c = 2}\n", "x = {a.b = 1, a = 2}\n", "x = {a = 1, a = 2}\n",
+    "x = {a = {b = 1}, a.c = 2}\n", "a = 1\na = 2\n", "\"a\" = 1\na = 2\n", "a.'b'.\"c\" = 1\n",
+    "[a]\nb = 1\n[a]\nc = 2\n", "[ a . b ]\n[ a ]\n", "[[ a ]]\nb = [ { c = 1 } ]\n",
+    "d = 1979-05-27\n", "d = 1979-05-27T07:32:00Z\n", "d = 1979-05-27 07:32:00.999999-07:00\n",
+    "d = 07:32:00\n", "d = 07:32\n", "d = 1979-13-27\n", "d = 1979-02-29\n", "d = 2000-02-29\n",
+    "d = 1900-02-29\n", "d = 1979-04-31\n", "d = 1979-05-27T25:00:00\n", "d = 1979-05-27T07:60\n",
+    "d = 1979-05-27T07:32:61\n", "d = 1979-05-27T07:32:00+24:01\n", "d = 1979-05-27T07:32:00+23:60\n",
+    "d = 1979-05-27T07:32:00.1234567891Z\n", "d = 1979-5-27\n", "d = 79-05-27\n", "d = 1979-05-7\n",
+    "d = 1979-05-27X07:32\n", "d = 1979-05-27T7:32\n", "d = 1979-05-27T07:32:00.\n",
+    "d = 1979-05-27T07:32:00Zx\n", "d = 1979-05-27T07:32:00+07\n", "d = 1979-05-27t07:32:00z\n",
+    "d = 1979-05\n", "d = 1979-\n", "d = 12:\n", "d = 12:3x\n", "d = 1979-05-27T\n",
+    "\u00e9t\u00e9 = \"\u20ac\" bad\n", "a = \"\U0001f600\" x\n", "a = 1\r\nb = 2 x\r\n",
+    "a = 1\rb = 2\n", "\ufeffa = 1 x\n", "a = \"x\ty\" z\n", "x = [1, 2,\n  3 4]\n",
+    # past the recursion limit of 80
+    "a = " + "[" * 90 + "]" * 90 + "\n", "a = " + "{b = " * 90 + "1" + "}" * 90 + "\n",
+    ".".join(["k"] * 85) + " = 1\n", "[" + ".".join(["k"] * 85) + "]\n",
+]
+
+
 def mutate(rng, doc):
     doc = list(doc)
     for _ in range(rng.randint(1, 4)):
@@ -114,7 +139,7 @@ def main():
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     count = int(sys.argv[4]) if len(sys.argv) > 4 else 2000
     files = sys.argv[5:]
-    docs = upstream_inputs(crates) + gleam_files(ref)
+    docs = upstream_inputs(crates) + TABLES + gleam_files(ref)
     for path in files:
         try:
             text = open(path, encoding="utf-8").read()

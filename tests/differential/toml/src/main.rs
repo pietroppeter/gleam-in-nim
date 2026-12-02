@@ -116,6 +116,62 @@ fn answer(input: &str) -> String {
     )
 }
 
+fn de_value(v: &toml::de::DeValue<'_>) -> String {
+    use toml::de::DeValue;
+    match v {
+        DeValue::String(s) => format!("s:{}", esc(s)),
+        DeValue::Integer(i) => format!("i{}:{}", i.radix(), esc(i.as_str())),
+        DeValue::Float(f) => format!("f:{}", esc(f.as_str())),
+        DeValue::Boolean(b) => format!("b:{b}"),
+        DeValue::Datetime(d) => format!("d:{d}"),
+        DeValue::Array(a) => {
+            let items: Vec<String> = a
+                .iter()
+                .map(|x| format!("{}@{}-{}", de_value(x.get_ref()), x.span().start, x.span().end))
+                .collect();
+            format!("[{}]", items.join(", "))
+        }
+        DeValue::Table(t) => de_table(t),
+    }
+}
+
+fn de_table(t: &toml::de::DeTable<'_>) -> String {
+    let items: Vec<String> = t
+        .iter()
+        .map(|(k, x)| {
+            format!(
+                "{}@{}-{}={}@{}-{}",
+                esc(k.get_ref()),
+                k.span().start,
+                k.span().end,
+                de_value(x.get_ref()),
+                x.span().start,
+                x.span().end
+            )
+        })
+        .collect();
+    format!("{{{}}}", items.join(", "))
+}
+
+/// What the crate toml makes of a document: the table, every error as `Display` prints it, and
+/// the first error alone (what `toml::from_str` reports).
+fn answer_de(input: &str) -> String {
+    let (table, errors) = toml::de::DeTable::parse_recoverable(input);
+    let errs: Vec<String> = errors.iter().map(|e| esc(&e.to_string())).collect();
+    let first = match toml::de::DeTable::parse(input) {
+        Ok(_) => "ok".to_owned(),
+        Err(e) => esc(&e.to_string()),
+    };
+    format!(
+        "V {}@{}-{}\tE {}\tF {}",
+        de_table(table.get_ref()),
+        table.span().start,
+        table.span().end,
+        errs.join(" | "),
+        first
+    )
+}
+
 fn unhex(s: &str) -> Vec<u8> {
     (0..s.len() / 2)
         .map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap())
@@ -126,10 +182,12 @@ fn main() {
     let stdin = std::io::stdin();
     let stdout = std::io::stdout();
     let mut out = std::io::BufWriter::new(stdout.lock());
+    let de = std::env::args().nth(1).as_deref() == Some("de");
     for line in stdin.lock().lines() {
         let line = line.unwrap();
         let bytes = unhex(line.trim_end());
         let line = match String::from_utf8(bytes) {
+            Ok(text) if de => answer_de(&text),
             Ok(text) => answer(&text),
             Err(_) => "not utf-8".to_owned(),
         };

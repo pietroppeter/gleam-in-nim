@@ -636,8 +636,8 @@
           "components": [
             "config"
           ],
-          "post": "reading-toml",
-          "pr": "46",
+          "post": "reading-toml-tables",
+          "pr": "49",
           "owner": "Research Gleam, its community and corpus"
         },
         {
