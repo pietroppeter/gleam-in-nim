@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 A | The typed tree | The syntax tree after the type checker has been through it: every expression knows its type. Ported with the knot that ties it to the types, the questions it can answer, and the visitor that walks it.
+## devlog: 2 Dec 2026 D | The typed tree | The syntax tree after the type checker has been through it: every expression knows its type. Ported with the knot that ties it to the types, the questions it can answer, and the visitor that walks it.
 ## kind: port
 import std/[json, options, os, sets, strformat, strutils]
 import nimib
