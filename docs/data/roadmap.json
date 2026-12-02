@@ -360,7 +360,7 @@
         {
           "id": "types",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Types, prelude and unification",
           "what": "Type and TypeVar, the prelude types, environment, instantiate, unify, generalise, the type printer.",
           "done_when": "Unification and printing unit tests pass.",
