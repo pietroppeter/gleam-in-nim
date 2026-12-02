@@ -637,7 +637,7 @@
             "config"
           ],
           "post": "reading-toml",
-          "pr": "",
+          "pr": "46",
           "owner": "Research Gleam, its community and corpus"
         },
         {
