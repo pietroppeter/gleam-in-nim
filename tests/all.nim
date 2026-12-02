@@ -22,3 +22,4 @@ import test_toml
 import test_toml_parser
 import test_tools
 import test_typ
+import test_typ_error
