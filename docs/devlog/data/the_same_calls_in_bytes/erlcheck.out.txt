@@ -1,0 +1,1 @@
+ok: binary (binary), 100000 scripts, 16894127 calls, 200000 lines and 520098827 bytes of output identical, 18766 of the scripts end in an internal error
