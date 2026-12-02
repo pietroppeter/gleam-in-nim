@@ -384,15 +384,15 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
           "components": [
             "ast"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-typed-tree",
+          "pr": "33",
           "owner": "Learn from other compiler rewrites"
         },
         {
@@ -744,7 +744,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
