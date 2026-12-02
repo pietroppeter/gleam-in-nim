@@ -75,7 +75,7 @@ nbText: fmt"""
 ## What a resolver is for
 
 A Gleam project says what it needs in `gleam.toml`, as requirements
-([the previous step](../hex-versions/) was about those):
+([the previous step](https://github.com/pietroppeter/gleam-in-nim/pull/23) was about those):
 
 ```toml
 [dependencies]
@@ -276,7 +276,7 @@ nbText: """
 - Rust's documentation of [HashMap](https://doc.rust-lang.org/std/collections/struct.HashMap.html),
   for the random seed. Not read again for this step; the behaviour is what the measurements
   show.
-- [Hex versions and requirements](../hex-versions/), the step before this one.
+- [Hex versions and requirements](https://github.com/pietroppeter/gleam-in-nim/pull/23), the step before this one.
 """
 
 nbSave
