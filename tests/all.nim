@@ -17,3 +17,4 @@ import test_pretty
 import test_rust_debug
 import test_src_span
 import test_tools
+import test_typ_error

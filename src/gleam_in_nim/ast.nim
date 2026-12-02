@@ -48,11 +48,11 @@ import std/[options, sets, strutils]
 import pkg/bigints
 import ./[analyse, build, exhaustiveness, reference, rust_enum, src_span]
 import ./parse/literals
-import ./typ/[error, expression, fields, printer]
+import ./typ/[expression, fields, printer]
 
 export options, bigints
 export analyse, build, exhaustiveness, reference, rust_enum, src_span
-export literals, error, expression, fields, printer
+export literals, expression, fields, printer
 
 const
   PIPE_VARIABLE* = "_pipe"
@@ -94,6 +94,7 @@ type
     of pbPublic, pbPrivate: discard
     of pbInternal: vInternal*: PublicityInternal
 
+include ./typ/error_in_tree
 include ./typ/in_tree
 
 type
