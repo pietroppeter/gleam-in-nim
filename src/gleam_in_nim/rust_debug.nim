@@ -20,7 +20,7 @@
 ## - `seq` is `[...]`, `Option` is `Some(...)` or `None`, a tuple is `(...)`,
 ##   a `ref` prints as what it points to (a `Box`), `Unit` is `()`.
 
-import std/[macros, options, sets, strutils, unicode, tables, typetraits]
+import std/[json, macros, options, sets, strutils, unicode, tables, typetraits]
 import pkg/bigints
 import ./[rust_debug_tables, rust_enum]
 export rust_enum
@@ -238,6 +238,64 @@ func rustFloat*(x: float): string =
   else:
     body = digits[0 .. exponent] & "." & digits[exponent + 1 .. ^1]
   (if x < 0: "-" else: "") & body
+
+func rustFloatDisplay*(x: float): string =
+  ## A float as Rust's Display (`{}`) prints it: the shortest digits that
+  ## round trip, never in exponent form, and without a fraction when there is
+  ## none (`1`, `0.5`, `100000000000000000000`).
+  if x != x:
+    return "NaN"
+  if x == Inf:
+    return "inf"
+  if x == -Inf:
+    return "-inf"
+  if x == 0.0:
+    return (if 1.0 / x < 0: "-0" else: "0")
+  let (digits, pointPosition) = shortestDigits(abs(x))
+  var body: string
+  if pointPosition <= 0:
+    body = "0." & repeat('0', -pointPosition) & digits
+  elif digits.len <= pointPosition:
+    body = digits & repeat('0', pointPosition - digits.len)
+  else:
+    body = digits[0 ..< pointPosition] & "." & digits[pointPosition .. ^1]
+  (if x < 0: "-" else: "") & body
+
+func serdeJsonString(s: string): string =
+  ## A string as serde_json writes it.
+  const hex = "0123456789abcdef"
+  result = "\""
+  for c in s:
+    case c
+    of '"': result.add "\\\""
+    of '\\': result.add "\\\\"
+    of '\b': result.add "\\b"
+    of '\f': result.add "\\f"
+    of '\n': result.add "\\n"
+    of '\r': result.add "\\r"
+    of '\t': result.add "\\t"
+    of '\x00' .. '\x07', '\x0B', '\x0E' .. '\x1F':
+      result.add "\\u00" & hex[ord(c) shr 4] & hex[ord(c) and 15]
+    else: result.add c
+  result.add '"'
+
+proc serdeJson*(n: JsonNode): string =
+  ## A JSON value as `serde_json::to_string` writes it: compact, keys in the
+  ## order they were added.
+  case n.kind
+  of JNull: "null"
+  of JBool: $n.getBool
+  of JInt: $n.getInt
+  of JFloat: raiseAssert "no floats in the values this port writes as JSON"
+  of JString: serdeJsonString(n.getStr)
+  of JArray:
+    var parts: seq[string]
+    for item in n.elems: parts.add serdeJson(item)
+    "[" & parts.join(",") & "]"
+  of JObject:
+    var parts: seq[string]
+    for key, value in n.fields: parts.add serdeJsonString(key) & ":" & serdeJson(value)
+    "{" & parts.join(",") & "}"
 
 macro isVariantObject(T: typedesc): bool =
   ## Whether an object type has a `case` part.

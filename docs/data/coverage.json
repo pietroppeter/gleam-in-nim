@@ -152,10 +152,10 @@
       "stage": "build",
       "rust_code": 1712,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/config.nim",
+      "post": "reading-manifest",
+      "notes": "So far the readers manifest.toml shares: package names, maps keyed by package name, paths. PackageConfig is next."
     },
     {
       "module": "compiler-core/dep_tree",
@@ -282,10 +282,10 @@
       "stage": "build",
       "rust_code": 1000,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/manifest.nim",
+      "post": "reading-manifest",
+      "notes": "Reading manifest.toml: identical to the reference compiler on the corpus and 330,000 broken documents. Writing a manifest is not ported."
     },
     {
       "module": "compiler-core/metadata",
@@ -362,10 +362,10 @@
       "stage": "build",
       "rust_code": 246,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/requirement.nim",
+      "post": "reading-manifest",
+      "notes": "The type and its reading from TOML. `to_toml` is not ported."
     },
     {
       "module": "compiler-core/strings",
