@@ -44,15 +44,15 @@
 ##   `Constant` needs it.
 ## - There is no `==` on the tree: compare two trees by their `debugRepr`.
 
-import std/[options, sets, strutils]
+import std/[options, sets, strutils, tables]
 import pkg/bigints
 import ./[analyse, build, exhaustiveness, reference, rust_enum, src_span]
 import ./parse/literals
-import ./typ/[fields, printer]
+import ./typ/printer
 
 export options, bigints
 export analyse, build, exhaustiveness, reference, rust_enum, src_span
-export literals, fields, printer
+export literals, printer
 
 const
   PIPE_VARIABLE* = "_pipe"
@@ -94,6 +94,7 @@ type
     of pbPublic, pbPrivate: discard
     of pbInternal: vInternal*: PublicityInternal
 
+include ./typ/fields_in_tree
 include ./typ/error_in_tree
 include ./typ/expression_in_tree
 include ./typ/in_tree

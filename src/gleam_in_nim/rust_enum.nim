@@ -48,3 +48,41 @@ func box*[T](value: sink T): ref T =
   ## Rust's `Box::new`. A `Box<T>` is a `ref T` here.
   new result
   result[] = value
+
+import std/macros
+
+macro variant*(T, prefix, name: untyped, fields: varargs[untyped]): untyped =
+  ## Builds a value of a struct variant, the way Rust writes `T::Name { .. }`:
+  ##
+  ## ```nim
+  ## variant(Error, er, EchoWithNoFollowingExpression, location = location)
+  ## # Error(kind: erEchoWithNoFollowingExpression,
+  ## #   vEchoWithNoFollowingExpression: ErrorEchoWithNoFollowingExpression(location: location))
+  ## ```
+  ##
+  ## A tuple variant takes its value as the only, unnamed, argument:
+  ## `variant(AssignName, an, Variable, name)`. A variant without data takes
+  ## none: `variant(AssignmentKind[TypedExpr], ak, Let)`.
+  let enumName = name.strVal
+  let kindIdent = ident(prefix.strVal & enumName)
+  let fieldIdent = ident("v" & enumName)
+  result = nnkObjConstr.newTree(T, nnkExprColonExpr.newTree(ident"kind", kindIdent))
+  if fields.len == 0:
+    return
+  if fields.len == 1 and fields[0].kind != nnkExprEqExpr:
+    result.add nnkExprColonExpr.newTree(fieldIdent, fields[0])
+    return
+  # The payload's type: the enum's name (without generic arguments) and the
+  # variant's, with the enum's generic arguments.
+  var payloadType: NimNode
+  if T.kind == nnkBracketExpr:
+    payloadType = nnkBracketExpr.newTree(ident(T[0].strVal & enumName))
+    for i in 1 ..< T.len:
+      payloadType.add T[i]
+  else:
+    payloadType = ident(T.strVal & enumName)
+  let payload = nnkObjConstr.newTree(payloadType)
+  for f in fields:
+    f.expectKind nnkExprEqExpr
+    payload.add nnkExprColonExpr.newTree(f[0], f[1])
+  result.add nnkExprColonExpr.newTree(fieldIdent, payload)
