@@ -44,8 +44,9 @@
 
 import std/[hashes, tables]
 import ./ast
+import ./typ/constructors
 
-export ast
+export ast, constructors
 
 func isDeprecated*(self: Deprecation): bool =
   ## Returns `true` if the deprecation is `Deprecated`.
