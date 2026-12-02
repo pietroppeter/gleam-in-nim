@@ -1315,6 +1315,11 @@ func isImportable*(self: Publicity): bool =
   of pbInternal, pbPublic: true
   of pbPrivate: false
 
+func `==`*(a, b: Publicity): bool =
+  ## Upstream's derived `PartialEq`: the location of `@internal` counts too.
+  a.kind == b.kind and
+    (a.kind != pbInternal or a.vInternal.attributeLocation == b.vInternal.attributeLocation)
+
 func fullLocation*[T, E](self: Function[T, E]): SrcSpan =
   initSrcSpan(self.location.start, self.endPosition)
 
