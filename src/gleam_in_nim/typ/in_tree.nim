@@ -11,7 +11,7 @@
 ## Upstream, `ast.rs` uses the types of `type_.rs` and `type_.rs` uses the
 ## types of `ast.rs`. Nim modules cannot import each other, so these types are
 ## in this file, which `ast.nim` includes (it is not a module of its own):
-## import `ast`, or `typ`, to use them (decision 0011).
+## import `ast`, or `typ`, to use them (decision 0013).
 ##
 ## Three more types of `type_.rs` are in the tree's own files, because they
 ## hold a piece of the tree: `ValueConstructor` and `ValueConstructorVariant`

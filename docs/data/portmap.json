@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 131,
-      "code": 101880
+      "files": 130,
+      "code": 99775
     },
     "draft": {
-      "files": 3,
-      "code": 586
+      "files": 4,
+      "code": 2691
     },
     "verified": {
       "files": 0,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 67741,
-      "draft": 429,
+      "todo": 65636,
+      "draft": 2534,
       "verified": 0,
       "conformant": 1858,
       "skip": 0
@@ -684,8 +684,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/ast/visit.nim"
+      ]
     },
     {
       "path": "compiler-core/src/ast_folder.rs",

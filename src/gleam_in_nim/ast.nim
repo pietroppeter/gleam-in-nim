@@ -13,19 +13,25 @@
 ## the types (`UntypedPattern = Pattern[Unit]`), the type checker will rebuild
 ## it with real types (decision 0010).
 ##
-## Ported: every type that the untyped tree is made of, and what upstream
-## implements for all type parameters or for the untyped tree. Not ported yet:
-## the `Typed*` aliases and their `impl` blocks, `find_node`, `TypedDefinitions`,
-## `BoundVariable`, `PatternUnusedArguments`, `TypedPipelineAssignment`.
+## Ported: every type of the tree, untyped and typed, and what upstream
+## implements for them. Not ported yet: `find_node`, `find_statement` and
+## `Located`, which wait for the language server; `TypedModule`, which needs
+## `type_::ModuleInterface`.
 ##
 ## How to read this file next to the Rust one:
 ##
 ## - Types come first, functions after, both in upstream order. Nim wants the
 ##   types that mention each other in one `type` section.
-## - `ast/constant.nim` and `ast/untyped.nim` are included here, where the
-##   types they need are known: upstream they are submodules that start with
-##   `use super::*`, and `ast.rs` re-exports their types. Import `ast` and you
-##   have all three.
+## - `ast/constant.nim`, `ast/untyped.nim` and `ast/typed.nim` are included
+##   here, where the types they need are known: upstream they are submodules
+##   that start with `use super::*`, and `ast.rs` re-exports their types.
+##   Import `ast` and you have them all. The functions of the typed tree are
+##   at the end of this file and in `ast/constant_typed.nim` and
+##   `ast/typed_functions.nim`, included there.
+## - The types that the tree shares with the type checker (`Type`, `TypeVar`,
+##   `ValueConstructor` and others, upstream in `type_.rs`) are defined on
+##   this side, in `typ/in_tree.nim` and next to the tree types that hold
+##   them: Nim modules cannot import each other (decision 0013).
 ## - An enum with data is written as `rust_enum.nim` says: `kind`, then one
 ##   `v<Variant>` field. The fields of a struct variant are in an object named
 ##   after the enum and the variant (`PatternList[T]` for `Pattern::List`).

@@ -422,7 +422,7 @@ block constants:
       vList: ConstantList[Type](location: span(0, 9), elements: elements, typ: wibble, tail: tail),
     )
 
-  # The knot of decision 0011: a constant names another constant through a
+  # The knot of decision 0013: a constant names another constant through a
   # `ValueConstructor`, which holds that constant.
   let numbers = listConstant(@[intConstant(3), intConstant(4)])
   let named = TypedConstant(

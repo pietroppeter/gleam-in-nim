@@ -7,7 +7,7 @@
 
 ## What upstream implements in `type_.rs` (and, for `Inferred`, in
 ## `analyse.rs`) for the types that live in the tree, as far as the tree's own
-## functions need it. Included by `ast.nim` (decision 0011); the rest of
+## functions need it. Included by `ast.nim` (decision 0013); the rest of
 ## `type_.rs` comes with the `types` step.
 
 func isInt*(self: Type): bool

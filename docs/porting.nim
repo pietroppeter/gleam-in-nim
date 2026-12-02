@@ -75,13 +75,16 @@ nbText: """
 | `Vec1<T>` | `seq[T]`. *With a `doAssert` where upstream builds it* |
 | `HashMap<K, V>`, `HashSet<K>` | `Table[K, V]`, `HashSet[K]`. *Never let their order reach the output: see the traps* |
 | `im::HashMap` (persistent) | `Table`. *A Nim table is a value: assigning it copies, which gives the same meaning; speed comes later* |
-| `u32`, `usize`, `i64` | `int`, `int`, `int64`. *Byte offsets and spans are `int`: the lexer and the tree settled it. `u8` and `u64` stay `uint8` and `uint64`* |
+| `u16`, `u32`, `usize`, `i64` | `int`, `int`, `int`, `int64`. *Byte offsets, spans, arities and indices are `int`: the lexer and the tree settled it. `u8` and `u64` stay `uint8` and `uint64`* |
 | `BigInt` | `BigInt` from `pkg/bigints`. *The one dependency of `src/`* |
 | `"1.5".parse::<f64>()` | `parseLiteralFloat` from `parse/literals`. *Never `parseFloat`: see the traps* |
 | `x.clone()` | `x`. *For a ref, sharing is what `Arc::clone` did; for a value, Nim copies* |
 | `&mut self` method | `proc p(self: var S)` or `proc p(self: S)` for a ref |
 | `impl Trait for T` (one or two types) | plain procs with the same names |
 | `trait` used as `dyn` or with many types | `method`, or an object of proc fields. *Decide per trait, write it in the table of names* |
+| `trait` with default methods that a few types override (`Visit`) | a `ref object of RootObj` and one `method` per trait method; an override reaches the default with `procCall Base(v).name(...)`. *[Decision 0013](../decisions/#0013-the-tree-holds-the-types-it-shares-with-the-type-checker-and-a-visitor-is-an-object-with-methods)* |
+| two modules that use each other's types (`ast` and `type_`) | the shared types go in a file that one module includes; the other imports and exports that module. *Decision 0013* |
+| `Arc<RefCell<T>>` | a `ref`; replacing the value is `x[] = ...`, which works on an object with a `case` too |
 | `'a` lifetimes | nothing |
 | `#[derive(Debug, Clone, PartialEq, Eq, Hash)]` | nothing for values; `==` and `hash` by hand for refs. *See the traps* |
 | `impl Display` | `proc `$`` |
@@ -122,6 +125,11 @@ nbText: """
 | `ErlangBuilder` (the trait of `erlang-generation`) | no type: each builder has procs with the names of the trait's functions | two implementations, so plain procs; code for both builders is generic |
 | `()` as the associated types of `ErlangBuilder` | `Unit` of `rust_enum` | a `start` proc must return a value for its `end` proc to take |
 | `string` (the function of `ErlangBuilder`) | `stringExpression` | `string` is the type |
+| `type_::int()`, `bool()`, `float()`, `string()`, `nil()`, `tuple(..)`, `bit_array()` | `intType()`, `boolType()`, `floatType()`, `stringType()`, `nilType()`, `tupleType(..)`, `bitArrayType()` | `int`, `bool`, `float`, `string` are types, `nil` and `tuple` keywords |
+| `finally` (a field of `TypedExpr::Pipeline`) | `final` | `finally` is a keyword |
+| `Type::Var { .. }` (its fields) | `TypeVarFields` | `TypeVar` is the variable itself |
+| `BoundVariable::name()`, `TypedClause::location()` | `variableName`, `clauseLocation` | the type has a field of that name, and `x.name` is always the field in Nim |
+| `Visit::visit_typed_module(module)` | `visitTypedModule(definitions)` | it reads only the definitions, and `TypedModule` needs the type checker |
 
 Add a row when a name cannot be kept. Search this table before inventing one.
 
@@ -172,6 +180,10 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   shares it. Rust makes this visible (`clone()`, `&`, `&mut`), Nim does not. When upstream
   mutates through `&mut` something it got from a collection, take it with `addr` or `mitems`, or
   write it back: a silent copy is the commonest wrong translation.
+- **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
+  `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
+  location(clause)` beside it compiles and is never called. Give the method another name and
+  add it to `methodRenames` in `ast.nim`.
 - **Evaluation order of `?` in arguments.** `f(a()?, b()?)` returns early from `a` before calling
   `b`. Keep that order when unfolding it.
 - **String formatting.** `format!("{:?}", s)` is Rust's debug form (quotes, escapes), not `$`.

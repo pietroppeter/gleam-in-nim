@@ -21,6 +21,7 @@ import devlog/the_error_renderer
 import devlog/the_port_plan
 import devlog/the_pretty_printer
 import devlog/the_syntax_tree
+import devlog/the_typed_tree
 import devlog/what_the_reference_says
 import devlog/what_a_lexer_is
 import devlog/what_a_parser_is

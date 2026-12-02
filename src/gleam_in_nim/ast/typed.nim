@@ -14,7 +14,7 @@
 ## `ast.nim` includes after the functions they call.
 ##
 ## - `ModuleValueConstructor` is upstream in `type_.rs`. It is here because it
-##   holds a typed constant, and `TypedExpr` holds it (decision 0011).
+##   holds a typed constant, and `TypedExpr` holds it (decision 0013).
 ## - `TypedPipelineAssignment` is upstream in `ast.rs`. It is here because it
 ##   and `TypedExpr` hold each other, and Nim wants such types in one `type`
 ##   section.

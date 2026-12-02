@@ -384,15 +384,16 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
           "components": [
             "ast"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-typed-tree",
+          "pr": "PRNUM",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "infer-core",

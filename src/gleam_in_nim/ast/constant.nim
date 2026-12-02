@@ -145,7 +145,7 @@ type
   # `ValueConstructor` and `ValueConstructorVariant` are upstream in
   # `type_.rs`. They are here because they and `Constant` hold each other: a
   # constant that names a value keeps its `ValueConstructor`, and the
-  # constructor of a module constant keeps the constant (decision 0011).
+  # constructor of a module constant keeps the constant (decision 0013).
 
   ValueConstructorVariantKind* = enum
     vcLocalVariable ## A locally defined variable or function parameter

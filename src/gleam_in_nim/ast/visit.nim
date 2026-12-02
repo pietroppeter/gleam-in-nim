@@ -34,7 +34,7 @@
 ## collector.visitTypedModule(definitions)
 ## ```
 ##
-## How this differs from the Rust (decision 0011):
+## How this differs from the Rust (decision 0013):
 ##
 ## - `Visit` is upstream a trait whose methods have default bodies; here it is
 ##   an object to inherit from, and each trait method is a Nim `method`.

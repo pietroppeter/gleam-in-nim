@@ -9,7 +9,7 @@
 ##
 ## Upstream `type_.rs` and `ast.rs` use each other's types. Here this module
 ## imports `ast` and exports it, and the types that both need are defined on
-## the tree's side (decision 0011): `Type`, `TypeVar`, `PatternConstructor`
+## the tree's side (decision 0013): `Type`, `TypeVar`, `PatternConstructor`
 ## and `Deprecation` in `typ/in_tree.nim`, `ValueConstructor` and
 ## `ValueConstructorVariant` in `ast/constant.nim`, `ModuleValueConstructor`
 ## in `ast/typed.nim`. So `import typ` gives everything `type_.rs` has.

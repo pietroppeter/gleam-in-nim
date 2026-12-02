@@ -9,7 +9,7 @@
 ## of `1` is `Int` whoever asks.
 ##
 ## This file is included by `ast.nim`, like `typ/in_tree.nim` and for the same
-## reason (decision 0011). The rest of `prelude.rs` comes with the `types`
+## reason (decision 0013). The rest of `prelude.rs` comes with the `types`
 ## step.
 ##
 ## Upstream these are `type_::int()`, `type_::bool()` and so on. `int`, `bool`,
