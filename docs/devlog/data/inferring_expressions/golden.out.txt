@@ -1,0 +1,7 @@
+unported 82: case expressions are typed in step infer-patterns
+unported 39: bit arrays are typed in step infer-patterns
+unported 25: use expressions are typed in step infer-rest
+unported 11: pipelines are typed in step infer-rest (type_/pipe.rs)
+unported 5: constructor patterns are typed in step infer-patterns
+unported 3: field access is typed in step infer-custom-types
+identical 188, different 0, unported 165 of 353 sources

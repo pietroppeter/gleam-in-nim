@@ -20,7 +20,7 @@ import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error, expression, prelude, pretty]
 import ./lexdump
 
-proc compileStatementSequence(
+proc compileStatementSequence*(
     statements: seq[UntypedStatement]
 ): (seq[TypedStatement], seq[Error]) =
   ## Upstream's test helper `compile_statement_sequence` (type_/tests.rs),
