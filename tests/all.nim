@@ -12,9 +12,11 @@ import test_hexpm_version
 import test_lexer
 import test_lexer_golden
 import test_parse
+import test_parse_errors
 import test_parse_extra
 import test_pretty
 import test_rust_debug
+import test_source_maps
 import test_src_span
 import test_toml_parser
 import test_tools

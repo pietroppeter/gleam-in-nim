@@ -76,6 +76,9 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `sh tools/smoke.sh` compiles a tiny package (`tests/smoke/hello`) and runs the output on the
   BEAM and on Node; CI runs it with OTP 28 (workflow *Smoke*). `GLEAM_BIN` picks the compiler,
   `SMOKE_SKIP_MISSING=1` skips the routes whose runtime is not installed.
+- `bash tools/abstrcheck.sh` compiles the packages of `.corpus-cache` with the reference
+  compiler and rebuilds their `.abstr` files with the Nim builder of the abstract format, byte
+  for byte; the same workflow runs it for the standard library.
 - The compiler (`src/`) needs Nim's standard library and one package, `bigints`, for integer
   literals of any size. nimib and tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun

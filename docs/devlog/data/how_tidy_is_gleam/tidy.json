@@ -1,0 +1,1690 @@
+{
+  "date": "2026-12-02",
+  "files": 2813,
+  "tidy": 2684,
+  "refused": 24,
+  "hunks": {
+    "trailing": 1,
+    "blank": 11,
+    "indent": 0,
+    "breaks": 184,
+    "other": 227
+  },
+  "repos": [
+    {
+      "repo": "CrowdHailer/eyg-lang",
+      "files": 360,
+      "lines": 51757,
+      "tidy": 360,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "CrowdHailer/plinth",
+      "files": 56,
+      "lines": 2674,
+      "tidy": 56,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "DanielleMaywood/glexer",
+      "files": 5,
+      "lines": 1717,
+      "tidy": 5,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "Glistix/glistix",
+      "files": 114,
+      "lines": 3772,
+      "tidy": 105,
+      "refused": 7,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 6
+      }
+    },
+    {
+      "repo": "JonasGruenwald/spectator",
+      "files": 20,
+      "lines": 4842,
+      "tidy": 14,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 4,
+        "other": 5
+      }
+    },
+    {
+      "repo": "MystPi/pprint",
+      "files": 3,
+      "lines": 545,
+      "tidy": 1,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 3
+      }
+    },
+    {
+      "repo": "TanklesXL/glint",
+      "files": 10,
+      "lines": 3467,
+      "tidy": 9,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 0
+      }
+    },
+    {
+      "repo": "alii/arc",
+      "files": 335,
+      "lines": 214033,
+      "tidy": 335,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "bcpeinhardt/simplifile",
+      "files": 2,
+      "lines": 1753,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "bgwdotdev/shore",
+      "files": 15,
+      "lines": 4615,
+      "tidy": 12,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 2
+      }
+    },
+    {
+      "repo": "dinkelspiel/kirakira",
+      "files": 55,
+      "lines": 5555,
+      "tidy": 52,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 54,
+        "other": 61
+      }
+    },
+    {
+      "repo": "dusty-phillips/glimpse",
+      "files": 61,
+      "lines": 28883,
+      "tidy": 61,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "exercism/gleam",
+      "files": 382,
+      "lines": 20496,
+      "tidy": 378,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 5
+      }
+    },
+    {
+      "repo": "facundoolano/news.olano.dev",
+      "files": 8,
+      "lines": 837,
+      "tidy": 8,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gertvv/gl_wasm",
+      "files": 5,
+      "lines": 7285,
+      "tidy": 4,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 2
+      }
+    },
+    {
+      "repo": "ghivert/gloogle",
+      "files": 103,
+      "lines": 10650,
+      "tidy": 94,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 10,
+        "other": 9
+      }
+    },
+    {
+      "repo": "ghivert/sketch",
+      "files": 103,
+      "lines": 26990,
+      "tidy": 91,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 27,
+        "other": 4
+      }
+    },
+    {
+      "repo": "giacomocavalieri/birdie",
+      "files": 10,
+      "lines": 3975,
+      "tidy": 9,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 0
+      }
+    },
+    {
+      "repo": "giacomocavalieri/edit_distance",
+      "files": 3,
+      "lines": 224,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "giacomocavalieri/glam",
+      "files": 8,
+      "lines": 1600,
+      "tidy": 7,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 0
+      }
+    },
+    {
+      "repo": "giacomocavalieri/prng",
+      "files": 5,
+      "lines": 1970,
+      "tidy": 5,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "giacomocavalieri/squirrel",
+      "files": 11,
+      "lines": 8503,
+      "tidy": 9,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 2,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-community/ansi",
+      "files": 2,
+      "lines": 2253,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-community/colour",
+      "files": 5,
+      "lines": 1458,
+      "tidy": 4,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 23,
+        "other": 8
+      }
+    },
+    {
+      "repo": "gleam-community/maths",
+      "files": 11,
+      "lines": 9772,
+      "tidy": 10,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 2
+      }
+    },
+    {
+      "repo": "gleam-lang/awesome-gleam",
+      "files": 2,
+      "lines": 220,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/cookbook",
+      "files": 18,
+      "lines": 745,
+      "tidy": 18,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/crypto",
+      "files": 3,
+      "lines": 482,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/developer-survey",
+      "files": 3,
+      "lines": 1802,
+      "tidy": 1,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 7,
+        "other": 1
+      }
+    },
+    {
+      "repo": "gleam-lang/erlang",
+      "files": 12,
+      "lines": 1883,
+      "tidy": 11,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 1
+      }
+    },
+    {
+      "repo": "gleam-lang/example-echo-server",
+      "files": 5,
+      "lines": 192,
+      "tidy": 5,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/example-lisp-interpreter",
+      "files": 2,
+      "lines": 905,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/example-todomvc",
+      "files": 18,
+      "lines": 1809,
+      "tidy": 18,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/fetch",
+      "files": 3,
+      "lines": 693,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/gleam",
+      "files": 238,
+      "lines": 6505,
+      "tidy": 225,
+      "refused": 0,
+      "hunks": {
+        "trailing": 1,
+        "blank": 9,
+        "indent": 0,
+        "breaks": 0,
+        "other": 6
+      }
+    },
+    {
+      "repo": "gleam-lang/hexpm",
+      "files": 3,
+      "lines": 623,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/http",
+      "files": 10,
+      "lines": 2880,
+      "tidy": 10,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/httpc",
+      "files": 3,
+      "lines": 580,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/javascript",
+      "files": 8,
+      "lines": 669,
+      "tidy": 8,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/json",
+      "files": 3,
+      "lines": 582,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/language-tour",
+      "files": 66,
+      "lines": 2290,
+      "tidy": 64,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 5,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/otp",
+      "files": 14,
+      "lines": 2790,
+      "tidy": 14,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/packages",
+      "files": 16,
+      "lines": 3112,
+      "tidy": 12,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 3,
+        "other": 2
+      }
+    },
+    {
+      "repo": "gleam-lang/playground",
+      "files": 4,
+      "lines": 884,
+      "tidy": 4,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/stdlib",
+      "files": 42,
+      "lines": 19446,
+      "tidy": 39,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 3,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/time",
+      "files": 8,
+      "lines": 4158,
+      "tidy": 8,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-lang/tree-sitter-gleam",
+      "files": 12,
+      "lines": 477,
+      "tidy": 6,
+      "refused": 5,
+      "hunks": {
+        "trailing": 0,
+        "blank": 2,
+        "indent": 0,
+        "breaks": 1,
+        "other": 1
+      }
+    },
+    {
+      "repo": "gleam-lang/website",
+      "files": 16,
+      "lines": 14786,
+      "tidy": 16,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "gleam-wisp/wisp",
+      "files": 57,
+      "lines": 7138,
+      "tidy": 54,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 3,
+        "other": 0
+      }
+    },
+    {
+      "repo": "hayleigh-dot-dev/nibble",
+      "files": 14,
+      "lines": 3365,
+      "tidy": 10,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 6
+      }
+    },
+    {
+      "repo": "inoas/gleam-cake",
+      "files": 65,
+      "lines": 15194,
+      "tidy": 65,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/argv",
+      "files": 2,
+      "lines": 32,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/envoy",
+      "files": 2,
+      "lines": 90,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/filepath",
+      "files": 2,
+      "lines": 784,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/glance",
+      "files": 6,
+      "lines": 6237,
+      "tidy": 4,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 3
+      }
+    },
+    {
+      "repo": "lpil/gleeunit",
+      "files": 10,
+      "lines": 739,
+      "tidy": 10,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/houdini",
+      "files": 5,
+      "lines": 348,
+      "tidy": 5,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/jot",
+      "files": 3,
+      "lines": 3389,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/justin",
+      "files": 2,
+      "lines": 262,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/paddlefish",
+      "files": 3,
+      "lines": 2242,
+      "tidy": 3,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/pog",
+      "files": 2,
+      "lines": 1532,
+      "tidy": 1,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 1
+      }
+    },
+    {
+      "repo": "lpil/snag",
+      "files": 2,
+      "lines": 262,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/splitter",
+      "files": 2,
+      "lines": 357,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/sqlight",
+      "files": 2,
+      "lines": 796,
+      "tidy": 2,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "lpil/tom",
+      "files": 2,
+      "lines": 3355,
+      "tidy": 1,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 1
+      }
+    },
+    {
+      "repo": "lustre-labs/lustre",
+      "files": 82,
+      "lines": 23680,
+      "tidy": 81,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 1
+      }
+    },
+    {
+      "repo": "massivefermion/birl",
+      "files": 5,
+      "lines": 2831,
+      "tidy": 4,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 2
+      }
+    },
+    {
+      "repo": "mooreryan/gleam_qcheck",
+      "files": 37,
+      "lines": 7826,
+      "tidy": 36,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 1,
+        "other": 0
+      }
+    },
+    {
+      "repo": "rawhat/glisten",
+      "files": 20,
+      "lines": 2184,
+      "tidy": 20,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "rawhat/mist",
+      "files": 26,
+      "lines": 5303,
+      "tidy": 23,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 2,
+        "other": 1
+      }
+    },
+    {
+      "repo": "schurhammer/gig",
+      "files": 110,
+      "lines": 11396,
+      "tidy": 92,
+      "refused": 12,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 2,
+        "other": 7
+      }
+    },
+    {
+      "repo": "schurhammer/gleamy_structures",
+      "files": 20,
+      "lines": 2562,
+      "tidy": 20,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "vshakitskiy/armadillo",
+      "files": 13,
+      "lines": 4605,
+      "tidy": 13,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "vshakitskiy/ewe",
+      "files": 50,
+      "lines": 13115,
+      "tidy": 50,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 0,
+        "other": 0
+      }
+    },
+    {
+      "repo": "zwubs/betamine",
+      "files": 68,
+      "lines": 20651,
+      "tidy": 61,
+      "refused": 0,
+      "hunks": {
+        "trailing": 0,
+        "blank": 0,
+        "indent": 0,
+        "breaks": 30,
+        "other": 87
+      }
+    }
+  ],
+  "untidy_files": [
+    {
+      "file": "Glistix__glistix/test/project_erlang_windows/test/project_test.gleam",
+      "lines": 42,
+      "hunks": 3
+    },
+    {
+      "file": "Glistix__glistix/test/project_erlang/test/project_test.gleam",
+      "lines": 42,
+      "hunks": 3
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator/test/utils/pantry.gleam",
+      "lines": 142,
+      "hunks": 1
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator/src/spectator/internal/assets.gleam",
+      "lines": 11,
+      "hunks": 3
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator/src/spectator/internal/api.gleam",
+      "lines": 794,
+      "hunks": 1
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator/src/spectator/internal/views/table.gleam",
+      "lines": 60,
+      "hunks": 1
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator/src/spectator/internal/components/processes_live.gleam",
+      "lines": 575,
+      "hunks": 2
+    },
+    {
+      "file": "JonasGruenwald__spectator/spectator_app/src/spectator_app.gleam",
+      "lines": 30,
+      "hunks": 1
+    },
+    {
+      "file": "MystPi__pprint/test/pprint_test.gleam",
+      "lines": 118,
+      "hunks": 1
+    },
+    {
+      "file": "MystPi__pprint/src/pprint.gleam",
+      "lines": 345,
+      "hunks": 2
+    },
+    {
+      "file": "TanklesXL__glint/src/glint.gleam",
+      "lines": 1292,
+      "hunks": 1
+    },
+    {
+      "file": "bgwdotdev__shore/examples/src/dev/app.gleam",
+      "lines": 266,
+      "hunks": 1
+    },
+    {
+      "file": "bgwdotdev__shore/examples/src/mux/app.gleam",
+      "lines": 304,
+      "hunks": 1
+    },
+    {
+      "file": "bgwdotdev__shore/src/shore/internal.gleam",
+      "lines": 2097,
+      "hunks": 1
+    },
+    {
+      "file": "dinkelspiel__kirakira/client/src/client/components/like.gleam",
+      "lines": 64,
+      "hunks": 1
+    },
+    {
+      "file": "dinkelspiel__kirakira/server/src/server/sql.gleam",
+      "lines": 917,
+      "hunks": 113
+    },
+    {
+      "file": "dinkelspiel__kirakira/server/src/server/routes/sitemap.gleam",
+      "lines": 81,
+      "hunks": 1
+    },
+    {
+      "file": "exercism__gleam/exercise_generator/src/exercise_generator.gleam",
+      "lines": 521,
+      "hunks": 2
+    },
+    {
+      "file": "exercism__gleam/exercises/practice/house/.meta/example.gleam",
+      "lines": 30,
+      "hunks": 1
+    },
+    {
+      "file": "exercism__gleam/exercises/practice/house/src/house.gleam",
+      "lines": 4,
+      "hunks": 1
+    },
+    {
+      "file": "exercism__gleam/exercises/practice/forth/.meta/example.gleam",
+      "lines": 241,
+      "hunks": 1
+    },
+    {
+      "file": "gertvv__gl_wasm/src/gl_wasm/wasm.gleam",
+      "lines": 4741,
+      "hunks": 3
+    },
+    {
+      "file": "ghivert__gloogle/apps/venus/src/venus/strings.gleam",
+      "lines": 22,
+      "hunks": 8
+    },
+    {
+      "file": "ghivert__gloogle/apps/venus/src/venus/colors/palette.gleam",
+      "lines": 34,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/apps/venus/src/venus/view/footer/links.gleam",
+      "lines": 29,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/apps/jupiter/src/jupiter/gleam/parse.gleam",
+      "lines": 170,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/apps/jupiter/src/jupiter/gleam/generate/sources.gleam",
+      "lines": 116,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/apps/jupiter/src/jupiter/gleam/type_search/search.gleam",
+      "lines": 260,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/apps/jupiter/src/api/github/stargazer_count.gleam",
+      "lines": 21,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__gloogle/packages/chomp/src/chomp.gleam",
+      "lines": 791,
+      "hunks": 2
+    },
+    {
+      "file": "ghivert__gloogle/packages/chomp/src/chomp/lexer.gleam",
+      "lines": 667,
+      "hunks": 3
+    },
+    {
+      "file": "ghivert__sketch/e2e/shared_view/src/styles.gleam",
+      "lines": 14,
+      "hunks": 2
+    },
+    {
+      "file": "ghivert__sketch/sketch_lustre/src/sketch/lustre/element.gleam",
+      "lines": 85,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/sketch_redraw/src/sketch/redraw.gleam",
+      "lines": 266,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/texts.gleam",
+      "lines": 243,
+      "hunks": 18
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/icons/github.gleam",
+      "lines": 18,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/icons/check.gleam",
+      "lines": 18,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/icons/home.gleam",
+      "lines": 18,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/icons/book_open.gleam",
+      "lines": 18,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/landing_page/src/icons/copy.gleam",
+      "lines": 18,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/sketch/src/sketch.gleam",
+      "lines": 128,
+      "hunks": 2
+    },
+    {
+      "file": "ghivert__sketch/sketch/src/sketch/css.gleam",
+      "lines": 9114,
+      "hunks": 1
+    },
+    {
+      "file": "ghivert__sketch/sketch/src/sketch/internals/cache/cache.gleam",
+      "lines": 328,
+      "hunks": 1
+    },
+    {
+      "file": "giacomocavalieri__birdie/src/birdie/internal/diff.gleam",
+      "lines": 225,
+      "hunks": 1
+    },
+    {
+      "file": "giacomocavalieri__glam/test/glam/examples/error_messages.gleam",
+      "lines": 182,
+      "hunks": 1
+    },
+    {
+      "file": "giacomocavalieri__squirrel/test/integration_test.gleam",
+      "lines": 371,
+      "hunks": 1
+    },
+    {
+      "file": "giacomocavalieri__squirrel/src/squirrel/internal/query.gleam",
+      "lines": 1691,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-community__colour/src/gleam_community/colour.gleam",
+      "lines": 1031,
+      "hunks": 31
+    },
+    {
+      "file": "gleam-community__maths/src/gleam_community/maths.gleam",
+      "lines": 5626,
+      "hunks": 2
+    },
+    {
+      "file": "gleam-lang__developer-survey/dev/survey/analysis.gleam",
+      "lines": 730,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__developer-survey/src/survey.gleam",
+      "lines": 1059,
+      "hunks": 7
+    },
+    {
+      "file": "gleam-lang__erlang/test/gleam/erlang/process_test.gleam",
+      "lines": 669,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test/hello_world/src/nest/bird!.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/erlang_app_generation_with_argument/src/main.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/erlang_app_generation/src/main.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/errors_from_related_skipped_modules/src/two.gleam",
+      "lines": 12,
+      "hunks": 2
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/errors_from_related_skipped_modules/src/three.gleam",
+      "lines": 14,
+      "hunks": 2
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/otp_app_override/src/main.gleam",
+      "lines": 4,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/javascript_empty/src/empty.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/empty_module_warning/src/empty.gleam",
+      "lines": 4,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/dev_importing_test/test/two.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/src_importing_test/test/two.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/erlang_empty/src/empty.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/import_shadowed_name_warning/src/two.gleam",
+      "lines": 18,
+      "hunks": 2
+    },
+    {
+      "file": "gleam-lang__gleam/test-package-compiler/cases/src_importing_dev/dev/two.gleam",
+      "lines": 5,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__language-tour/src/tour.gleam",
+      "lines": 1065,
+      "hunks": 4
+    },
+    {
+      "file": "gleam-lang__language-tour/src/tour/widgets.gleam",
+      "lines": 213,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__packages/src/packages.gleam",
+      "lines": 173,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__packages/src/packages/storage.gleam",
+      "lines": 844,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__packages/src/packages/text_search.gleam",
+      "lines": 284,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__packages/src/packages/web/page.gleam",
+      "lines": 461,
+      "hunks": 2
+    },
+    {
+      "file": "gleam-lang__stdlib/test/gleam/dict_test.gleam",
+      "lines": 910,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__stdlib/src/gleam/list.gleam",
+      "lines": 2288,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__stdlib/src/gleam/uri.gleam",
+      "lines": 791,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/tags/frame.gleam",
+      "lines": 76,
+      "hunks": 4
+    },
+    {
+      "file": "gleam-wisp__wisp/examples/src/working_with_files/app/router.gleam",
+      "lines": 118,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-wisp__wisp/examples/src/serving_static_assets/app/router.gleam",
+      "lines": 22,
+      "hunks": 1
+    },
+    {
+      "file": "gleam-wisp__wisp/src/wisp/simulate.gleam",
+      "lines": 357,
+      "hunks": 1
+    },
+    {
+      "file": "hayleigh-dot-dev__nibble/test/examples/readme_test.gleam",
+      "lines": 78,
+      "hunks": 1
+    },
+    {
+      "file": "hayleigh-dot-dev__nibble/test/examples/calculator_test.gleam",
+      "lines": 204,
+      "hunks": 1
+    },
+    {
+      "file": "hayleigh-dot-dev__nibble/src/nibble.gleam",
+      "lines": 772,
+      "hunks": 1
+    },
+    {
+      "file": "hayleigh-dot-dev__nibble/src/nibble/lexer.gleam",
+      "lines": 746,
+      "hunks": 3
+    },
+    {
+      "file": "lpil__glance/test/birdie/internal/titles.gleam",
+      "lines": 583,
+      "hunks": 1
+    },
+    {
+      "file": "lpil__glance/src/glance.gleam",
+      "lines": 2317,
+      "hunks": 3
+    },
+    {
+      "file": "lpil__pog/src/pog.gleam",
+      "lines": 914,
+      "hunks": 1
+    },
+    {
+      "file": "lpil__tom/src/tom.gleam",
+      "lines": 2000,
+      "hunks": 1
+    },
+    {
+      "file": "lustre-labs__lustre/examples/06-server-components/05-publish-subscribe/src/whiteboard.gleam",
+      "lines": 272,
+      "hunks": 1
+    },
+    {
+      "file": "massivefermion__birl/src/birl.gleam",
+      "lines": 1575,
+      "hunks": 3
+    },
+    {
+      "file": "mooreryan__gleam_qcheck/test/qcheck/reporting_test.gleam",
+      "lines": 42,
+      "hunks": 1
+    },
+    {
+      "file": "rawhat__mist/examples/complete/src/complete.gleam",
+      "lines": 211,
+      "hunks": 1
+    },
+    {
+      "file": "rawhat__mist/examples/eventz/src/eventz.gleam",
+      "lines": 115,
+      "hunks": 1
+    },
+    {
+      "file": "rawhat__mist/src/mist/internal/http2/frame.gleam",
+      "lines": 726,
+      "hunks": 1
+    },
+    {
+      "file": "schurhammer__gig/samples/leftist_heap.gleam",
+      "lines": 115,
+      "hunks": 1
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/dict.patch.gleam",
+      "lines": 371,
+      "hunks": 4
+    },
+    {
+      "file": "schurhammer__gig/test/gig_test.gleam",
+      "lines": 113,
+      "hunks": 1
+    },
+    {
+      "file": "schurhammer__gig/src/anf/monadic_form.gleam",
+      "lines": 294,
+      "hunks": 1
+    },
+    {
+      "file": "schurhammer__gig/src/anf/codegen.gleam",
+      "lines": 980,
+      "hunks": 1
+    },
+    {
+      "file": "schurhammer__gig/src/gig/patch.gleam",
+      "lines": 148,
+      "hunks": 1
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/constant.gleam",
+      "lines": 32,
+      "hunks": 1
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/common/entity/entity_metadata.gleam",
+      "lines": 469,
+      "hunks": 7
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/common/block/block_property.gleam",
+      "lines": 1480,
+      "hunks": 1
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/common/block/block_state.gleam",
+      "lines": 13285,
+      "hunks": 103
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/protocol/common/chunk/paletted_container.gleam",
+      "lines": 80,
+      "hunks": 1
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/protocol/common/chunk/chunk_section.gleam",
+      "lines": 69,
+      "hunks": 2
+    },
+    {
+      "file": "zwubs__betamine/src/betamine/protocol/packets/clientbound.gleam",
+      "lines": 773,
+      "hunks": 2
+    }
+  ],
+  "refused_files": [
+    {
+      "file": "Glistix__glistix/test/language/test/importable.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/language/test/language_test.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/language/test/ffi.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/subdir_ffi/src/project.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/subdir_ffi/src/nested/submodule.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/glistix_local_patching/external/other_local_dep/src/other_local_dep.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "Glistix__glistix/test/glistix_project_nix/src/project.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/highlight/reserved.gleam",
+      "kind": "UnexpectedToken"
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/highlight/modules.gleam",
+      "kind": "ExpectedDefinition"
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/highlight/constants.gleam",
+      "kind": "LexError"
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/highlight/expressions.gleam",
+      "kind": "UnexpectedToken"
+    },
+    {
+      "file": "gleam-lang__tree-sitter-gleam/test/highlight/bit_strings.gleam",
+      "kind": "UnexpectedToken"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam.gleam",
+      "kind": "UnknownAttribute"
+    },
+    {
+      "file": "schurhammer__gig/patch/splitter.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/simplifile.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/shellout.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/glexer.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/argv.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/string.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/bit_array.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/io.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/string_tree.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/float.patch.gleam",
+      "kind": "UnknownTarget"
+    },
+    {
+      "file": "schurhammer__gig/patch/gleam/int.patch.gleam",
+      "kind": "UnknownTarget"
+    }
+  ]
+}

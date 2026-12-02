@@ -25,7 +25,10 @@ missing patch version: 1.0
 The port must print the same text (decision 0004). The error is the crate's, its words and its
 spans, so a TOML reader of our own, or a Nim TOML library, would print something else on every
 broken file. The crates are under "MIT OR Apache-2.0": they may be translated, and the
-translation may be Apache-2.0 like the rest of the repository.
+licence of the translation may be chosen between the two. Taking Apache-2.0 keeps these files
+under the repository's licence, so the rule of
+[decision 0014](#0014-a-port-of-a-permissively-licensed-crate-keeps-the-crate-s-licence-and-notice)
+for crates under another licence (a file of their own, a text in `LICENSES/`) is not needed.
 
 ## Decision
 

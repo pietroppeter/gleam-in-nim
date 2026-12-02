@@ -8,6 +8,7 @@ import devlog/index as devlogIndex
 import devlog/elm_roots
 import devlog/the_beam
 import devlog/the_erlang_builder
+import devlog/the_same_calls_in_bytes
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -23,6 +24,7 @@ import devlog/the_pretty_printer
 import devlog/the_parser
 import devlog/the_syntax_tree
 import devlog/the_typed_tree
+import devlog/source_maps
 import devlog/what_the_reference_says
 import devlog/what_a_lexer_is
 import devlog/what_a_parser_is
@@ -34,4 +36,6 @@ import devlog/checking_a_case
 import devlog/the_resolver_changes_its_mind
 import devlog/what_code_generation_is
 import devlog/the_formatter
+import devlog/syntax_errors
+import devlog/how_tidy_is_gleam
 import devlog/reading_toml

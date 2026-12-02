@@ -1,0 +1,9 @@
+area(Shape) ->
+    case Shape of
+        {circle, R} ->
+            3.14159 * R * R;
+        {rectangle, W, H} ->
+            W * H;
+        dot ->
+            +0.0
+    end.
