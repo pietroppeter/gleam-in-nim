@@ -1,5 +1,5 @@
 ## port-of: format/src/lib.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -10,20 +10,30 @@
 ##
 ## How to read this file next to the Rust one:
 ##
-## - Same functions, same order. Upstream's methods of `Formatter` are procs
-##   whose first argument is `self`. There is no arena (see pretty.nim).
+## - Same functions, same names in camelCase. Upstream's methods of
+##   `Formatter` are procs whose first argument is `self`, in upstream's
+##   order. There is no arena (see pretty.nim).
+## - Upstream's free functions and small types, which sit at the end of the
+##   Rust file, come first here, followed by the signatures of every method:
+##   the methods call each other in every direction, and Nim reads top down.
+## - A method whose name is a Nim keyword or a common word gets `Doc` at the
+##   end: `intDoc`, `floatDoc`, `stringDoc`, `tupleDoc`, `blockDoc`,
+##   `caseDoc`, `patternDoc`, `useDoc`, `assertDoc`, `echoDoc`, `pubDoc`,
+##   `docCommentsDoc`.
 ## - `Formatter` is a `ref object`: upstream passes `&mut self` into closures,
 ##   and a Nim closure cannot capture a `var` parameter.
 ## - Upstream's slices that are advanced as comments are consumed
 ##   (`self.comments = rest`) are a `seq` and the index where the rest begins.
-## - Where upstream returns a lazy iterator of comments, the port returns a
-##   `seq`: upstream computes what is popped eagerly too (`comments_before`).
-## - `pretty`, the entry point that parses and then formats, waits for the
-##   parser; `formatModule` is the part of it after parsing.
+## - Where upstream returns a lazy iterator, the port returns a `seq`, built
+##   in the same order: the order matters, because turning a node into a
+##   document pops the comments before it.
+## - Upstream's three copies of `*_call_arg_formatting` are one generic
+##   function with three names.
+## - `pretty` returns the parser's error as it is; wrapping it in upstream's
+##   `Error::Parse` (path and source) comes with error.rs.
 
 import std/[algorithm, options, strutils]
-import ./[ast, pretty]
-import ./parse/extra
+import ./[ast, parse, pretty, rust_enum]
 
 const INDENT = 2
 
@@ -498,7 +508,6 @@ proc appendAsMessageExpression(self: Formatter, doc: Document, precedingAs: Prec
 proc appendAsMessageConstant(self: Formatter, doc: Document, message: Option[UntypedConstant]): Document
 proc echoDoc(self: Formatter, expression: Option[ref UntypedExpr],
              message: Option[ref UntypedExpr]): Document
-proc formatModule*(module: UntypedModule, extra: ModuleExtra, src: string): string
 
 proc anyComments(self: Formatter, limit: int): bool =
   ## Returns true if there's any comment that comes before the given
@@ -2782,7 +2791,17 @@ proc echoDoc(self: Formatter, expression: Option[ref UntypedExpr],
     docvec(echoSpaceDocument, self.appendAsMessageExpression(doc, PrecedingAs.Expression, unbox(message)))
 
 proc formatModule*(module: UntypedModule, extra: ModuleExtra, src: string): string =
-  ## What upstream's `pretty` does once the source is parsed: the syntax tree
-  ## and what the lexer kept beside it, to formatted source.
+  ## What `pretty` does once the source is parsed: the syntax tree and what
+  ## the lexer kept beside it, to formatted source, 80 columns wide.
   let intermediate = Intermediate.fromExtra(extra, src)
   Formatter.withComments(intermediate).module(module).toPrettyString(80)
+
+proc pretty*(writer: var string, src: string): ParseResult[Unit] =
+  ## Formats a source: upstream's entry point, the first function of the
+  ## Rust file. A source that does not parse is not formatted.
+  var warnings: ParserWarnings
+  let parsed = parseModule(src, warnings)
+  if not parsed.isOk:
+    return ParseResult[Unit](isOk: false, error: parsed.error)
+  writer.add formatModule(parsed.value.module, parsed.value.extra, src)
+  ParseResult[Unit](isOk: true)
