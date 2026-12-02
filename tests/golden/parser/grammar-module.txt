@@ -1,0 +1,40 @@
+@external @target(erlang)\x0A@external(javascript, "./ffi.mjs", "fun") const int = todo
+const wibble = "\x5Cu{1F600}"\x0A\x0Afn x(size _wibble: b.Wibble(), _) { panic as acc()\x0A-"" }
+pub opaque type Wibble = A(_x, #(), x)
+pub const utf8: fn(fn(size.String(unit.List), fn(acc, fn() -> a, wibble) -> fn(list, _, _x,) -> _wibble, wobble) -> Wibble, int.Int(fn(unit.String(Int, acc,), Int()) -> wibble.Error, Wibble, fn(fn(A, list,) -> _x, unit.List, _wibble) -> None,), x.Some(Int, a.Wobble(size.Int, fn(_wibble, size) -> String))) -> Some = x.a == 0 && 1.0e10
+fn wibble(b _: _wibble, a _wibble: fn(_wibble) -> wobble, size b) { let "a\x5Cnb" = 2.5e-3\x0Afn(wobble: _, _wibble, x,) -> utf8.Ok { use "wibble wobble", 1_0.0_1 <- x\x0Alet assert "wibble wobble" as y = String\x0Alet assert x = 2.5e-3 as panic } != 999999999999999999999 }\x0A\x0A\x0A//// module\x0Aimport a/b/c\x0A\x0A\x0A/// Two\x0A/// lines\x0Apub type Int { None(#(_x, None, fn(_x, #(size.None(acc, List)), Wobble,) -> #()), int.String())\x0AWibble(unit: Ok(x.Wobble(a, _wibble, _x)), x: b.Wibble(_, Wibble()), unit: Error())\x0AA(acc: wibble, _wibble)\x0A}
+fn int() -> A { let assert _wibble as _x = 1_000 || echo 1.0e10 as a.a(acc: Some) as echo fn x() { 1 } as 0.5 }\x0A\x0A\x0A# comment\x0A\x0Apub fn list(x _, wibble _x) { assert -panic as "hi"\x0Afn list() { 1 }(b: _, list: 0.5 == panic)\x0Alet None(utf8: size.Wobble(int:, x: #(_wibble), list:)): Int = fn x() { 1 } }
+pub fn utf8(_wibble: size.A(b.String,), unit: _wibble, _wibble) { panic -. panic || "a\x5Cnb"\x0A{ 0o17\x0A"wibble wobble" }\x0A[#(Error, 1.0), ..rest] }\x0A@target(javascript) type None = x.List()\x0A\x0A\x0A//// module\x0Afn unit()
+pub const list = (unit.x(1, (2)) <> list.1 + { 1 }, <<[#(wobble.list, 1.0), todo as x, <<"":signed>> |> wibble,]:big>>, Wobble(x))
+fn int() { echo todo\x0Alet Some(int: #(Wibble as x, [],)) = 0.5\x0A[panic, utf8, A]\x0A}
+pub type Int(a) { Some(a.None) }\x0A\x0A\x0Apub const utf8 = "\x5Cu{1F600}"\x0Atype None = wibble.Error
+pub type Some = size\x0Aimport a/b/c.{x as y, x as y,} as x
+//// module\x0Aimport a/b/c.{X as Y, x} as _x
+pub const x: _ = 0b101\x0A\x0A\x0A/// detached\x0A// c\x0Afn acc() -> fn(acc.Int, a.A(Error)) -> wobble { let 0 = #(0.5, "hi") >=\x0Aa.utf8() }
+//// module\x0Apub fn int(_) { case "\x5Cu{1F600}" -. utf8 {\x0A256, ["\x5Cu{1F600}", size, 0xFF] -> b\x0A"a\x5Cnb" as int <> rest -> 0\x0A#(0b101), "a\x5Cnb" as y | _wibble -> 0o17 } -\x0Atodo as !42\x0Atodo as panic(todo, String) -. wobble.acc(todo, a: wobble, 999999999999999999999).1\x0Acase b /.\x0A2.5e-3 != "hi", 2.5e-3 { [_x, 256, 1.0 ..] as x if a -> todo\x0ANone(1_0.0_1, int: 0o17, Wibble,) | None if  -> todo\x0A#(int,) -> Wibble } }\x0A\x0Apub fn acc(_wibble) {\x0A<<Wibble(..todo, ):big-utf8_codepoint-size({ x * 2 }), 0.5>> && [panic ..[]] >\x0A0.5 <=\x0A#(1_0.0_1, todo, "a\x5Cnb")\x0Alet list.Error("a\x5Cnb" <> _, utf8:) as x = !["a\x5Cnb"..rest]\x0Aa.int(999999999999999999999 && panic) }
+pub const list = List(..unit, b: wibble.int, x: Some(wobble: 2.5e-3), #())
+/// detached\x0A// c\x0Apub fn b() { 2.5e-3 /. panic as 1.Wibble >= todo\x0AError(..todo, todo, "\x5Cu{1F600}")\x0Aecho panic as todo as 42 }
+pub fn wibble()\x0A\x0A\x0A/// A doc\x0Apub type Ok(size, a)\x0A\x0Afn int() {\x0A"wibble wobble".Wibble }
+import A
+/// Two\x0A/// lines\x0Apub fn a(unit _: Error, wobble list) { assert case panic, Error {\x0A"hi" <> _rest, acc if !"a\x5Cnb" -> panic == 0o17 } |> !echo 0.5 as unit <. 0o17\x0Alet 0o17: #(#(utf8, wibble, Ok), _) = fn() -> fn(unit, acc, List) -> Ok { "a\x5Cnb"\x0Ause <- panic\x0Apanic } }\x0A\x0A\x0Aimport gleam
+const size = 0\x0Apub opaque type Some(a) { @deprecated("no")\x0AWobble\x0A/// doc\x0AA()\x0A// c\x0ASome()\x0A}
+@external import a/b/c.{} as _x\x0A\x0A\x0AWibble pub fn b(int _wibble: _wibble, int size, wibble _: list x =.Some) -> utf8 { panic as 0.5.wibble }
+pub type String = b
+pub fn acc(a acc: _wibble, wibble _x) { [[2.5e-3..[]]..rest]\x0A-Int. && fn(_x,) {  }\x0A[echo utf8 as String, ..rest]\x0A!panic(Error, "wibble wobble", Ok) }\x0Afn unit(size int, acc _, a: String(Wobble)) { let "\x5Cu{1F600}" <> _: _wibble = echo 2.5e-3 |> 1.0e10\x0Alet Ok("wibble wobble", <<_:8-unsigned, "a\x5Cnb":8-utf32-big, int.Some(list:, wobble:) as y>>, unit: ..) = echo panic *. 42 as ""\x0Ause ["hi" <> _rest, 0b101, _wibble, .._rest], <<"\x5Cu{1F600}" as size <> _:int, "wibble wobble" as wibble <> _:signed-utf16_codepoint-8>> as x: _ <- <<42:utf8, acc.int(todo, panic, List):unit(8), todo as wobble:native>> }
+@target(js) @target(erl) @external //// module\x0Afn a(wibble, wibble, wobble _wibble: List(fn( >>) -> #(b.Ok(Some, x), _),)) -> A<> { (panic >. 2.5e-3)\x0Aecho panic as a && a\x0Alet #("wibble wobble" <> Rest, acc <> )utf8 = A(int: _,, ..wobble) }
+/// Two\x0A/// lines\x0Apub const unit = #(acc.list, <<wobble.unit && <<256, 2.5e-3, 0xFF:size(x + 1)-utf16_codepoint>>, None, 2.5e-3:unsigned-utf16_codepoint>>)\x0Afn int(utf8 _wibble: unit.A(Wobble, int, #(Some(), x, int.Wibble(#(None, _wibble, Ok), unit, size)))) -> acc.String() { let A(, ..) as x: _wibble = !1.0e10\x0A{ let "wibble wobble": wobble = ""\x0Alet _ = panic } >= panic }
+import gleam/io
+//// module\x0Apub type List(a) { List(wibble.Error(int, a.List(fn(fn(_x, _wibble, String) -> String) -> fn() -> A, size)), Error())\x0ASome(list.Wobble, wibble: Wobble(size, int), int.Ok(int.Int(x.String,), Ok(List, Ok(_x, fn() -> A, _), b.A))) }\x0A\x0A\x0A@external(javascript, "./ffi.mjs", "fun") /// A doc\x0Afn x() -> b.Wibble() { [String(..0b101, Wibble,)..rest]\x0Alet assert [ .._] = echo "a\x5Cnb" as echo todo as Error }
+@internal\x0Aimport gleam as x
+fn b(x _x, a) { echo 1.0 }
+type A { A(list.Some(size.A(fn(Ok(_wibble, size), fn(_, _x, None) -> utf8, _x) -> _wibble, Int(utf8.Wibble)), Some(#(), fn(int, x.Wibble,) -> wobble, #())), acc, _wibble) }\x0A\x0A\x0Aconst list: b = <<"wibble wobble":bytes>>\x0A\x0Apub fn acc(utf8 a, b _x, _x) { let 1.0e10 = echo 42.1_0\x0Autf8.acc(size:, wibble: _)\x0A<<panic:utf16_codepoint-unit(8)-little, "wibble wobble">>.wibble |> 0.5 }
+fn wibble(size) { case panic, 1.0e10 *. panic { [] -> wibble }\x0A}
+/// detached\x0A// c\x0Apub type Ok(wibble, int)
+pub fn list(_x, unit wobble: None !) -> a.Wobble {\x0A{ use <- todo\x0Atodo\x0Ause <- 2.5e-3 }\x0Aassert fn acc() { 1 }\x0Alet size.b: List<list, fn(Error, None, #(String, Error, a,)) -> List,> = fn(wibble acc{ ) 256\x0Alet 0.5 = panic\x0Aassert todo as "wibble wobble" } -\x0Apanic == #(panic)\x0Ax: Int = 1 }\x0A\x0Apub
+@external(javascript, "./ffi.mjs", "fun") fn a(_, size _x, size size,) -> Wibble(#(_wibble, #(), unit.String()), #(fn(#(Wibble,), utf8, Ok()) -> acc.Ok(), wobble), acc.Int(a, b.None(utf8.Some, Ok(wobble), #(Int, Wibble, b,)))) { panic\x0Alet assert [, .._] = fn() -> fn() -> _ { let int = Ok\x0Apanic\x0Apanic }\x0ASome(..todo, "wibble wobble" && Wobble, 0b101, Some) }\x0A\x0A/// Two\x0A/// lines\x0Aimport gleam/io.{x as y, type X, x as y}
+pub const b: size = <<x.unit:native, wobble.String(int: a.Wibble(), acc.Wobble, size: String(..int, #(b.utf8, b.b), #(42))), [256, ..rest]:little-size(x)-utf16_codepoint>>\x0A\x0A/// A doc\x0Aimport a/b/c
+// c\x0Afn size(b: _x, wobble _) -> size.None()
+pub type Error(x, utf8, acc,) { // c\x0AString(int: Wobble)\x0A}\x0A\x0Aconst unit: _wibble = "wibble wobble" <> size.Ok(a.Wibble,) <> Wibble(..unit) <> "hi" == #(list)
+import gleam/ x =io
+pub opaque type Wibble(utf8, b) { None\x0AWobble }
+type None { Error }\x0A\x0A\x0Apub opaque type Some(a) { Error\x0AInt() }
