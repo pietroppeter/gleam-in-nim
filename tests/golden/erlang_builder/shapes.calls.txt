@@ -1,0 +1,573 @@
+== shapes.abstr
+source	\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A\x0A
+module_declaration	shapes
+compile_attribute	no_auto_import	nowarn_ignored	nowarn_unused_vars	nowarn_unused_function	nowarn_nomatch	inline
+export_attribute	area	1	describe	1	widen	2	parse	2	total_area	1	greeting	1	make_adder	1	safe_divide	2	header	1	not_yet	0
+export_type_attribute	shape	0	parse_error	0
+moduledoc_attribute	string	 A tiny module that touches most of what the code generator has to handle.
+module_file_attribute	src/shapes.gleam
+start_type_spec	0	shape
+start_union_type
+start_tuple_type
+literal_atom_type	circle
+start_built_in_named_type	float
+end_named_type
+end_tuple_type
+start_tuple_type
+literal_atom_type	rectangle
+start_built_in_named_type	float
+end_named_type
+start_built_in_named_type	float
+end_named_type
+end_tuple_type
+literal_atom_type	dot
+end_union_type
+end_type_spec
+start_type_spec	0	parse_error
+start_union_type
+start_tuple_type
+literal_atom_type	unknown_shape
+start_built_in_named_type	binary
+end_named_type
+end_tuple_type
+literal_atom_type	bad_number
+end_union_type
+end_type_spec
+start_function_spec	area	1
+start_function_type
+start_custom_named_type	shape
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	float
+end_named_type
+end_function_type
+end_function_spec
+doc_attribute	string	 Area of a shape. Pattern matching on a custom type.
+start_function	20:20	area	1	20:20	Shape
+start_case	21:21
+variable	21:21	Shape
+end_case_subject
+start_case_clause	22:22
+start_tuple_pattern	22:22
+atom_pattern	22:22	circle
+variable_pattern	22:22	R
+end_tuple_pattern
+end_clause_pattern
+end_clause_guards
+binary_operator	22:22	*
+binary_operator	22:22	*
+float_expression	6:6	400921F9F01B866E
+variable	22:22	R
+variable	22:22	R
+end_clause_body
+start_case_clause	23:23
+start_tuple_pattern	23:23
+atom_pattern	23:23	rectangle
+variable_pattern	23:23	W
+variable_pattern	23:23	H
+end_tuple_pattern
+end_clause_pattern
+end_clause_guards
+binary_operator	23:23	*
+variable	23:23	W
+variable	23:23	H
+end_clause_body
+start_case_clause	24:24
+atom_pattern	24:24	dot
+end_clause_pattern
+end_clause_guards
+float_expression	24:24	0000000000000000
+end_clause_body
+end_case
+end_function
+start_function_spec	describe	1
+start_function_type
+start_custom_named_type	shape
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	binary
+end_named_type
+end_function_type
+end_function_spec
+start_function	28:28	describe	1	28:28	Shape
+start_case	29:29
+variable	29:29	Shape
+end_case_subject
+start_case_clause	30:30
+start_tuple_pattern	30:30
+atom_pattern	30:30	circle
+discard_pattern	30:30
+end_tuple_pattern
+end_clause_pattern
+end_clause_guards
+string	30:30	circle
+end_clause_body
+start_case_clause	31:31
+start_tuple_pattern	31:31
+atom_pattern	31:31	rectangle
+variable_pattern	31:31	W
+variable_pattern	31:31	H
+end_tuple_pattern
+end_clause_pattern
+start_clause_guard
+binary_operator	31:31	=:=
+variable	31:31	W
+variable	31:31	H
+end_clause_guard
+end_clause_guards
+string	31:31	square
+end_clause_body
+start_case_clause	32:32
+start_tuple_pattern	32:32
+atom_pattern	32:32	rectangle
+discard_pattern	32:32
+discard_pattern	32:32
+end_tuple_pattern
+end_clause_pattern
+end_clause_guards
+string	32:32	rectangle
+end_clause_body
+start_case_clause	33:33
+atom_pattern	33:33	dot
+end_clause_pattern
+end_clause_guards
+string	33:33	dot
+end_clause_body
+end_case
+end_function
+start_function_spec	widen	2
+start_function_type
+start_custom_named_type	shape
+end_named_type
+start_built_in_named_type	float
+end_named_type
+end_function_type_arguments
+start_custom_named_type	shape
+end_named_type
+end_function_type
+end_function_spec
+start_function	37:37	widen	2	37:37	Shape	37:37	By
+start_case	38:38
+variable	38:38	Shape
+end_case_subject
+start_case_clause	39:39
+match_pattern	39:39
+start_tuple_pattern	39:39
+atom_pattern	39:39	rectangle
+discard_pattern	39:39
+discard_pattern	39:39
+end_tuple_pattern
+variable_pattern	39:39	R
+end_clause_pattern
+end_clause_guards
+start_tuple	39:39
+atom_expression	39:39	rectangle
+binary_operator	39:39	+
+start_remote_call	39:39	erlang	element
+int_expression	39:39	2
+variable	39:39	R
+end_call
+variable	39:39	By
+start_remote_call	39:39	erlang	element
+int_expression	39:39	3
+variable	39:39	R
+end_call
+end_tuple
+end_clause_body
+start_case_clause	40:40
+variable_pattern	40:40	Other
+end_clause_pattern
+end_clause_guards
+variable	40:40	Other
+end_clause_body
+end_case
+end_function
+start_function_spec	parse	2
+start_function_type
+start_built_in_named_type	binary
+end_named_type
+start_built_in_named_type	binary
+end_named_type
+end_function_type_arguments
+start_union_type
+start_tuple_type
+literal_atom_type	ok
+start_custom_named_type	shape
+end_named_type
+end_tuple_type
+start_tuple_type
+literal_atom_type	error
+start_custom_named_type	parse_error
+end_named_type
+end_tuple_type
+end_union_type
+end_function_type
+end_function_spec
+start_function	44:44	parse	2	44:44	Name	44:44	Size
+start_remote_call	45:45	gleam@result	try
+start_block	45:45
+match_operator	45:45
+variable_pattern	45:45	_pipe
+start_remote_call	45:45	gleam_stdlib	parse_int
+variable	45:45	Size
+end_call
+start_remote_call	45:45	gleam@result	replace_error
+variable	45:45	_pipe
+atom_expression	45:45	bad_number
+end_call
+end_block
+start_anonymous_function	46:46	45:45	N
+match_operator	46:46
+variable_pattern	46:46	Size@1
+start_remote_call	46:46	erlang	float
+variable	46:46	N
+end_call
+start_case	47:47
+variable	47:47	Name
+end_case_subject
+start_case_clause	48:48
+string_pattern	48:48	circle
+end_clause_pattern
+end_clause_guards
+start_tuple	48:48
+atom_expression	48:48	ok
+start_tuple	48:48
+atom_expression	48:48	circle
+variable	48:48	Size@1
+end_tuple
+end_tuple
+end_clause_body
+start_case_clause	49:49
+string_pattern	49:49	square
+end_clause_pattern
+end_clause_guards
+start_tuple	49:49
+atom_expression	49:49	ok
+start_tuple	49:49
+atom_expression	49:49	rectangle
+variable	49:49	Size@1
+variable	49:49	Size@1
+end_tuple
+end_tuple
+end_clause_body
+start_case_clause	50:50
+string_pattern	50:50	dot
+end_clause_pattern
+end_clause_guards
+start_tuple	50:50
+atom_expression	50:50	ok
+atom_expression	50:50	dot
+end_tuple
+end_clause_body
+start_case_clause	51:51
+discard_pattern	51:51
+end_clause_pattern
+end_clause_guards
+start_tuple	51:51
+atom_expression	51:51	error
+start_tuple	51:51
+atom_expression	51:51	unknown_shape
+variable	51:51	Name
+end_tuple
+end_tuple
+end_clause_body
+end_case
+end_function
+end_call
+end_function
+start_function_spec	sum	2
+start_function_type
+start_built_in_named_type	list
+start_built_in_named_type	float
+end_named_type
+end_named_type
+start_built_in_named_type	float
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	float
+end_named_type
+end_function_type
+end_function_spec
+start_function	61:61	sum	2	61:61	Numbers	61:61	Acc
+start_case	62:62
+variable	62:62	Numbers
+end_case_subject
+start_case_clause	63:63
+empty_list_pattern	63:63
+end_clause_pattern
+end_clause_guards
+variable	63:63	Acc
+end_clause_body
+start_case_clause	64:64
+cons_list_pattern	64:64
+variable_pattern	64:64	First
+variable_pattern	64:64	Rest
+end_clause_pattern
+end_clause_guards
+start_call	64:64
+atom_expression	64:64	sum
+end_called_expression
+variable	64:64	Rest
+binary_operator	64:64	+
+variable	64:64	Acc
+variable	64:64	First
+end_call
+end_clause_body
+end_case
+end_function
+start_function_spec	total_area	1
+start_function_type
+start_built_in_named_type	list
+start_custom_named_type	shape
+end_named_type
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	float
+end_named_type
+end_function_type
+end_function_spec
+start_function	55:55	total_area	1	55:55	Shapes
+match_operator	56:56
+variable_pattern	56:56	_pipe
+variable	56:56	Shapes
+match_operator	57:57
+variable_pattern	57:57	_pipe@1
+start_remote_call	57:57	gleam@list	map
+variable	56:56	_pipe
+function_reference	57:57	-	area	1
+end_call
+start_call	58:58
+atom_expression	58:58	sum
+end_called_expression
+variable	57:57	_pipe@1
+float_expression	58:58	0000000000000000
+end_call
+end_function
+start_function_spec	greeting	1
+start_function_type
+start_built_in_named_type	binary
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	binary
+end_named_type
+end_function_type
+end_function_spec
+start_function	68:68	greeting	1	68:68	Name
+start_case	69:69
+cons_list	69:69
+start_bit_array	69:69
+bit_array_segment	69:69
+variable	69:69	Name
+bit_array_segment_default_size
+bit_array_segment_specifiers	binary
+bit_array_segment	69:69
+string	69:69	!
+bit_array_segment_default_size
+bit_array_segment_specifiers	utf8
+end_bit_array
+cons_list	69:69
+string	69:69	unused
+empty_list	69:69
+end_case_subject
+start_case_clause	69:69
+cons_list_pattern	69:69
+variable_pattern	69:69	First
+discard_pattern	69:69
+end_clause_pattern
+end_clause_guards
+start_bit_array	70:70
+bit_array_segment	70:70
+string	70:70	Hello, 
+bit_array_segment_default_size
+bit_array_segment_specifiers	utf8
+bit_array_segment	70:70
+variable	70:70	First
+bit_array_segment_default_size
+bit_array_segment_specifiers	binary
+end_bit_array
+end_clause_body
+start_case_clause	69:69
+variable_pattern	69:69	_value
+end_clause_pattern
+end_clause_guards
+start_remote_call	69:69	erlang	error
+start_map	69:69
+map_field	69:69
+atom_expression	69:69	gleam_error
+atom_expression	69:69	let_assert
+map_field	69:69
+atom_expression	69:69	message
+string	69:69	Pattern match failed, no pattern matched the value.
+map_field	69:69
+atom_expression	69:69	file
+string	69:69	src/shapes.gleam
+map_field	69:69
+atom_expression	69:69	module
+string	69:69	shapes
+map_field	69:69
+atom_expression	69:69	function
+string	69:69	greeting
+map_field	69:69
+atom_expression	69:69	line
+int_expression	69:69	70
+map_field	69:69
+atom_expression	69:69	value
+variable	69:69	_value
+map_field	69:69
+atom_expression	69:69	start
+int_expression	69:69	1485
+map_field	69:69
+atom_expression	69:69	end
+int_expression	69:69	1533
+map_field	69:69
+atom_expression	69:69	pattern_start
+int_expression	69:69	1496
+map_field	69:69
+atom_expression	69:69	pattern_end
+int_expression	69:69	1507
+end_map
+end_call
+end_clause_body
+end_case
+end_function
+start_function_spec	make_adder	1
+start_function_type
+start_built_in_named_type	integer
+end_named_type
+end_function_type_arguments
+start_function_type
+start_built_in_named_type	integer
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	integer
+end_named_type
+end_function_type
+end_function_type
+end_function_spec
+start_function	73:73	make_adder	1	73:73	N
+start_anonymous_function	74:74	74:74	X
+binary_operator	74:74	+
+variable	74:74	X
+variable	74:74	N
+end_function
+end_function
+start_function_spec	safe_divide	2
+start_function_type
+start_built_in_named_type	integer
+end_named_type
+start_built_in_named_type	integer
+end_named_type
+end_function_type_arguments
+start_built_in_named_type	integer
+end_named_type
+end_function_type
+end_function_spec
+start_function	77:77	safe_divide	2	77:77	A	77:77	B
+start_case	78:78
+variable	78:78	B
+end_case_subject
+start_case_clause	78:78
+int_pattern	78:78	0
+end_clause_pattern
+end_clause_guards
+int_expression	78:78	0
+end_clause_body
+start_case_clause	78:78
+variable_pattern	78:78	_value
+end_clause_pattern
+end_clause_guards
+binary_operator	78:78	div
+variable	78:78	A
+variable	78:78	_value
+end_clause_body
+end_case
+end_function
+start_function_spec	header	1
+start_function_type
+start_built_in_named_type	bitstring
+end_named_type
+end_function_type_arguments
+start_union_type
+start_tuple_type
+literal_atom_type	ok
+start_tuple_type
+start_built_in_named_type	integer
+end_named_type
+start_built_in_named_type	bitstring
+end_named_type
+end_tuple_type
+end_tuple_type
+start_tuple_type
+literal_atom_type	error
+literal_atom_type	nil
+end_tuple_type
+end_union_type
+end_function_type
+end_function_spec
+start_function	81:81	header	1	81:81	Bytes
+start_case	82:82
+variable	82:82	Bytes
+end_case_subject
+start_case_clause	83:83
+start_bit_array_pattern	83:83
+bit_array_segment	83:83
+variable_pattern	83:83	Version
+int_expression	83:83	8
+bit_array_segment_specifiers
+bit_array_segment	83:83
+variable_pattern	83:83	Rest
+bit_array_segment_default_size
+bit_array_segment_specifiers	binary
+end_bit_array_pattern
+end_clause_pattern
+end_clause_guards
+start_tuple	83:83
+atom_expression	83:83	ok
+start_tuple	83:83
+variable	83:83	Version
+variable	83:83	Rest
+end_tuple
+end_tuple
+end_clause_body
+start_case_clause	84:84
+discard_pattern	84:84
+end_clause_pattern
+end_clause_guards
+start_tuple	84:84
+atom_expression	84:84	error
+atom_expression	84:84	nil
+end_tuple
+end_clause_body
+end_case
+end_function
+start_function_spec	not_yet	0
+start_function_type
+end_function_type_arguments
+start_built_in_named_type	integer
+end_named_type
+end_function_type
+end_function_spec
+start_function	88:88	not_yet	0
+start_remote_call	89:89	erlang	error
+start_map	89:89
+map_field	89:89
+atom_expression	89:89	gleam_error
+atom_expression	89:89	todo
+map_field	89:89
+atom_expression	89:89	message
+string	89:89	write me
+map_field	89:89
+atom_expression	89:89	file
+string	89:89	src/shapes.gleam
+map_field	89:89
+atom_expression	89:89	module
+string	89:89	shapes
+map_field	89:89
+atom_expression	89:89	function
+string	89:89	not_yet
+map_field	89:89
+atom_expression	89:89	line
+int_expression	89:89	90
+end_map
+end_call
+end_function

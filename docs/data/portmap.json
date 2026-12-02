@@ -3,8 +3,8 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 124,
-      "code": 89761
+      "files": 123,
+      "code": 86498
     },
     "draft": {
       "files": 4,
@@ -15,8 +15,8 @@
       "code": 4596
     },
     "conformant": {
-      "files": 10,
-      "code": 8486
+      "files": 11,
+      "code": 11749
     },
     "skip": {
       "files": 0,
@@ -62,10 +62,10 @@
     },
     {
       "crate": "erlang-generation",
-      "todo": 3263,
+      "todo": 0,
       "draft": 0,
       "verified": 0,
-      "conformant": 0,
+      "conformant": 3263,
       "skip": 0
     },
     {
@@ -2791,8 +2791,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang_generation.nim"
+      ]
     },
     {
       "path": "erlang-term-format/src/lib.rs",

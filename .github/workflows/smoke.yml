@@ -46,3 +46,20 @@ jobs:
 
       - name: Smoke test
         run: sh tools/smoke.sh
+
+      # The port's own part of this, so far: the Nim builder of the abstract format rebuilds
+      # the .abstr files the reference compiler writes for the standard library, byte for byte.
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: "2.2.4"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/cache@v4
+        with:
+          path: deps
+          key: deps-${{ hashFiles('deps.lock') }}
+      - run: sh tools/setup.sh
+
+      - name: The standard library's .abstr files, rebuilt by the Nim builder
+        run: |
+          nim r tools/corpus.nim fetch stdlib
+          bash tools/abstrcheck.sh

@@ -1,7 +1,12 @@
 //! Replay scripts of `ErlangBuilder` calls on the reference builders.
 //!
 //! Usage:
-//!   erldump source FILE     replay with `ErlangSourceBuilder`
+//!   erldump source FILE [OUT]   replay with `ErlangSourceBuilder`
+//!   erldump binary FILE [OUT]   replay with `ErlangBinaryBuilder`
+//!
+//! The result goes to OUT, or to the standard output. Give OUT in binary mode:
+//! upstream prints a string with a wrong escape on the standard output before
+//! it panics, and that would land in the middle of the result.
 //!
 //! A file holds scripts. A script starts with a line `== NAME` and has one
 //! builder call per line: the name of the trait function, then its arguments,
@@ -17,20 +22,26 @@
 //! - the module of `function_reference` is `-` when there is none;
 //! - a module name is a Gleam module name (`ErlangModuleName::new`).
 //!
+//! A script may start with the line `source` and the text of a Gleam module:
+//! the binary builder then gets the `LineNumbers` of that text, and writes the
+//! line of each location (without it, it gets `None` and writes line 0). The
+//! source builder ignores it.
+//!
 //! The `end_*` calls take no argument: the value their `start_*` returned is
 //! kept on a stack, one stack per associated type of the trait.
 //! `into_output` is called when the script ends.
 //!
-//! Output: `== NAME`, then each line of the output as `| LINE`, or
-//! `! MESSAGE` when the builder panicked.
+//! Output: `== NAME`, then each line of the output as `| LINE` (in binary
+//! mode: one line, the bytes in hexadecimal), or `! MESSAGE` when the builder
+//! panicked.
 
 use ecow::EcoString;
 use erlang_generation::{
-    BitArraySegmentSpecifier, DocContent, ErlangBuilder, ErlangBuiltInType, ErlangModuleName,
-    ErlangSourceBuilder,
+    BitArraySegmentSpecifier, DocContent, ErlangBinaryBuilder, ErlangBuilder, ErlangBuiltInType,
+    ErlangModuleName, ErlangSourceBuilder,
 };
 use num_bigint::BigInt;
-use src_span::SrcSpan;
+use src_span::{LineNumbers, SrcSpan};
 use std::io::Write;
 use std::str::FromStr;
 
@@ -282,23 +293,41 @@ fn message(payload: Box<dyn std::any::Any + Send>) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() != 3 || args[1] != "source" {
-        eprintln!("usage: erldump source FILE");
+    if !(args.len() == 3 || args.len() == 4) || !(args[1] == "source" || args[1] == "binary") {
+        eprintln!("usage: erldump source|binary FILE [OUT]");
         std::process::exit(2);
     }
+    let binary = args[1] == "binary";
     let text = std::fs::read_to_string(&args[2]).expect("read");
     std::panic::set_hook(Box::new(|_| {}));
-    let stdout = std::io::stdout();
-    let mut out = std::io::BufWriter::new(stdout.lock());
+    let mut out: Box<dyn Write> = match args.get(3) {
+        Some(path) => Box::new(std::io::BufWriter::new(std::fs::File::create(path).expect("create"))),
+        None => Box::new(std::io::BufWriter::new(std::io::stdout())),
+    };
 
     let mut name: Option<&str> = None;
     let mut script: Vec<Vec<String>> = Vec::new();
     let mut flush = |name: Option<&str>, script: &mut Vec<Vec<String>>| {
         let Some(name) = name else { return };
         writeln!(out, "== {name}").expect("write");
-        let calls = std::mem::take(script);
+        let mut calls = std::mem::take(script);
+        let line_numbers = if calls.first().is_some_and(|f| f[0] == "source") {
+            let f = calls.remove(0);
+            Some(LineNumbers::new(f.get(1).map(|s| s.as_str()).unwrap_or("")))
+        } else {
+            None
+        };
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            replay(ErlangSourceBuilder::default(), &calls)
+            if binary {
+                let bytes = replay(ErlangBinaryBuilder::new(line_numbers.as_ref()), &calls);
+                let mut hex = String::with_capacity(bytes.len() * 2);
+                for byte in bytes {
+                    hex.push_str(&format!("{byte:02x}"));
+                }
+                hex
+            } else {
+                replay(ErlangSourceBuilder::default(), &calls)
+            }
         }));
         match result {
             Ok(code) => {
