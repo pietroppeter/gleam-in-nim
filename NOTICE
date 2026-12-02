@@ -13,3 +13,9 @@ rewritten in another language. Tests and test data replayed from the Gleam
 repository come from the same version.
 
 This project is independent and is not affiliated with the Gleam project.
+
+One file is a port of a Rust crate under another licence, and keeps that licence
+(decision 0014): src/gleam_in_nim/sourcemap.nim translates the crate sourcemap
+9.3.2 (https://github.com/getsentry/rust-sourcemap), Copyright (c) 2016 by
+Armin Ronacher, under the BSD 3-clause licence. Its text is in
+LICENSES/BSD-3-Clause-sourcemap.txt.

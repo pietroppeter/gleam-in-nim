@@ -1,21 +1,22 @@
-## port-part-of: compiler-core/src/parse/error.rs
-## (only a part of that file is ported so far: when the rest is, this becomes `port-of` with a `port-status`)
+## port-of: compiler-core/src/parse/error.rs
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/parse/error.rs.
 
-## Errors of the lexer and of the parser. The types are ported, and the
-## messages of the lexical errors. The messages of the parser's errors
-## (`ParseErrorType::details`) are not ported yet.
+## Errors of the lexer and of the parser: the types, and the messages of
+## both (`LexicalError::to_parse_error_info`, `ParseErrorType::details`).
+## tests/test_parse_errors.nim replays upstream's 203 syntax error snapshots.
 ##
 ## The lexer's types were ported before the rule for enums with data
 ## (decision 0010), and keep their own shape: `rustDebugHook` below prints
 ## them for the comparison with the reference parser.
 
-import std/[options, strformat, unicode]
+import std/[options, strformat, strutils, unicode]
 import ../[ast, rust_debug, src_span]
-import ../error as core_error
+import ../diagnostic
+import ../error/wrap as core_error
 import ./token
 
 type
@@ -352,3 +353,336 @@ new variable with the same name as the previous one:
     ("Unexpected character", @[
       wrap(&"This looks like ascii {e.correct}, but it is actually the unicode {e.name}.")
     ])
+
+type ParseErrorDetails* = object
+  text*: string
+  labelText*: string
+  extraLabels*: seq[ExtraLabel]
+  hint*: Option[string]
+
+func initDetails(labelText: string, text = "", hint = none(string)): ParseErrorDetails =
+  ## Upstream writes the four fields at every arm; most arms leave `text` and
+  ## `extra_labels` empty and `hint` at `None`.
+  ParseErrorDetails(text: text, labelText: labelText, hint: hint)
+
+func details*(self: ParseErrorType): ParseErrorDetails =
+  case self.kind
+  of peExpectedEqual: initDetails("I was expecting a '=' after this")
+  of peExpectedExpr: initDetails("I was expecting an expression after this")
+  of peExpectedName: initDetails("I was expecting a name here")
+  of peExpectedPattern: initDetails("I was expecting a pattern after this")
+  of peExpectedType:
+    initDetails("I was expecting a type after this", "See: https://tour.gleam.run/basics/assignments/")
+  of peExpectedUpName: initDetails("I was expecting a type name here")
+  of peExpectedValue: initDetails("I was expecting a value after this")
+  of peExpectedDefinition: initDetails("I was expecting a definition after this")
+  of peExpectedDeprecationMessage:
+    initDetails("A deprecation attribute must have a string message.",
+                "See: https://tour.gleam.run/functions/deprecations/")
+  of peExpectedExternalArguments:
+    initDetails("This attribute is incomplete",
+                hint = some("See https://tour.gleam.run/advanced-features/externals/"))
+  of peExpectedFunctionDefinition: initDetails("I was expecting a function definition after this")
+  of peExpectedTargetName:
+    initDetails("I was expecting a target name after this", "Try `erlang`, `javascript`.")
+  of peExtraSeparator: initDetails("This is an extra delimiter", hint = some("Try removing it?"))
+  of peExprLparStart:
+    initDetails(
+      "This parenthesis cannot be understood here",
+      hint = some("To group expressions in Gleam, use \"{\" and \"}\"; tuples are created with `#(` and `)`."),
+    )
+  of peIncorrectName:
+    let subject = case self.vIncorrectName.kind
+      of inpAsPattern: "A name after `as`"
+      of inpModule: "A module name"
+      of inpFunction: "A function name"
+      of inpAttribute: "An attribute name"
+      of inpConstant: "A constant name"
+      of inpTarget: "A target name"
+      of inpVariable: "A variable name"
+    initDetails(
+      "I'm expecting a lowercase name here",
+      wrap(subject & " must start with a lowercase letter, and can contain a-z, 0-9, or _."),
+    )
+  of peIncorrectUpName:
+    initDetails(
+      "I'm expecting a type name here",
+      hint = some(wrap("Type names start with a uppercase letter, and can contain a-z, A-Z, or 0-9.")),
+    )
+  of peInvalidBitArraySegment:
+    initDetails(
+      "This is not a valid BitArray segment option",
+      "See: https://tour.gleam.run/data-types/bit-arrays/",
+      some("Valid BitArray segment options are:\n" & wrap(
+        "bits, bytes, int, float, utf8, utf16, utf32, utf8_codepoint, " &
+        "utf16_codepoint, utf32_codepoint, signed, unsigned, big, little, native, size, unit."
+      )),
+    )
+  of peInvalidBitArrayUnit:
+    initDetails(
+      "This is not a valid BitArray unit value",
+      "See: https://tour.gleam.run/data-types/bit-arrays/",
+      some("Unit must be an integer literal >= 1 and <= 256."),
+    )
+  of peInvalidTailPattern:
+    initDetails("This part of a list pattern can only be a name or a discard")
+  of peInvalidTupleAccess:
+    initDetails(
+      "This integer is not valid for tuple access",
+      hint = some("Only non negative integer literals like 0, or 1_000 can be used."),
+    )
+  of peLexError:
+    let (labelText, textLines) = self.vLexError.error.toParseErrorInfo()
+    initDetails(labelText, textLines.join("\n"))
+  of peNestedBitArrayPattern: initDetails("BitArray patterns cannot be nested")
+  of peNotConstType:
+    initDetails("This type is not allowed in module constants",
+                "See: https://tour.gleam.run/basics/constants/")
+  of peNoLetBinding:
+    initDetails(
+      "There must be a 'let' to bind variable to value",
+      "See: https://tour.gleam.run/basics/assignments/",
+      some("Use let for binding."),
+    )
+  of peNoValueAfterEqual: initDetails("I was expecting to see a value after this equals sign")
+  of peOpaqueTypeAlias:
+    initDetails("Type Aliases cannot be opaque", "See: https://tour.gleam.run/basics/type-aliases/")
+  of peOpNakedRight:
+    initDetails("This operator has no value on its right side",
+                hint = some("Remove it or put a value after it."))
+  of peTooManyArgHoles:
+    initDetails(
+      "There is more than 1 argument hole in this function call",
+      "See: https://tour.gleam.run/functions/functions/",
+      some("Function calls can have at most one argument hole."),
+    )
+  of peUnexpectedEof: initDetails("The module ended unexpectedly")
+  of peListSpreadWithoutElements:
+    initDetails(
+      "This spread does nothing",
+      "See: https://tour.gleam.run/basics/lists/",
+      some("Try prepending some elements [1, 2, ..list]."),
+    )
+  of peListSpreadWithAnotherSpread:
+    var d = initDetails(
+      "I wasn't expecting a second list here",
+      [
+        "Lists are immutable and singly-linked, so to join two or more lists",
+        "all the elements of the lists would need to be copied into a new list.",
+        "This would be slow, so there is no built-in syntax for it.",
+      ].join("\n"),
+    )
+    d.extraLabels = @[ExtraLabel(
+      srcInfo: none(tuple[src, path: string]),
+      label: Label(
+        text: some("You're using a list here"),
+        span: self.vListSpreadWithAnotherSpread.firstSpreadLocation,
+      ),
+    )]
+    d
+  of peListSpreadFollowedByElements:
+    initDetails(
+      "I wasn't expecting elements after this",
+      [
+        "Lists are immutable and singly-linked, so to append items to them",
+        "all the elements of a list would need to be copied into a new list.",
+        "This would be slow, so there is no built-in syntax for it.",
+      ].join("\n"),
+      some("Prepend items to the list and then reverse it once you are done."),
+    )
+  of peListPatternSpreadFollowedByElements:
+    initDetails(
+      "I wasn't expecting elements after this",
+      [
+        "Lists are immutable and singly-linked, so to match on the end",
+        "of a list would require the whole list to be traversed. This",
+        "would be slow, so there is no built-in syntax for it. Pattern",
+        "match on the start of the list instead.",
+      ].join("\n"),
+    )
+  of peUnexpectedReservedWord:
+    initDetails("This is a reserved word", hint = some("I was expecting to see a name here."))
+  of peUnexpectedLabel:
+    initDetails("Argument labels are not allowed for anonymous functions",
+                "Please remove the argument label.")
+  of peUnexpectedToken:
+    let token = self.vUnexpectedToken.token
+    let found =
+      case token.kind
+      of tkInt: "an Int"
+      of tkFloat: "a Float"
+      of tkString: "a String"
+      of tkCommentDoc: "a comment"
+      of tkDiscardName: "a discard name"
+      of tkName, tkUpName: "a name"
+      else:
+        if token.isReservedWord: "the keyword " & $token
+        else: $token
+
+    var messages = @["Found " & found & ", expected one of: "]
+    for s in self.vUnexpectedToken.expected: messages.add "- " & s
+
+    initDetails("I was not expecting this", messages.join("\n"), self.vUnexpectedToken.hint)
+  of peConcatPatternVariableLeftHandSide:
+    initDetails(
+      "This must be a string literal",
+      [
+        "We can't tell what size this prefix should be so we don't know",
+        "how to handle this pattern.",
+        "",
+        "If you want to match one character consider using `pop_grapheme`",
+        "from the stdlib's `gleam/string` module.",
+      ].join("\n"),
+    )
+  of peConcatPatternVariableWithSuffix:
+    let name = self.vConcatPatternVariableWithSuffix.name
+    initDetails(
+      "This pattern is not allowed",
+      [
+        "A string pattern can only match on a literal string prefix.",
+        "",
+        wrap("Matching on a literal suffix is not possible, because `" & name &
+             "` would have an unknown size."),
+      ].join("\n"),
+    )
+  of peUnexpectedFunction: initDetails("Functions can only be called within other functions")
+  of peListSpreadWithoutTail:
+    initDetails("I was expecting a value after this spread",
+                "If a list expression has a spread then a tail must also be given.")
+  of peUnknownAttribute:
+    initDetails("I don't recognise this attribute",
+                hint = some("Try `deprecated`, `external` or `internal` instead."))
+  of peDuplicateAttribute:
+    initDetails("Duplicate attribute", "This attribute has already been given.")
+  of peUnknownTarget: initDetails("I don't recognise this target", "Try `erlang`, `javascript`.")
+  of peExpectedFunctionBody: initDetails("This function does not have a body")
+  of peRedundantInternalAttribute:
+    initDetails(
+      "Redundant internal attribute",
+      "Only a public definition can be annotated as internal.",
+      some("Remove the `@internal` annotation."),
+    )
+  of peInvalidModuleTypePattern:
+    initDetails(
+      "Invalid pattern",
+      ["I'm expecting a pattern here,", "or a variable to bind a value to, etc."].join("\n"),
+      some("A pattern can be a constructor name, a literal value\n" &
+           "See: https://tour.gleam.run/flow-control/case-expressions/"),
+    )
+  of peExpectedRecordConstructor:
+    let e = self.vExpectedRecordConstructor
+    let (accessor, opaque) =
+      if e.public and e.opaque: ("pub ", "opaque ")
+      elif e.public: ("pub ", "")
+      else: ("", "")
+
+    var fields: seq[string]
+    for field in e.fields:
+      var typ = ""
+      field.ast.print(typ)
+      if field.label.isSome: fields.add "    " & field.label.get[1] & ": " & typ & ","
+      else: fields.add "    " & typ & ","
+
+    initDetails(
+      "I was not expecting this",
+      "Each custom type variant must have a constructor:\n\n" &
+        accessor & opaque & "type " & e.typeName & " {\n" &
+        "  " & e.typeName & "(\n" &
+        fields.join("\n") & "\n" &
+        "  )\n" &
+        "}",
+    )
+  of peCallInClauseGuard:
+    initDetails("Unsupported expression", "Functions cannot be called in clause guards.")
+  of peIfExpression:
+    initDetails(
+      "Gleam doesn't have if expressions",
+      [
+        "If you want to write a conditional expression you can use a `case`:",
+        "",
+        "    case condition {",
+        "      True -> todo",
+        "      False -> todo",
+        "    }",
+        "",
+        "See: https://tour.gleam.run/flow-control/case-expressions/",
+      ].join("\n"),
+    )
+  of peTypeDefinitionNoArguments:
+    initDetails(
+      "I was expecting generic parameters here",
+      "A generic type must have at least a generic parameter.",
+      some("If a type is not generic you should omit the `()`."),
+    )
+  of peUnknownAttributeRecordVariant:
+    initDetails("This attribute cannot be used on a variant.",
+                hint = some("Did you mean `@deprecated`?"))
+  of peIncorrectImportModuleSeparator:
+    let e = self.vIncorrectImportModuleSeparator
+    initDetails(
+      "I was expecting either `/` or `.{` here.",
+      [
+        "Perhaps you meant one of:",
+        "",
+        "    import " & e.module & "/" & e.item,
+        "    import " & e.module & ".{item}",
+      ].join("\n"),
+    )
+  of peEmptyGuardBlock: initDetails("A clause guard block cannot be empty")
+  of peMissingConstantAsMessage:
+    initDetails("I was expecting to see a constant expression after this `as`")
+  of peConstantInsideFunction:
+    initDetails(
+      "Constants are not allowed inside functions",
+      wrap("All variables are immutable in Gleam, so constants inside functions are not necessary."),
+      some("Either move this into the global scope or use `let` binding instead."),
+    )
+  of peFunctionDefinitionAngleGenerics:
+    initDetails(
+      "I was expecting `(` here.",
+      """Generic function type variables do not need to be predeclared like they
+would be in some other languages, instead they are written with lowercase
+names.
+
+    fn example(argument: generic) -> generic
+
+See: https://tour.gleam.run/functions/generic-functions/""",
+    )
+  of peTypeUsageAngleGenerics:
+    let e = self.vTypeUsageAngleGenerics
+    var arguments: seq[string]
+    for argument in e.arguments:
+      var argumentString = ""
+      argument.print(argumentString)
+      arguments.add argumentString
+    let typeArguments = arguments.join(", ")
+    let replacementType =
+      if e.module.isSome: e.module.get & "." & e.name & "(" & typeArguments & ")"
+      else: e.name & "(" & typeArguments & ")"
+
+    initDetails(
+      "I was expecting `(` here.",
+      "Type parameters use lowercase names and are surrounded by parentheses.\n\n" &
+        "    " & replacementType & "\n\n" &
+        "See: https://tour.gleam.run/data-types/generic-custom-types/",
+    )
+  of peTypeDefinitionAngleGenerics:
+    let e = self.vTypeDefinitionAngleGenerics
+    let commaSeparatedArguments = e.arguments.join(", ")
+
+    initDetails(
+      "I was expecting `(` here.",
+      "Type parameters use lowercase names and are surrounded by parentheses.\n\n" &
+        "    type " & e.name & "(" & commaSeparatedArguments & ") {\n\n" &
+        "See: https://tour.gleam.run/data-types/generic-custom-types/",
+    )
+  of peRecordUpdateAfterFields:
+    initDetails(
+      "I wasn't expecting a record update here",
+      """When updating a record, the previous record comes before the fields to change
+
+    let record = Record(field1:, field2:)
+    let updated_record = Record(..record, field1: "new_value")
+
+See: https://tour.gleam.run/data-types/record-updates/""",
+    )

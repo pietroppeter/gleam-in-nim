@@ -233,9 +233,9 @@
       "rust_code": 5568,
       "rust_tests": 291,
       "status": "started",
-      "nim": "src/gleam_in_nim/error.nim",
-      "post": "lexer",
-      "notes": "So far: text wrapping only."
+      "nim": "src/gleam_in_nim/error.nim, error/wrap.nim",
+      "post": "syntax-errors",
+      "notes": "So far: text wrapping and syntax errors (the Error::Parse arm). The other variants come with the stages that raise them."
     },
     {
       "module": "compiler-core/exhaustiveness",
@@ -272,10 +272,10 @@
       "stage": "javascript",
       "rust_code": 9771,
       "rust_tests": 12032,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/javascript/source_map.nim",
+      "post": "source-maps",
+      "notes": "Source maps only so far: the observer and the per-module builder (javascript/source_map.nim), the sourcemap crate (sourcemap.nim, BSD-3-Clause, decision 0014). The 20 source map snapshots reproduce from the reference's JavaScript and maps."
     },
     {
       "module": "compiler-core/manifest",
@@ -315,7 +315,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/parse.nim, parse/literals.nim, parse/error.nim, parse/extra.nim",
       "post": "the-parser",
-      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Left: the wording of the parse errors (step parse-errors), then upstream's snapshots."
+      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Error messages as gleam prints them, on upstream's 203 error snapshots and on every source gleam format refuses (step parse-errors). Left: upstream's tree snapshots."
     },
     {
       "module": "compiler-core/parse/lexer",
