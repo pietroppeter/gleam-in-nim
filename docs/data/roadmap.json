@@ -849,15 +849,15 @@
         {
           "id": "erlang-abstract-format",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang abstract format",
           "what": "The binary builder and the Erlang term format encoder: .abstr files, what gleam build writes at the pin.",
           "done_when": "Byte identical .abstr files for gleam_stdlib.",
           "components": [
             "erlgen"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-same-calls-in-bytes",
+          "pr": "36",
           "owner": "Port the Erlang backend foundations"
         },
         {

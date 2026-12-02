@@ -1,0 +1,112 @@
+[
+ {
+  "package": "argv",
+  "files": 1,
+  "bytes": 878
+ },
+ {
+  "package": "edit_distance",
+  "files": 1,
+  "bytes": 8532
+ },
+ {
+  "package": "envoy",
+  "files": 1,
+  "bytes": 2281
+ },
+ {
+  "package": "filepath",
+  "files": 1,
+  "bytes": 21680
+ },
+ {
+  "package": "glam",
+  "files": 1,
+  "bytes": 46616
+ },
+ {
+  "package": "gleam_community_colour",
+  "files": 2,
+  "bytes": 68838
+ },
+ {
+  "package": "gleam_crypto",
+  "files": 1,
+  "bytes": 13445
+ },
+ {
+  "package": "gleam_erlang",
+  "files": 7,
+  "bytes": 63315
+ },
+ {
+  "package": "gleam_http",
+  "files": 5,
+  "bytes": 148491
+ },
+ {
+  "package": "gleam_httpc",
+  "files": 1,
+  "bytes": 18126
+ },
+ {
+  "package": "gleam_json",
+  "files": 1,
+  "bytes": 11387
+ },
+ {
+  "package": "gleam_otp",
+  "files": 7,
+  "bytes": 97107
+ },
+ {
+  "package": "gleam_stdlib",
+  "files": 19,
+  "bytes": 513454
+ },
+ {
+  "package": "gleam_time",
+  "files": 3,
+  "bytes": 153142
+ },
+ {
+  "package": "gleeunit",
+  "files": 4,
+  "bytes": 48097
+ },
+ {
+  "package": "houdini",
+  "files": 3,
+  "bytes": 14258
+ },
+ {
+  "package": "jot",
+  "files": 1,
+  "bytes": 488363
+ },
+ {
+  "package": "justin",
+  "files": 1,
+  "bytes": 10397
+ },
+ {
+  "package": "prng",
+  "files": 1,
+  "bytes": 47313
+ },
+ {
+  "package": "snag",
+  "files": 1,
+  "bytes": 9806
+ },
+ {
+  "package": "splitter",
+  "files": 1,
+  "bytes": 6135
+ },
+ {
+  "package": "tom",
+  "files": 1,
+  "bytes": 273034
+ }
+]
