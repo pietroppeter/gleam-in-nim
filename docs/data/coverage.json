@@ -272,10 +272,10 @@
       "stage": "javascript",
       "rust_code": 9771,
       "rust_tests": 12032,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/javascript/source_map.nim",
+      "post": "source-maps",
+      "notes": "Source maps only so far: the observer and the per-module builder (javascript/source_map.nim), the sourcemap crate (sourcemap.nim, BSD-3-Clause, decision 0014). The 20 source map snapshots reproduce from the reference's JavaScript and maps."
     },
     {
       "module": "compiler-core/manifest",

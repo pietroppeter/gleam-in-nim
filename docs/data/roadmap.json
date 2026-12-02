@@ -745,7 +745,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
@@ -753,8 +753,8 @@
             "javascript",
             "pretty"
           ],
-          "post": "",
-          "pr": "",
+          "post": "source-maps",
+          "pr": "PRNUM",
           "owner": "Learn from other compiler rewrites"
         },
         {

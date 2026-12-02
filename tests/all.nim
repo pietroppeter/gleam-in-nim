@@ -13,5 +13,6 @@ import test_parse
 import test_parse_extra
 import test_pretty
 import test_rust_debug
+import test_source_maps
 import test_src_span
 import test_tools

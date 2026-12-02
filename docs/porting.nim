@@ -49,7 +49,9 @@ nbText: """
 6. **Only the standard library** in `src/`, and `bigints`
    ([decision 0009](../decisions/#0009-the-compiler-depends-on-one-package-bigints)). A Rust
    crate is replaced by the standard library or by a small module of ours that is itself a port,
-   never by a new dependency without a decision record.
+   never by a new dependency without a decision record. A port of a crate under another
+   permissive licence keeps that licence, in a file of its own
+   ([decision 0014](../decisions/#0014-a-port-of-a-permissively-licensed-crate-keeps-the-crate-s-licence-and-notice)).
 7. **Three states.** `draft` when translated, `verified` when a second pass with fresh eyes has
    read it against the Rust, `conformant` when the upstream tests pass on it
    ([decision 0005](../decisions/#0005-every-file-goes-through-translate-verify-conform)).
