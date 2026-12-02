@@ -711,7 +711,7 @@
         {
           "id": "js-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "JavaScript: modules, imports, functions, expressions",
           "what": "The generator skeleton and the expression printer, on top of the pretty printer.",
           "done_when": "The matching assert_js snapshots reproduce.",
@@ -719,7 +719,8 @@
             "javascript"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-custom-types",
