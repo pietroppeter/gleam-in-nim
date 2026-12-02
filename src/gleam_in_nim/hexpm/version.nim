@@ -11,7 +11,7 @@
 ## and compatible with the Elixir Version module, which is used by Hex
 ## internally as well as be the Elixir build tool Hex client.
 ##
-## Notes on the port:
+## Notes on the port (the enums with data have the shape of decision 0010):
 ## - `mod lexer; mod parser;` are private submodules upstream and refer back to this file, so
 ##   they are included here (`version/lexer.nim`, `version/parser.nim`), not imported.
 ## - Errors: inside the module a private exception is raised where upstream has `?` or
@@ -29,8 +29,8 @@ type
     ikNumeric, ikAlphaNumeric
   Identifier* = object
     case kind*: IdentifierKind
-    of ikNumeric: number*: uint32
-    of ikAlphaNumeric: text*: string
+    of ikNumeric: vNumeric*: uint32
+    of ikAlphaNumeric: vAlphaNumeric*: string
 
   Version* = object
     ## In a nutshell, a version is represented by three numbers:
@@ -58,33 +58,33 @@ type
 proc `==`*(a, b: Identifier): bool =
   if a.kind != b.kind: return false
   case a.kind
-  of ikNumeric: a.number == b.number
-  of ikAlphaNumeric: a.text == b.text
+  of ikNumeric: a.vNumeric == b.vNumeric
+  of ikAlphaNumeric: a.vAlphaNumeric == b.vAlphaNumeric
 
 proc cmp*(a, b: Identifier): int =
   ## The derived `Ord`: every `Numeric` is below every `AlphaNumeric`.
   if a.kind != b.kind: return cmp(ord(a.kind), ord(b.kind))
   case a.kind
-  of ikNumeric: cmp(a.number, b.number)
-  of ikAlphaNumeric: cmp(a.text, b.text)
+  of ikNumeric: cmp(a.vNumeric, b.vNumeric)
+  of ikAlphaNumeric: cmp(a.vAlphaNumeric, b.vAlphaNumeric)
 
 proc hash*(self: Identifier): Hash =
   case self.kind
-  of ikNumeric: !$(hash(0) !& hash(self.number))
-  of ikAlphaNumeric: !$(hash(1) !& hash(self.text))
+  of ikNumeric: !$(hash(0) !& hash(self.vNumeric))
+  of ikAlphaNumeric: !$(hash(1) !& hash(self.vAlphaNumeric))
 
 proc hash*(self: Version): Hash =
   !$(hash(self.major) !& hash(self.minor) !& hash(self.patch) !& hash(self.pre) !& hash(self.build))
 
 proc `$`*(self: Identifier): string =
   case self.kind
-  of ikNumeric: $self.number
-  of ikAlphaNumeric: self.text
+  of ikNumeric: $self.vNumeric
+  of ikAlphaNumeric: self.vAlphaNumeric
 
 proc concat*(self: Identifier, addString: string): Identifier =
   case self.kind
-  of ikNumeric: Identifier(kind: ikAlphaNumeric, text: $self.number & addString)
-  of ikAlphaNumeric: Identifier(kind: ikAlphaNumeric, text: self.text & addString)
+  of ikNumeric: Identifier(kind: ikAlphaNumeric, vAlphaNumeric: $self.vNumeric & addString)
+  of ikAlphaNumeric: Identifier(kind: ikAlphaNumeric, vAlphaNumeric: self.vAlphaNumeric & addString)
 
 proc new*(T: typedesc[Version], major, minor, patch: uint32): Version =
   Version(major: major, minor: minor, patch: patch, pre: @[], build: none(string))
@@ -168,7 +168,7 @@ proc `==`*[T](a, b: ParseResult[T]): bool =
 proc moreInput(parser: var Parser): ParserError =
   var tokens = ""
   for token in parser.tail(): tokens.add $token
-  ParserError(kind: peMoreInput, tokens: tokens)
+  ParserError(kind: peMoreInput, vMoreInput: tokens)
 
 proc parse*(T: typedesc[Version], input: string): ParseResult[Version] =
   ## Parse a version.

@@ -29,14 +29,15 @@ type
     ## upstream: `parser::Error`
     case kind*: ParserErrorKind
     of peUnexpectedToken:
-      token*: string
+      vUnexpectedToken*: string
     of peLexer:
-      lexer*: LexerError
+      vLexer*: LexerError
     of peMoreInput:
-      tokens*: string
-    of peMinorVersionMissing, pePatchVersionMissing:
-      major*: uint32
-      minor*: uint32   ## only for `pePatchVersionMissing`
+      vMoreInput*: string
+    of peMinorVersionMissing:
+      vMinorVersionMissing*: uint32
+    of pePatchVersionMissing:
+      vPatchVersionMissing*: (uint32, uint32)
     of peUnexpectedEnd, peEmptyPredicate, peEmptyRange:
       discard
 
@@ -53,18 +54,18 @@ type
 proc `==`*(a, b: ParserError): bool =
   if a.kind != b.kind: return false
   case a.kind
-  of peUnexpectedToken: a.token == b.token
-  of peLexer: a.lexer == b.lexer
-  of peMoreInput: a.tokens == b.tokens
-  of peMinorVersionMissing: a.major == b.major
-  of pePatchVersionMissing: a.major == b.major and a.minor == b.minor
+  of peUnexpectedToken: a.vUnexpectedToken == b.vUnexpectedToken
+  of peLexer: a.vLexer == b.vLexer
+  of peMoreInput: a.vMoreInput == b.vMoreInput
+  of peMinorVersionMissing: a.vMinorVersionMissing == b.vMinorVersionMissing
+  of pePatchVersionMissing: a.vPatchVersionMissing == b.vPatchVersionMissing
   of peUnexpectedEnd, peEmptyPredicate, peEmptyRange: true
 
 template fail(e: ParserError) =
   raise (ref ParserFailure)(msg: "version parser error", error: e)
 
 proc unexpectedToken(token: Token): ParserError =
-  ParserError(kind: peUnexpectedToken, token: $token)
+  ParserError(kind: peUnexpectedToken, vUnexpectedToken: $token)
 
 proc debugEscape(character: Rune, quote: char): string =
   ## One character as Rust's `{:?}` writes it inside a string (`quote` is `"`) or a char
@@ -94,22 +95,22 @@ proc debugChar(character: Rune): string =
 proc `$`*(self: ParserError): string =
   case self.kind
   of peUnexpectedEnd: "expected more input"
-  of peUnexpectedToken: "encountered unexpected token: " & debugString(self.token)
+  of peUnexpectedToken: "encountered unexpected token: " & debugString(self.vUnexpectedToken)
   of peLexer:
-    case self.lexer.kind
-    of leUnexpectedCharacter: "lexer error: UnexpectedCharacter(" & debugChar(self.lexer.character) & ")"
-  of peMoreInput: "expected end of input, but got: " & debugString(self.tokens)
+    case self.vLexer.kind
+    of leUnexpectedCharacter: "lexer error: UnexpectedCharacter(" & debugChar(self.vLexer.vUnexpectedCharacter) & ")"
+  of peMoreInput: "expected end of input, but got: " & debugString(self.vMoreInput)
   of peEmptyPredicate: "encountered empty predicate"
   of peEmptyRange: "encountered empty range"
-  of peMinorVersionMissing: "missing minor and patch versions: " & $self.major
-  of pePatchVersionMissing: "missing patch version: " & $self.major & "." & $self.minor
+  of peMinorVersionMissing: "missing minor and patch versions: " & $self.vMinorVersionMissing
+  of pePatchVersionMissing: "missing patch version: " & $self.vPatchVersionMissing[0] & "." & $self.vPatchVersionMissing[1]
 
 proc lexNext(self: var Parser): Option[Token] =
   ## `self.lexer.next()` followed by `?`: a lexer error becomes a parser error.
   try:
     self.lexer.next()
   except LexerFailure as failure:
-    fail ParserError(kind: peLexer, lexer: failure.error)
+    fail ParserError(kind: peLexer, vLexer: failure.error)
 
 proc newParser(input: string): Parser =
   ## Construct a new parser for the given input.
@@ -144,7 +145,7 @@ proc expectWhitespace(self: var Parser) =
 proc numeric(self: var Parser): uint32 =
   ## Parse a single numeric.
   let token = self.pop()
-  if token.kind == tkNumeric: token.number
+  if token.kind == tkNumeric: token.vNumeric
   else: fail unexpectedToken(token)
 
 proc dot(self: var Parser) =
@@ -163,8 +164,8 @@ proc identifier(self: var Parser): Identifier =
   let token = self.pop()
   let identifier =
     case token.kind
-    of tkAlphaNumeric: Identifier(kind: ikAlphaNumeric, text: token.text)
-    of tkNumeric: Identifier(kind: ikNumeric, number: token.number)
+    of tkAlphaNumeric: Identifier(kind: ikAlphaNumeric, vAlphaNumeric: token.vAlphaNumeric)
+    of tkNumeric: Identifier(kind: ikNumeric, vNumeric: token.vNumeric)
     else: fail unexpectedToken(token)
 
   if self.peekIs(tkHyphen):
@@ -211,9 +212,9 @@ proc plusBuildMetadata(self: var Parser): Option[string] =
       if failure.error.kind == peUnexpectedEnd: break
       raise
     case token.kind
-    of tkLeadingZero: buffer.add token.text
-    of tkAlphaNumeric: buffer.add token.text
-    of tkNumeric: buffer.add $token.number
+    of tkLeadingZero: buffer.add token.vLeadingZero
+    of tkAlphaNumeric: buffer.add token.vAlphaNumeric
+    of tkNumeric: buffer.add $token.vNumeric
     of tkDot: buffer.add '.'
     else: fail unexpectedToken(token)
 
@@ -231,10 +232,10 @@ proc version(self: var Parser): Version =
   let major = self.numeric()
   let minor =
     try: self.dotNumeric()
-    except ParserFailure: fail ParserError(kind: peMinorVersionMissing, major: major)
+    except ParserFailure: fail ParserError(kind: peMinorVersionMissing, vMinorVersionMissing: major)
   let patch =
     try: self.dotNumeric()
-    except ParserFailure: fail ParserError(kind: pePatchVersionMissing, major: major, minor: minor)
+    except ParserFailure: fail ParserError(kind: pePatchVersionMissing, vPatchVersionMissing: (major, minor))
   let pre = self.pre()
   let build = self.plusBuildMetadata()
 

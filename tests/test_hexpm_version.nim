@@ -22,8 +22,8 @@ proc lex(input: string): seq[Token] =
     if token.isNone: break
     result.add token.get
 
-proc numeric(n: uint32): Token = Token(kind: tkNumeric, number: n)
-proc alphaNumeric(s: string): Token = Token(kind: tkAlphaNumeric, text: s)
+proc numeric(n: uint32): Token = Token(kind: tkNumeric, vNumeric: n)
+proc alphaNumeric(s: string): Token = Token(kind: tkAlphaNumeric, vAlphaNumeric: s)
 proc simple(kind: TokenKind): Token = Token(kind: kind)
 
 suite "hexpm version lexer: upstream's tests":
@@ -33,9 +33,9 @@ suite "hexpm version lexer: upstream's tests":
 
   test "whitespace":
     check lex("  wibble \t\n\rwobble") == @[
-      Token(kind: tkWhitespace, start: 0, stop: 2),
+      Token(kind: tkWhitespace, vWhitespace: (0, 2)),
       alphaNumeric("wibble"),
-      Token(kind: tkWhitespace, start: 8, stop: 12),
+      Token(kind: tkWhitespace, vWhitespace: (8, 12)),
       alphaNumeric("wobble")]
 
   test "components":
@@ -66,21 +66,21 @@ suite "hexpm version lexer: upstream's tests":
     check $simple(tkPlus) == "+"
     check $simple(tkOr) == "or"
     check $simple(tkAnd) == "and"
-    check $Token(kind: tkWhitespace, start: 0, stop: 1) == " "
+    check $Token(kind: tkWhitespace, vWhitespace: (0, 1)) == " "
     check $numeric(42) == "42"
     check $alphaNumeric("abc") == "abc"
-    check $Token(kind: tkLeadingZero, text: "012") == "012"
+    check $Token(kind: tkLeadingZero, vLeadingZero: "012") == "012"
 
 suite "hexpm version: upstream's tests":
   # `manifest_toml` serialises versions to TOML: it comes with the manifest.
 
   test "missing_minor_has_correct_error_type":
     check Version.parse("1") == ParseResult[Version](isOk: false,
-      error: ParserError(kind: peMinorVersionMissing, major: 1))
+      error: ParserError(kind: peMinorVersionMissing, vMinorVersionMissing: 1))
 
   test "missing_patch_has_correct_error_type":
     check Version.parse("1.2") == ParseResult[Version](isOk: false,
-      error: ParserError(kind: pePatchVersionMissing, major: 1, minor: 2))
+      error: ParserError(kind: pePatchVersionMissing, vPatchVersionMissing: (1'u32, 2'u32)))
 
   test "the inputs of upstream's tests, the corpus and random strings, answered as the Rust crate answers":
     let golden = currentSourcePath.parentDir / "golden" / "hexpm_version"

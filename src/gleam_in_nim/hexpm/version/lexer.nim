@@ -39,11 +39,13 @@ type
   Token = object
     case kind: TokenKind
     of tkWhitespace:
-      start, stop: int
+      vWhitespace: (int, int)
     of tkNumeric:
-      number: uint32
-    of tkAlphaNumeric, tkLeadingZero:
-      text: string
+      vNumeric: uint32
+    of tkAlphaNumeric:
+      vAlphaNumeric: string
+    of tkLeadingZero:
+      vLeadingZero: string
     of tkEq, tkNotEq, tkGt, tkLt, tkLtEq, tkGtEq, tkPessimistic, tkDot, tkHyphen, tkPlus, tkOr, tkAnd:
       discard
 
@@ -51,8 +53,8 @@ type
     leUnexpectedCharacter
   LexerError* = object
     ## upstream: `lexer::Error`
-    kind*: LexerErrorKind
-    character*: Rune
+    case kind*: LexerErrorKind
+    of leUnexpectedCharacter: vUnexpectedCharacter*: Rune
 
   IndexedChar = tuple[index: int, character: Rune]
 
@@ -72,12 +74,16 @@ type
 template raiseLexer(e: LexerError) =
   raise (ref LexerFailure)(msg: "version lexer error", error: e)
 
+proc `==`*(a, b: LexerError): bool =
+  a.kind == b.kind and a.vUnexpectedCharacter == b.vUnexpectedCharacter
+
 proc `==`(a, b: Token): bool =
   if a.kind != b.kind: return false
   case a.kind
-  of tkWhitespace: a.start == b.start and a.stop == b.stop
-  of tkNumeric: a.number == b.number
-  of tkAlphaNumeric, tkLeadingZero: a.text == b.text
+  of tkWhitespace: a.vWhitespace == b.vWhitespace
+  of tkNumeric: a.vNumeric == b.vNumeric
+  of tkAlphaNumeric: a.vAlphaNumeric == b.vAlphaNumeric
+  of tkLeadingZero: a.vLeadingZero == b.vLeadingZero
   of tkEq, tkNotEq, tkGt, tkLt, tkLtEq, tkGtEq, tkPessimistic, tkDot, tkHyphen, tkPlus, tkOr, tkAnd: true
 
 proc isWhitespace(self: Token): bool =
@@ -99,13 +105,13 @@ proc `$`(self: Token): string =
   of tkOr: "or"
   of tkAnd: "and"
   of tkWhitespace: " "
-  of tkNumeric: $self.number
-  of tkAlphaNumeric: self.text
-  of tkLeadingZero: self.text
+  of tkNumeric: $self.vNumeric
+  of tkAlphaNumeric: self.vAlphaNumeric
+  of tkLeadingZero: self.vLeadingZero
 
 proc `$`*(self: LexerError): string =
   case self.kind
-  of leUnexpectedCharacter: "Unexpected character " & $self.character
+  of leUnexpectedCharacter: "Unexpected character " & $self.vUnexpectedCharacter
 
 proc nextChar(self: var Lexer): Option[IndexedChar] =
   ## `self.chars.next()` of a `str::CharIndices`.
@@ -182,17 +188,17 @@ proc component(self: var Lexer, start: int): Token =
 
   # Exactly zero
   if input == "0":
-    return Token(kind: tkNumeric, number: 0)
+    return Token(kind: tkNumeric, vNumeric: 0)
 
   let number = parseU32(input)
   if number.isSome:
     # Only parse as a number if there is no leading zero
     if input[0] != '0':
-      return Token(kind: tkNumeric, number: number.get)
+      return Token(kind: tkNumeric, vNumeric: number.get)
     else:
-      return Token(kind: tkLeadingZero, text: input)
+      return Token(kind: tkLeadingZero, vLeadingZero: input)
 
-  Token(kind: tkAlphaNumeric, text: input)
+  Token(kind: tkAlphaNumeric, vAlphaNumeric: input)
 
 proc andToken(self: var Lexer, start: int): Token =
   ## upstream: `and`, a Nim keyword
@@ -206,7 +212,7 @@ proc andToken(self: var Lexer, start: int): Token =
 proc whitespace(self: var Lexer, start: int): Token =
   ## Consume whitespace.
   let stop = scanWhile(self, start, isSpace(character))
-  Token(kind: tkWhitespace, start: start, stop: stop)
+  Token(kind: tkWhitespace, vWhitespace: (start, stop))
 
 proc next(self: var Lexer): Option[Token] =
   ## upstream: `Iterator::next`, which gives `Option<Result<Token, Error>>`. Here the error is
@@ -250,7 +256,7 @@ proc next(self: var Lexer): Option[Token] =
       self.step()
       return some(self.component(start))
     else:
-      raiseLexer LexerError(kind: leUnexpectedCharacter, character: char2)
+      raiseLexer LexerError(kind: leUnexpectedCharacter, vUnexpectedCharacter: char2)
 
     self.step()
     return some(token)
