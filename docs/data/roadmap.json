@@ -493,7 +493,7 @@
           "what": "How a compiler knows a case forgot something: patterns, decision trees, missing patterns.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
           "post": "checking-a-case",
-          "pr": "",
+          "pr": "24",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -574,11 +574,11 @@
         {
           "id": "explain-codegen",
           "kind": "research",
-          "status": "planned",
+          "status": "done",
           "title": "From scratch: what code generation is",
           "what": "A typed tree to a program in another language, as text: Erlang and JavaScript, and the pretty printer that lays it out.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
-          "post": "",
+          "post": "what-code-generation-is",
           "pr": "",
           "owner": "Explain compiler stages from scratch"
         },
