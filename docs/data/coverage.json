@@ -93,9 +93,9 @@
       "rust_code": 10201,
       "rust_tests": 1214,
       "status": "started",
-      "nim": "src/gleam_in_nim/ast.nim, ast/untyped.nim, ast/constant.nim",
+      "nim": "src/gleam_in_nim/ast.nim, ast/untyped.nim, ast/constant.nim, ast/typed.nim, ast/typed_functions.nim, ast/constant_typed.nim, ast/visit.nim",
       "post": "the-syntax-tree",
-      "notes": "The untyped tree: every type, and the functions for all type parameters or for the untyped tree. The typed half (typed.rs, visit.rs, find_node) comes with the type checker."
+      "notes": "The untyped and the typed tree: every type, their functions, the visitor. find_node, find_statement and Located wait for the language server; TypedModule for the types step. Draft until the parser and the type checker build real trees to compare."
     },
     {
       "module": "compiler-core/ast_folder",

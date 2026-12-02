@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 B | The same calls, in bytes | The second Erlang builder is ported: it writes the abstract format, the bytes `gleam build` gives to Erlang. The port rebuilds the standard library's files byte for byte.
+## devlog: 2 Dec 2026 G | The same calls, in bytes | The second Erlang builder is ported: it writes the abstract format, the bytes `gleam build` gives to Erlang. The port rebuilds the standard library's files byte for byte.
 ## kind: port
 import std/[json, options, os, strformat, strutils, sequtils]
 import nimib
