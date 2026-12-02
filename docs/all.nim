@@ -29,4 +29,8 @@ import devlog/erlang_in_ci
 import devlog/names_and_scopes
 import devlog/what_a_type_checker_is
 import devlog/checking_a_case
+<<<<<<< HEAD
 import devlog/the_resolver_changes_its_mind
+=======
+import devlog/what_code_generation_is
+>>>>>>> origin/main

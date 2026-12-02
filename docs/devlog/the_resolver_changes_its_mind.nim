@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 D | The resolver changes its mind | We built the test that will judge the port of Gleam's dependency resolver, and its first finding was about the judge: asked the same question twice, the reference does not always give the same answer.
+## devlog: 2 Dec 2026 F | The resolver changes its mind | We built the test that will judge the port of Gleam's dependency resolver, and its first finding was about the judge: asked the same question twice, the reference does not always give the same answer.
 ## kind: research
 import std/[json, os, strformat, strutils]
 import nimib
