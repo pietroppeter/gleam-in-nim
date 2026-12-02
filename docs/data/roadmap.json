@@ -565,15 +565,15 @@
         {
           "id": "erlang-expressions",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Erlang backend: modules, functions, expressions",
           "what": "Module header, exports, functions, calls, operators, strings, lists, tuples, blocks.",
           "done_when": "The matching assert_erl snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-erlang-generator",
+          "pr": "56",
           "owner": "Port the Erlang backend foundations"
         },
         {
@@ -590,28 +590,30 @@
         {
           "id": "erlang-patterns",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang backend: patterns, case, guards, bit arrays",
           "what": "Everything that pattern matches.",
           "done_when": "Case, guard, pattern and bit array snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-erlang-generator",
+          "pr": "56",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "erlang-rest",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang backend: records, type specs, docs, assert, echo",
           "what": "Record headers (.hrl), -spec and -type, documentation attributes, runtime errors, echo.",
           "done_when": "All 483 Erlang snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-erlang-generator",
+          "pr": "56",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "hex-versions",
