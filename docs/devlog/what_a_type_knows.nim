@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 K | What a type knows | The first part of the type checker's own types: what a type is made of, the questions the checker asks it, how it prints, and a test that asks the Rust and the Nim the same seven million questions.
+## devlog: 2 Dec 2026 L | What a type knows | The first part of the type checker's own types: what a type is made of, the questions the checker asks it, how it prints, and a test that asks the Rust and the Nim the same seven million questions.
 ## kind: port
 import std/[json, os, strformat, strutils]
 import nimib
