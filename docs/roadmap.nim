@@ -7,6 +7,7 @@ import tabelline, tabelline/nimib
 import blocks, site
 
 let phases = loadRoadmap()
+let along = loadAlong()
 let milestones = loadMilestones()
 let posts = devlogPosts()
 
@@ -52,25 +53,30 @@ Each is reached at the end of a phase.
       optCssTheme()
     nbTable t
 
+proc stepsTable(phase: Phase) =
+  type Row = object
+    step, kind, status: string
+  var rows: seq[Row]
+  for s in phase.steps:
+    let title = if s.post.len > 0 and hasPost(s.post): &"[**{s.title}**](../devlog/{s.post}/)" else: &"**{s.title}**"
+    let pr = if s.pr.len > 0: &" ([#{s.pr}]({repoUrl}/pull/{s.pr}))" else: ""
+    let doneWhen = if s.doneWhen.len > 0: &"<br>*Done when:* {s.doneWhen}" else: ""
+    let owner = if s.owner.len > 0: &"<br>*Thread:* {s.owner}" else: ""
+    rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{owner}", kind: s.kind, status: status(s.status))
+  let t = tabella(rows):
+    colsLabel {"step": "step, and what it does"}
+    fmtMarkdown "step"
+    fmtPassthrough "status", escape = false
+    colsWidth {"kind": "5.5em", "status": "5.5em"}
+    optCssTheme()
+  nbTable t
+
 for phase in phases:
   nbText: &"## Phase {phase.id}: {phase.title}\n\n{phase.goal}\n\n{phase.done} of {phase.steps.len} steps done.\n"
-  block:
-    type Row = object
-      step, kind, status: string
-    var rows: seq[Row]
-    for s in phase.steps:
-      let title = if s.post.len > 0 and hasPost(s.post): &"[**{s.title}**](../devlog/{s.post}/)" else: &"**{s.title}**"
-      let pr = if s.pr.len > 0: &" ([#{s.pr}]({repoUrl}/pull/{s.pr}))" else: ""
-      let doneWhen = if s.doneWhen.len > 0: &"<br>*Done when:* {s.doneWhen}" else: ""
-      let owner = if s.owner.len > 0: &"<br>*Thread:* {s.owner}" else: ""
-      rows.add Row(step: &"{title}{pr}<br>{s.what}{doneWhen}{owner}", kind: s.kind, status: status(s.status))
-    let t = tabella(rows):
-      colsLabel {"step": "step, and what it does"}
-      fmtMarkdown "step"
-      fmtPassthrough "status", escape = false
-      colsWidth {"kind": "5.5em", "status": "5.5em"}
-      optCssTheme()
-    nbTable t
+  stepsTable phase
+
+nbText: &"## {along.title}\n\n{along.goal}\n\n{along.done} side quests done.\n"
+stepsTable along
 
 nbText: """
 ## How the roadmap changes
@@ -82,6 +88,8 @@ nbText: """
   before it starts. *Done when* is the test the step must pass.
 - The plan changes: steps are added, split or dropped here, and the post of the step that
   caused the change says why.
+- A side quest is a step added to *Along the way* and claimed there like any other. Its two
+  recurring steps stay open: they say when a side quest is due and what it must leave behind.
 """
 
 nbSave
