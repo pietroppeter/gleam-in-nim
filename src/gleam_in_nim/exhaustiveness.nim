@@ -16,7 +16,8 @@
 import ./typ
 export typ
 
-import std/[algorithm, deques, options, sets, strutils, tables]
+import std/[algorithm, deques, options, sequtils, sets, strutils, tables]
+import ./strings
 
 type
   CaseEnvironment* = ref object of RootObj
@@ -1824,3 +1825,513 @@ proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
     discard branches.popFirst
     let ifFalse = self.compile(branches)
     Decision.guard(clauseIndex, ifTrue, ifFalse)
+
+# -- The result of compiling a case ---------------------------------------------------
+
+type
+  ReachabilityKind* = enum
+    reReachable
+    reUnreachable
+
+  Reachability* = object
+    case kind*: ReachabilityKind
+    of reReachable: discard
+    of reUnreachable: vUnreachable*: UnreachablePatternReason
+
+  CompileCaseResult* = object
+    compiledCase*: CompiledCase
+    diagnostics*: Diagnostics
+
+func `==`*(a, b: Reachability): bool = derivedEq(a, b)
+
+func isReachable*(self: CompileCaseResult, clause, patternIndex: int): Reachability =
+  if (clause, patternIndex) in self.diagnostics.reachable:
+    Reachability(kind: reReachable)
+  elif (clause, patternIndex) in self.diagnostics.matchImpossibleVariants:
+    Reachability(kind: reUnreachable,
+      vUnreachable: UnreachablePatternReason(kind: uprImpossibleVariant))
+  elif (clause, patternIndex) in self.diagnostics.matchImpossibleSegments:
+    Reachability(kind: reUnreachable,
+      vUnreachable: UnreachablePatternReason(kind: uprImpossibleSegments,
+        vImpossibleSegments: self.diagnostics.matchImpossibleSegments[(clause, patternIndex)]))
+  else:
+    Reachability(kind: reUnreachable,
+      vUnreachable: UnreachablePatternReason(kind: uprDuplicatePattern))
+
+# -- Getting a case ready to compile ------------------------------------------------
+
+type
+  CaseToCompile* = object
+    ## Intermiate data structure that's used to set up everything that's needed by
+    ## the pattern matching compiler and get a case expression ready to be compiled,
+    ## while hiding the intricacies of handling an arena to record different patterns.
+    patterns: seq[Pattern]
+    branches: seq[Branch]
+    subjectVariables: seq[Variable]
+    numberOfClauses: int ## The number of clauses in this case to compile.
+    variableId: int
+
+func newCaseToCompile*(subjectTypes: openArray[Type]): CaseToCompile =
+  for typ in subjectTypes:
+    result.subjectVariables.add Variable(id: result.variableId, typ: typ)
+    inc result.variableId
+
+proc register(self: var CaseToCompile, pattern: TypedPattern): PatternId
+
+proc addClause*[E](self: var CaseToCompile, branch: Clause[E, Type]) =
+  ## Registers a `TypedClause` as one of the branches to be compiled.
+  ##
+  ## If you don't have a clause and just have a simple `TypedPattern` you want
+  ## to generate a decision tree for you can use `addPattern`.
+  var allPatterns = @[branch.pattern]
+  allPatterns.add branch.alternativePatterns
+
+  for alternativeIndex, patterns in allPatterns:
+    var checks = newSeqOfCap[PatternCheck](patterns.len)
+    for i in 0 ..< patterns.len:
+      let pattern = self.register(patterns[i])
+      doAssert i < self.subjectVariables.len, "wrong number of subjects"
+      checks.add self.subjectVariables[i].`is`(pattern)
+
+    let hasGuard = branch.guard.isSome
+    self.branches.add newBranch(self.numberOfClauses, alternativeIndex, checks, hasGuard)
+
+  inc self.numberOfClauses
+
+proc addPattern*(self: var CaseToCompile, pattern: TypedPattern) =
+  ## Add a single pattern as a branch to be compiled.
+  ##
+  ## This is useful in case one wants to check exhaustiveness of a single
+  ## pattern without having a fully fledged `TypedClause` to pass to the `addClause`
+  ## method. For example, in `let` destructurings.
+  let pattern = self.register(pattern)
+  doAssert self.subjectVariables.len > 0, "wrong number of subject variables for pattern"
+  let branch = newBranch(self.numberOfClauses, 0, @[self.subjectVariables[0].`is`(pattern)], false)
+  inc self.numberOfClauses
+  self.branches.add branch
+
+proc compile*(self: CaseToCompile, env: CaseEnvironment): CompileCaseResult =
+  var compiler = newCompiler(env, self.variableId, self.patterns)
+
+  let decision =
+    if self.branches.len == 0:
+      doAssert self.subjectVariables.len > 0, "case with no subjects"
+      compiler.splitAndCompileWithPivotVar(self.subjectVariables[0], initDeque[Branch]())
+    else:
+      compiler.compile(self.branches.toDeque)
+
+  CompileCaseResult(
+    diagnostics: compiler.diagnostics,
+    compiledCase: CompiledCase(tree: decision, subjectVariables: self.subjectVariables))
+
+proc insert(self: var CaseToCompile, pattern: Pattern): PatternId =
+  self.patterns.add pattern
+  PatternId(self.patterns.len - 1)
+
+proc bitArrayToTests(
+    self: var CaseToCompile, segments: seq[TypedPatternBitArraySegment]): Deque[BitArrayTest]
+
+proc register(self: var CaseToCompile, pattern: TypedPattern): PatternId =
+  ## Registers a typed pattern (and all its sub-patterns) into this
+  ## `CaseToCompile`'s pattern arena, returning an id to get the pattern back.
+  case pattern.kind
+  of paInvalid, paDiscard:
+    self.insert(Pattern(kind: ptDiscard))
+
+  of paInt:
+    self.insert(Pattern(kind: ptInt, vInt: PatternInt(intValue: pattern.vInt.intValue)))
+
+  of paFloat:
+    self.insert(Pattern(kind: ptFloat,
+      vFloat: PatternFloat(floatValue: pattern.vFloat.floatValue)))
+
+  of paString:
+    self.insert(Pattern(kind: ptString, vString: PatternString(value: pattern.vString.value)))
+
+  of paVariable:
+    self.insert(Pattern(kind: ptVariable,
+      vVariable: PatternVariable(name: pattern.vVariable.name)))
+
+  of paAssign:
+    let inner = self.register(pattern.vAssign.pattern[])
+    self.insert(Pattern(kind: ptAssign,
+      vAssign: PatternAssign(name: pattern.vAssign.name, pattern: inner)))
+
+  of paTuple:
+    var elements: seq[PatternId]
+    for element in pattern.vTuple.elements:
+      elements.add self.register(element)
+    self.insert(Pattern(kind: ptTuple, vTuple: PatternTuple(elements: elements)))
+
+  of paList:
+    let list = pattern.vList
+    var rest =
+      if list.tail.isSome: self.register(list.tail.get.pattern)
+      else: self.insert(Pattern(kind: ptEmptyList))
+    for i in countdown(list.elements.high, 0):
+      let first = self.register(list.elements[i])
+      rest = self.insert(Pattern(kind: ptNonEmptyList,
+        vNonEmptyList: PatternNonEmptyList(first: first, rest: rest)))
+    rest
+
+  of paConstructor:
+    let fieldsOf = pattern.vConstructor
+    let constructor = fieldsOf.constructor.expect("must be inferred")
+    let module =
+      if fieldsOf.module.isSome: some(fieldsOf.module.get[0]) else: none(string)
+    var fields: seq[PatternId]
+    for argument in fieldsOf.arguments:
+      fields.add self.register(argument.value)
+    self.insert(Pattern(kind: ptVariant, vVariant: PatternVariant(
+      usedName: fieldsOf.name, name: constructor.name, module: module,
+      index: constructor.constructorIndex, fields: fields)))
+
+  of paBitArray:
+    let tests = self.bitArrayToTests(pattern.vBitArray.segments)
+    self.insert(Pattern(kind: ptBitArray, vBitArray: PatternBitArray(tests: tests)))
+
+  of paStringPrefix:
+    let prefixPattern = pattern.vStringPrefix
+    let prefixName =
+      if prefixPattern.leftSideAssignment.isSome:
+        some(prefixPattern.leftSideAssignment.get.name)
+      else: none(string)
+    let restPattern =
+      case prefixPattern.rightSideAssignment.kind
+      of anVariable:
+        Pattern(kind: ptVariable,
+          vVariable: PatternVariable(name: prefixPattern.rightSideAssignment.vVariable))
+      of anDiscard: Pattern(kind: ptDiscard)
+    let rest = self.insert(restPattern)
+    self.insert(Pattern(kind: ptStringPrefix, vStringPrefix: PatternStringPrefix(
+      prefix: prefixPattern.leftSideString, prefixName: prefixName, rest: rest)))
+
+  of paBitArraySize:
+    raiseAssert "Cannot convert BitArraySize to exhaustiveness pattern"
+
+# -- Bit array segments ------------------------------------------------------------
+
+func representableWithBits*(value: BigInt, bits: int, signed: bool): bool =
+  ## `bits` is a `u32` upstream: whether `value` fits in that many bits.
+  # No number is representable in 0 bits.
+  if bits == 0:
+    return false
+
+  let zero = 0.initBigInt
+  let requiredBits =
+    if value == zero:
+      # Zero always needs one bit.
+      1
+    elif value > zero:
+      # `fastLog2` (upstream `BigInt::bits`) does not consider the sign!
+      # Therefore we need to add the sign bit here: `10` -> `010`
+      if signed: fastLog2(value) + 2 else: fastLog2(value) + 1
+    elif not signed:
+      # A negative number must be signed
+      return false
+    else:
+      let magnitude = -value
+      let bitsUnsigned = fastLog2(magnitude) + 1
+      let isPowerOf2 = magnitude == 1.initBigInt shl (bitsUnsigned - 1)
+      # Negative powers of two don't need an extra sign bit. E.g. `-2 == 0b10`
+      if isPowerOf2: bitsUnsigned else: bitsUnsigned + 1
+
+  bits >= requiredBits
+
+func magnitudeBytesBe(value: BigInt): seq[byte] =
+  ## num-bigint's `to_bytes_be().1`: the bytes of the absolute value, most
+  ## significant first; zero is one zero byte.
+  var hex = toString(abs(value), 16)
+  if hex.len mod 2 == 1:
+    hex = "0" & hex
+  for i in countup(0, hex.len - 2, 2):
+    result.add byte(parseHexInt(hex[i .. i + 1]))
+
+func signedBytesBe(value: BigInt): seq[byte] =
+  ## num-bigint's `to_signed_bytes_be`: two's complement, in as few bytes as
+  ## hold the sign.
+  result = magnitudeBytesBe(value)
+  let negative = value < 0.initBigInt
+  let first = result[0]
+  var onlyHighBit = first == 0x80
+  if onlyHighBit:
+    for i in 1 ..< result.len:
+      if result[i] != 0:
+        onlyHighBit = false
+        break
+  if first > 0x7f and not (onlyHighBit and negative):
+    # msb used by magnitude, extend by 1 byte
+    result.insert(0'u8, 0)
+  if negative:
+    # Two's complement: flip every bit, then add one.
+    var carry = true
+    for i in countdown(result.high, 0):
+      result[i] = not result[i]
+      if carry:
+        result[i] = result[i] + 1
+        carry = result[i] == 0
+
+func intToBytes(value: BigInt, endianness: ast.Endianness, signed: bool): seq[byte] =
+  result = if signed: signedBytesBe(value) else: magnitudeBytesBe(value)
+  if endianness == enLittle:
+    result.reverse
+
+func intToBits*(value: BigInt, readSize: ReadSize, endianness: ast.Endianness,
+    signed: bool): IntBits =
+  ## The bits of a literal int read with the given size, endianness and
+  ## sign, or why there are none. Upstream returns a
+  ## `Result<BitVec<u8, Msb0>, IntToBitsError>`.
+  template failWith(problem: IntToBitsError): untyped =
+    return IntBits(ok: false, error: problem)
+
+  let constant = readSize.constantBits
+  if constant.isNone:
+    failWith IntToBitsError(kind: ibNonConstantSize)
+  if constant.get < 0.initBigInt or constant.get > high(uint32).initBigInt:
+    failWith IntToBitsError(kind: ibExceedsMaximumSize)
+  let size = toInt[int](constant.get).get
+
+  if not representableWithBits(value, size, signed):
+    failWith IntToBitsError(kind: ibUnrepresentable,
+      vUnrepresentable: IntToBitsErrorUnrepresentable(size: size))
+  elif size > MAX_BITS_INTERFERENCE:
+    failWith IntToBitsError(kind: ibExceedsMaximumSize)
+
+  # Pad negative numbers with 1s (true) and non-negative numbers with 0s (false)
+  let padDigit = value < 0.initBigInt
+  var bytes = intToBytes(value, endianness, signed)
+  let bytesSize = bytes.len * 8
+
+  var bits: seq[bool]
+  if bytesSize == size:
+    bits = bytesToBits(bytes)
+  elif endianness == enBig and bytesSize > size:
+    # Even though we return an error if `value` cannot be represented in `size` bits,
+    # we may need to slice off up a couple bits if the read size is not a multiple of 8.
+    # <3:4> yields the bytes [0b0000_0011]. We slice off 4 bits and get 0011
+    bits = bytesToBits(bytes)[bytesSize - size .. ^1]
+  elif endianness == enBig:
+    # If the number needs fewer bits than the read size, we pad it.
+    # <3:9> yields the bytes [0b0000_0011]. We add one digit and get 0_0000_0011
+    bits = newSeqWith(size - bytesSize, padDigit) & bytesToBits(bytes)
+  elif bytesSize > size:
+    # If the difference is greater than a byte, we returned an Error earlier
+    let remainder = size mod 8
+    if remainder == 0:
+      bits = bytesToBits(bytes)
+    else:
+      # If the size is not a multiple of 8, we need to truncate the most significant bits.
+      # As they are in the last byte, we leftshift by the appropriate amount and
+      # truncate the final bits after conversion
+      bytes[^1] = bytes[^1] shl (8 - remainder)
+      bits = bytesToBits(bytes)
+      bits.setLen(size)
+  else:
+    bits = bytesToBits(bytes) & newSeqWith(size - bytesSize, padDigit)
+  IntBits(ok: true, bits: bits)
+
+func segmentMatchedValue(
+    segment: TypedPatternBitArraySegment,
+    pattern: Option[TypedPattern],
+    readAction: ReadAction): BitArrayMatchedValue =
+  ## If we are compiling an assignment pattern, we still need access to the
+  ## `typ` and `options` fields of the `segment`, so we must still pass that
+  ## in above. However, we need to check the correct sub-pattern of the original
+  ## pattern, so if they are different we set `pattern` to `some`.
+  let pattern = if pattern.isSome: pattern.get else: segment.value[]
+  case pattern.kind
+  of paInt:
+    BitArrayMatchedValue(kind: bmLiteralInt, vLiteralInt: BitArrayMatchedValueLiteralInt(
+      value: pattern.vInt.intValue,
+      location: pattern.vInt.location,
+      bits: intToBits(pattern.vInt.intValue, readAction.size, readAction.endianness,
+        readAction.signed)))
+  of paFloat:
+    BitArrayMatchedValue(kind: bmLiteralFloat, vLiteralFloat: pattern.vFloat.value)
+  of paString:
+    let value = pattern.vString.value
+    if segment.hasUtf16Option:
+      BitArrayMatchedValue(kind: bmLiteralString, vLiteralString: BitArrayMatchedValueLiteralString(
+        value: value, encoding: seUtf16,
+        bytes: stringToUtf16Bytes(convertStringEscapeChars(value), readAction.endianness)))
+    elif segment.hasUtf32Option:
+      BitArrayMatchedValue(kind: bmLiteralString, vLiteralString: BitArrayMatchedValueLiteralString(
+        value: value, encoding: seUtf32,
+        bytes: stringToUtf32Bytes(convertStringEscapeChars(value), readAction.endianness)))
+    else:
+      BitArrayMatchedValue(kind: bmLiteralString, vLiteralString: BitArrayMatchedValueLiteralString(
+        value: value, encoding: seUtf8,
+        bytes: cast[seq[byte]](convertStringEscapeChars(value))))
+  of paVariable:
+    BitArrayMatchedValue(kind: bmVariable, vVariable: pattern.vVariable.name)
+  of paDiscard:
+    BitArrayMatchedValue(kind: bmDiscard, vDiscard: pattern.vDiscard.name)
+  of paAssign:
+    BitArrayMatchedValue(kind: bmAssign, vAssign: BitArrayMatchedValueAssign(
+      name: pattern.vAssign.name,
+      value: box(segmentMatchedValue(segment, some(pattern.vAssign.pattern[]), readAction))))
+  of paBitArraySize, paList, paConstructor, paTuple, paBitArray, paStringPrefix, paInvalid:
+    raiseAssert "unexpected segment value pattern " & $pattern.kind
+
+func bitArraySize(
+    unit: int, patternVariables: Table[string, ReadAction],
+    size: TypedBitArraySize): ReadSize =
+  case size.kind
+  of bsInt:
+    ReadSize(kind: rsConstantBits, vConstantBits: size.vInt.intValue * unit.initBigInt)
+  of bsVariable:
+    let name = size.vVariable.name
+    let variable =
+      if name in patternVariables:
+        VariableUsage(kind: vuPatternSegment, vPatternSegment: (name, patternVariables[name]))
+      else:
+        VariableUsage(kind: vuOutsideVariable, vOutsideVariable: name)
+    ReadSize(kind: rsVariableBits,
+      vVariableBits: ReadSizeVariableBits(variable: box(variable), unit: unit))
+  of bsBinaryOperator:
+    let operation = size.vBinaryOperator
+    let readSize = ReadSize(kind: rsBinaryOperator, vBinaryOperator: ReadSizeBinaryOperator(
+      left: box(bitArraySize(1, patternVariables, operation.left[])),
+      right: box(bitArraySize(1, patternVariables, operation.right[])),
+      operator: operation.operator))
+    if unit == 1:
+      readSize
+    else:
+      ReadSize(kind: rsBinaryOperator, vBinaryOperator: ReadSizeBinaryOperator(
+        left: box(readSize),
+        right: box(ReadSize(kind: rsConstantBits, vConstantBits: unit.initBigInt)),
+        operator: ioMultiply))
+  of bsBlock:
+    bitArraySize(unit, patternVariables, size.vBlock.inner[])
+
+func constantBits(bits: int): ReadSize =
+  ReadSize(kind: rsConstantBits, vConstantBits: bits.initBigInt)
+
+func segmentSize(
+    segment: TypedPatternBitArraySegment,
+    patternVariables: Table[string, ReadAction],
+    pattern: Option[TypedPattern]): ReadSize =
+  ## See `segmentMatchedValue` for `pattern`.
+  let pattern = if pattern.isSome: pattern.get else: segment.value[]
+  let size = segment.size
+
+  if size.isSome:
+    # The size of a segment must be a `BitArraySize` pattern.
+    if size.get[].kind != paBitArraySize:
+      raiseAssert "invalid pattern size made it to code generation " & $size.get[].kind
+    return bitArraySize(int(segment.unit), patternVariables, size.get[].vBitArraySize)
+
+  # If a segment has the `bits`/`bytes` option and has no size, that
+  # means it's the final catch all segment: we'll have to read any number
+  # of bits.
+  if segment.hasBitsOption:
+    return ReadSize(kind: rsRemainingBits)
+  if segment.hasBytesOption:
+    return ReadSize(kind: rsRemainingBytes)
+
+  # If there's no size option we go for a default: 8 bits for int
+  # segments, and 64 for anything else.
+  if segment.typ.isInt:
+    return constantBits(8)
+  case pattern.kind
+  of paAssign:
+    segmentSize(segment, patternVariables, some(pattern.vAssign.pattern[]))
+  of paString:
+    let value = convertStringEscapeChars(pattern.vString.value)
+    if segment.hasUtf16Option:
+      # Each utf16 code unit is 16 bits
+      constantBits(lengthUtf16(value) * 16)
+    elif segment.hasUtf32Option:
+      # Each utf32 code unit is 32 bits
+      constantBits(lengthUtf32(value) * 32)
+    else:
+      # If the segment is a literal string then it has an automatic size
+      # given by its number of bytes.
+      constantBits(value.len * 8)
+  # In all other cases the segment is considered to be 64 bits
+  of paInt, paFloat, paVariable, paBitArraySize, paDiscard, paList, paConstructor,
+      paTuple, paBitArray, paStringPrefix, paInvalid:
+    constantBits(64)
+
+proc bitArrayToTests(
+    self: var CaseToCompile, segments: seq[TypedPatternBitArraySegment]): Deque[BitArrayTest] =
+  # If there's no segments then we just add a single check to make sure
+  # the bit array is empty.
+  if segments.len == 0:
+    result.addFirst BitArrayTest(kind: btSize,
+      vSize: SizeTest(operator: soEqual, size: constantOffset(0)))
+    return
+
+  var previousEnd = constantOffset(0)
+  result = initDeque[BitArrayTest](segments.len * 2)
+  var patternVariables = initTable[string, ReadAction]()
+
+  for i, segment in segments:
+    let segmentSize = segmentSize(segment, patternVariables, none(TypedPattern))
+
+    # If we're reading a variable number of bits we need to make sure
+    # that that variable is not negative!
+    if segmentSize.canBeNegative:
+      result.addLast BitArrayTest(kind: btReadSizeIsNotNegative,
+        vReadSizeIsNotNegative: BitArrayTestReadSizeIsNotNegative(size: segmentSize))
+
+    # All segments but the last will require the original bit array to
+    # have a minimum number of bits for the pattern to succeed. The
+    # final segment is special as it could require a specific size, or
+    # be a catch all that matches with any number of remaining bits.
+    let isLastSegment = i + 1 == segments.len
+    case segmentSize.kind
+    of rsRemainingBits: discard
+    of rsRemainingBytes:
+      # `(bitSize - c) % 8 === 0` is equivalent to
+      # `(bitSize - (c % 8)) % 8 === 0` for any constant c,
+      # because c ≡ c%8 (mod 8). This ensures structurally
+      # identical JS checks regardless of the accumulated offset.
+      var normalized = previousEnd
+      normalized.constant = normalized.constant mod 8.initBigInt
+      result.addLast BitArrayTest(kind: btCatchAllIsBytes,
+        vCatchAllIsBytes: BitArrayTestCatchAllIsBytes(sizeSoFar: normalized))
+    of rsConstantBits, rsVariableBits, rsBinaryOperator:
+      let size = previousEnd.addSize(segmentSize)
+      let operator = if isLastSegment: soEqual else: soGreaterEqual
+      result.addLast BitArrayTest(kind: btSize,
+        vSize: SizeTest(operator: operator, size: size))
+
+    let segmentType = segment.typ
+    let typ =
+      if segmentType.isInt: rtInt
+      elif segmentType.isFloat: rtFloat
+      elif segmentType.isString: rtString
+      elif segmentType.isBitArray: rtBitArray
+      elif segmentType.isUtfCodepoint: rtUtfCodepoint
+      else: raiseAssert "invalid segment type in exhaustiveness"
+
+    let readAction = ReadAction(
+      size: segmentSize,
+      `from`: previousEnd,
+      typ: typ,
+      endianness: segment.endianness,
+      signed: segment.signed)
+
+    # Each segment is also turned into a match test, checking the
+    # selected bits match with the pattern's value.
+    let value = segmentMatchedValue(segment, none(TypedPattern), readAction)
+
+    # Then if the matched value is a variable that is in scope for the
+    # rest of the pattern we keep track of it, so it can be used in the
+    # following read actions as a valid size.
+    case value.kind
+    of bmLiteralFloat, bmLiteralInt, bmLiteralString, bmDiscard: discard
+    of bmVariable: patternVariables[value.vVariable] = readAction
+    of bmAssign: patternVariables[value.vAssign.name] = readAction
+
+    # If we are matching on a float segment that is not a literal we want
+    # to add an additional check to make sure that we won't match with
+    # `NaN` and `Infinity`!
+    if typ.isFloat and not value.isLiteral:
+      result.addLast BitArrayTest(kind: btSegmentIsFiniteFloat,
+        vSegmentIsFiniteFloat: BitArrayTestSegmentIsFiniteFloat(readAction: readAction))
+    result.addLast BitArrayTest(kind: btMatch,
+      vMatch: MatchTest(value: value, readAction: readAction))
+
+    previousEnd = previousEnd.addSize(segmentSize)

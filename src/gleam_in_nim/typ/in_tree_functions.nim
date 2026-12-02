@@ -26,6 +26,50 @@ func isInt*(self: Type): bool =
   of tpFn, tpTuple:
     false
 
+template preludeTypePredicate(predicate: untyped, typeName: string) =
+  ## `is_float`, `is_string` and friends of `Type` and `TypeVar`: the same
+  ## shape as `isInt`, for another type of the prelude.
+  func predicate*(self: Type): bool
+
+  func predicate*(self: TypeVar): bool =
+    case self.kind
+    of tvLink: self.vLink.typ.predicate
+    of tvUnbound, tvGeneric: false
+
+  func predicate*(self: Type): bool =
+    case self.kind
+    of tpNamed:
+      typeName == self.vNamed.name and isPreludeModule(self.vNamed.module)
+    of tpVar:
+      self.vVar.typ.predicate
+    of tpFn, tpTuple:
+      false
+
+preludeTypePredicate(isFloat, "Float")
+preludeTypePredicate(isString, "String")
+preludeTypePredicate(isBitArray, "BitArray")
+preludeTypePredicate(isUtfCodepoint, "UtfCodepoint")
+
+func namedTypeName*(self: Type): Option[(string, string)]
+
+func namedTypeName*(self: TypeVar): Option[(string, string)] =
+  case self.kind
+  of tvLink: self.vLink.typ.namedTypeName
+  of tvUnbound, tvGeneric: none((string, string))
+
+func namedTypeName*(self: Type): Option[(string, string)] =
+  ## The module and name of a named type.
+  case self.kind
+  of tpNamed: some((self.vNamed.module, self.vNamed.name))
+  of tpVar: self.vVar.typ.namedTypeName
+  of tpFn, tpTuple: none((string, string))
+
+func namedTypePublicity*(self: Type): Option[Publicity] =
+  ## Unlike `namedTypeName`, upstream does not follow a type variable here.
+  case self.kind
+  of tpNamed: some(self.vNamed.publicity)
+  of tpFn, tpVar, tpTuple: none(Publicity)
+
 func isRecord*(self: ValueConstructorVariant): bool =
   ## Returns `true` if the variant is `Record`.
   self.kind == vcRecord
