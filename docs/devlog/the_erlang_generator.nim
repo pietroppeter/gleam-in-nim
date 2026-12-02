@@ -27,9 +27,8 @@ let
   assertErlCases = numbers(outLines[1])[0]
   otherCases = numbers(outLines[2])[0]
   snapshotsReproduced = numbers(outLines[3])[0]
-  rustLines = linesOf("reference/gleam/compiler-core/src/erlang.rs") +
-    linesOf("reference/gleam/compiler-core/src/erlang/pattern.rs") +
-    linesOf("reference/gleam/compiler-core/src/erlang/echo.rs")
+  rustLines = numbers(readFile(currentSourcePath().parentDir / "data" /
+    "the_erlang_generator" / "rust.out.txt"))[0]
   nimLines = linesOf("src/gleam_in_nim/erlang.nim") +
     linesOf("src/gleam_in_nim/erlang/pattern.nim") +
     linesOf("src/gleam_in_nim/erlang/echo.nim")
