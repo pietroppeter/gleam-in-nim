@@ -32,7 +32,7 @@
 ##   "no token" (`None`).
 
 import std/[deques, options, sets, strutils]
-import ./[ast, warning]
+import ./[ast, typ, warning] # `typ` for what `Deprecation` can do
 import ./error/wrap as core_error
 import ./parse/[error, extra, lexer, token]
 

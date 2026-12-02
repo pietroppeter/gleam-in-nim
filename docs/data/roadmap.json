@@ -384,21 +384,21 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
           "components": [
             "ast"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-typed-tree",
+          "pr": "33",
           "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "infer-core",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: the expression core",
           "what": "Literals, variables, functions, calls, let, blocks, operators, tuples, lists.",
           "done_when": "The matching assert_infer tests pass.",
@@ -406,7 +406,8 @@
             "typer"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-types",
@@ -495,7 +496,7 @@
           "what": "How a compiler knows a case forgot something: patterns, decision trees, missing patterns.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
           "post": "checking-a-case",
-          "pr": "",
+          "pr": "24",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -576,12 +577,12 @@
         {
           "id": "explain-codegen",
           "kind": "research",
-          "status": "planned",
+          "status": "done",
           "title": "From scratch: what code generation is",
           "what": "A typed tree to a program in another language, as text: Erlang and JavaScript, and the pretty printer that lays it out.",
           "done_when": "The post is on the site; its toy stage (Barlume, docs/devlog/data/barlume/) runs as the page is built.",
-          "post": "",
-          "pr": "",
+          "post": "what-code-generation-is",
+          "pr": "31",
           "owner": "Explain compiler stages from scratch"
         },
         {
@@ -744,7 +745,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",

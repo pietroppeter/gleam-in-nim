@@ -22,6 +22,7 @@ import devlog/the_port_plan
 import devlog/the_pretty_printer
 import devlog/the_parser
 import devlog/the_syntax_tree
+import devlog/the_typed_tree
 import devlog/what_the_reference_says
 import devlog/what_a_lexer_is
 import devlog/what_a_parser_is
@@ -29,4 +30,5 @@ import devlog/erlang_in_ci
 import devlog/names_and_scopes
 import devlog/what_a_type_checker_is
 import devlog/checking_a_case
+import devlog/what_code_generation_is
 import devlog/the_formatter
