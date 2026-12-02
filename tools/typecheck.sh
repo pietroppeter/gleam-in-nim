@@ -6,7 +6,11 @@
 #   tools/typecheck.sh fuzz COUNT SEED   COUNT random cases of types
 #   tools/typecheck.sh file FILE         the cases of FILE
 #   tools/typecheck.sh golden            regenerate tests/golden/types
-#                                        from the reference
+#                                        from the reference: 300 random cases
+#                                        and the cases of chosen.txt, found by
+#                                        fuzzing (one per line, the first is
+#                                        the one where unify leaves a link long
+#                                        because upstream holds its cell borrowed)
 #
 # Needs cargo, nim and the pinned source (bash reference/fetch.sh). Builds land
 # in build/typecheck and tests/differential/types/target. The format of a case
@@ -47,7 +51,7 @@ case "$mode" in
     ;;
   golden)
     mkdir -p tests/golden/types
-    "$out/typedump" gen 300 2026 > tests/golden/types/cases.txt
+    { "$out/typedump" gen 300 2026; cat tests/golden/types/chosen.txt; } > tests/golden/types/cases.txt
     "$ref" < tests/golden/types/cases.txt > tests/golden/types/cases.expected
     compare tests/golden/types/cases.txt
     ;;

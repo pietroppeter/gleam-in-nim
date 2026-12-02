@@ -10,6 +10,7 @@
 ## `tests/test_typ.nim` replays a golden file of cases with `answers`.
 import std/[options, os, random, strutils]
 import gleam_in_nim/typ
+import gleam_in_nim/typ/[environment, error]
 
 type Reader = object
   tokens: seq[string]
@@ -106,6 +107,34 @@ proc show*(t: Type): string =
 proc opt[T](value: Option[T], f: proc(x: T): string): string =
   if value.isNone: "none" else: f(value.get)
 
+proc showUnify(unified: Option[UnifyError]): string =
+  if unified.isNone:
+    return "ok"
+  let e = unified.get
+  case e.kind
+  of uniRecursiveType:
+    "recursive"
+  of uniCouldNotUnify:
+    let v = e.vCouldNotUnify
+    let situation =
+      if v.situation.isNone:
+        "none"
+      elif v.situation.get.kind == uesFunctionsMismatch:
+        let reason = v.situation.get.vFunctionsMismatch.reason
+        case reason.kind
+        of fmrResults:
+          "results " & show(reason.vResults.expected) & " / " & show(reason.vResults.given)
+        of fmrArity:
+          "arity " & $reason.vArity.expected & " / " & $reason.vArity.given
+        of fmrArgument:
+          "argument " & show(reason.vArgument.expected) & " / " & show(reason.vArgument.given) &
+            " / " & $reason.vArgument.position
+      else:
+        "other " & $v.situation.get.kind
+    "could not unify " & show(v.expected) & " / " & show(v.given) & " / " & situation
+  else:
+    "other " & $e.kind
+
 proc answer*(line: string): string =
   ## The port's answers to one case, as the Rust driver prints them.
   let parts = line.split(" ; ")
@@ -174,6 +203,9 @@ proc answer*(line: string): string =
   var general = b
   general.generaliseCustomTypeVariant()
   answers.add show(general) & " / " & show(a) & " / " & show(b)
+  # Unification changes the variables: last.
+  let unified = unify(a, b)
+  answers.add showUnify(unified) & " / " & show(a) & " / " & show(b)
   answers.join(" | ")
 
 # ---------------------------------------------------------------------------

@@ -1,4 +1,5 @@
-## Tests of the functions on types (`src/gleam_in_nim/typ.nim`) and of the
+## Tests of the functions on types (`src/gleam_in_nim/typ.nim`), of unification
+## (`typ/environment.nim`), of unique ids (`uid.nim`) and of the
 ## printer of types (`src/gleam_in_nim/typ/pretty.nim`).
 ##
 ## Upstream tests the functions on types only through the type checker, which
@@ -122,3 +123,27 @@ suite "uid: upstream's test":
     # The original is updated
     check ids.next() == 6
     check ids.next() == 7
+
+import gleam_in_nim/typ/environment
+
+suite "typ/environment: upstream's unify test":
+  # Repeated unification used to add a link to t1 for each branch
+  # See https://github.com/gleam-lang/gleam/issues/4805
+  proc assertDirectLinkToUnbound(t1: Type, expectId: uint64) =
+    check t1.kind == tpVar and t1.vVar.typ.kind == tvLink
+    let link = t1.vVar.typ.vLink.typ
+    check link.kind == tpVar and link.vVar.typ.kind == tvUnbound
+    check link.vVar.typ.vUnbound.id == expectId
+
+  test "repeated_unify_does_not_add_extra_links":
+    # The case's return type starts unbound
+    let t1 = unboundVar(0)
+    # After unifying with the first clause, we have a direct link to the clause's return type
+    check unify(t1, unboundVar(1)).isNone
+    assertDirectLinkToUnbound(t1, 1)
+    # Before the fix, this used to _add a new link_ into the nested Var
+    check unify(t1, unboundVar(2)).isNone
+    assertDirectLinkToUnbound(t1, 2)
+    # And this would add a link to the var of the new link
+    check unify(t1, unboundVar(3)).isNone
+    assertDirectLinkToUnbound(t1, 3)
