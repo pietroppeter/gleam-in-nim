@@ -1924,8 +1924,9 @@ func convertNotFunError*(
 # Unification errors
 
 func isFunType(self: Type): bool =
-  ## Upstream's `Type::is_fun` (type_.rs, private there), which the `types`
-  ## step ports with the rest of `type_.rs`. Here until then.
+  ## Upstream's `Type::is_fun`, which `typ.nim` has as `isFun`. This module
+  ## cannot import `typ`: upstream's type_.rs re-exports and uses error.rs, so
+  ## `typ` will import this module. A copy, then, kept equal to the original.
   case self.kind
   of tpFn: true
   of tpVar:

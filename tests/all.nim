@@ -20,4 +20,5 @@ import test_source_maps
 import test_src_span
 import test_toml_parser
 import test_tools
+import test_typ
 import test_typ_error

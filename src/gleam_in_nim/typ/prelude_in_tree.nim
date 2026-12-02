@@ -12,6 +12,10 @@
 ## reason (decision 0013). The rest of `prelude.rs` comes with the `types`
 ## step.
 ##
+## The builders of a type with arguments (`listType`, `resultType`,
+## `fnType`, `namedType`) and of the variables (`genericVar`, `unboundVar`,
+## `linkType`) are here too, for `typ.nim`.
+##
 ## Upstream these are `type_::int()`, `type_::bool()` and so on. `int`, `bool`,
 ## `float` and `string` are types in Nim, so every builder here ends with
 ## `Type`: `intType()`, `boolType()`.
@@ -21,8 +25,11 @@ const
   BOOL = "Bool"
   FLOAT = "Float"
   INT = "Int"
+  LIST* = "List"
   NIL = "Nil"
+  RESULT = "Result"
   STRING = "String"
+  UTF_CODEPOINT = "UtfCodepoint"
 
   PRELUDE_PACKAGE_NAME* = ""
   PRELUDE_MODULE_NAME* = "gleam"
@@ -30,7 +37,7 @@ const
 func isPreludeModule*(module: string): bool =
   module == PRELUDE_MODULE_NAME
 
-func preludeType(name: string, inferredVariant = none(int)): Type =
+func preludeType(name: string, inferredVariant = none(int), arguments: seq[Type] = @[]): Type =
   ## Not upstream: what its builders repeat.
   Type(
     kind: tpNamed,
@@ -39,7 +46,7 @@ func preludeType(name: string, inferredVariant = none(int)): Type =
       package: PRELUDE_PACKAGE_NAME,
       module: PRELUDE_MODULE_NAME,
       name: name,
-      arguments: @[],
+      arguments: arguments,
       inferredVariant: inferredVariant,
     ),
   )
@@ -74,3 +81,53 @@ func tupleType*(elements: seq[Type]): Type =
 
 func bitArrayType*(): Type =
   preludeType(BIT_ARRAY)
+
+func listType*(t: Type): Type =
+  ## Upstream `type_::list` and `Type::list`.
+  preludeType(LIST, arguments = @[t])
+
+func resultWithVariant(a, e: Type, variantIndex: Option[int]): Type =
+  preludeType(RESULT, variantIndex, @[a, e])
+
+func resultType*(a, e: Type): Type =
+  ## Upstream `type_::result`: `result` is Nim's return variable.
+  resultWithVariant(a, e, none(int))
+
+func fnType*(arguments: seq[Type], returns: Type): Type =
+  ## Upstream `type_::fn_`.
+  Type(kind: tpFn, vFn: TypeFn(arguments: arguments, returns: returns))
+
+func namedType*(
+    package, module, name: string, publicity: Publicity, arguments: seq[Type]
+): Type =
+  ## Upstream `type_::named`.
+  Type(
+    kind: tpNamed,
+    vNamed: TypeNamed(
+      publicity: publicity,
+      package: package,
+      module: module,
+      name: name,
+      arguments: arguments,
+      inferredVariant: none(int),
+    ),
+  )
+
+func utfCodepointType*(): Type =
+  preludeType(UTF_CODEPOINT)
+
+func varType(v: TypeVarObj): Type =
+  ## Not upstream: a `Type::Var` around a new variable.
+  let variable = TypeVar()
+  variable[] = v
+  Type(kind: tpVar, vVar: TypeVarFields(typ: variable))
+
+func genericVar*(id: uint64): Type =
+  varType(TypeVarObj(kind: tvGeneric, vGeneric: TypeVarGeneric(id: id)))
+
+func unboundVar*(id: uint64): Type =
+  varType(TypeVarObj(kind: tvUnbound, vUnbound: TypeVarUnbound(id: id)))
+
+func linkType*(typ: Type): Type =
+  ## Upstream `type_::link`, which only the tests use.
+  varType(TypeVarObj(kind: tvLink, vLink: TypeVarLink(typ: typ)))

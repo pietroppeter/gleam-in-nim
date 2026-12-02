@@ -1,0 +1,14 @@
+# The Rust half of the differential test of the functions on types: a driver
+# over upstream's `type_.rs`, at the pinned checkout (bash reference/fetch.sh).
+[package]
+name = "types-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+src-span = { path = "../../../reference/gleam/src-span" }
+ecow = "*"
+
+[workspace]
