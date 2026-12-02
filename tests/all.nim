@@ -9,7 +9,9 @@ import test_erlang_term_format
 import test_graphemes
 import test_lexer
 import test_lexer_golden
+import test_parse
 import test_parse_extra
 import test_pretty
+import test_rust_debug
 import test_src_span
 import test_tools

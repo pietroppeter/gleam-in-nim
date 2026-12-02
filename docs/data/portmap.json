@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 130,
-      "code": 99775
+      "files": 129,
+      "code": 95179
     },
     "draft": {
       "files": 4,
       "code": 2691
     },
     "verified": {
-      "files": 0,
-      "code": 0
+      "files": 1,
+      "code": 4596
     },
     "conformant": {
       "files": 5,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 65636,
+      "todo": 61040,
       "draft": 2534,
-      "verified": 0,
+      "verified": 4596,
       "conformant": 1858,
       "skip": 0
     },
@@ -2105,8 +2105,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/parse.nim"
+      ]
     },
     {
       "path": "compiler-core/src/parse/error.rs",
