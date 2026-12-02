@@ -8,6 +8,11 @@
 ##                                              typed module (source, binary
 ##                                              and record headers), and
 ##                                              compare it with upstream's
+##   nim r tools/erlgencheck.nim snap CASES ORACLE
+##                                              generate the Erlang of the
+##                                              source of every snapshot of
+##                                              `compiler-core/src/erlang`, and
+##                                              compare it with the snapshot
 ##   nim r tools/erlgencheck.nim golden CASES ORACLE MAXBYTES DIR PREFIX [NAMES]
 ##                                              record the cases whose oracle
 ##                                              output is at most MAXBYTES (and
@@ -22,7 +27,7 @@ import std/[options, os, sets, strutils, tables]
 import gleam_in_nim/[ast, erlang, exhaustiveness, rust_debug, src_span, typ]
 import gleam_in_nim/typ/module_interface
 import debugread
-import lexdump
+import common, lexdump, snapshots
 import ../tests/exhaustiveness_oracle
 
 type GeneratorInput* = object
@@ -169,6 +174,52 @@ when isMainModule:
           writeFile("build/erlang/expected.hrl", c.records)
           writeFile("build/erlang/actual.hrl", generated.records & "\n")
     echo "gen: ", good, " modules with Erlang, binary output and record headers identical to upstream, ", bad, " not"
+  elif args.len == 3 and args[0] == "snap":
+    # What `assert_erl!` snapshots: the source output, with the echo helpers
+    # replaced by a line (`compile_test_project` in erlang/tests.rs).
+    var helpers = ErlangSourceBuilder()
+    echoWithHelpers(helpers)
+    let echoCode = helpers.intoOutput()
+    let sources = readSources(args[1])
+    var byName, bySource: Table[string, string]
+    for c in readOracle(args[2]):
+      if c.ok:
+        let erlang = generate(c, sources[c.name]).erlang
+        byName[c.name] = erlang
+        bySource[sources[c.name].strip] = erlang
+    var good, bad, missing = 0
+    for snap in snaps(refDirFrom(""), "compiler-core/src/erlang"):
+      let plain = not snap.has("SOURCE CODE")
+      if not plain and not snap.has("COMPILED ERLANG"): continue
+      let source = if plain: "" else: snap.section("SOURCE CODE").strip
+      # The case of the snapshot: `gleam_core__erlang__tests__FILE__TEST-N.snap`
+      # is the case `FILE:TEST#N` (`tests` for erlang/tests.rs itself).
+      var parts = snap.path.extractFilename.changeFileExt("").split("__")[3 .. ^1]
+      if parts.len == 1: parts.insert("tests", 0)
+      var name = parts.join(":")
+      let dash = name.rfind('-')
+      if dash > 0 and name[dash + 1 .. ^1].allCharsInSet(Digits):
+        name = name[0 ..< dash] & "#" & name[dash + 1 .. ^1]
+      # A snapshot without source is a unit test of a function (record
+      # headers, the echo helpers: tests/test_erlang.nim), but for one.
+      if plain and name notin byName: continue
+      let generated =
+        if name in byName and (plain or sources[name].strip == source): byName[name]
+        elif source in bySource: bySource[source]
+        else: ""
+      if generated.len == 0:
+        inc missing
+        echo "ERROR ", snap.path, ": no case with this source"
+        continue
+      let actual = generated.replace(echoCode.strip(leading = false),
+        "\n% ...omitted echo code...").strip
+      let expected = if plain: snap.section("") else: snap.section("COMPILED ERLANG")
+      if actual == expected.strip:
+        inc good
+      else:
+        inc bad
+        if bad <= 20: echo "ERROR ", snap.path, ": different Erlang"
+    echo "snap: ", good, " snapshots reproduced, ", bad, " different, ", missing, " without a case"
   elif args.len in 6 .. 7 and args[0] == "golden":
     let maxBytes = parseInt(args[3])
     let also = if args.len == 7: args[6].split(',') else: @[]
@@ -198,4 +249,4 @@ when isMainModule:
     writeFile(args[4] / args[5] & ".expected", oracleText)
     echo "golden: ", keep.len, " cases recorded in ", args[4] / args[5], ".{txt,expected}"
   else:
-    quit "usage: erlgencheck read ORACLE | gen CASES ORACLE [NAME] | golden CASES ORACLE MAXBYTES DIR PREFIX [NAMES]", 1
+    quit "usage: erlgencheck read ORACLE | gen CASES ORACLE [NAME] | snap CASES ORACLE | golden CASES ORACLE MAXBYTES DIR PREFIX [NAMES]", 1

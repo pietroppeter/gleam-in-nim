@@ -29222,3 +29222,126 @@ main() ->
 07696e7465676572610461016a6a6a
 -- records
 
+== tests:windows_file_escaping_bug
+ok
+-- module
+GeneratorInput {
+    name: "my/mod",
+    documentation: [],
+    is_internal: false,
+    src_path: "C:\\root\\project\\test\\my\\mod.gleam",
+    unused_definition_positions: [],
+    definitions: TypedDefinitions {
+        imports: [],
+        constants: [],
+        custom_types: [],
+        type_aliases: [],
+        functions: [
+            Function {
+                location: SrcSpan {
+                    start: 0,
+                    end: 13,
+                },
+                body_start: Some(
+                    14,
+                ),
+                end_position: 23,
+                name: Some(
+                    (
+                        SrcSpan {
+                            start: 7,
+                            end: 11,
+                        },
+                        "main",
+                    ),
+                ),
+                arguments: [],
+                body: [
+                    Expression(
+                        Panic {
+                            location: SrcSpan {
+                                start: 16,
+                                end: 21,
+                            },
+                            message: None,
+                            type_: Var {
+                                type_: RefCell {
+                                    value: Unbound {
+                                        id: 9,
+                                    },
+                                },
+                            },
+                        },
+                    ),
+                ],
+                publicity: Public,
+                deprecation: NotDeprecated,
+                return_annotation: None,
+                return_type: Var {
+                    type_: RefCell {
+                        value: Link {
+                            type_: Var {
+                                type_: RefCell {
+                                    value: Unbound {
+                                        id: 9,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                documentation: None,
+                external_erlang: None,
+                external_javascript: None,
+                implementations: Implementations {
+                    gleam: true,
+                    can_run_on_erlang: true,
+                    can_run_on_javascript: true,
+                    uses_erlang_externals: false,
+                    uses_javascript_externals: false,
+                },
+                purity: Impure,
+            },
+        ],
+    },
+}
+-- erlang
+-module(my@mod).
+-compile([no_auto_import, nowarn_ignored, nowarn_unused_vars, nowarn_unused_function, nowarn_nomatch, inline]).
+-export([main/0]).
+
+-spec main() -> any().
+main() ->
+    erlang:error(#{
+        gleam_error => panic,
+        message => ~"`panic` expression evaluated.",
+        file => ~"C:\\root\\project\\test\\my\\mod.gleam",
+        module => ~"my/mod",
+        function => ~"main",
+        line => 1
+    }).
+
+
+-- abstr
+836c0000000768047709617474726962757465610077066d6f64756c6577066d79406d6f646804770961747472696275746561007707636f6d70696c656c0000
+0006770e6e6f5f6175746f5f696d706f7274770e6e6f7761726e5f69676e6f72656477126e6f7761726e5f756e757365645f7661727377166e6f7761726e5f75
+6e757365645f66756e6374696f6e770e6e6f7761726e5f6e6f6d617463687706696e6c696e656a68047709617474726962757465610077066578706f72746c00
+000001680277046d61696e61006a680477096174747269627574656100770b6578706f72745f747970656c000000006a68047709617474726962757465610077
+0466696c6568026c000000216143613a615c6172616f616f6174615c61706172616f616a616561636174615c6174616561736174615c616d6179615c616d616f
+6164612e6167616c61656161616d6a61006804770961747472696275746561007704737065636802680277046d61696e61006c00000001680477047479706561
+00770366756e6c0000000268047704747970656100770770726f647563746c000000006a680477047479706561007703616e796c000000006a6a6a6805770866
+756e6374696f6e610177046d61696e61006c0000000168057706636c6175736561016c000000006a6a6c000000016804770463616c6c61016804770672656d6f
+746561016803770461746f6d6100770665726c616e676803770461746f6d610077056572726f726c00000001680377036d617061016c000000066804770f6d61
+705f6669656c645f6173736f6361016803770461746f6d6101770b676c65616d5f6572726f726803770461746f6d6101770570616e69636804770f6d61705f66
+69656c645f6173736f6361016803770461746f6d610177076d6573736167656803770362696e61016c000000016805770b62696e5f656c656d656e7461016803
+7706737472696e6761016c0000001d616061706161616e616961636160612061656178617061726165617361736169616f616e6120616561766161616c617561
+61617461656164612e6a770764656661756c746c000000017704757466386a6a6804770f6d61705f6669656c645f6173736f6361016803770461746f6d610177
+0466696c656803770362696e61016c000000016805770b62696e5f656c656d656e74610168037706737472696e6761016c000000216143613a615c6172616f61
+6f6174615c61706172616f616a616561636174615c6174616561736174615c616d6179615c616d616f6164612e6167616c61656161616d6a770764656661756c
+746c000000017704757466386a6a6804770f6d61705f6669656c645f6173736f6361016803770461746f6d610177066d6f64756c656803770362696e61016c00
+0000016805770b62696e5f656c656d656e74610168037706737472696e6761016c00000006616d6179612f616d616f61646a770764656661756c746c00000001
+7704757466386a6a6804770f6d61705f6669656c645f6173736f6361016803770461746f6d6101770866756e6374696f6e6803770362696e61016c0000000168
+05770b62696e5f656c656d656e74610168037706737472696e6761016c00000004616d61616169616e6a770764656661756c746c000000017704757466386a6a
+6804770f6d61705f6669656c645f6173736f6361016803770461746f6d610177046c696e6568037707696e7465676572610161016a6a6a6a6a
+-- records
+

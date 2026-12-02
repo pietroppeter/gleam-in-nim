@@ -155,3 +155,4 @@ documentation:multi_line_module_comment	\x0A//// Hello! This is a multi-\x0A////
 documentation:double_quotes_are_escaped_in_module_comment	\x0A//// "quotes!"\x0A\x0Apub fn main() { 1 }
 documentation:backslashes_are_escaped_in_module_comment	\x0A//// \x5Cbackslashes!\x5C\x0A\x0Apub fn main() { 1 }
 documentation:internal_function_has_no_documentation	\x0A/// hidden!\x0A@internal\x0Apub fn main() { 1 }
+tests:windows_file_escaping_bug	pub fn main() { panic }

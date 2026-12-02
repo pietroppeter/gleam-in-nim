@@ -65,6 +65,12 @@ proc main() =
       for f in fields: line.add "\t" & escapeBytes(f)
       echo line
       inc cases
+  if not all:
+    # The one test of erlang/tests.rs that calls `compile_test_project`
+    # itself, from a Windows path (the oracle knows it by its name).
+    echo escapeBytes("tests:windows_file_escaping_bug") & "\t" &
+      escapeBytes("pub fn main() { panic }")
+    inc cases
   stderr.writeLine "erlcases: ", cases, " cases, ", skipped, " skipped"
 
 main()

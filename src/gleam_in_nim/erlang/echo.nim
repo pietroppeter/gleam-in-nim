@@ -1735,7 +1735,7 @@ proc echoFunction[B](builder: var B) =
 #
 # Make sure to call this when at the module's top level!
 #
-proc echoWithHelpers[B](builder: var B) =
+proc echoWithHelpers*[B](builder: var B) =
   echoFunction(builder)
   echoInspect(builder)
   inspectBitArray(builder)

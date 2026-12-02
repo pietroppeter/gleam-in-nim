@@ -9,6 +9,9 @@
 //! `\xHH`). The fields are the case's name, the module's source, then three
 //! fields per dependency: its package, its module name and its source.
 //!
+//! A case whose name ends with `:windows_file_escaping_bug` is compiled from a
+//! Windows path, as that test of erlang/tests.rs does.
+//!
 //! For each case it prints `== NAME`, then either `failed` (the dependencies
 //! or the module did not compile, or the generator panicked) or `ok` and these
 //! sections, each starting with a line `-- NAME`:
@@ -72,7 +75,11 @@ struct GeneratorInput<'a> {
 
 type Output = (String, String, String, String);
 
-fn compile(src: &str, dependencies: &[(String, String, String)]) -> Option<Output> {
+fn compile(
+    src: &str,
+    dependencies: &[(String, String, String)],
+    path: &str,
+) -> Option<Output> {
     let mut modules = imbl::HashMap::new();
     let ids = UniqueIdGenerator::new();
     let _ = modules.insert(PRELUDE_MODULE_NAME.into(), build_prelude(&ids));
@@ -100,7 +107,7 @@ fn compile(src: &str, dependencies: &[(String, String, String)]) -> Option<Outpu
         let _ = modules.insert(dep_name.into(), dep.type_info);
         let _ = direct_dependencies.insert(dep_package.into(), ());
     }
-    let path = Utf8PathBuf::from("/root/project/test/my/mod.gleam");
+    let path = Utf8PathBuf::from(path);
     let parsed = parse_module(path.clone(), src, &WarningEmitter::null()).ok()?;
     let mut config = PackageConfig::default();
     config.name = "thepackage".into();
@@ -189,7 +196,14 @@ fn main() {
             .map(|c| (c[0].clone(), c[1].clone(), c[2].clone()))
             .collect();
         writeln!(out, "== {name}").expect("write");
-        match std::panic::catch_unwind(|| compile(src, &dependencies)) {
+        // As `windows_file_escaping_bug` in erlang/tests.rs, the only test
+        // that compiles a module from another path.
+        let path = if name.ends_with(":windows_file_escaping_bug") {
+            "C:\\root\\project\\test\\my\\mod.gleam"
+        } else {
+            "/root/project/test/my/mod.gleam"
+        };
+        match std::panic::catch_unwind(|| compile(src, &dependencies, path)) {
             Ok(Some((module, erlang, abstr, records))) => {
                 writeln!(out, "ok\n-- module\n{module}\n-- erlang\n{erlang}").expect("write");
                 writeln!(out, "-- abstr\n{abstr}\n-- records\n{records}").expect("write");
