@@ -294,7 +294,7 @@
         {
           "id": "parse-errors",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Parse errors",
           "what": "Every parse error message, in upstream wording, through the renderer.",
           "done_when": "The parse error snapshots reproduce byte for byte.",
@@ -302,8 +302,8 @@
             "errors",
             "parser"
           ],
-          "post": "",
-          "pr": "",
+          "post": "syntax-errors",
+          "pr": "38",
           "owner": "Plan the compiler port"
         },
         {
@@ -337,7 +337,7 @@
         {
           "id": "m1-format-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "done",
           "title": "Milestone M1: format parity on the corpus",
           "what": "Differential run of format over gleam_stdlib and the corpus against the reference binary.",
           "done_when": "Zero differences, or each difference filed and fixed.",
@@ -346,8 +346,9 @@
             "parser",
             "lexer"
           ],
-          "post": "",
-          "pr": ""
+          "post": "syntax-errors",
+          "pr": "38",
+          "owner": "Plan the compiler port"
         }
       ]
     },

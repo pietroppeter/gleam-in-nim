@@ -5,7 +5,8 @@
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/diagnostic.rs.
 
 import std/[options, tables]
-import codespan_reporting, error, src_span, termcolor
+import codespan_reporting, src_span, termcolor
+import ./error/wrap
 
 export LabelStyle, Severity
 
