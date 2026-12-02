@@ -153,7 +153,13 @@ fn opt(value: Option<String>) -> String {
     value.unwrap_or_else(|| "none".to_string())
 }
 
+mod refs;
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("refs") {
+        std::panic::set_hook(Box::new(|_| {}));
+        return refs::main();
+    }
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
