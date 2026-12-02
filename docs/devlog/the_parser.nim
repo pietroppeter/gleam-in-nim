@@ -58,12 +58,19 @@ for line in readFile(dataDir / "errors.tsv").strip.splitLines:
   errorsSeen.add (f[0], parseInt(f[1]))
 let errorKinds = ParseErrorTypeKind.high.ord + 1
 
+# Two counts taken from upstream's parse.rs (the reference checkout is not there in CI):
+# its lines, and how many times it says `self.token0.take()`.
+var rustCounts: Table[string, int]
+for line in readFile(dataDir / "rust_counts.tsv").strip.splitLines:
+  let f = line.split('\t')
+  rustCounts[f[0]] = parseInt(f[1])
+
 let
-  rustParser = linesOf("reference/gleam/compiler-core/src/parse.rs")
+  rustParser = rustCounts["lines"]
   nimParser = linesOf("src/gleam_in_nim/parse.nim")
   parserSource = readFile(repoDir / "src" / "gleam_in_nim" / "parse.nim")
   parseProcs = parserSource.splitLines.countIt(it.startsWith("proc parse"))
-  rustTakes = readFile(repoDir / "reference" / "gleam" / "compiler-core" / "src" / "parse.rs").count("self.token0.take()")
+  rustTakes = rustCounts["token0_takes"]
 
 nbText: &"""
 The [lexer](../lexer/) cut the text into words. The parser reads the words and builds the
