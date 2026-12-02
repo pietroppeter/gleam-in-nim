@@ -398,7 +398,7 @@
         {
           "id": "infer-core",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: the expression core",
           "what": "Literals, variables, functions, calls, let, blocks, operators, tuples, lists.",
           "done_when": "The matching assert_infer tests pass.",
@@ -406,7 +406,8 @@
             "typer"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-types",
