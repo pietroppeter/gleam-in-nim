@@ -241,30 +241,30 @@
         {
           "id": "parser-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: expressions and statements",
           "what": "Expression units, operator precedence, blocks, let, use, assert, case, patterns, bit arrays.",
           "done_when": "parse_statement_sequence accepts every expression test input.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "parser-modules",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: modules",
           "what": "Definitions, attributes, imports, custom types, type annotations, constants, doc comments and the extra comment table.",
           "done_when": "Every file of gleam_stdlib and the corpus parses.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-parser",

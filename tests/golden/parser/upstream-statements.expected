@@ -1,0 +1,3605 @@
+== 1
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: DigitOutOfRadix,
+            location: SrcSpan {
+                start: 4,
+                end: 4,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 4,
+        end: 4,
+    },
+}
+== 2
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: DigitOutOfRadix,
+            location: SrcSpan {
+                start: 9,
+                end: 9,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 9,
+        end: 9,
+    },
+}
+== 3
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: RadixIntNoValue,
+            location: SrcSpan {
+                start: 1,
+                end: 1,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 1,
+        end: 1,
+    },
+}
+== 4
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: NumTrailingUnderscore,
+            location: SrcSpan {
+                start: 5,
+                end: 5,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 5,
+        end: 5,
+    },
+}
+== 5
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: BadStringEscape,
+            location: SrcSpan {
+                start: 1,
+                end: 2,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 1,
+        end: 2,
+    },
+}
+== 6
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: BadStringEscape,
+            location: SrcSpan {
+                start: 3,
+                end: 4,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 3,
+        end: 4,
+    },
+}
+== 7
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                MissingOpeningBrace,
+            ),
+            location: SrcSpan {
+                start: 2,
+                end: 3,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 2,
+        end: 3,
+    },
+}
+== 8
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                MissingOpeningBrace,
+            ),
+            location: SrcSpan {
+                start: 2,
+                end: 3,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 2,
+        end: 3,
+    },
+}
+== 9
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                ExpectedHexDigitOrCloseBrace,
+            ),
+            location: SrcSpan {
+                start: 4,
+                end: 5,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 4,
+        end: 5,
+    },
+}
+== 10
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                ExpectedHexDigitOrCloseBrace,
+            ),
+            location: SrcSpan {
+                start: 8,
+                end: 9,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 8,
+        end: 9,
+    },
+}
+== 11
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                InvalidNumberOfHexDigits,
+            ),
+            location: SrcSpan {
+                start: 1,
+                end: 5,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 1,
+        end: 5,
+    },
+}
+== 12
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                InvalidNumberOfHexDigits,
+            ),
+            location: SrcSpan {
+                start: 1,
+                end: 13,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 1,
+        end: 13,
+    },
+}
+== 13
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidUnicodeEscape(
+                InvalidCodepoint,
+            ),
+            location: SrcSpan {
+                start: 1,
+                end: 11,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 1,
+        end: 11,
+    },
+}
+== 14
+error
+ParseError {
+    error: InvalidBitArrayUnit,
+    location: SrcSpan {
+        start: 17,
+        end: 18,
+    },
+}
+== 15
+error
+ParseError {
+    error: InvalidBitArrayUnit,
+    location: SrcSpan {
+        start: 17,
+        end: 20,
+    },
+}
+== 16
+error
+ParseError {
+    error: NestedBitArrayPattern,
+    location: SrcSpan {
+        start: 14,
+        end: 19,
+    },
+}
+== 17
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: InvalidTripleEqual,
+            location: SrcSpan {
+                start: 35,
+                end: 38,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 35,
+        end: 38,
+    },
+}
+== 18
+error
+ParseError {
+    error: OpNakedRight,
+    location: SrcSpan {
+        start: 35,
+        end: 37,
+    },
+}
+== 19
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 28,
+                end: 30,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+== 20
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 27,
+                end: 29,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 27,
+        end: 29,
+    },
+}
+== 21
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 28,
+                end: 30,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+== 22
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 28,
+                end: 30,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+== 23
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 28,
+                end: 30,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+== 24
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnsupportedProceduralOperator,
+            location: SrcSpan {
+                start: 28,
+                end: 30,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+== 25
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 0,
+                end: 7,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 0,
+        end: 7,
+    },
+}
+== 26
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 21,
+                end: 28,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 28,
+    },
+}
+== 27
+error
+ParseError {
+    error: OpNakedRight,
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+== 28
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 21,
+                end: 28,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 28,
+    },
+}
+== 29
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 21,
+                end: 28,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 28,
+    },
+}
+== 30
+error
+ParseError {
+    error: UnexpectedEof,
+    location: SrcSpan {
+        start: 0,
+        end: 0,
+    },
+}
+== 31
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Less,
+        expected: [
+            "`>>`",
+            "a bit array segment",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 25,
+        end: 26,
+    },
+}
+== 32
+error
+ParseError {
+    error: UnexpectedEof,
+    location: SrcSpan {
+        start: 0,
+        end: 0,
+    },
+}
+== 33
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 21,
+                end: 28,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 28,
+    },
+}
+== 34
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MergeConflictIndicator,
+            location: SrcSpan {
+                start: 21,
+                end: 28,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 28,
+    },
+}
+== 35
+error
+ParseError {
+    error: UnexpectedToken {
+        token: GtGt,
+        expected: [
+            "An import, const, type, or function.",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+== 36
+error
+ParseError {
+    error: UnexpectedToken {
+        token: GtGt,
+        expected: [
+            "An import, const, type, or function.",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+== 37
+error
+ParseError {
+    error: UnexpectedToken {
+        token: GtGt,
+        expected: [
+            "An import, const, type, or function.",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+== 38
+error
+ParseError {
+    error: ListSpreadWithoutElements,
+    location: SrcSpan {
+        start: 12,
+        end: 18,
+    },
+}
+== 39
+error
+ParseError {
+    error: UnexpectedLabel,
+    location: SrcSpan {
+        start: 24,
+        end: 31,
+    },
+}
+== 40
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 7,
+        end: 8,
+    },
+}
+== 41
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 6,
+        end: 7,
+    },
+}
+== 42
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 35,
+        end: 36,
+    },
+}
+== 43
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 4,
+        end: 5,
+    },
+}
+== 44
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 20,
+            },
+            value: List {
+                location: SrcSpan {
+                    start: 17,
+                    end: 20,
+                },
+                elements: [
+                    Int {
+                        location: SrcSpan {
+                            start: 18,
+                            end: 19,
+                        },
+                        value: "2",
+                        int_value: 2,
+                    },
+                ],
+                tail: None,
+            },
+            pattern: List {
+                location: SrcSpan {
+                    start: 11,
+                    end: 14,
+                },
+                elements: [
+                    Variable {
+                        location: SrcSpan {
+                            start: 12,
+                            end: 13,
+                        },
+                        name: "x",
+                        type_: (),
+                        origin: VariableOrigin {
+                            syntax: Variable(
+                                "x",
+                            ),
+                            declaration: LetPattern,
+                        },
+                    },
+                ],
+                tail: None,
+                type_: (),
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: None,
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 45
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 31,
+            },
+            value: List {
+                location: SrcSpan {
+                    start: 28,
+                    end: 31,
+                },
+                elements: [
+                    Int {
+                        location: SrcSpan {
+                            start: 29,
+                            end: 30,
+                        },
+                        value: "2",
+                        int_value: 2,
+                    },
+                ],
+                tail: None,
+            },
+            pattern: List {
+                location: SrcSpan {
+                    start: 11,
+                    end: 14,
+                },
+                elements: [
+                    Variable {
+                        location: SrcSpan {
+                            start: 12,
+                            end: 13,
+                        },
+                        name: "x",
+                        type_: (),
+                        origin: VariableOrigin {
+                            syntax: Variable(
+                                "x",
+                            ),
+                            declaration: LetPattern,
+                        },
+                    },
+                ],
+                tail: None,
+                type_: (),
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: None,
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: Some(
+                Constructor(
+                    TypeAstConstructor {
+                        location: SrcSpan {
+                            start: 16,
+                            end: 25,
+                        },
+                        name: Unqualified {
+                            name: "List",
+                            location: SrcSpan {
+                                start: 16,
+                                end: 20,
+                            },
+                        },
+                        arguments: [
+                            Constructor(
+                                TypeAstConstructor {
+                                    location: SrcSpan {
+                                        start: 21,
+                                        end: 24,
+                                    },
+                                    name: Unqualified {
+                                        name: "Int",
+                                        location: SrcSpan {
+                                            start: 21,
+                                            end: 24,
+                                        },
+                                    },
+                                    arguments: [],
+                                    start_parentheses: None,
+                                },
+                            ),
+                        ],
+                        start_parentheses: Some(
+                            20,
+                        ),
+                    },
+                ),
+            ),
+        },
+    ),
+]
+== 46
+error
+ParseError {
+    error: ExpectedEqual,
+    location: SrcSpan {
+        start: 4,
+        end: 10,
+    },
+}
+== 47
+error
+ParseError {
+    error: ExpectedEqual,
+    location: SrcSpan {
+        start: 4,
+        end: 10,
+    },
+}
+== 48
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 11,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 11,
+                    },
+                    name: "wibble",
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 49
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 22,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 11,
+                    },
+                    name: "wibble",
+                },
+            ),
+            message: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 15,
+                        end: 22,
+                    },
+                    name: "message",
+                },
+            ),
+        },
+    ),
+]
+== 50
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 24,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 11,
+                    },
+                    name: "wibble",
+                },
+            ),
+            message: Some(
+                String {
+                    location: SrcSpan {
+                        start: 15,
+                        end: 24,
+                    },
+                    value: "message",
+                },
+            ),
+        },
+    ),
+]
+== 51
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 34,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 11,
+                    },
+                    name: "wibble",
+                },
+            ),
+            message: Some(
+                Block {
+                    location: SrcSpan {
+                        start: 15,
+                        end: 34,
+                    },
+                    statements: [
+                        Expression(
+                            BinOp {
+                                location: SrcSpan {
+                                    start: 17,
+                                    end: 32,
+                                },
+                                operator: Concatenate,
+                                operator_start: 22,
+                                left: Var {
+                                    location: SrcSpan {
+                                        start: 17,
+                                        end: 21,
+                                    },
+                                    name: "this",
+                                },
+                                right: Var {
+                                    location: SrcSpan {
+                                        start: 25,
+                                        end: 32,
+                                    },
+                                    name: "complex",
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+        },
+    ),
+]
+== 52
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 4,
+            },
+            keyword_end: 4,
+            expression: None,
+            message: None,
+        },
+    ),
+]
+== 53
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 15,
+            },
+            keyword_end: 4,
+            expression: None,
+            message: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 8,
+                        end: 15,
+                    },
+                    name: "message",
+                },
+            ),
+        },
+    ),
+]
+== 54
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 14,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Block {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 14,
+                    },
+                    statements: [
+                        Expression(
+                            BinOp {
+                                location: SrcSpan {
+                                    start: 7,
+                                    end: 12,
+                                },
+                                operator: AddInt,
+                                operator_start: 9,
+                                left: Int {
+                                    location: SrcSpan {
+                                        start: 7,
+                                        end: 8,
+                                    },
+                                    value: "1",
+                                    int_value: 1,
+                                },
+                                right: Int {
+                                    location: SrcSpan {
+                                        start: 11,
+                                        end: 12,
+                                    },
+                                    value: "1",
+                                    int_value: 1,
+                                },
+                            },
+                        ),
+                    ],
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 55
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 10,
+            },
+            keyword_end: 4,
+            expression: Some(
+                BinOp {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 10,
+                    },
+                    operator: AddInt,
+                    operator_start: 7,
+                    left: Int {
+                        location: SrcSpan {
+                            start: 5,
+                            end: 6,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                    right: Int {
+                        location: SrcSpan {
+                            start: 9,
+                            end: 10,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 56
+ok
+[
+    Expression(
+        Pipeline {
+            expressions: [
+                List {
+                    location: SrcSpan {
+                        start: 0,
+                        end: 2,
+                    },
+                    elements: [],
+                    tail: None,
+                },
+                Echo {
+                    location: SrcSpan {
+                        start: 6,
+                        end: 10,
+                    },
+                    keyword_end: 10,
+                    expression: None,
+                    message: None,
+                },
+                Var {
+                    location: SrcSpan {
+                        start: 14,
+                        end: 20,
+                    },
+                    name: "wibble",
+                },
+            ],
+        },
+    ),
+]
+== 57
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 28,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Pipeline {
+                    expressions: [
+                        Var {
+                            location: SrcSpan {
+                                start: 5,
+                                end: 11,
+                            },
+                            name: "wibble",
+                        },
+                        Var {
+                            location: SrcSpan {
+                                start: 15,
+                                end: 21,
+                            },
+                            name: "wobble",
+                        },
+                        Var {
+                            location: SrcSpan {
+                                start: 25,
+                                end: 28,
+                            },
+                            name: "woo",
+                        },
+                    ],
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 58
+ok
+[
+    Expression(
+        Pipeline {
+            expressions: [
+                List {
+                    location: SrcSpan {
+                        start: 0,
+                        end: 2,
+                    },
+                    elements: [],
+                    tail: None,
+                },
+                Echo {
+                    location: SrcSpan {
+                        start: 6,
+                        end: 10,
+                    },
+                    keyword_end: 10,
+                    expression: None,
+                    message: None,
+                },
+            ],
+        },
+    ),
+    Expression(
+        Pipeline {
+            expressions: [
+                Var {
+                    location: SrcSpan {
+                        start: 11,
+                        end: 14,
+                    },
+                    name: "fun",
+                },
+                Var {
+                    location: SrcSpan {
+                        start: 18,
+                        end: 24,
+                    },
+                    name: "wibble",
+                },
+            ],
+        },
+    ),
+]
+== 59
+ok
+[
+    Expression(
+        Panic {
+            location: SrcSpan {
+                start: 0,
+                end: 22,
+            },
+            message: Some(
+                Echo {
+                    location: SrcSpan {
+                        start: 9,
+                        end: 22,
+                    },
+                    keyword_end: 13,
+                    expression: Some(
+                        String {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 22,
+                            },
+                            value: "string",
+                        },
+                    ),
+                    message: None,
+                },
+            ),
+        },
+    ),
+]
+== 60
+ok
+[
+    Expression(
+        Panic {
+            location: SrcSpan {
+                start: 0,
+                end: 31,
+            },
+            message: Some(
+                Echo {
+                    location: SrcSpan {
+                        start: 9,
+                        end: 31,
+                    },
+                    keyword_end: 13,
+                    expression: Some(
+                        Var {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 20,
+                            },
+                            name: "wibble",
+                        },
+                    ),
+                    message: Some(
+                        Var {
+                            location: SrcSpan {
+                                start: 24,
+                                end: 31,
+                            },
+                            name: "message",
+                        },
+                    ),
+                },
+            ),
+        },
+    ),
+]
+== 61
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 17,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Panic {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 17,
+                    },
+                    message: Some(
+                        String {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 17,
+                            },
+                            value: "a",
+                        },
+                    ),
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 62
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 17,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Panic {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 17,
+                    },
+                    message: Some(
+                        String {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 17,
+                            },
+                            value: "a",
+                        },
+                    ),
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 63
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 24,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Panic {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 17,
+                    },
+                    message: Some(
+                        String {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 17,
+                            },
+                            value: "a",
+                        },
+                    ),
+                },
+            ),
+            message: Some(
+                String {
+                    location: SrcSpan {
+                        start: 21,
+                        end: 24,
+                    },
+                    value: "b",
+                },
+            ),
+        },
+    ),
+]
+== 64
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 42,
+            },
+            value: BinOp {
+                location: SrcSpan {
+                    start: 7,
+                    end: 42,
+                },
+                operator: Eq,
+                operator_start: 9,
+                left: Int {
+                    location: SrcSpan {
+                        start: 7,
+                        end: 8,
+                    },
+                    value: "1",
+                    int_value: 1,
+                },
+                right: Echo {
+                    location: SrcSpan {
+                        start: 12,
+                        end: 42,
+                    },
+                    keyword_end: 16,
+                    expression: Some(
+                        Int {
+                            location: SrcSpan {
+                                start: 17,
+                                end: 18,
+                            },
+                            value: "2",
+                            int_value: 2,
+                        },
+                    ),
+                    message: Some(
+                        Var {
+                            location: SrcSpan {
+                                start: 22,
+                                end: 42,
+                            },
+                            name: "this_belongs_to_echo",
+                        },
+                    ),
+                },
+            },
+            message: None,
+        },
+    ),
+]
+== 65
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 40,
+            },
+            value: Echo {
+                location: SrcSpan {
+                    start: 7,
+                    end: 40,
+                },
+                keyword_end: 11,
+                expression: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 12,
+                            end: 16,
+                        },
+                        name: "True",
+                    },
+                ),
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 20,
+                            end: 40,
+                        },
+                        name: "this_belongs_to_echo",
+                    },
+                ),
+            },
+            message: None,
+        },
+    ),
+]
+== 66
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 68,
+            },
+            value: BinOp {
+                location: SrcSpan {
+                    start: 7,
+                    end: 42,
+                },
+                operator: Eq,
+                operator_start: 9,
+                left: Int {
+                    location: SrcSpan {
+                        start: 7,
+                        end: 8,
+                    },
+                    value: "1",
+                    int_value: 1,
+                },
+                right: Echo {
+                    location: SrcSpan {
+                        start: 12,
+                        end: 42,
+                    },
+                    keyword_end: 16,
+                    expression: Some(
+                        Int {
+                            location: SrcSpan {
+                                start: 17,
+                                end: 18,
+                            },
+                            value: "2",
+                            int_value: 2,
+                        },
+                    ),
+                    message: Some(
+                        Var {
+                            location: SrcSpan {
+                                start: 22,
+                                end: 42,
+                            },
+                            name: "this_belongs_to_echo",
+                        },
+                    ),
+                },
+            },
+            message: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 46,
+                        end: 68,
+                    },
+                    name: "this_belongs_to_assert",
+                },
+            ),
+        },
+    ),
+]
+== 67
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 66,
+            },
+            value: Echo {
+                location: SrcSpan {
+                    start: 7,
+                    end: 40,
+                },
+                keyword_end: 11,
+                expression: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 12,
+                            end: 16,
+                        },
+                        name: "True",
+                    },
+                ),
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 20,
+                            end: 40,
+                        },
+                        name: "this_belongs_to_echo",
+                    },
+                ),
+            },
+            message: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 44,
+                        end: 66,
+                    },
+                    name: "this_belongs_to_assert",
+                },
+            ),
+        },
+    ),
+]
+== 68
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 68,
+            },
+            value: Echo {
+                location: SrcSpan {
+                    start: 7,
+                    end: 42,
+                },
+                keyword_end: 11,
+                expression: Some(
+                    BinOp {
+                        location: SrcSpan {
+                            start: 12,
+                            end: 18,
+                        },
+                        operator: Eq,
+                        operator_start: 14,
+                        left: Int {
+                            location: SrcSpan {
+                                start: 12,
+                                end: 13,
+                            },
+                            value: "1",
+                            int_value: 1,
+                        },
+                        right: Int {
+                            location: SrcSpan {
+                                start: 17,
+                                end: 18,
+                            },
+                            value: "2",
+                            int_value: 2,
+                        },
+                    },
+                ),
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 22,
+                            end: 42,
+                        },
+                        name: "this_belongs_to_echo",
+                    },
+                ),
+            },
+            message: Some(
+                Var {
+                    location: SrcSpan {
+                        start: 46,
+                        end: 68,
+                    },
+                    name: "this_belongs_to_assert",
+                },
+            ),
+        },
+    ),
+]
+== 69
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 45,
+            },
+            value: Echo {
+                location: SrcSpan {
+                    start: 15,
+                    end: 45,
+                },
+                keyword_end: 19,
+                expression: Some(
+                    Int {
+                        location: SrcSpan {
+                            start: 20,
+                            end: 21,
+                        },
+                        value: "2",
+                        int_value: 2,
+                    },
+                ),
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 25,
+                            end: 45,
+                        },
+                        name: "this_belongs_to_echo",
+                    },
+                ),
+            },
+            pattern: Int {
+                location: SrcSpan {
+                    start: 11,
+                    end: 12,
+                },
+                value: "1",
+                int_value: 1,
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: None,
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 70
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 71,
+            },
+            value: Echo {
+                location: SrcSpan {
+                    start: 15,
+                    end: 45,
+                },
+                keyword_end: 19,
+                expression: Some(
+                    Int {
+                        location: SrcSpan {
+                            start: 20,
+                            end: 21,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                ),
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 25,
+                            end: 45,
+                        },
+                        name: "this_belongs_to_echo",
+                    },
+                ),
+            },
+            pattern: Int {
+                location: SrcSpan {
+                    start: 11,
+                    end: 12,
+                },
+                value: "1",
+                int_value: 1,
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: Some(
+                    Var {
+                        location: SrcSpan {
+                            start: 49,
+                            end: 71,
+                        },
+                        name: "this_belongs_to_assert",
+                    },
+                ),
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 71
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 16,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Echo {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 16,
+                    },
+                    keyword_end: 9,
+                    expression: Some(
+                        Echo {
+                            location: SrcSpan {
+                                start: 10,
+                                end: 16,
+                            },
+                            keyword_end: 14,
+                            expression: Some(
+                                Int {
+                                    location: SrcSpan {
+                                        start: 15,
+                                        end: 16,
+                                    },
+                                    value: "1",
+                                    int_value: 1,
+                                },
+                            ),
+                            message: None,
+                        },
+                    ),
+                    message: None,
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 72
+ok
+[
+    Expression(
+        Echo {
+            location: SrcSpan {
+                start: 0,
+                end: 26,
+            },
+            keyword_end: 4,
+            expression: Some(
+                Pipeline {
+                    expressions: [
+                        Int {
+                            location: SrcSpan {
+                                start: 5,
+                                end: 6,
+                            },
+                            value: "1",
+                            int_value: 1,
+                        },
+                        Var {
+                            location: SrcSpan {
+                                start: 10,
+                                end: 16,
+                            },
+                            name: "wibble",
+                        },
+                        Var {
+                            location: SrcSpan {
+                                start: 20,
+                                end: 26,
+                            },
+                            name: "wobble",
+                        },
+                    ],
+                },
+            ),
+            message: None,
+        },
+    ),
+]
+== 73
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 7,
+        end: 8,
+    },
+}
+== 74
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 6,
+        end: 7,
+    },
+}
+== 75
+error
+ParseError {
+    error: NoLetBinding,
+    location: SrcSpan {
+        start: 35,
+        end: 36,
+    },
+}
+== 76
+error
+ParseError {
+    error: ExpectedEqual,
+    location: SrcSpan {
+        start: 4,
+        end: 10,
+    },
+}
+== 77
+error
+ParseError {
+    error: ExpectedEqual,
+    location: SrcSpan {
+        start: 4,
+        end: 10,
+    },
+}
+== 78
+error
+ParseError {
+    error: ConcatPatternVariableLeftHandSide,
+    location: SrcSpan {
+        start: 29,
+        end: 30,
+    },
+}
+== 79
+error
+ParseError {
+    error: ConcatPatternVariableLeftHandSide,
+    location: SrcSpan {
+        start: 29,
+        end: 34,
+    },
+}
+== 80
+error
+ParseError {
+    error: ConcatPatternVariableWithSuffix {
+        name: "_",
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 39,
+    },
+}
+== 81
+error
+ParseError {
+    error: ConcatPatternVariableWithSuffix {
+        name: "infix",
+    },
+    location: SrcSpan {
+        start: 32,
+        end: 43,
+    },
+}
+== 82
+error
+ParseError {
+    error: ConcatPatternVariableWithSuffix {
+        name: "wibble",
+    },
+    location: SrcSpan {
+        start: 33,
+        end: 35,
+    },
+}
+== 83
+error
+ParseError {
+    error: ListSpreadWithoutTail,
+    location: SrcSpan {
+        start: 18,
+        end: 20,
+    },
+}
+== 84
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnrecognizedToken {
+                token: ';',
+            },
+            location: SrcSpan {
+                start: 7,
+                end: 7,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 7,
+        end: 7,
+    },
+}
+== 85
+ok
+[
+    Expression(
+        Int {
+            location: SrcSpan {
+                start: 0,
+                end: 1,
+            },
+            value: "1",
+            int_value: 1,
+        },
+    ),
+]
+== 86
+ok
+[
+    Expression(
+        Block {
+            location: SrcSpan {
+                start: 0,
+                end: 5,
+            },
+            statements: [
+                Expression(
+                    Int {
+                        location: SrcSpan {
+                            start: 2,
+                            end: 3,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                ),
+            ],
+        },
+    ),
+]
+== 87
+ok
+[
+    Expression(
+        Block {
+            location: SrcSpan {
+                start: 0,
+                end: 7,
+            },
+            statements: [
+                Expression(
+                    Int {
+                        location: SrcSpan {
+                            start: 2,
+                            end: 3,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                ),
+                Expression(
+                    Int {
+                        location: SrcSpan {
+                            start: 4,
+                            end: 5,
+                        },
+                        value: "2",
+                        int_value: 2,
+                    },
+                ),
+            ],
+        },
+    ),
+]
+== 88
+ok
+[
+    Expression(
+        Block {
+            location: SrcSpan {
+                start: 0,
+                end: 19,
+            },
+            statements: [
+                Expression(
+                    Int {
+                        location: SrcSpan {
+                            start: 2,
+                            end: 3,
+                        },
+                        value: "1",
+                        int_value: 1,
+                    },
+                ),
+                Expression(
+                    Block {
+                        location: SrcSpan {
+                            start: 4,
+                            end: 15,
+                        },
+                        statements: [
+                            Expression(
+                                Float {
+                                    location: SrcSpan {
+                                        start: 6,
+                                        end: 9,
+                                    },
+                                    value: "1.0",
+                                    float_value: LiteralFloatValue(
+                                        1.0,
+                                    ),
+                                },
+                            ),
+                            Expression(
+                                Float {
+                                    location: SrcSpan {
+                                        start: 10,
+                                        end: 13,
+                                    },
+                                    value: "2.0",
+                                    float_value: LiteralFloatValue(
+                                        2.0,
+                                    ),
+                                },
+                            ),
+                        ],
+                    },
+                ),
+                Expression(
+                    Int {
+                        location: SrcSpan {
+                            start: 16,
+                            end: 17,
+                        },
+                        value: "3",
+                        int_value: 3,
+                    },
+                ),
+            ],
+        },
+    ),
+]
+== 89
+error
+ParseError {
+    error: OpNakedRight,
+    location: SrcSpan {
+        start: 3,
+        end: 4,
+    },
+}
+== 90
+error
+ParseError {
+    error: ExpectedFunctionBody,
+    location: SrcSpan {
+        start: 0,
+        end: 4,
+    },
+}
+== 91
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 21,
+            },
+            value: Tuple {
+                location: SrcSpan {
+                    start: 11,
+                    end: 21,
+                },
+                elements: [
+                    Tuple {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 20,
+                        },
+                        elements: [
+                            Int {
+                                location: SrcSpan {
+                                    start: 15,
+                                    end: 16,
+                                },
+                                value: "5",
+                                int_value: 5,
+                            },
+                            Int {
+                                location: SrcSpan {
+                                    start: 18,
+                                    end: 19,
+                                },
+                                value: "6",
+                                int_value: 6,
+                            },
+                        ],
+                    },
+                ],
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 8,
+                },
+                name: "tup",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "tup",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+    Expression(
+        TupleIndex {
+            location: SrcSpan {
+                start: 22,
+                end: 31,
+            },
+            index: 1,
+            tuple: Block {
+                location: SrcSpan {
+                    start: 22,
+                    end: 29,
+                },
+                statements: [
+                    Expression(
+                        TupleIndex {
+                            location: SrcSpan {
+                                start: 23,
+                                end: 28,
+                            },
+                            index: 0,
+                            tuple: Var {
+                                location: SrcSpan {
+                                    start: 23,
+                                    end: 26,
+                                },
+                                name: "tup",
+                            },
+                        },
+                    ),
+                ],
+            },
+        },
+    ),
+]
+== 92
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 21,
+            },
+            value: Tuple {
+                location: SrcSpan {
+                    start: 11,
+                    end: 21,
+                },
+                elements: [
+                    Tuple {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 20,
+                        },
+                        elements: [
+                            Int {
+                                location: SrcSpan {
+                                    start: 15,
+                                    end: 16,
+                                },
+                                value: "5",
+                                int_value: 5,
+                            },
+                            Int {
+                                location: SrcSpan {
+                                    start: 18,
+                                    end: 19,
+                                },
+                                value: "6",
+                                int_value: 6,
+                            },
+                        ],
+                    },
+                ],
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 8,
+                },
+                name: "tup",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "tup",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+    Expression(
+        TupleIndex {
+            location: SrcSpan {
+                start: 22,
+                end: 29,
+            },
+            index: 1,
+            tuple: TupleIndex {
+                location: SrcSpan {
+                    start: 22,
+                    end: 27,
+                },
+                index: 0,
+                tuple: Var {
+                    location: SrcSpan {
+                        start: 22,
+                        end: 25,
+                    },
+                    name: "tup",
+                },
+            },
+        },
+    ),
+]
+== 93
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 24,
+            },
+            value: Tuple {
+                location: SrcSpan {
+                    start: 11,
+                    end: 24,
+                },
+                elements: [
+                    Tuple {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 23,
+                        },
+                        elements: [
+                            Tuple {
+                                location: SrcSpan {
+                                    start: 15,
+                                    end: 22,
+                                },
+                                elements: [
+                                    Tuple {
+                                        location: SrcSpan {
+                                            start: 17,
+                                            end: 21,
+                                        },
+                                        elements: [
+                                            Int {
+                                                location: SrcSpan {
+                                                    start: 19,
+                                                    end: 20,
+                                                },
+                                                value: "4",
+                                                int_value: 4,
+                                            },
+                                        ],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 8,
+                },
+                name: "tup",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "tup",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+    Expression(
+        TupleIndex {
+            location: SrcSpan {
+                start: 25,
+                end: 42,
+            },
+            index: 0,
+            tuple: Block {
+                location: SrcSpan {
+                    start: 25,
+                    end: 40,
+                },
+                statements: [
+                    Expression(
+                        TupleIndex {
+                            location: SrcSpan {
+                                start: 26,
+                                end: 39,
+                            },
+                            index: 0,
+                            tuple: Block {
+                                location: SrcSpan {
+                                    start: 26,
+                                    end: 37,
+                                },
+                                statements: [
+                                    Expression(
+                                        TupleIndex {
+                                            location: SrcSpan {
+                                                start: 27,
+                                                end: 36,
+                                            },
+                                            index: 0,
+                                            tuple: Block {
+                                                location: SrcSpan {
+                                                    start: 27,
+                                                    end: 34,
+                                                },
+                                                statements: [
+                                                    Expression(
+                                                        TupleIndex {
+                                                            location: SrcSpan {
+                                                                start: 28,
+                                                                end: 33,
+                                                            },
+                                                            index: 0,
+                                                            tuple: Var {
+                                                                location: SrcSpan {
+                                                                    start: 28,
+                                                                    end: 31,
+                                                                },
+                                                                name: "tup",
+                                                            },
+                                                        },
+                                                    ),
+                                                ],
+                                            },
+                                        },
+                                    ),
+                                ],
+                            },
+                        },
+                    ),
+                ],
+            },
+        },
+    ),
+]
+== 94
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 24,
+            },
+            value: Tuple {
+                location: SrcSpan {
+                    start: 11,
+                    end: 24,
+                },
+                elements: [
+                    Tuple {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 23,
+                        },
+                        elements: [
+                            Tuple {
+                                location: SrcSpan {
+                                    start: 15,
+                                    end: 22,
+                                },
+                                elements: [
+                                    Tuple {
+                                        location: SrcSpan {
+                                            start: 17,
+                                            end: 21,
+                                        },
+                                        elements: [
+                                            Int {
+                                                location: SrcSpan {
+                                                    start: 19,
+                                                    end: 20,
+                                                },
+                                                value: "4",
+                                                int_value: 4,
+                                            },
+                                        ],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 8,
+                },
+                name: "tup",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "tup",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+    Expression(
+        TupleIndex {
+            location: SrcSpan {
+                start: 25,
+                end: 36,
+            },
+            index: 0,
+            tuple: TupleIndex {
+                location: SrcSpan {
+                    start: 25,
+                    end: 34,
+                },
+                index: 0,
+                tuple: TupleIndex {
+                    location: SrcSpan {
+                        start: 25,
+                        end: 32,
+                    },
+                    index: 0,
+                    tuple: TupleIndex {
+                        location: SrcSpan {
+                            start: 25,
+                            end: 30,
+                        },
+                        index: 0,
+                        tuple: Var {
+                            location: SrcSpan {
+                                start: 25,
+                                end: 28,
+                            },
+                            name: "tup",
+                        },
+                    },
+                },
+            },
+        },
+    ),
+]
+== 95
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 25,
+            },
+            value: String {
+                location: SrcSpan {
+                    start: 9,
+                    end: 25,
+                },
+                value: "inner 'quotes'",
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 6,
+                },
+                name: "a",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "a",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 96
+ok
+[
+    Expression(
+        Case {
+            location: SrcSpan {
+                start: 1,
+                end: 45,
+            },
+            subjects: [
+                Int {
+                    location: SrcSpan {
+                        start: 6,
+                        end: 7,
+                    },
+                    value: "2",
+                    int_value: 2,
+                },
+                Int {
+                    location: SrcSpan {
+                        start: 9,
+                        end: 10,
+                    },
+                    value: "3",
+                    int_value: 3,
+                },
+            ],
+            clauses: Some(
+                [
+                    Clause {
+                        location: SrcSpan {
+                            start: 17,
+                            end: 43,
+                        },
+                        pattern: [
+                            Variable {
+                                location: SrcSpan {
+                                    start: 17,
+                                    end: 18,
+                                },
+                                name: "x",
+                                type_: (),
+                                origin: VariableOrigin {
+                                    syntax: Variable(
+                                        "x",
+                                    ),
+                                    declaration: ClausePattern,
+                                },
+                            },
+                            Variable {
+                                location: SrcSpan {
+                                    start: 20,
+                                    end: 21,
+                                },
+                                name: "y",
+                                type_: (),
+                                origin: VariableOrigin {
+                                    syntax: Variable(
+                                        "y",
+                                    ),
+                                    declaration: ClausePattern,
+                                },
+                            },
+                        ],
+                        alternative_patterns: [],
+                        guard: Some(
+                            BinaryOperator {
+                                location: SrcSpan {
+                                    start: 25,
+                                    end: 35,
+                                },
+                                operator: Eq,
+                                operator_start: 31,
+                                left: BinaryOperator {
+                                    location: SrcSpan {
+                                        start: 25,
+                                        end: 30,
+                                    },
+                                    operator: AddInt,
+                                    operator_start: 27,
+                                    left: Var {
+                                        location: SrcSpan {
+                                            start: 25,
+                                            end: 26,
+                                        },
+                                        type_: (),
+                                        name: "x",
+                                        definition_location: SrcSpan {
+                                            start: 0,
+                                            end: 0,
+                                        },
+                                        origin: VariableOrigin {
+                                            syntax: Generated,
+                                            declaration: Generated,
+                                        },
+                                    },
+                                    right: Var {
+                                        location: SrcSpan {
+                                            start: 29,
+                                            end: 30,
+                                        },
+                                        type_: (),
+                                        name: "y",
+                                        definition_location: SrcSpan {
+                                            start: 0,
+                                            end: 0,
+                                        },
+                                        origin: VariableOrigin {
+                                            syntax: Generated,
+                                            declaration: Generated,
+                                        },
+                                    },
+                                },
+                                right: Constant(
+                                    Int {
+                                        location: SrcSpan {
+                                            start: 34,
+                                            end: 35,
+                                        },
+                                        value: "1",
+                                        int_value: 1,
+                                    },
+                                ),
+                            },
+                        ),
+                        then: Var {
+                            location: SrcSpan {
+                                start: 39,
+                                end: 43,
+                            },
+                            name: "True",
+                        },
+                    },
+                ],
+            ),
+        },
+    ),
+]
+== 97
+error
+ParseError {
+    error: CallInClauseGuard,
+    location: SrcSpan {
+        start: 51,
+        end: 68,
+    },
+}
+== 98
+error
+ParseError {
+    error: CallInClauseGuard,
+    location: SrcSpan {
+        start: 51,
+        end: 75,
+    },
+}
+== 99
+error
+ParseError {
+    error: UnexpectedToken {
+        token: LeftParen,
+        expected: [
+            "`->`",
+        ],
+        hint: Some(
+            "Did you mean to wrap a multi line clause in curly braces?",
+        ),
+    },
+    location: SrcSpan {
+        start: 64,
+        end: 65,
+    },
+}
+== 100
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 1,
+                end: 25,
+            },
+            value: String {
+                location: SrcSpan {
+                    start: 17,
+                    end: 25,
+                },
+                value: "hello ",
+            },
+            pattern: Variable {
+                location: SrcSpan {
+                    start: 5,
+                    end: 14,
+                },
+                name: "my_string",
+                type_: (),
+                origin: VariableOrigin {
+                    syntax: Variable(
+                        "my_string",
+                    ),
+                    declaration: LetPattern,
+                },
+            },
+            kind: Let,
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+    Expression(
+        Case {
+            location: SrcSpan {
+                start: 26,
+                end: 109,
+            },
+            subjects: [
+                Var {
+                    location: SrcSpan {
+                        start: 31,
+                        end: 40,
+                    },
+                    name: "my_string",
+                },
+            ],
+            clauses: Some(
+                [
+                    Clause {
+                        location: SrcSpan {
+                            start: 47,
+                            end: 107,
+                        },
+                        pattern: [
+                            Discard {
+                                name: "_",
+                                location: SrcSpan {
+                                    start: 47,
+                                    end: 48,
+                                },
+                                type_: (),
+                            },
+                        ],
+                        alternative_patterns: [],
+                        guard: Some(
+                            BinaryOperator {
+                                location: SrcSpan {
+                                    start: 52,
+                                    end: 89,
+                                },
+                                operator: Eq,
+                                operator_start: 73,
+                                left: BinaryOperator {
+                                    location: SrcSpan {
+                                        start: 52,
+                                        end: 72,
+                                    },
+                                    operator: Concatenate,
+                                    operator_start: 62,
+                                    left: Var {
+                                        location: SrcSpan {
+                                            start: 52,
+                                            end: 61,
+                                        },
+                                        type_: (),
+                                        name: "my_string",
+                                        definition_location: SrcSpan {
+                                            start: 0,
+                                            end: 0,
+                                        },
+                                        origin: VariableOrigin {
+                                            syntax: Generated,
+                                            declaration: Generated,
+                                        },
+                                    },
+                                    right: Constant(
+                                        String {
+                                            location: SrcSpan {
+                                                start: 65,
+                                                end: 72,
+                                            },
+                                            value: "world",
+                                        },
+                                    ),
+                                },
+                                right: Constant(
+                                    String {
+                                        location: SrcSpan {
+                                            start: 76,
+                                            end: 89,
+                                        },
+                                        value: "hello world",
+                                    },
+                                ),
+                            },
+                        ),
+                        then: Call {
+                            location: SrcSpan {
+                                start: 93,
+                                end: 107,
+                            },
+                            fun: FieldAccess {
+                                location: SrcSpan {
+                                    start: 93,
+                                    end: 101,
+                                },
+                                label_location: SrcSpan {
+                                    start: 96,
+                                    end: 101,
+                                },
+                                label: "debug",
+                                container: Var {
+                                    location: SrcSpan {
+                                        start: 93,
+                                        end: 95,
+                                    },
+                                    name: "io",
+                                },
+                            },
+                            arguments: [
+                                CallArg {
+                                    label: None,
+                                    location: SrcSpan {
+                                        start: 102,
+                                        end: 106,
+                                    },
+                                    value: String {
+                                        location: SrcSpan {
+                                            start: 102,
+                                            end: 106,
+                                        },
+                                        value: "ok",
+                                    },
+                                    implicit: None,
+                                },
+                            ],
+                            open_parenthesis: 101,
+                        },
+                    },
+                ],
+            ),
+        },
+    ),
+]
+== 101
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: MissingExponent,
+            location: SrcSpan {
+                start: 0,
+                end: 5,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 0,
+        end: 5,
+    },
+}
+== 102
+ok
+[
+    Expression(
+        TupleIndex {
+            location: SrcSpan {
+                start: 0,
+                end: 11,
+            },
+            index: 1,
+            tuple: TupleIndex {
+                location: SrcSpan {
+                    start: 0,
+                    end: 9,
+                },
+                index: 0,
+                tuple: Call {
+                    location: SrcSpan {
+                        start: 0,
+                        end: 7,
+                    },
+                    fun: Var {
+                        location: SrcSpan {
+                            start: 0,
+                            end: 5,
+                        },
+                        name: "tuple",
+                    },
+                    arguments: [],
+                    open_parenthesis: 5,
+                },
+            },
+        },
+    ),
+]
+== 103
+ok
+[
+    Expression(
+        Case {
+            location: SrcSpan {
+                start: 0,
+                end: 6,
+            },
+            subjects: [
+                Var {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 6,
+                    },
+                    name: "a",
+                },
+            ],
+            clauses: None,
+        },
+    ),
+]
+== 104
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 15,
+            },
+            value: BinOp {
+                location: SrcSpan {
+                    start: 7,
+                    end: 15,
+                },
+                operator: NotEq,
+                operator_start: 10,
+                left: Int {
+                    location: SrcSpan {
+                        start: 7,
+                        end: 9,
+                    },
+                    value: "10",
+                    int_value: 10,
+                },
+                right: Int {
+                    location: SrcSpan {
+                        start: 13,
+                        end: 15,
+                    },
+                    value: "11",
+                    int_value: 11,
+                },
+            },
+            message: None,
+        },
+    ),
+]
+== 105
+ok
+[
+    Assert(
+        Assert {
+            location: SrcSpan {
+                start: 0,
+                end: 23,
+            },
+            value: Var {
+                location: SrcSpan {
+                    start: 7,
+                    end: 12,
+                },
+                name: "False",
+            },
+            message: Some(
+                String {
+                    location: SrcSpan {
+                        start: 16,
+                        end: 23,
+                    },
+                    value: "Uh oh",
+                },
+            ),
+        },
+    ),
+]
+== 106
+error
+ParseError {
+    error: UnexpectedEof,
+    location: SrcSpan {
+        start: 0,
+        end: 0,
+    },
+}
+== 107
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Let,
+        expected: [
+            "An expression",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 7,
+        end: 10,
+    },
+}
+== 108
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 50,
+            },
+            value: BitArray {
+                location: SrcSpan {
+                    start: 46,
+                    end: 50,
+                },
+                segments: [],
+            },
+            pattern: BitArray {
+                location: SrcSpan {
+                    start: 11,
+                    end: 43,
+                },
+                segments: [
+                    BitArraySegment {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 17,
+                        },
+                        value: Variable {
+                            location: SrcSpan {
+                                start: 13,
+                                end: 17,
+                            },
+                            name: "size",
+                            type_: (),
+                            origin: VariableOrigin {
+                                syntax: Variable(
+                                    "size",
+                                ),
+                                declaration: LetPattern,
+                            },
+                        },
+                        options: [],
+                        type_: (),
+                    },
+                    BitArraySegment {
+                        location: SrcSpan {
+                            start: 19,
+                            end: 41,
+                        },
+                        value: Variable {
+                            location: SrcSpan {
+                                start: 19,
+                                end: 26,
+                            },
+                            name: "payload",
+                            type_: (),
+                            origin: VariableOrigin {
+                                syntax: Variable(
+                                    "payload",
+                                ),
+                                declaration: LetPattern,
+                            },
+                        },
+                        options: [
+                            Size {
+                                location: SrcSpan {
+                                    start: 27,
+                                    end: 41,
+                                },
+                                value: BitArraySize(
+                                    BinaryOperator {
+                                        location: SrcSpan {
+                                            start: 32,
+                                            end: 40,
+                                        },
+                                        operator: Subtract,
+                                        left: Variable {
+                                            location: SrcSpan {
+                                                start: 32,
+                                                end: 36,
+                                            },
+                                            name: "size",
+                                            constructor: None,
+                                            type_: (),
+                                        },
+                                        right: Int {
+                                            location: SrcSpan {
+                                                start: 39,
+                                                end: 40,
+                                            },
+                                            value: "1",
+                                            int_value: 1,
+                                        },
+                                    },
+                                ),
+                                short_form: false,
+                            },
+                        ],
+                        type_: (),
+                    },
+                ],
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: None,
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 109
+ok
+[
+    Assignment(
+        Assignment {
+            location: SrcSpan {
+                start: 0,
+                end: 54,
+            },
+            value: BitArray {
+                location: SrcSpan {
+                    start: 50,
+                    end: 54,
+                },
+                segments: [],
+            },
+            pattern: BitArray {
+                location: SrcSpan {
+                    start: 11,
+                    end: 47,
+                },
+                segments: [
+                    BitArraySegment {
+                        location: SrcSpan {
+                            start: 13,
+                            end: 17,
+                        },
+                        value: Variable {
+                            location: SrcSpan {
+                                start: 13,
+                                end: 17,
+                            },
+                            name: "size",
+                            type_: (),
+                            origin: VariableOrigin {
+                                syntax: Variable(
+                                    "size",
+                                ),
+                                declaration: LetPattern,
+                            },
+                        },
+                        options: [],
+                        type_: (),
+                    },
+                    BitArraySegment {
+                        location: SrcSpan {
+                            start: 19,
+                            end: 45,
+                        },
+                        value: Variable {
+                            location: SrcSpan {
+                                start: 19,
+                                end: 26,
+                            },
+                            name: "payload",
+                            type_: (),
+                            origin: VariableOrigin {
+                                syntax: Variable(
+                                    "payload",
+                                ),
+                                declaration: LetPattern,
+                            },
+                        },
+                        options: [
+                            Size {
+                                location: SrcSpan {
+                                    start: 27,
+                                    end: 45,
+                                },
+                                value: BitArraySize(
+                                    BinaryOperator {
+                                        location: SrcSpan {
+                                            start: 32,
+                                            end: 44,
+                                        },
+                                        operator: Add,
+                                        left: Variable {
+                                            location: SrcSpan {
+                                                start: 32,
+                                                end: 36,
+                                            },
+                                            name: "size",
+                                            constructor: None,
+                                            type_: (),
+                                        },
+                                        right: BinaryOperator {
+                                            location: SrcSpan {
+                                                start: 39,
+                                                end: 44,
+                                            },
+                                            operator: Multiply,
+                                            left: Int {
+                                                location: SrcSpan {
+                                                    start: 39,
+                                                    end: 40,
+                                                },
+                                                value: "2",
+                                                int_value: 2,
+                                            },
+                                            right: Int {
+                                                location: SrcSpan {
+                                                    start: 43,
+                                                    end: 44,
+                                                },
+                                                value: "8",
+                                                int_value: 8,
+                                            },
+                                        },
+                                    },
+                                ),
+                                short_form: false,
+                            },
+                        ],
+                        type_: (),
+                    },
+                ],
+            },
+            kind: Assert {
+                location: SrcSpan {
+                    start: 0,
+                    end: 10,
+                },
+                assert_keyword_start: 4,
+                message: None,
+            },
+            compiled_case: CompiledCase {
+                tree: Fail,
+                subject_variables: [],
+            },
+            annotation: None,
+        },
+    ),
+]
+== 110
+ok
+[
+    Expression(
+        Case {
+            location: SrcSpan {
+                start: 0,
+                end: 48,
+            },
+            subjects: [
+                Int {
+                    location: SrcSpan {
+                        start: 5,
+                        end: 6,
+                    },
+                    value: "1",
+                    int_value: 1,
+                },
+            ],
+            clauses: Some(
+                [
+                    Clause {
+                        location: SrcSpan {
+                            start: 11,
+                            end: 46,
+                        },
+                        pattern: [
+                            Discard {
+                                name: "_",
+                                location: SrcSpan {
+                                    start: 11,
+                                    end: 12,
+                                },
+                                type_: (),
+                            },
+                        ],
+                        alternative_patterns: [],
+                        guard: Some(
+                            BinaryOperator {
+                                location: SrcSpan {
+                                    start: 16,
+                                    end: 40,
+                                },
+                                operator: Or,
+                                operator_start: 36,
+                                left: Block {
+                                    location: SrcSpan {
+                                        start: 16,
+                                        end: 35,
+                                    },
+                                    value: BinaryOperator {
+                                        location: SrcSpan {
+                                            start: 18,
+                                            end: 33,
+                                        },
+                                        operator: Or,
+                                        operator_start: 20,
+                                        left: Constant(
+                                            Int {
+                                                location: SrcSpan {
+                                                    start: 18,
+                                                    end: 19,
+                                                },
+                                                value: "1",
+                                                int_value: 1,
+                                            },
+                                        ),
+                                        right: Block {
+                                            location: SrcSpan {
+                                                start: 23,
+                                                end: 33,
+                                            },
+                                            value: BinaryOperator {
+                                                location: SrcSpan {
+                                                    start: 25,
+                                                    end: 31,
+                                                },
+                                                operator: Or,
+                                                operator_start: 27,
+                                                left: Constant(
+                                                    Int {
+                                                        location: SrcSpan {
+                                                            start: 25,
+                                                            end: 26,
+                                                        },
+                                                        value: "1",
+                                                        int_value: 1,
+                                                    },
+                                                ),
+                                                right: Constant(
+                                                    Int {
+                                                        location: SrcSpan {
+                                                            start: 30,
+                                                            end: 31,
+                                                        },
+                                                        value: "1",
+                                                        int_value: 1,
+                                                    },
+                                                ),
+                                            },
+                                        },
+                                    },
+                                },
+                                right: Constant(
+                                    Int {
+                                        location: SrcSpan {
+                                            start: 39,
+                                            end: 40,
+                                        },
+                                        value: "1",
+                                        int_value: 1,
+                                    },
+                                ),
+                            },
+                        ),
+                        then: Int {
+                            location: SrcSpan {
+                                start: 45,
+                                end: 46,
+                            },
+                            value: "1",
+                            int_value: 1,
+                        },
+                    },
+                ],
+            ),
+        },
+    ),
+]
+== 111
+error
+ParseError {
+    error: EmptyGuardBlock,
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+== 112
+error
+ParseError {
+    error: TypeUsageAngleGenerics {
+        module: None,
+        name: "List",
+        arguments: [
+            Constructor(
+                TypeAstConstructor {
+                    location: SrcSpan {
+                        start: 15,
+                        end: 18,
+                    },
+                    name: Unqualified {
+                        name: "Int",
+                        location: SrcSpan {
+                            start: 15,
+                            end: 18,
+                        },
+                    },
+                    arguments: [],
+                    start_parentheses: None,
+                },
+            ),
+            Constructor(
+                TypeAstConstructor {
+                    location: SrcSpan {
+                        start: 20,
+                        end: 26,
+                    },
+                    name: Unqualified {
+                        name: "String",
+                        location: SrcSpan {
+                            start: 20,
+                            end: 26,
+                        },
+                    },
+                    arguments: [],
+                    start_parentheses: None,
+                },
+            ),
+        ],
+    },
+    location: SrcSpan {
+        start: 14,
+        end: 15,
+    },
+}
+== 113
+error
+ParseError {
+    error: TypeUsageAngleGenerics {
+        module: Some(
+            "set",
+        ),
+        name: "Set",
+        arguments: [
+            Constructor(
+                TypeAstConstructor {
+                    location: SrcSpan {
+                        start: 17,
+                        end: 20,
+                    },
+                    name: Unqualified {
+                        name: "Int",
+                        location: SrcSpan {
+                            start: 17,
+                            end: 20,
+                        },
+                    },
+                    arguments: [],
+                    start_parentheses: None,
+                },
+            ),
+        ],
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 17,
+    },
+}
+== 114
+ok
+[
+    Expression(
+        Todo {
+            kind: Keyword,
+            location: SrcSpan {
+                start: 3,
+                end: 7,
+            },
+            message: None,
+        },
+    ),
+]

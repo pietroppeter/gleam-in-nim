@@ -1,0 +1,300 @@
+utf8.Wobble
+[Error("a\x5Cnb", todo) && 0.5, ..x(_) ]
+a.Wibble
+#([Int(..a, ), ..a( ..b], [] <> Some(..a# , b:, utf8:, "hi"))
+"a\x5Cnb"
+
+Error(..unit, [fn() { 1 } == #(a.int, size, Wibble), ..rest, x], Ok)
+<<[list.1, None |> -1, #(["a\x5Cnb", ..a, ..b])], Int():unit(300), b.None:size({ x * 2 })-big-big>>
+1
+[<<1_0.0_1>>, ..rest]
+1_0.0_1 |> todo as x <> wobble
+999999999999999999999
+1.0e10 1.0e10
+a.None(wobble., unit: #(), unit: x.String)
+b
+wobble.Some
+[[acc.size], ..a, ..b]
+Wobble(1_0.0_1, acc acc:, ..list)
+A(utf8:, !x x, [todo as x, ..rest rest])
+0b101
+todo as  |> Ok(1.0, ..size)
+[#(size.list + String <> 256, String(..int, <<wibble.a:8>>, int: "hi", int:),), ..rest]
+#()
+String
+int
+1.0
+acc && Wobble(..acc, 0.5,)
+Int()
+x.a
+<<1.0e10, 1.0e10, 0b101>>
+List(..b)
+Some(..wibble)
+a.wobble && a.Ok
+1 1 1
+<<[size, ..rest] == fn() { 1 } + Ok(..wibble, A(..size)):unit(0)>>
+[wibble., ..] |> size(None(..size), 256, <<[1.0, ..rest, x], "">>)
+2.5e-3
+#(acc.None)
+A(..wobble, Some,)
+"a\x5Cnb"
+[utf8.wobble, utf8., } todo todo as ]
+0.5
+todo "m" as
+#(#(), acc.String(1.0e10 + 1.0e10 <> Ok(..b, 2.5e-3) <> wobble.Wobble,), 1_000)
+utf8.Wobble("", int: int.Error() + list.Ok && [utf8.Ok + "hi" <> int] <> x.List(256, [999999999999999999999, ..rest] + wobble,) + [acc, ""], [unit.Wibble <> Error(..utf8, b:, Ok), ..rest])
+size.unit, ..rest]
+1_000
+<<List:utf16-8-size(x), <<Wobble(x:)>>:native-big-utf8>>
+1_0.0_1
+None(..a, size: 0xFF, Ok(b:, None == 0.5, x.A))
+assert 0xFF 0xFF
+wibble.Ok([acc(wibble.int, Wibble(acc:, "wibble wobble", size:,)), 999999999999999999999], utf8: 1.0, 1.0) + x |> y
+1_000
+[[<<List(wobble,):utf32-utf32, Int>>, 1.0e10 <> utf8.None(int, x.wibble, 0xFF), ["wibble wobble", ..rest]], ..rest] == Error(1.0e10, size:,)
+unit
+{ 1 }
+unit.Error
+None None(..utf8, 1.0e10, size:)
+a.Ok(#(List, unit, acc) + Int(int.utf8, 0o17[, ..]))
+int.Wobble(list: wibble)
+x.Wobble
+b.Error(256, [[a, 0.5]])
+utf8.Ok(unit: acc.None, acc.size)
+[<<1_0.0_1 && List(a, wobble:, x:), 0:int-utf8-unsigned>>, 1_000, int.Ok,] <> 1.0 <> <<0.5:size(8)-unsigned>>
+int.List(b.None() <> Wibble && Ok(..int) + Wobble(..size), list.b == [["wibble wobble", ..rest], ..rest] <> size.size, unit:)
+todo
+[[<<1.0:8-size(x + 1)>>] == Wibble(unit:, "hi", Ok), ..rest]
+Some )
+as.Wobble
+acc.A
+Error(..int)
+utf8. .Error + acc.x(1, (2)) + [] <> String(size.A())
+int.list
+#([[[wibble.int, A,], ..rest] <> List, ..])
+<<list.Error(<<42:size(8)-signed>>, 999999999999999999999):utf32-size(8)>>
+unit
+List(..wobble, unit.size, "")
+"a\x5Cnb"
+<<Wibble(["\x5Cu{1F600}", ..rest], list:, wibble.Error()) <> A:unsigned-native>>
+[a+=1 1 <> 1_0.0_1]
+42
+<<<<"wibble wobble" + String(int:, "wibble wobble"):little, a.a:int-utf16-utf32, Ok(utf8: 2.5e-3):native-utf32-utf32_codepoint>>:bytes-int-8>>
+Error
+
+Wibble(..size, 256)
+Wobble(..x)
+use. ,size
+unit.Wibble <> 1_0.0_1
+#(wibble.a, wobble)
+[List]
+x.A(b: 0)
+acc
+unit.String
+wibble(<<[b, ..rest], <<Wibble(a:, acc.acc):utf8_codepoint-utf8_codepoint-little>>>>, auto [todo as "m", ..a, ..b], 1.0_ ,)
+2.5e-3 2.5e-3
+2.5e-3 <> Ok
+Ok == ""
+[Wobble(acc. <> unit.Int + "wibble wobble" |> None <> [1_000, acc.wibble]), ..a, ..b, c]
+"a\x5Cnb"
+999999999999999999999
+Some
+1.0e10
+Error @
+<<int.None(#(), list: int.Wibble, int.utf8):utf32_codepoint-big>>
+<<Error:size(x + 1)-size({ x * 2 })-8, #():size({ x * 2 })-utf16-size(x + 1)>>
+1.0e10
+Wibble
+fn() { 1 }
+wobble("",) x <>.x
+None(..b)
+utf8.x
+"\x5Cu{1F600}" + <<256:size(x)-size(x), List(..wibble, x, [String, ..rest]):utf16, unit.Some <> #(1_0.0_1, wobble.x,):utf8_codepoint>>
+<<b.Int:bits-int-bytes>>
+[Wibble(acc:, unit.size), ..rest]
+1.0
+256
+x.Wibble(wobble.String |> unit <> [int.list, size])
+unit.( |> wibble.x && unit()
+<<int:utf16-wibble-big, A(1 |> x.Ok && Wobble):size(8)-utf8_codepoint-unit(300), a.:utf16_codepoint-int-utf8>>
+"\x5Cu{1F600}"
+1_0.0_1
+<<[acc.list == acc.A(), ..rest]:little-utf32_codepoint>> + [Error(..int, Error(..a, unit: 1_000)), ..rest] == 1_000 + unit.x
+acc.wobble
+Wibble(0o17)
+wibble.Wibble(#(acc.list, <<wobble.unit && a.x, #(), unit.String:int-signed>>,))
+[x, ..rest]
+[]
+!x
+Error(..utf8, )
+{ 1 }
+Wobble(..utf8)
+1.0
+wobble
+fn() { 1 }
+wobble
+size
+["wibble wobble", ..rest]
+x.} 1 x |> y
+Error
+todo as "m"
+"wibble wobble" + [A(), ..rest]
+todo as "m" <> x == unit()
+Error(<<1_0.0_1 <> unit.Some <> "a\x5Cnb", int.utf8, Ok:8-signed>>,)
+wobble.String()
+"" && 0o17
+A
+list
+utf8.acc
+256
+None(..x, int:, int: x.b) <> wibble.b <> acc.String(unit:)
+Ok == wibble
+acc.A(wibble.x, a:, b: Wobble(..list, int: todo + int.List(a)))
+Int(x:)
+String
+[todo]
+<<2.5e-3>>
+1_0.0_1
+A(..x, a: size.None("", x:, A), 1.0 == Ok, "")
+Int(..wobble)
+wibble
+a.Ok(int:, <<Int(..utf8, acc:, Some, a: <<A>>):utf16-float, list.wibble, b.Int()>>, wobble.A())
+1.0
+["a\x5Cnb", String(..size), #(0o17 |> #(acc), wibble.Wobble)]
+List(..b)
+String
+todo as 
+Wibble(, ..unit) + acc(acc.A, int(),)
+size
+acc.None
+int.Wobble(int.wobble, A(..wobble, [acc.None(size:, list.utf8, a:), Ok, size.Error]), [#(size.size + Int), ..rest])
+todo
+int.Error()
+b.wibble
+
+Wobble([Wibble(), [Int(..unit, ), ..rest]], wibble:,)
+"a\x5Cnb"
+0.5
+List([[int.acc, ..rest], ..rest], x:, b.Error)
+Some(acc:, A(Some(..wobble), Wobble(utf8:), acc.Wobble(size: [] == wibble, 1.0)), utf8:,)
+0.5
+size.x
+#(if )
+Ok()
+todo <> A("\x5Cu{1F600}", utf8: size.1, ..b)
+#(unit(size, A(x.Ok <> Some, wobble:, ..unit), list), Wibble, A(..utf8, acc: todo as "m" <> 42 && 2.5e-3))
+List(int, a: [1.0e10, ["a\x5Cnb" <> unit, ..rest], Some] <> String(<<List:size({ x * 2 })-int-utf16, 0, List>> <> utf8, utf8: [1_0.0_1, ..rest]), x: List(..utf8))
+todo as x
+<<x.Wibble(["wibble wobble" <> "wibble wobble", ..rest], a, size:) <> a.wobble:utf8_codepoint-utf32-native, wobble.String(int: a.Wibble(), acc.Wobble, size: String(..int, #(b.utf8, b.b), #(42)))>>
+"hi"
+<<"\x5Cu{1F600}", wobble.Wobble:size(x)-little-native>>
+Wobble
+"hi"
+
+size.int
+wibble.acc
+wibble.String
+String(>> wibble: todo, 1.0 ..acc)
+Int(a, unit: String)
+int.1 + [wobble, Int(1.0e10,, ..unit) == b(0.5, 1.0e10),]
+Wobble
+b
+[Error(x: fn() { ; }, unit: "wibble wobble"), todo as x]
+xWibble.
+0.5
+utf8.Int
+!x
+[List("\x5Cu{1F600}"), ..rest]
+unit.Wobble(a:, 1.0e10, "wibble wobble",)
+0b101
+#(<<<<x.String(acc:, 1_000) == a.b:utf8-signed-utf8_codepoint>> <> ["wibble wobble", ..rest]:size(8)>>)
+acc.None
+<<Ok:size(x + 1)-bits-big, a.Wobble(Wibble(..wobble), 1 + ["hi", "\x5Cu{1F600}", 0b101], Ok(..size, unit:, utf8, <<1_0.0_1:bits-unsigned-unit(8), "wibble wobble":size({ x * 2 })-bits-utf16>>,))>>
+wibble.x
+size.Some()
+a.utf8
+fn() { 1 }
+[] == [A(["a\x5Cnb", ..rest] <> x.size, #(int.x, 42, wibble) <> x.size)] <> [A, ..rest] <> unit.Wibble() <> None(..b, )
+utf8.
+"a\x5Cnb"
+999999999999999999999
+1_0.0_1
+#(unit.Ok, 1_0.0_1)
+size(0xFF, [size, ..a, ..b], todo as "m")
+b.Wibble(list.x(1, (2)), acc:,
+size.Wibble(<<[Error && 1.0, a.Wibble()]:bytes-size({ x * 2 }), Int():utf16-size(8)-size(x + 1)>> <> x.Error, acc: 1.0)
+utf8.Some && Wobble(..list)
+0 == list
+[wibble.List(), ..rest]
+Int(..unit, )
+ 1 }
+int.List(Ok(..unit, ), [acc.int == 42],)
+"a\x5Cnb"
+["\x5Cu{1F600}",] && size.wobble <> unit.Ok
+.
+size.String
+#(None(), None) && Wobble(size:, <<wobble:big-8, "hi", <<"a\x5Cnb">>>>) <> [todo, ..a, ..b]
+utf8
+[1.0e10, ..rest]
+[wibble.A(a:) <> list.String(int: Error(size) |> 256, wobble:), #(), wobble.(,]
+[#(Wobble(#(unit)), A), list.Ok]
+wibble.size
+a
+x |> y
+x([])
+int.b |> wibble(todo as "m", todo as ,) <> { 1 } == [todo, <<1.0:8>>, x.int + 0.5]
+fn() { 1 }
+#() )
+wibble.Wobble
+1.0
+list.(
+
+Error(..wibble, a:, b:)
+<<unit.b:bytes-utf8_codepoint, <<#(list.Wobble(1.0, utf8: "\x5Cu{1F600}") <> size, <<1_000>> + 0.5, 0.5):size(x + 1), #(acc):unsigned-bits>>:unsigned>>
+[]
+"hi"
+Wibble(intelse :, utf8..)
+None(Some, size: "wibble wobble", utf8.Wobble,)
+utf8
+list
+#(Error(..list, 2.5e-3 <> Ok("hi", b:, a.int) <> "a\x5Cnb", list:) <> Some(Error(..unit, "wibble wobble"), Wobble <> Error,), Some, wibble.List(x.size + 1.0 == Error(..acc, 1_0.0_1, unit.unit, x:) == wibble)) + [size.Wibble, ..rest] <> list.Some(A(a:, "", a: int.x), utf8:, #(1.0e10, 2.5e-3, "a\x5Cnb")) + Ok
+1_000
+wibble$ .Some
+#()
+{
+Int
+a.Some(<<a, wibble.None>>, unit:, unit: 1_0.0_1)
+.list1
+String(acc: ["a\x5Cnb", 1.0e10], None, unit: !x)
+1
+[0.5, ..rest]
+a.x\x0A\x0A1, x() (2)) == a.list
+A
+#([b.size, <<0.5, b():unsigned>>], int && size) <> 0b101
+[256, ..rest]
+[utf8.List()]
+String(..wobble, "\x5Cu{1F600}", unit: utf8.Wobble, utf8: list.Some)
+int
+<<Wibble(..utf8, size:)>>
+#()
+acc.Error()
+Wibble()
+{ 1 }
+x.1
+0.5 <> x y |>
+1.0e10
+<<<<List(..acc, size: None)>>:size({ x * 2 })-float>>
+todo as "m"
+<<[wibble.Wibble(), [42, ..rest],]:bits, []:utf32-big-bits>>
+wibble.Wobble <> utf8 + String(0b101, b.int + x.size, b.x(1, (2)))
+todo
+1_000 <> Ok(b: <<Ok:utf8_codepoint-bytes, "":size(x)>>, size:, int:) + unit.None(1_0.0_1, acc.Wibble(), Ok(x:))
+String(list: 0o17, x =(_, _) ..size)
+0
+[[list.unit, <<int.x:utf16-signed>>], ..rest]
+A + [#([list.int, 0], [], b.A(list, acc:)), utf8, 0o17]
+<<#(<<1.0e10, Some(int:, wibble.wibble):bits-utf16_codepoint-little>>, [Wobble(..a, size.wibble), ..rest], "wibble wobble" && #(0b101)), #(b), "\x5Cu{1F600}">>
+wibble.x(1, (2))
+size.wibble
+int.A
+Int(..wibble)
