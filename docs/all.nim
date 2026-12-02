@@ -24,6 +24,7 @@ import devlog/the_pretty_printer
 import devlog/the_parser
 import devlog/the_syntax_tree
 import devlog/the_typed_tree
+import devlog/source_maps
 import devlog/what_the_reference_says
 import devlog/what_a_lexer_is
 import devlog/what_a_parser_is
@@ -35,3 +36,4 @@ import devlog/checking_a_case
 import devlog/the_resolver_changes_its_mind
 import devlog/what_code_generation_is
 import devlog/the_formatter
+import devlog/syntax_errors

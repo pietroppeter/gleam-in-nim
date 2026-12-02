@@ -294,7 +294,7 @@
         {
           "id": "parse-errors",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Parse errors",
           "what": "Every parse error message, in upstream wording, through the renderer.",
           "done_when": "The parse error snapshots reproduce byte for byte.",
@@ -302,8 +302,8 @@
             "errors",
             "parser"
           ],
-          "post": "",
-          "pr": "",
+          "post": "syntax-errors",
+          "pr": "38",
           "owner": "Plan the compiler port"
         },
         {
@@ -337,7 +337,7 @@
         {
           "id": "m1-format-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "done",
           "title": "Milestone M1: format parity on the corpus",
           "what": "Differential run of format over gleam_stdlib and the corpus against the reference binary.",
           "done_when": "Zero differences, or each difference filed and fixed.",
@@ -346,8 +346,9 @@
             "parser",
             "lexer"
           ],
-          "post": "",
-          "pr": ""
+          "post": "syntax-errors",
+          "pr": "38",
+          "owner": "Plan the compiler port"
         }
       ]
     },
@@ -626,6 +627,20 @@
           "owner": "Research Gleam, its community and corpus"
         },
         {
+          "id": "toml",
+          "kind": "port",
+          "status": "started",
+          "title": "Reading TOML",
+          "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half, and the part of serde Gleam's config types use, so that a broken gleam.toml fails with the same message.",
+          "done_when": "The port reads every gleam.toml and manifest.toml of the corpus to the same values as the Rust, and gives the same error text as the Rust on broken and random TOML.",
+          "components": [
+            "config"
+          ],
+          "post": "",
+          "pr": "",
+          "owner": "Research Gleam, its community and corpus"
+        },
+        {
           "id": "io-config-metadata",
           "kind": "port",
           "status": "planned",
@@ -759,7 +774,7 @@
         {
           "id": "source-maps",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Source maps",
           "what": "Cursor observation in the pretty printer and source map v3 output.",
           "done_when": "The 20 source map snapshots reproduce.",
@@ -767,8 +782,8 @@
             "javascript",
             "pretty"
           ],
-          "post": "",
-          "pr": "",
+          "post": "source-maps",
+          "pr": "37",
           "owner": "Learn from other compiler rewrites"
         },
         {
