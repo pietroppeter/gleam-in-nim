@@ -452,10 +452,10 @@
       "stage": "format",
       "rust_code": 4561,
       "rust_tests": 11152,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/format.nim",
+      "post": "the-formatter",
+      "notes": "Same output as gleam 1.19.2 on 14,107 sources; the text of syntax errors is the step parse-errors."
     },
     {
       "module": "gleam-bin",

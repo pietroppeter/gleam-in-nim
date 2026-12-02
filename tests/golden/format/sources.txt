@@ -1,0 +1,873 @@
+\x0A
+import one\x0A
+import one\x0Aimport two\x0A
+import one/two/three\x0A
+import four/five\x0Aimport one/two/three\x0A
+import one.{fun, fun2, fun3}\x0A
+import one.{One, Two, fun1, fun2}\x0A
+import one.{main as entrypoint}\x0A
+import one/two/three as free\x0A
+import one/two/three.{thunk} as free\x0A
+import one/two/three.{thunk as funky} as free\x0A
+import my/cool/module.{\x0A  Ane, Bwo, Chree, Dour, Eive, Fix, Geven, Hight, Iine, Jen, Kleven, Lwelve,\x0A  Mhirteen, Nifteen, Oixteen,\x0A}\x0A
+import gleam/result.{\x0A  Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, Abcde,\x0A  End,\x0A}\x0A
+import one\x0Aimport three\x0Aimport two\x0A\x0Apub type One\x0A\x0Apub type Two\x0A\x0Apub type Three\x0A\x0Apub type Four\x0A
+type Option(a) =\x0A  Result(a, Nil)\x0A
+pub type Option(a) =\x0A  Result(a, Nil)\x0A
+pub type Pair(a, b) =\x0A  #(a, b)\x0A
+pub type Sixteen(element) =\x0A  #(\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A  )\x0A
+pub type Sixteen(element) =\x0A  fn(\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A    element,\x0A  ) ->\x0A    #(\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A      element,\x0A    )\x0A
+pub type Curried(element) =\x0A  fn(element) -> fn(element) -> element\x0A
+type WowThisTypeHasJustTheLongestName =\x0A  WowThisTypeHasAnEvenLongerNameHowIsThatPossible\x0A
+type WowThisTypeHasJustTheLongestName =\x0A  Container(\x0A    Int,\x0A    String,\x0A    List(a),\x0A    SomethingElse,\x0A    WowThisTypeHasJustTheLongestName,\x0A  )\x0A
+type WowThisTypeHasJustTheLongestName(\x0A  some_long_type_variable,\x0A  and_another,\x0A  and_another_again,\x0A) =\x0A  Container(\x0A    Int,\x0A    String,\x0A    List(a),\x0A    SomethingElse,\x0A    WowThisTypeHasJustTheLongestName,\x0A  )\x0A
+///\x0Atype Many(a) =\x0A  List(a)\x0A
+fn main() {\x0A  fn(x) { x }\x0A}\x0A
+fn main() {\x0A  fn(_) { x }\x0A}\x0A
+fn main() {\x0A  fn(_discarded) { x }\x0A}\x0A
+fn main() {\x0A  fn() {\x0A    1\x0A    2\x0A  }\x0A}\x0A
+fn main() {\x0A  fn() {\x0A    let y = x\x0A    y\x0A  }\x0A}\x0A
+fn main() {\x0A  fn() {\x0A    let x: Int = 1\x0A    x\x0A  }\x0A}\x0A
+fn main() {\x0A  fn() {\x0A    let x: Box(_) = call()\x0A    x\x0A  }\x0A}\x0A
+fn main() {\x0A  fn() {\x0A    let x: Box(_whatever) = call()\x0A    x\x0A  }\x0A}\x0A
+fn main() {\x0A  fn(_) {\x0A    1\x0A    2\x0A  }\x0A}\x0A
+fn main() {\x0A  fn(_) -> Int {\x0A    1\x0A    2\x0A  }\x0A}\x0A
+fn main() {\x0A  fn(_: Int) -> Int { 2 }\x0A}\x0A
+fn main() {\x0A  fn(x) {\x0A    case x {\x0A      Ok(i) -> i + 1\x0A      Error(_) -> 0\x0A    }\x0A  }\x0A}\x0A
+fn main() {\x0A  run()\x0A}\x0A
+fn main() {\x0A  run(1)\x0A}\x0A
+fn main() {\x0A  run(with: 1)\x0A}\x0A
+fn main() {\x0A  run(\x0A    with: 1,\x0A    loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: 1,\x0A  )\x0A}\x0A
+fn main() {\x0A  run(\x0A    with: something(1, 2, 3),\x0A    loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: 1,\x0A  )\x0A}\x0A
+fn main() {\x0A  run(\x0A    with: something(\x0A      loooooooooooooooooooooooooooooooooooooooong: 1,\x0A      looooooooooooooooooooooooooooooooooooooooong: 2,\x0A    ),\x0A    loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: 1,\x0A  )\x0A}\x0A
+fn main() {\x0A  succ(1)\x0A}\x0A
+fn main() {\x0A  add(1)(2)(3)\x0A}\x0A
+fn main() {\x0A  Ok(1)\x0A}\x0A
+fn main() {\x0A  Ok(1, {\x0A    1\x0A    2\x0A  })\x0A}\x0A
+fn main() {\x0A  Person("Al", is_cool: VeryTrue)\x0A}\x0A
+fn main() {\x0A  Person(name: "Al", is_cool: VeryTrue)\x0A}\x0A
+fn main() {\x0A  thingy(fn(x) {\x0A    1\x0A    2\x0A  })\x0A}\x0A
+fn main() {\x0A  thingy([\x0A    // ok!\x0A    one(),\x0A    two(),\x0A  ])\x0A}\x0A
+fn main() {\x0A  thingy(<<\x0A    // ok!\x0A    one(),\x0A    two(),\x0A  >>)\x0A}\x0A
+fn main() {\x0A  thingy(#(\x0A    // ok!\x0A    one(),\x0A    two(),\x0A  ))\x0A}\x0A
+fn main() {\x0A  thingy(\x0A    wiggle(my_function(\x0A      // ok!\x0A      one(),\x0A      two(),\x0A    )),\x0A  )\x0A}\x0A
+fn main() {\x0A  thingy(case x {\x0A    1 -> 1\x0A    _ -> 0\x0A  })\x0A}\x0A
+fn main() {\x0A  thingy({\x0A    1\x0A    2\x0A    3\x0A  })\x0A}\x0A
+fn main() {\x0A  thingy({\x0A    let x = 1\x0A    x\x0A  })\x0A}\x0A
+fn main(one, two, three) {\x0A  #(1, {\x0A    1\x0A    2\x0A  })\x0A}\x0A
+fn main() {\x0A  #(\x0A    atom.create_from_string("module"),\x0A    atom.create_from_string("gleam@otp@actor"),\x0A  )\x0A}\x0A
+fn main() {\x0A  #()\x0A}\x0A
+fn main() {\x0A  #(1)\x0A}\x0A
+fn main() {\x0A  #(1, 2)\x0A}\x0A
+fn main() {\x0A  #(1, 2, 3)\x0A}\x0A
+fn main() {\x0A  #(\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A  )\x0A}\x0A
+fn main(one, two, three) {\x0A  Nil\x0A}\x0A
+fn main(label_one one, label_two two, label_three three) {\x0A  Nil\x0A}\x0A
+fn main(label_one one: One, label_two two: Two) {\x0A  Nil\x0A}\x0A
+fn main(\x0A  label_one one: One,\x0A  label_two two: Two,\x0A  label_three three: Three,\x0A  label_four four: Four,\x0A) {\x0A  Nil\x0A}\x0A
+fn main(_discarded) {\x0A  Nil\x0A}\x0A
+fn main(label _discarded) {\x0A  Nil\x0A}\x0A
+fn main() {\x0A  Nil\x0A  // Done\x0A}\x0A
+fn main() -> Nil {\x0A  Nil\x0A}\x0A
+fn main() -> Loooooooooooooooooooong(\x0A  Looooooooooooooong,\x0A  Looooooooooooooooooong,\x0A  Loooooooooooooooooooooong,\x0A  Looooooooooooooooooooooooong,\x0A) {\x0A  Nil\x0A}\x0A
+fn main() -> Loooooooooooooooooooong(\x0A  Loooooooooooooooooooooooooooooooooooooooooong,\x0A) {\x0A  Nil\x0A}\x0A
+fn main() -> program.Exit {\x0A  Nil\x0A}\x0A
+fn order(\x0A  first: Set(member),\x0A  second: Set(member),\x0A) -> #(Set(member), Set(member), a) {\x0A  Nil\x0A}\x0A
+///\x0Apub fn try_map(\x0A  over list: List(a),\x0A  with fun: fn(a) -> Result(b, e),\x0A) -> Result(List(b), e) {\x0A  Nil\x0A}\x0A
+fn main() {\x0A  True && False\x0A}\x0A
+fn main() {\x0A  True || False\x0A}\x0A
+fn main() {\x0A  1 < 1\x0A}\x0A
+fn main() {\x0A  1 <= 1\x0A}\x0A
+fn main() {\x0A  1.0 <. 1.0\x0A}\x0A
+fn main() {\x0A  1.0 <=. 1.0\x0A}\x0A
+fn main() {\x0A  1 == 1\x0A}\x0A
+fn main() {\x0A  1 != 1\x0A}\x0A
+fn main() {\x0A  1 >= 1\x0A}\x0A
+fn main() {\x0A  1 > 1\x0A}\x0A
+fn main() {\x0A  1.0 >=. 1.0\x0A}\x0A
+fn main() {\x0A  1.0 >. 1.0\x0A}\x0A
+fn main() {\x0A  1 + 1\x0A}\x0A
+fn main() {\x0A  1.0 +. 1.0\x0A}\x0A
+fn main() {\x0A  1 - 1\x0A}\x0A
+fn main() {\x0A  1.0 -. 1.0\x0A}\x0A
+fn main() {\x0A  1 * 1\x0A}\x0A
+fn main() {\x0A  1.0 *. 1.0\x0A}\x0A
+fn main() {\x0A  1 / 1\x0A}\x0A
+fn main() {\x0A  1.0 /. 1.0\x0A}\x0A
+fn main() {\x0A  1 % 1\x0A}\x0A
+fn i() {\x0A  1\x0A}\x0A
+fn i() {\x0A  121_234_345_989_000\x0A}\x0A
+fn i() {\x0A  -12_928_347_925\x0A}\x0A
+fn i() {\x0A  1_234_567_890\x0A}\x0A
+fn i() {\x0A  123_456_789\x0A}\x0A
+fn i() {\x0A  12_345_678\x0A}\x0A
+fn i() {\x0A  1_234_567\x0A}\x0A
+fn i() {\x0A  123_456\x0A}\x0A
+fn i() {\x0A  12_345\x0A}\x0A
+fn i() {\x0A  1234\x0A}\x0A
+fn i() {\x0A  123\x0A}\x0A
+fn i() {\x0A  12\x0A}\x0A
+fn i() {\x0A  -1_234_567_890\x0A}\x0A
+fn i() {\x0A  -123_456_789\x0A}\x0A
+fn i() {\x0A  -12_345_678\x0A}\x0A
+fn i() {\x0A  -1_234_567\x0A}\x0A
+fn i() {\x0A  -123_456\x0A}\x0A
+fn i() {\x0A  -12_345\x0A}\x0A
+fn i() {\x0A  -1234\x0A}\x0A
+fn i() {\x0A  -123\x0A}\x0A
+fn i() {\x0A  -12\x0A}\x0A
+fn i() {\x0A  -1\x0A}\x0A
+fn i() {\x0A  1_234\x0A}\x0A
+fn i() {\x0A  12_34\x0A}\x0A
+fn i() {\x0A  123_4\x0A}\x0A
+fn i() {\x0A  1234_5\x0A}\x0A
+fn i() {\x0A  12345_6\x0A}\x0A
+fn i() {\x0A  123456_7\x0A}\x0A
+fn i() {\x0A  1234567_8\x0A}\x0A
+fn i() {\x0A  -1_234\x0A}\x0A
+fn i() {\x0A  -12_34\x0A}\x0A
+fn i() {\x0A  -123_4\x0A}\x0A
+fn i() {\x0A  -1234_5\x0A}\x0A
+fn i() {\x0A  -12345_6\x0A}\x0A
+fn i() {\x0A  -123456_7\x0A}\x0A
+fn i() {\x0A  -1234567_8\x0A}\x0A
+fn i() {\x0A  let #(1_234, _) = #(1_234, Nil)\x0A}\x0A
+fn i() {\x0A  let #(12_34, _) = #(12_34, Nil)\x0A}\x0A
+fn i() {\x0A  let #(1234567_8, _) = #(1234567_8, Nil)\x0A}\x0A
+fn i() {\x0A  let #(-1_234, _) = #(-1_234, Nil)\x0A}\x0A
+fn i() {\x0A  let #(-12_34, _) = #(-12_34, Nil)\x0A}\x0A
+fn i() {\x0A  let #(-1234567_8, _) = #(-1234567_8, Nil)\x0A}\x0A
+const an_int = 1_234\x0A
+const an_int = 12_34\x0A
+const an_int = 1234567_8\x0A
+const an_int = -1_234\x0A
+const an_int = -12_34\x0A
+const an_int = -1234567_8\x0A
+fn n() {\x0A  1_234_567\x0A}\x0A
+fn h() {\x0A  0xCAB005E\x0A}\x0A
+fn h() {\x0A  0xC_AB_00_5E\x0A}\x0A
+fn h() {\x0A  0xCA_B0_05_E\x0A}\x0A
+fn b() {\x0A  0b10100001\x0A}\x0A
+fn b() {\x0A  0b_1010_0001\x0A}\x0A
+fn o() {\x0A  0o1234567\x0A}\x0A
+fn o() {\x0A  0o1_234_567\x0A}\x0A
+fn o() {\x0A  0o_123_456_7\x0A}\x0A
+fn h() {\x0A  -0xFFFFF\x0A}\x0A
+fn b() {\x0A  -0b10100001\x0A}\x0A
+fn o() {\x0A  -0o1234567\x0A}\x0A
+fn f() {\x0A  1.\x0A}\x0A
+fn f() {\x0A  1.00\x0A}\x0A
+fn f() {\x0A  1.00100\x0A}\x0A
+fn f() {\x0A  1.001001\x0A}\x0A
+fn f() {\x0A  1.00e100_100\x0A}\x0A
+fn f() {\x0A  1.00100e100_100\x0A}\x0A
+fn f() {\x0A  1.001001e100_100\x0A}\x0A
+fn f() {\x0A  1.0\x0A}\x0A
+fn f() {\x0A  -1.0\x0A}\x0A
+fn f() {\x0A  9999.6666\x0A}\x0A
+fn f() {\x0A  -1_234_567_890.0\x0A}\x0A
+fn f() {\x0A  -123_456_789.0\x0A}\x0A
+fn f() {\x0A  -12_345_678.0\x0A}\x0A
+fn f() {\x0A  -1_234_567.0\x0A}\x0A
+fn f() {\x0A  -123_456.0\x0A}\x0A
+fn f() {\x0A  -12_345.0\x0A}\x0A
+fn f() {\x0A  -1234.0\x0A}\x0A
+fn f() {\x0A  -123.0\x0A}\x0A
+fn f() {\x0A  -12.0\x0A}\x0A
+fn f() {\x0A  -0.0\x0A}\x0A
+fn f() {\x0A  -1_234_567_890.1\x0A}\x0A
+fn f() {\x0A  -123_456_789.1\x0A}\x0A
+fn f() {\x0A  -12_345_678.1\x0A}\x0A
+fn f() {\x0A  -1_234_567.1\x0A}\x0A
+fn f() {\x0A  -123_456.1\x0A}\x0A
+fn f() {\x0A  -12_345.1\x0A}\x0A
+fn f() {\x0A  -1234.1\x0A}\x0A
+fn f() {\x0A  -123.1\x0A}\x0A
+fn f() {\x0A  -12.1\x0A}\x0A
+fn f() {\x0A  -1.1\x0A}\x0A
+fn f() {\x0A  -0.1\x0A}\x0A
+fn f() {\x0A  -1_234_567_890.123456\x0A}\x0A
+fn f() {\x0A  -123_456_789.123456\x0A}\x0A
+fn f() {\x0A  -12_345_678.123456\x0A}\x0A
+fn f() {\x0A  -1_234_567.123456\x0A}\x0A
+fn f() {\x0A  -123_456.123456\x0A}\x0A
+fn f() {\x0A  -12_345.123456\x0A}\x0A
+fn f() {\x0A  -1234.123456\x0A}\x0A
+fn f() {\x0A  -123.123456\x0A}\x0A
+fn f() {\x0A  -12.123456\x0A}\x0A
+fn f() {\x0A  -1.123456\x0A}\x0A
+fn f() {\x0A  -0.123456\x0A}\x0A
+fn f() {\x0A  1_234.0\x0A}\x0A
+fn f() {\x0A  12_34.0\x0A}\x0A
+fn f() {\x0A  123_4.0\x0A}\x0A
+fn f() {\x0A  1234_5.0\x0A}\x0A
+fn f() {\x0A  12345_6.0\x0A}\x0A
+fn f() {\x0A  123456_7.0\x0A}\x0A
+fn f() {\x0A  1234567_8.0\x0A}\x0A
+fn f() {\x0A  -1_234.0\x0A}\x0A
+fn f() {\x0A  -12_34.0\x0A}\x0A
+fn f() {\x0A  -123_4.0\x0A}\x0A
+fn f() {\x0A  -1234_5.0\x0A}\x0A
+fn f() {\x0A  -12345_6.0\x0A}\x0A
+fn f() {\x0A  -123456_7.0\x0A}\x0A
+fn f() {\x0A  -1234567_8.0\x0A}\x0A
+fn f() {\x0A  let #(1_234.0, _) = #(1_234.0, Nil)\x0A}\x0A
+fn f() {\x0A  let #(12_34.0, _) = #(12_34.0, Nil)\x0A}\x0A
+fn f() {\x0A  let #(1234567_8.0, _) = #(1234567_8.0, Nil)\x0A}\x0A
+fn f() {\x0A  let #(-1_234.0, _) = #(-1_234.0, Nil)\x0A}\x0A
+fn f() {\x0A  let #(-12_34.0, _) = #(-12_34.0, Nil)\x0A}\x0A
+fn f() {\x0A  let #(-1234567_8.0, _) = #(-1234567_8.0, Nil)\x0A}\x0A
+const a_float = 1_234.0\x0A
+const a_float = 12_34.0\x0A
+const a_float = 1234567_8.0\x0A
+const a_float = -1_234.0\x0A
+const a_float = -12_34.0\x0A
+const a_float = -1234567_8.0\x0A
+const a_float = 1234.00\x0A
+const a_float = 1234.00100\x0A
+const a_float = 1234.001001\x0A
+fn f() {\x0A  1.0e1\x0A}\x0A
+fn f() {\x0A  1.0e-1\x0A}\x0A
+fn f() {\x0A  -1.0e1\x0A}\x0A
+fn f() {\x0A  -1.0e-1\x0A}\x0A
+fn f() {\x0A  1.0e10\x0A}\x0A
+fn f() {\x0A  1.0e-10\x0A}\x0A
+fn f() {\x0A  -1.0e10\x0A}\x0A
+fn f() {\x0A  -11.0e-10\x0A}\x0A
+fn f() {\x0A  1.0e100\x0A}\x0A
+fn f() {\x0A  1.0e-100\x0A}\x0A
+fn f() {\x0A  -1.0e100\x0A}\x0A
+fn f() {\x0A  -11.0e-100\x0A}\x0A
+fn f() {\x0A  1.0e100_100\x0A}\x0A
+fn f() {\x0A  1.001e100_100\x0A}\x0A
+fn main() {\x0A  "Hello"\x0A}\x0A
+fn main() {\x0A  "Hello\x0A\x0AWorld"\x0A}\x0A
+fn main() {\x0A  "\x5C\x5Cn\x5C\x5Ct"\x0A}\x0A
+fn main() {\x0A  1\x0A  2\x0A  3\x0A}\x0A
+fn main() {\x0A  first(1)\x0A  1\x0A}\x0A
+fn main() {\x0A  []\x0A}\x0A
+fn main() {\x0A  [1]\x0A}\x0A
+fn main() {\x0A  [\x0A    {\x0A      1\x0A      2\x0A    },\x0A  ]\x0A}\x0A
+fn main() {\x0A  [1, 2, 3]\x0A}\x0A
+fn main() {\x0A  [\x0A    1,\x0A    {\x0A      2\x0A      3\x0A    },\x0A    3,\x0A  ]\x0A}\x0A
+fn main() {\x0A  [\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    [1, 2, 3],\x0A    really_long_variable_name,\x0A  ]\x0A}\x0A
+fn main() {\x0A  [\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    [\x0A      really_long_variable_name,\x0A      really_long_variable_name,\x0A      really_long_variable_name,\x0A      2,\x0A      3,\x0A      [1, 2, 3, 4],\x0A    ],\x0A    really_long_variable_name,\x0A  ]\x0A}\x0A
+fn main() {\x0A  [1, 2, 3, ..x]\x0A}\x0A
+fn main() {\x0A  [\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    ..tail\x0A  ]\x0A}\x0A
+fn main() {\x0A  [\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    [\x0A      really_long_variable_name,\x0A      really_long_variable_name,\x0A      really_long_variable_name,\x0A      2,\x0A      3,\x0A      [1, 2, 3, 4],\x0A      ..tail\x0A    ],\x0A    really_long_variable_name,\x0A  ]\x0A}\x0A
+fn main() {\x0A  1\x0A  |> really_long_variable_name\x0A  |> really_long_variable_name\x0A  |> really_long_variable_name\x0A  |> really_long_variable_name\x0A  |> really_long_variable_name\x0A  |> really_long_variable_name\x0A}\x0A
+fn main() {\x0A  #(\x0A    1\x0A      |> succ\x0A      |> succ,\x0A    2,\x0A    3,\x0A  )\x0A}\x0A
+fn main() {\x0A  some_call(\x0A    1\x0A      |> succ\x0A      |> succ,\x0A    2,\x0A    3,\x0A  )\x0A}\x0A
+fn main() {\x0A  [\x0A    1\x0A      |> succ\x0A      |> succ,\x0A    2,\x0A    3,\x0A  ]\x0A}\x0A
+fn main() {\x0A  let x =\x0A    1\x0A    |> succ\x0A    |> succ\x0A  x\x0A}\x0A
+fn main() {\x0A  #(1, 2)\x0A  |> pair.first\x0A  |> should.equal(1)\x0A}\x0A
+fn main() {\x0A  #(1, 2)\x0A  |> pair.first(1, 2, 4)\x0A  |> should.equal(1)\x0A}\x0A
+fn main() {\x0A  1\x0A  // 1\x0A  |> func1\x0A  // 2\x0A  |> func2\x0A}\x0A
+fn main() {\x0A  {\x0A    1\x0A    2\x0A  }\x0A  |> func\x0A}\x0A
+fn main() {\x0A  1\x0A  |> {\x0A    1\x0A    2\x0A  }\x0A}\x0A
+fn main() {\x0A  { os.system_time(os.Millisecond) < june_12_2020 * 1_000_000 }\x0A  |> should.equal(True)\x0A}\x0A
+fn main() {\x0A  { os.system_time(os.Millisecond) < june_12_2020 * 1_000_000 }\x0A  |> transform\x0A  |> should.equal(True)\x0A}\x0A
+fn main() {\x0A  let x = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert x = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let x = {\x0A    let y = 1\x0A    y\x0A  }\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let x = {\x0A    1\x0A    2\x0A  }\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let y = case x {\x0A    1 -> 1\x0A    _ -> 0\x0A  }\x0A  y\x0A}\x0A
+fn main() {\x0A  let y = case x {\x0A    1 -> 1\x0A\x0A    _ -> 0\x0A  }\x0A  y\x0A}\x0A
+fn main() {\x0A  let x = fn(x) { x }\x0A  x\x0A}\x0A
+fn main() {\x0A  let x = fn() {\x0A    1\x0A    2\x0A  }\x0A  x\x0A}\x0A
+fn main() {\x0A  let x = fn(\x0A    state: state,\x0A    acc: visitor_acc,\x0A    visitor: fn(visitor_acc, Pid(a)) -> new_visitor_acc,\x0A  ) {\x0A    1\x0A    2\x0A  }\x0A  x\x0A}\x0A
+fn main() {\x0A  let x = fn(\x0A    state: state,\x0A    acc: visitor_acc,\x0A    visitor: fn(visitor_acc, Pid(a)) -> new_visitor_acc,\x0A  ) {\x0A    2\x0A  }\x0A  x\x0A}\x0A
+fn main() {\x0A  let dict = map.from_list([#("a", 0), #("b", 1), #("c", 2), #("d", 3)])\x0A  1\x0A}\x0A
+fn main() {\x0A  let 1 = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let 1.0 = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let x = 1\x0A  let y = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Ok(Thingybob(\x0A    one: _one,\x0A    two: _two,\x0A    three: _three,\x0A    four: _four,\x0A    five: _five,\x0A    six: _six,\x0A  )) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let x as y = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let #(x, y, 123 as z) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let _ = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let _wibble = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let [] = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let [1] = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let [1, 2, 3, 4] = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let [1, 2, 3, 4, ..x] = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let [\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    really_long_variable_name,\x0A    [1, 2, 3, 4, xyz],\x0A    ..thingy\x0A  ] = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let True = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let False = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Ok(1) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Person(name, age: the_age) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Person(name: the_name, age: the_age) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Person(age: age, name: name) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let Person(age: really_long_variable_name, name: really_long_variable_name) =\x0A    1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let #() = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let #(x) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let #(x, y) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let #(x, y, z) = 1\x0A  Nil\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 -> {\x0A      1\x0A      2\x0A    }\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 -> {\x0A      let x = 1\x0A      x\x0A    }\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn do() {\x0A  case list {\x0A    [x, ..xs] -> {\x0A      let x = 1\x0A      x\x0A    }\x0A  }\x0A}\x0A
+fn do() {\x0A  case list {\x0A    [x, ..xs] -> {\x0A      let x = 1\x0A      x\x0A      1\x0A      2\x0A      3\x0A      4\x0A    }\x0A  }\x0A}\x0A
+fn main() {\x0A  case x {\x0A    1 -> 2\x0A\x0A    2 -> 3\x0A\x0A    _ -> 0\x0A  }\x0A}\x0A
+fn main() {\x0A  case bool {\x0A    True -> {\x0A      "Wibble"\x0A      |> io.println\x0A\x0A      "Wobble"\x0A      |> io.println\x0A\x0A      Nil\x0A    }\x0A    False -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 ->\x0A      case x {\x0A        1 -> 1\x0A        _ -> 0\x0A      }\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case list {\x0A    [x] ->\x0A      case x {\x0A        _ -> 1\x0A      }\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 -> fn(x) { x }\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 -> fn() {\x0A      1\x0A      2\x0A    }\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 -> 1\x0A    1 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1, 2, 3, 4 {\x0A    1, 2, 3, 4 -> 1\x0A    1, 2, 3, 4 -> 1\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    1 | 2 | 3 -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1, 2 {\x0A    1, 1 | 2, 2 | 3, 3 -> Nil\x0A    1, 1 | 2, 2 | 3, 3 -> Nil\x0A    1, 1 | 2, 2 | 3, 3 -> Nil\x0A    1, 1 | 2, 2 | 3, 3 -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case pat {\x0A    pat.Typeof("Boolean", pat)\x0A    | pat.Typeof("Number", pat)\x0A    | pat.Typeof("String", pat) -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    _ if x == y -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case "x" {\x0A    _ if x == "x" -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case #(1, 2, 3) {\x0A    _ if x == #(1, 2, 3) -> Nil\x0A  }\x0A}\x0A
+type Test {\x0A  Test(x: Int, y: Float)\x0A}\x0A\x0Apub fn main() {\x0A  let x = Test(1, 3.0)\x0A  case x {\x0A    _ if x == Test(1, 1.0) -> 1\x0A    _ if x == Test(y: 2.0, x: 2) -> 2\x0A    _ if x != Test(2, 3.0) -> 2\x0A    _ -> 0\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    _ if x != y -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    _ if x || y -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    _ if x && y -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    _ if x != y && x == z -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    // Hello Louis!\x0A    1 | 2 | 3 -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    // Hello Jos\xC3\xA9!\x0A    1 | 2 -> Nil\x0A    // Hello Louis!\x0A    n -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case 1 {\x0A    // Hello Joe!\x0A    1 | 2 -> Nil\x0A\x0A    // Hello Louis!\x0A    n -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  case pat {\x0A    // Hello Ada\x0A    pat.Typeof("Boolean", pat) | pat.Typeof("Number", pat) -> True\x0A\x0A    // Hello Alan\x0A    pat.Typeof("Boolean", pat)\x0A    | pat.Typeof("Number", pat)\x0A    | pat.Typeof("String", pat) -> False\x0A  }\x0A}\x0A
+fn main() {\x0A  one.two\x0A}\x0A
+fn main() {\x0A  one.two.three.four\x0A}\x0A
+fn main() {\x0A  tup.0\x0A}\x0A
+fn main() {\x0A  tup.1\x0A}\x0A
+fn main() {\x0A  tup.777\x0A}\x0A
+fn main() {\x0A  tup.1.2\x0A}\x0A
+fn main() {\x0A  panic\x0A}\x0A
+fn main() {\x0A  panic as "panicking"\x0A}\x0A
+fn main() {\x0A  let x = "panicking" <> "with a value"\x0A  panic as x\x0A}\x0A
+fn main() {\x0A  let x = "Need to" <> "do this"\x0A  todo as x\x0A}\x0A
+fn main() {\x0A  todo\x0A}\x0A
+fn main() {\x0A  todo as "todo with a label"\x0A}\x0A
+fn main() {\x0A  fn() {}\x0A}\x0A
+/// one\x0Afn main() {\x0A  Nil\x0A}\x0A
+/// one\x0A///two\x0Afn main() {\x0A  Nil\x0A}\x0A
+/// one\x0A///two\x0A@external(javascript, "", "")\x0Afn whatever() -> Nil\x0A
+/// one\x0A///two\x0Atype Thingy\x0A
+/// one\x0A///two\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+/// one\x0A///two\x0Atype Whatever =\x0A  Int\x0A
+// one\x0Afn main() {\x0A  Nil\x0A}\x0A
+// one\x0A//two\x0Afn main() {\x0A  Nil\x0A}\x0A
+// one\x0A//two\x0A@external(javascript, "", "")\x0Afn whatever() -> Nil\x0A
+// one\x0A//two\x0Atype Whatever =\x0A  Int\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  1\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  1.0\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  Nil\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  []\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  [\x0A    // One\x0A    1,\x0A    // Two\x0A    2,\x0A  ]\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  [\x0A    // One\x0A    1,\x0A    // Two\x0A    2,\x0A    [\x0A      // Five\x0A      3,\x0A      [\x0A        // Four\x0A        4,\x0A      ],\x0A    ],\x0A  ]\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  // world\x0A  one(\x0A    // One\x0A    1,\x0A    // Two\x0A    2,\x0A    two(\x0A      // Five\x0A      3,\x0A      three(\x0A        // Four\x0A        4,\x0A      ),\x0A    ),\x0A  )\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  1\x0A  // world\x0A  2\x0A}\x0A
+fn main() {\x0A  let // hello\x0A  x = 1\x0A  x\x0A}\x0A
+fn main() {\x0A  let [\x0A    // 1\x0A    1,\x0A    // 2\x0A    2,\x0A  ] = xs\x0A  x\x0A}\x0A
+pub type Spec {\x0A  Spec(\x0A    // Hello\x0A    hello: Int,\x0A    // World\x0A    world: Int,\x0A  )\x0A}\x0A
+/// \xC3\x9F\xE2\x86\x91e\xCC\x8A\x0A///\x0Apub fn one() {\x0A  1\x0A}\x0A\x0Apub fn two() {\x0A  2\x0A}\x0A
+fn main() {\x0A  x\x0A}\x0A// Hello world\x0A// ok!\x0A
+fn main() {\x0A  x\x0A}\x0A/// Hello world\x0A/// ok!\x0A
+fn main() {\x0A  x\x0A}\x0A/// Hello world\x0A/// ok!\x0A// Hello world\x0A// ok!\x0A
+fn main(\x0A  // comment\x0A  label argument: Type,\x0A) {\x0A  x\x0A}\x0A
+fn main(\x0A  // comment1\x0A  label argument1: Type,\x0A  // comment2\x0A  label argument2: Type,\x0A) {\x0A  x\x0A}\x0A
+@external(erlang, "", "")\x0Apub fn main(\x0A  // comment1\x0A  argument1: Type,\x0A  // comment2\x0A  argument2: Type,\x0A) -> Int\x0A
+fn main() {\x0A  1\x0A  // hello\x0A  + 2\x0A}\x0A
+fn main() {\x0A  // one\x0A  1\x0A  // two\x0A  + 2\x0A  // three\x0A  + 3\x0A}\x0A
+pub type Number {\x0A  // 1\x0A  One\x0A  // 2\x0A  Two\x0A  // 3\x0A  Three\x0A  // ???\x0A  More\x0A}\x0A
+pub type Number {\x0A  /// 1\x0A  One\x0A  /// 2\x0A  Two\x0A  /// 3\x0A  Three\x0A  /// ???\x0A  More\x0A}\x0A
+pub type Number {\x0A  // a\x0A  /// 1\x0A  One\x0A  // b\x0A  /// 2\x0A  Two\x0A  // c\x0A  /// 3\x0A  Three\x0A  // defg\x0A  /// ???\x0A  More\x0A}\x0A
+pub type Number {\x0A  /// 1\x0A  One(value: Int)\x0A  /// > 1\x0A  Many(value: Int)\x0A}\x0A
+pub fn main() {\x0A  run(_)\x0A}\x0A
+pub fn main() {\x0A  run(1, 2, _, 4, 5)\x0A}\x0A
+pub fn main() {\x0A  run(1, 2, _, 4, 5)(_)\x0A}\x0A
+type Triple {\x0A  Triple(a: Int, b: Int, c: Int)\x0A}\x0A\x0Afn main() {\x0A  let triple = Triple(1, 2, 3)\x0A  let Triple(the_a, c: the_c, ..) = triple\x0A  the_c\x0A}\x0A
+type Triple {\x0A  Triple(a: Int, b: Int, c: Int)\x0A}\x0A\x0Afn main() {\x0A  let triple = Triple(1, 2, 3)\x0A  let Triple(\x0A    really_really_long_variable_name_a,\x0A    c: really_really_long_variable_name_c,\x0A    ..,\x0A  ) = triple\x0A  really_really_long_variable_name_c\x0A}\x0A
+fn main() {\x0A  let Triple(..) = triple()\x0A  1\x0A}\x0A
+pub fn main() {\x0A  1\x0A\x0A  2\x0A}\x0A
+pub fn main() {\x0A  // one\x0A  1\x0A\x0A  // two\x0A  2\x0A}\x0A
+pub fn main() {\x0A  // one\x0A  1\x0A\x0A  // two\x0A  2\x0A\x0A  // three\x0A  3\x0A}\x0A
+pub type Number {\x0A  One\x0A\x0A  Two\x0A\x0A  Three\x0A}\x0A
+pub fn main() {\x0A  let x = 1\x0A\x0A  x\x0A}\x0A
+pub fn main() {\x0A  let x = 1\x0A    \x0A  x\x0A}\x0A
+pub fn main() {\x0A  let inc = fn(a) { a + 1 }\x0A\x0A  pair.map_first(#(1, 2), inc)\x0A  |> should.equal(#(2, 2))\x0A\x0A  pair.map_first(#(1, 2), inc)\x0A  |> should.equal(#(2, 2))\x0A}\x0A
+//// One\x0A//// Two\x0A//// Three\x0A\x0Apub fn main() {\x0A  let x = 1\x0A\x0A  x\x0A}\x0A
+////\x0A////\x0A////\x0A////\x0A////\x0A\x0Atype X {\x0A  X\x0A}\x0A// Hello\x0A
+fn main() {\x0A  { 1 + 2 } * 3\x0A}\x0A
+fn main() {\x0A  3 * { 1 + 2 }\x0A}\x0A
+fn main() {\x0A  3\x0A  * {\x0A    1\x0A    |> inc\x0A  }\x0A}\x0A
+fn main() {\x0A  {\x0A    1\x0A    |> inc\x0A  }\x0A  * 3\x0A}\x0A
+fn main() {\x0A  1\x0A  |> { a || b }\x0A}\x0A
+fn main() {\x0A  { a || b }\x0A  |> go\x0A}\x0A
+fn main() {\x0A  True != { a == b }\x0A}\x0A
+fn main() {\x0A  True != { a == { b != c } }\x0A}\x0A
+pub const str = "a string"\x0A\x0Aconst my_constant: String = "Hello"\x0A\x0Apub const int = 4\x0A\x0Apub const float = 3.14\x0A
+pub fn main() {\x0A  [\x0A    100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400,\x0A    1500, 1600, 1700, 1800, 1900, 2000,\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  [\x0A    1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.0, 11.0, 12.0, 13.0, 14.0,\x0A    15.0, 16.0, 17.0, 18.0, 19.0, 2.0,\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  [\x0A    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",\x0A    "ten", "eleven", "twelve",\x0A  ]\x0A}\x0A
+const values = [\x0A  100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400,\x0A  1500, 1600, 1700, 1800, 1900, 2000,\x0A]\x0A
+const values = [\x0A  1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.0, 11.0, 12.0, 13.0, 14.0, 15.0,\x0A  16.0, 17.0, 18.0, 19.0, 2.0,\x0A]\x0A
+const values = [\x0A  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",\x0A  "eleven", "twelve",\x0A]\x0A
+fn main() {\x0A  Emulator(\x0A    // one\x0A    one: 1,\x0A    // two\x0A    two: 1,\x0A  )\x0A}\x0A
+fn main() {\x0A  my_func(\x0A    // one\x0A    one: 1,\x0A    // two\x0A    two: 1,\x0A  )\x0A}\x0A
+//// One\x0A\x0A//// Two\x0A\x0Afn main() {\x0A  1\x0A}\x0A//// Three\x0A\x0A//// Four\x0A
+fn main() {\x0A  1\x0A  |> run(_, 1)\x0A}\x0A
+fn main() {\x0A  1\x0A  |> run(_)\x0A}\x0A
+fn main() {\x0A  let some_really_long_variable_name_to_force_wrapping = 1\x0A  let bits = <<\x0A      some_really_long_variable_name_to_force_wrapping,\x0A      some_really_long_variable_name_to_force_wrapping,\x0A    >>\x0A  bits\x0A}\x0A
+fn main() {\x0A  let assert Ok(1) = [\x0A    10_000_000_000_000_000_000_000_000_001,\x0A    20_000_000_000_000_000_000_000_000_001,\x0A    30_000_000_000_000_000_000_000_000_001,\x0A    40_000_000_000_000_000_000_000_000_001,\x0A  ]\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert Ok(1) = [\x0A    1_000_000_000_000_000_000_000_000_000, 2_000_000_000_000_000_000_000_000_000,\x0A    3_000_000_000_000_000_000_000_000_000, 4_000_000_000_000_000_000_000_000_000,\x0A  ]\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert <<11, 2, 4, 5, 6>> = [\x0A    10_000_000_000_000_000_000_000_000_001,\x0A    20_000_000_000_000_000_000_000_000_001,\x0A    30_000_000_000_000_000_000_000_000_001,\x0A    40_000_000_000_000_000_000_000_000_001,\x0A  ]\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert <<11, 2, 4, 5, 6>> = [\x0A    1_000_000_000_000_000_000_000_000_000, 2_000_000_000_000_000_000_000_000_000,\x0A    3_000_000_000_000_000_000_000_000_000, 4_000_000_000_000_000_000_000_000_000,\x0A  ]\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert [11, 2, 4, 5, 6] = [\x0A    10_000_000_000_000_000_000_000_000_001,\x0A    20_000_000_000_000_000_000_000_000_001,\x0A    30_000_000_000_000_000_000_000_000_001,\x0A    40_000_000_000_000_000_000_000_000_001,\x0A  ]\x0A  Nil\x0A}\x0A
+fn main() {\x0A  let assert [11, 2, 4, 5, 6] = [\x0A    1_000_000_000_000_000_000_000_000_000, 2_000_000_000_000_000_000_000_000_000,\x0A    3_000_000_000_000_000_000_000_000_000, 4_000_000_000_000_000_000_000_000_000,\x0A  ]\x0A  Nil\x0A}\x0A
+type F =\x0A  fn(some, really, long, set, of, arguments) ->\x0A    #(some, really, long, set, of, arguments)\x0A
+const x: #(Int, Int) = #(1, 2)\x0A
+const x = 1\x0A\x0Aconst x_alias = x\x0A\x0Afn f(i: Int) -> Int {\x0A  i\x0A}\x0A\x0Aconst f_alias: fn(Int) -> Int = f\x0A
+pub fn main() {\x0A  let x = 1\x0A}\x0A
+pub fn main() {\x0A  let x = {\x0A    let y = 1\x0A  }\x0A}\x0A
+pub fn main() {\x0A  let assert x = 1\x0A}\x0A
+pub fn main() {\x0A  let assert x = {\x0A    let assert y = 1\x0A  }\x0A}\x0A
+fn clause_guard_tests(_fns) -> List(Test) {\x0A  example(fn() {\x0A    assert_equal(0, case Nil {\x0A      _ if yes -> 0\x0A      _ -> 1\x0A    })\x0A  })\x0A}\x0A
+pub fn main(x) {\x0A  case x {\x0A    [y, ..] -> y\x0A    _ -> 0\x0A  }\x0A}\x0A
+pub fn main(x) {\x0A  wibble(_, [\x0A    "one argument that is both breakable and long enough to cause it to wrap",\x0A  ])\x0A}\x0A
+pub fn main(x) {\x0A  wibble(_, fn() {\x0A    "one argument that is both breakable and long enough to cause it to wrap"\x0A  })\x0A}\x0A
+pub fn negate(x) {\x0A  !x\x0A}\x0A
+pub fn negate(x) {\x0A  !{\x0A    123\x0A    x\x0A  }\x0A}\x0A
+pub fn wibble() {\x0A  // wibble\x0A  // wobble\x0A  123\x0A}\x0A
+pub fn wibble() {\x0A  // wibble\x0A\x0A  // wobble\x0A\x0A  123\x0A}\x0A
+pub fn wibble() {\x0A  // wibble\x0A\x0A\x0A  // wobble\x0A\x0A\x0A  123\x0A}\x0A
+// wibble\x0A\x0A// wobble\x0A
+// wibble\x0A\x0A\x0A// wobble\x0A
+// wibble\x0A// wobble\x0A
+pub fn example() {\x0A  Ok(\x0A    RecordConstructorWithALongName(\x0A      a_field: RecordConstructorWithALongName(a_field: Record(a_field: [])),\x0A    ),\x0A  )\x0A}\x0A
+pub fn example() {\x0A  let assert LongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLongLong([]) =\x0A    1\x0A}\x0A
+const longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong = []\x0A
+fn main() {\x0A  { typed.0 }.type_\x0A}\x0A
+fn main() {\x0A  case\x0A    "This is a really really long string to force wrapping",\x0A    "This is a really really long string to force wrapping",\x0A    "This is a really really long string to force wrapping",\x0A    "This is a really really long string to force wrapping"\x0A  {\x0A    _, _, _, _ -> Nil\x0A  }\x0A}\x0A
+// Comment\x0A\x0A\x0A\x0Aconst x = 1\x0A
+fn main() {\x0A  let is_enabled = False\x0A  let is_confirmed = False\x0A  let is_admin = True\x0A  case is_enabled, is_confirmed, is_admin {\x0A    is_enabled, is_confirmed, is_admin\x0A      if is_enabled && { is_confirmed || is_admin }\x0A    -> Nil\x0A    _, _, _ -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  let wibble = True\x0A  case wibble {\x0A    wibble if True != { 1 == 2 } -> Nil\x0A    _ -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  let wibble = True\x0A  let wobble = False\x0A  case wibble {\x0A    wibble if True != { 1 == { wobble == wibble } } -> Nil\x0A    _ -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  let wibble = #(10, [0])\x0A  case wibble {\x0A    wibble if True && { wibble.0 == 10 || wibble.0 == 1 } -> Nil\x0A    _ -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  let is_enabled = False\x0A  let is_confirmed = False\x0A  let is_admin = True\x0A  case is_enabled, is_confirmed, is_admin {\x0A    is_enabled, is_confirmed, is_admin\x0A      if { is_enabled && is_confirmed } || is_admin\x0A    -> Nil\x0A    _, _, _ -> Nil\x0A  }\x0A}\x0A
+fn main() {\x0A  let wibble = #(10, [0])\x0A  case wibble {\x0A    wibble if True && { wibble.0 == 10 } -> Nil\x0A    _ -> Nil\x0A  }\x0A}\x0A
+const string = [\x0A  "hello\x0Aworld",\x0A]\x0A
+pub fn main() {\x0A  let string = [\x0A    "hello\x0Aworld",\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  case\x0A    {\x0A      let assert Ok(x) = thing()\x0A      let assert Ok(y) = thing()\x0A      x + y\x0A    }\x0A  {\x0A    _ -> Nil\x0A  }\x0A}\x0A
+import other\x0A\x0Aconst x = other.function\x0A
+import other\x0A\x0Aconst x = other.function\x0A\x0Apub fn main() {\x0A  io.println("Hello, Joe!")\x0A}\x0A
+fn main() {\x0A  [\x0A    // First!\x0A    // First?\x0A    1,\x0A    // Spread!\x0A    // Spread?\x0A    ..[2, 3]\x0A  ]\x0A}\x0A
+fn main() {\x0A  let assert [\x0A    1,\x0A    // Spread!\x0A    // Spread?\x0A    ..rest\x0A  ] = x\x0A}\x0A
+fn main() {\x0A  let assert [\x0A    1,\x0A    // Spread!\x0A    // Spread?\x0A    ..\x0A  ] = x\x0A}\x0A
+/// This is the first line of the documentation comment.\x0A/// This is the second line of the documentation comment.\x0A/// This is the third line of the documentation comment.\x0Apub type Map(key, value)\x0A
+pub fn main() {\x0A  !{ True && False }\x0A}\x0A
+pub fn main() {\x0A  !{ True || False }\x0A}\x0A
+pub fn main() {\x0A  !{ 1 + 3 }\x0A}\x0A
+fn main(x) {\x0A  let assert True = x\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = -        a\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = --a\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = -  -   - a\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = -{a+3}\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = --{a + 3}\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = 4\x0A  let c = a-------b\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = 4\x0A  let c = a--------b\x0A}\x0A
+pub fn main() {\x0A  !!True\x0A}\x0A
+pub fn main() {\x0A  let a = 3\x0A  let b = a * a * a * a * a * a * a * a * a * a * a * a * a *   { a * a * a * a * a * a * a * a * a * a }\x0A  let c = c * c * c * c * c * c * c * c * c * c * c * c * c * - { c * c * c * c * c * c * c * c * c * c }\x0A}\x0A
+pub fn main() {\x0A  let a = True\x0A  let b = a || a || a || a || a || a || a || a || a || a || a || a || a ||   { a || a || a || a || a || a || a || a || a || a }\x0A  let c = c || c || c || c || c || c || c || c || c || c || c || c || c || ! { c || c || c || c || c || c || c || c || c || c }\x0A}\x0A
+pub fn main(x) {\x0A  case x {\x0A    1 -> {\x0A      1\x0A    }\x0A    _ -> 2\x0A  }\x0A}\x0A
+pub fn main() {\x0A  {\x0A    one\x0A    |> two\x0A  }()\x0A}\x0A
+pub fn main() {\x0A  {\x0A    one\x0A    |> two\x0A  }(1)\x0A}\x0A
+pub fn main() {\x0A  {\x0A    one\x0A    |> two\x0A  }(1, 2)\x0A}\x0A
+pub fn main() {\x0A  {\x0A    one\x0A    |> two\x0A  }([1, 2, 3])\x0A}\x0A
+fn main() {\x0A  fn() -> String { "" }\x0A\x0A  0\x0A}\x0A
+pub type One {\x0A  One // Comment\x0A\x0A}\x0A\x0A
+pub type X {\x0A  X\x0A  // Afterwards\x0A}\x0A
+@deprecated("Deprecated type")\x0Apub type Tiger =\x0A  Nil\x0A
+pub fn main(x) {\x0A  case x {\x0A    "0" as digit <> rest | "1" as digit <> rest -> rest\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case x {\x0A    1 ->\x0A      some_module.some_long_name_function([\x0A        some_module.some_long_name_function(),\x0A      ])\x0A    _ -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  Ok([\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A  ])\x0A}\x0A
+pub fn main() {\x0A  Ok(fn() {\x0A    some_long_variable_name_to_force_wrapping()\x0A    some_long_variable_name_to_force_wrapping()\x0A    some_long_variable_name_to_force_wrapping()\x0A  })\x0A}\x0A
+pub fn main() {\x0A  Ok(#(\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  Ok(do_something(\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A    some_long_variable_name_to_force_wrapping,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  Ok(\x0A    do_something(do_something_else(\x0A      some_long_variable_name_to_force_wrapping,\x0A      some_long_variable_name_to_force_wrapping,\x0A      some_long_variable_name_to_force_wrapping,\x0A    )),\x0A  )\x0A}\x0A
+pub fn main() {\x0A  Ok(\x0A    do_something(\x0A      do_something_else(do_a_last_thing(\x0A        some_long_variable_name_to_force_wrapping,\x0A        some_long_variable_name_to_force_wrapping,\x0A        some_long_variable_name_to_force_wrapping,\x0A      )),\x0A    ),\x0A  )\x0A}\x0A
+pub fn main() {\x0A  [\x0A    "Success!"\x0A      |> ansi(apply: [1, 31]),\x0A    "",\x0A    "Wrote `" <> bin <> "`, `" <> pwsh_bin <> "`",\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  function_call(\x0A    that,\x0A    is,\x0A    super,\x0A    close,\x0A    to,\x0A    the,\x0A    max,\x0A    line,\x0A    limit,\x0A    of,\x0A    80,\x0A    chars,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  "pub fn wibble(" <> arg <> ") ->" <> type_ <> "{\x0A    body\x0A}"\x0A}\x0A
+pub fn main() {\x0A  let x = {\x0A    "\x0A1\x0A2\x0A" <> long_name_function_call(\x0A      1_111_111_111_111_111,\x0A      222_222_222_222,\x0A      3_333_333_333_333_333,\x0A    )\x0A  }\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    wobble,\x0A    "wobble\x0A  wibble\x0A       wobble",\x0A    wibble,\x0A    wobble,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    a_variable_with_a_long_name\x0A      |> another_variable_with_a_long_name\x0A      |> yet_another_variable_with_a_long_name,\x0A    wobble,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    a_variable_with_a_long_name\x0A    |> another_variable_with_a_long_name\x0A    |> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  [\x0A    wibble,\x0A    a_variable_with_a_long_name\x0A      |> another_variable_with_a_long_name\x0A      |> yet_another_variable_with_a_long_name,\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  [\x0A    a_variable_with_a_long_name\x0A    |> another_variable_with_a_long_name\x0A    |> yet_another_variable_with_a_long_name,\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  #(\x0A    wibble,\x0A    a_variable_with_a_long_name\x0A      |> another_variable_with_a_long_name\x0A      |> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  #(\x0A    a_variable_with_a_long_name\x0A    |> another_variable_with_a_long_name\x0A    |> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+fn main() {\x0A  [\x0A    1, 2,\x0A    // list\x0A  ]\x0A}\x0A
+fn main() {\x0A  [\x0A    wibble,\x0A    wobble,\x0A    // list\x0A  ]\x0A}\x0A
+fn main() {\x0A  case True {\x0A    _ -> Nil\x0A    // case\x0A  }\x0A}\x0A
+fn main() {\x0A  #(\x0A    1,\x0A    2,\x0A    // tuple\x0A  )\x0A}\x0A
+fn main() {\x0A  call(\x0A    1,\x0A    2,\x0A    // function call\x0A  )\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    // Wobble\x0A    1 + 1,\x0A    "wibble",\x0A  )\x0A}\x0A
+pub fn main() {\x0A  #(\x0A    // Wobble\x0A    1 + 1,\x0A    "wibble",\x0A  )\x0A}\x0A
+pub fn main() {\x0A  [\x0A    // Wobble\x0A    1 + 1,\x0A    "wibble",\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  // This is an empty list!\x0A  [\x0A    // Nothing here...\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    [\x0A      // Nothing here...\x0A    ],\x0A    wibble_wobble_wibble_wobble_wibble_wobble_wibble_wobble,\x0A    [\x0A      // Nothing here as well!\x0A    ],\x0A  )\x0A}\x0A
+pub fn main() {\x0A  #(\x0A    1,\x0A    {\x0A      "long enough to need to wrap. blah blah blah blah blah blah blah blah blah"\x0A    }\x0A      |> wibble,\x0A    3,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  Model(\x0A    ..model,\x0A    wibble: wibble_wobble_wibble_wobble + 1,\x0A    wobble: Some(wibble_wobble_wibble_wobble),\x0A  )\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    [\x0A      ["wibble wobble", "wibble", "wobble"],\x0A      ["long enough to go over", "line limit"],\x0A    ]\x0A      |> list.concat,\x0A    todo,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    thing\x0A      // A comment\x0A      |> wibble\x0A      // Another comment\x0A      |> wobble,\x0A    thing,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    thing\x0A      // A comment\x0A      <> wibble\x0A      // Another comment\x0A      <> wobble,\x0A    thing,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  thing\x0A  // A comment\x0A  <> wibble\x0A  // Another comment\x0A  <> wobble\x0A}\x0A
+@internal\x0Apub fn main() {\x0A  todo\x0A}\x0A
+@internal\x0Apub type Type\x0A
+@internal\x0Apub const wibble = 1\x0A
+const wibble = [\x0A  // A comment\x0A  1, 2,\x0A  // Another comment\x0A  3,\x0A  // One last comment\x0A]\x0A
+const wibble = [\x0A  // A comment\x0A]\x0A
+const wibble = #(\x0A  // A comment\x0A  1,\x0A  2,\x0A  // Another comment\x0A  3,\x0A  // One last comment\x0A)\x0A
+const wibble = #(\x0A  // A comment\x0A)\x0A
+pub fn main() {\x0A  #(\x0A    // A comment!\x0A  )\x0A}\x0A
+pub fn main() {\x0A  fn() {\x0A    1\x0A    // a final comment\x0A\x0A    // another final comment\x0A    // at the end of the block\x0A  }\x0A}\x0A
+pub fn main() {\x0A  fn(\x0A    // A comment 1\x0A    // A comment 2\x0A  ) {\x0A    1\x0A  }\x0A}\x0A
+pub fn main() {\x0A  fn(\x0A    // A comment 1\x0A    a,\x0A    // A comment 2\x0A  ) {\x0A    1\x0A  }\x0A}\x0A
+type Record {\x0A  Record(\x0A    field: String,\x0A    // comment_line_1: String,\x0A    // comment_line_2: String,\x0A  )\x0A}\x0A
+type Record {\x0A  Record(\x0A    // comment_line_1: String,\x0A    // comment_line_2: String,\x0A  )\x0A}\x0A
+type Triple {\x0A  Triple(a: Int, b: Int, c: Int)\x0A}\x0A\x0Afn main() {\x0A  let triple = Triple(1, 2, 3)\x0A  let Triple(\x0A    really_really_long_variable_name_a,\x0A    c: really_really_long_variable_name_c,\x0A    ..,\x0A    // comment\x0A  ) = triple\x0A  really_really_long_variable_name_c\x0A}\x0A
+pub fn do_len(list, acc) {\x0A  case list {\x0A    [] -> acc\x0A    [_, ..rest] -> rest |> do_len(acc + 1)\x0A    // Even the opposite wouldn't be optimised:\x0A    // { acc + 1 } |> do_len(rest, _)\x0A  }\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    1, 2,\x0A    // One and two are above me.\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    fn() {\x0A      wibble\x0A\x0A      wobble\x0A    },\x0A    fn() { wibble },\x0A  )\x0A}\x0A
+const long_string = "some" <> " very" <> " long" <> " string" <> " indeed" <> " please" <> " break"\x0A
+const x = "some" <> "short" <> "string"\x0A
+const x = "some long string 1" <> "some long string 2" <> ["here is a list", "with several elements", "in order to make it be too long to fit on one line", "so we can see how it breaks", "onto multiple lines"] <> "and a last string"\x0A
+pub fn main() {\x0A  case x {\x0A    _ ->\x0A      // comment\x0A      [123]\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case x {\x0A    _ ->\x0A      // comment\x0A      case y {\x0A        _ -> todo\x0A      }\x0A  }\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    a_punned_arg_that_is_super_long:,\x0A    another_punned_arg:,\x0A    yet_another_pun:,\x0A    ok_thats_enough: wibble,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    // A comment here\x0A    a_punned_arg_that_is_super_long:,\x0A    another_punned_arg:,\x0A    // And a comment there\x0A    yet_another_pun:,\x0A    ok_thats_enough: wibble,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  let Wibble(\x0A    a_punned_arg_that_is_super_long:,\x0A    another_punned_arg:,\x0A    yet_another_pun:,\x0A    ok_thats_enough: wibble,\x0A  ) = todo\x0A}\x0A
+pub fn main() {\x0A  let Wibble(x: x) = todo\x0A}\x0A
+pub fn main() {\x0A  Wibble(x: x)\x0A}\x0A
+pub fn main() {\x0A  wibble(x: x)\x0A}\x0A
+/// Doc comment\x0A// Commented function\x0A// fn wibble() {}\x0A\x0A/// Other doc comment\x0Apub fn main() {\x0A  todo\x0A}\x0A
+/// Doc comment\x0A// regular comment\x0A/// Other doc comment\x0Apub fn main() {\x0A  todo\x0A}\x0A
+/// Stray comment\x0A// regular comment\x0A\x0A/// Stray comment\x0A// regular comment\x0A\x0A/// Doc comment\x0Apub fn wibble() {\x0A  todo\x0A}\x0A
+/// Stray comment\x0A// regular comment\x0A\x0A/// Stray comment\x0A// regular comment\x0A\x0Apub fn wibble() {\x0A  todo\x0A}\x0A
+/// Stray comment\x0A// regular comment\x0Apub fn wibble () {\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  wibble |> wobble(one: 1, label: _, two: 2)\x0A}\x0A
+@internal\x0Apub fn init(\x0A  start: #(SupervisorFlags, List(ChildSpecification)),\x0A) -> Result(#(Dynamic, Dynamic), never) {\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  sw("\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA7\xE2\x80\x8D\xF0\x9F\x91\xA6\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA7\xE2\x80\x8D\xF0\x9F\x91\xA6\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA7\xE2\x80\x8D\xF0\x9F\x91\xA6", [])\x0A}\x0A
+const commands = [\x0A  Command(\x0A    "dev",\x0A    "Start a file watcher that automatically re-compiles your app on all file changes.",\x0A  ), Command("help", "Show this help text."),\x0A]\x0A
+pub fn main() {{}}
+pub fn main() {\x0A  let assert 10 = 10 as "10 == 10"\x0A}\x0A
+pub fn main() {\x0A  let assert Ok(10) = Ok(10)\x0A    as "It's pretty obvious that this will never fail, but just in case, here is why."\x0A}\x0A
+pub fn main() {\x0A  let assert Ok(something) =\x0A    some_very_long_variable_which_always_represents_a_successful_result\x0A    as "As you can see by the incredibly descriptive variable name, this operation never fails."\x0A}\x0A
+pub fn main() {\x0A  let assert 1 = 2 as { "This will" <> " " <> "crash" }\x0A}\x0A
+pub fn main() {\x0A  let message = "Hi :)"\x0A  let assert 1 = 2 as message\x0A}\x0A
+pub fn main() {\x0A  capture(a, _, [\x0A    really_long_thing_that_can_be_broken,\x0A    something_else_for_good_measure,\x0A  ])\x0A}\x0A
+pub fn main() {\x0A  capture(\x0A    a,\x0A    _,\x0A    really_long_thing_that_cannot_be_broken,\x0A    something_else_for_good_measure,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  list.fold(my_list, _, fn(a) {\x0A    io.print("Meh")\x0A    io.print("Meh")\x0A  })\x0A}\x0A
+pub fn main() {\x0A  [\x0A    capture(a, _, [\x0A      really_long_thing_that_can_be_broken,\x0A      something_else_for_good_measure,\x0A    ]),\x0A    regular_call(a, [\x0A      really_long_thing_that_can_be_broken,\x0A      something_else_for_good_measure,\x0A    ]),\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  [1, 2, 3]\x0A  |> list.fold(from: 1, over: _, with: fn(a, b) {\x0A    // a comment!\x0A    a + b\x0A  })\x0A}\x0A
+pub fn main() {\x0A  assert True\x0A}\x0A
+pub fn main() {\x0A  assert some_function_with_a_very_long_name_that_exceeds_the_eighty_character_limit()\x0A}\x0A
+pub fn main() {\x0A  assert True as "This is always true"\x0A}\x0A
+pub fn main() {\x0A  assert True\x0A    as "This should never panic, because it is a literal True value, and so will always be true."\x0A}\x0A
+pub fn main() {\x0A  assert some_long_function_name_which_if_everything_is_right_should_always_be_true\x0A    as "This should never panic, because the function only ever returns true."\x0A}\x0A
+pub fn main() {\x0A  echo wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    >= wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A\x0A  echo wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    + wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A\x0A  echo wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    == wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A}\x0A
+pub fn main() {\x0A  assert wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    >= wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A\x0A  assert wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    + wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A\x0A  assert wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A    == wibble_wobble_wibble_wobble_wibble_wobble_wibble\x0A}\x0A
+pub fn main() {\x0A  // Wibble!\x0A  assert True\x0A}\x0A
+pub fn main() {\x0A  todo as\x0A    // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  todo as // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  todo // A little comment explaining something\x0A    as "wibble"\x0A}\x0A
+pub fn main() {\x0A  panic as\x0A    // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  panic as // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  panic // A little comment explaining something\x0A    as "wibble"\x0A}\x0A
+pub fn main() {\x0A  echo 1 as\x0A    // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  echo 1 as // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  echo 1 // A little comment explaining something\x0A    as "wibble"\x0A}\x0A
+pub fn main() {\x0A  assert True as\x0A    // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  assert True as // A little comment explaining something\x0A    "wibble"\x0A}\x0A
+pub fn main() {\x0A  assert True // A little comment explaining something\x0A    as "wibble"\x0A}\x0A
+pub fn main() {\x0A  let a = 10\x0A  let _ = case a {\x0A    _ as b -> b\x0A  }\x0A}\x0A
+pub fn main() {\x0A  panic as {\x0A    // b\x0A    a\x0A  }\x0A}\x0A
+pub fn main() {\x0A  --1\x0A}\x0A
+pub fn main() {\x0A  ---1\x0A}\x0A
+pub fn main() {\x0A  ----1\x0A}\x0A
+pub fn main() {\x0A  call(\x0A    wibble(wobble),\x0A    // ...\x0A  )\x0A}\x0A
+pub fn main() {\x0A  call(wibble(wobble) // ...\x0A  )\x0A}\x0A
+@internal\x0Apub const list = [\x0A  LeftToRight,\x0A  RightToLeft,\x0A]\x0A
+pub fn main() {\x0A  a.wib.wob\x0A}\x0A
+pub fn main() {\x0A  #(1, 2).1.2\x0A}\x0A
+pub fn main() {\x0A  #(#(some_long_name, unbalanced(shift, before)), #(shift, unbalanced(shift, after)))\x0A}\x0A
+pub fn main() {\x0A  #(value, fn(attr) {\x0A    attr\x0A    |> dynamic.int\x0A    |> result.map(Value)\x0A    |> result.map(AttributeChanged)\x0A  })\x0A}\x0A
+pub fn main() {\x0A  // Hello\x0A  let x = 1\x0A  x\x0A}\x0A
+pub fn main() {\x0A  // Hello\x0A  let assert x = 1\x0A  x\x0A}\x0A
+pub fn main() {\x0A  int.to_string(color.red)\x0A  <> ", "\x0A  <> int.to_string(color.green)\x0A  <> ", "\x0A  <> int.to_string(color.blue)\x0A  <> ", "\x0A  <> float.to_string(color.alpha)\x0A}\x0A
+pub fn main() {\x0A  trying_a_comparison(this, is, a, function) > with_ints\x0A  && trying_other_comparisons < with_ints\x0A  || trying_other_comparisons <= with_ints\x0A  && trying_other_comparisons >= with_ints\x0A  || and_now_an_equality_check == with_a_function(wibble, wobble)\x0A  && trying_other_comparisons >. with_floats\x0A  || trying_other_comparisons <. with_floats(wobble)\x0A  && trying_other_comparisons <=. with_floats\x0A  || trying_other_comparisons(wibble, wobble) >=. with_floats\x0A  && wibble <> wobble\x0A}\x0A
+pub const wibble =\x0A  trying_a_comparison > with_ints\x0A  && trying_other_comparisons < with_ints\x0A  || trying_other_comparisons <= with_ints\x0A  && trying_other_comparisons >= with_ints\x0A  || and_now_an_equality_check == with_a_const\x0A  && trying_other_comparisons >. with_floats\x0A  || trying_other_comparisons <. with_floats\x0A  && trying_other_comparisons <=. with_floats\x0A  || trying_other_comparisons >=. with_floats\x0A  && wibble <> wobble\x0A
+pub fn main() {\x0A  variable + variable - variable * variable / variable\x0A  == variable * variable / variable - variable + variable\x0A  || wibble * wobble > 11\x0A}\x0A
+pub fn main() {\x0A  variable +. variable -. variable *. variable /. variable\x0A  == variable *. variable /. variable -. variable +. variable\x0A  || wibble *. wobble >=. 11\x0A}\x0A
+pub const wibble =\x0A  variable + variable - variable * variable / variable\x0A  == variable * variable / variable - variable + variable\x0A  || wibble * wobble > 11\x0A
+pub const wibble =\x0A  variable +. variable -. variable *. variable /. variable\x0A  == variable *. variable /. variable -. variable +. variable\x0A  || wibble *. wobble >=. 11\x0A
+pub fn main() {\x0A  case remainder {\x0A    _ if remainder >=. 0.5 && x >=. 0.0 ->\x0A      float_sign(x) *. truncate_float(xabs +. 1.0) /. p\x0A    _ -> float_sign(x) *. xabs_truncated /. p\x0A  }\x0A}\x0A
+pub fn main() {\x0A  let is_vr_implicit =\x0A    dicom_read_context.transfer_syntax == transfer_syntax.ImplicitVrLittleEndian\x0A}\x0A
+pub fn main() {\x0A  Ok(Lesson(\x0A    name: names.name,\x0A    text: text,\x0A    code: code,\x0A    path: chapter_path <> "/",\x0A    previous: None,\x0A    next: None,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  Ok(Lesson(\x0A    name: names.name,\x0A    text:,\x0A    code:,\x0A    path: chapter_path\x0A      <> "/"\x0A      <> this_one_doesnt_fit\x0A      <> "and ends up on multiple lines",\x0A    previous: None,\x0A    next: None,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  Ok(wibble(\x0A    name: names.name,\x0A    text:,\x0A    code:,\x0A    path: chapter_path <> "/",\x0A    previous: None,\x0A    next: None,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  Ok(wibble(\x0A    name: names.name,\x0A    text:,\x0A    code:,\x0A    path: chapter_path\x0A      <> "/"\x0A      <> this_one_doesnt_fit\x0A      <> "and ends up on multiple lines",\x0A    previous: None,\x0A    next: None,\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  1 + 2 * 3 / 4 - 5\x0A  |> wibble\x0A  |> wobble\x0A}\x0A
+pub fn main() {\x0A  1 +. 2 *. 3 /. 4 -. 5\x0A  |> wibble\x0A  |> wobble\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    a_variable_with_a_long_name\x0A      <> another_variable_with_a_long_name\x0A      <> yet_another_variable_with_a_long_name,\x0A    wobble,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  wibble(\x0A    a_variable_with_a_long_name\x0A    <> another_variable_with_a_long_name\x0A    <> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  [\x0A    wibble,\x0A    a_variable_with_a_long_name\x0A      <> another_variable_with_a_long_name\x0A      <> yet_another_variable_with_a_long_name,\x0A  ]\x0A}\x0A
+pub const wibble = [\x0A  wibble,\x0A  a_variable_with_a_long_name\x0A    <> another_variable_with_a_long_name\x0A    <> yet_another_variable_with_a_long_name,\x0A]\x0A
+pub fn main() {\x0A  [\x0A    a_variable_with_a_long_name\x0A    <> another_variable_with_a_long_name\x0A    <> yet_another_variable_with_a_long_name,\x0A  ]\x0A}\x0A
+pub const wibble = [\x0A  a_variable_with_a_long_name\x0A  <> another_variable_with_a_long_name\x0A  <> yet_another_variable_with_a_long_name,\x0A]\x0A
+pub fn main() {\x0A  #(\x0A    wibble,\x0A    a_variable_with_a_long_name\x0A      <> another_variable_with_a_long_name\x0A      <> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+pub const wibble = #(\x0A  wibble,\x0A  a_variable_with_a_long_name\x0A    <> another_variable_with_a_long_name\x0A    <> yet_another_variable_with_a_long_name,\x0A)\x0A
+pub fn main() {\x0A  #(\x0A    a_variable_with_a_long_name\x0A    <> another_variable_with_a_long_name\x0A    <> yet_another_variable_with_a_long_name,\x0A  )\x0A}\x0A
+pub const wibble = #(\x0A  a_variable_with_a_long_name\x0A  <> another_variable_with_a_long_name\x0A  <> yet_another_variable_with_a_long_name,\x0A)\x0A
+pub fn main() {\x0A  Wibble(\x0A    ..wibble,\x0A    label: string\x0A      <> "a long string that is making things go on multiple lines"\x0A      <> "another string",\x0A  )\x0A}\x0A
+pub const wibble =\x0A  Wibble(\x0A    ..wibble,\x0A    label: string\x0A      <> "a long string that is making things go on multiple lines"\x0A      <> "another string",\x0A  )\x0A
+fn main() {\x0A  let a = 1\x0A  let x = <<1, a, 2:bytes>>\x0A  let size = <<3:2, 4:size(3), 5:bytes-size(4), 6:size(a)>>\x0A  let unit = <<7:unit(1), 8:bytes-unit(2)>>\x0A  x\x0A}\x0A
+fn main() {\x0A  let a = 1\x0A  let <<b, c, d:bytes>> = <<1, a, 2:bytes>>\x0A  b\x0A}\x0A
+fn main() {\x0A  let some_really_long_variable_name_to_force_wrapping = 1\x0A  let bits = <<\x0A    some_really_long_variable_name_to_force_wrapping,\x0A    some_really_long_variable_name_to_force_wrapping,\x0A  >>\x0A  bits\x0A}\x0A
+fn main() {\x0A  let some_really_really_really_really_really_really_really_long_variable_name_to_force_wrapping = <<>>\x0A  some_really_really_really_really_really_really_really_long_variable_name_to_force_wrapping\x0A}\x0A
+pub fn main() {\x0A  // This is an empty bit array!\x0A  <<\x0A    // Nothing here...\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    <<\x0A      // Nothing here...\x0A    >>,\x0A    wibble_wobble_wibble_wobble_wibble_wobble_wibble_wobble,\x0A    <<\x0A      // Nothing here as well!\x0A    >>,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  fun(\x0A    <<\x0A      // One is below me.\x0A      1, 2,\x0A      // Three is below me.\x0A      3,\x0A    >>,\x0A    wibble_wobble_wibble_wobble_wibble_wobble_wibble_wobble,\x0A    <<\x0A      // Three is below me.\x0A      3,\x0A    >>,\x0A  )\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400,\x0A    1500, 1600, 1700, 1800, 1900, 2000,\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.0, 11.0, 12.0, 13.0, 14.0,\x0A    15.0, 16.0, 17.0, 18.0, 19.0, 2.0,\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",\x0A    "ten", "eleven", "twelve",\x0A  >>\x0A}\x0A
+const values = <<\x0A  100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400,\x0A  1500, 1600, 1700, 1800, 1900, 2000,\x0A>>\x0A
+const values = <<\x0A  1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.0, 11.0, 12.0, 13.0, 14.0, 15.0,\x0A  16.0, 17.0, 18.0, 19.0, 2.0,\x0A>>\x0A
+const values = <<\x0A  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",\x0A  "eleven", "twelve",\x0A>>\x0A
+pub fn main() {\x0A  <<{ 1 + 1 }>>\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    {\x0A      io.println("hi")\x0A      1\x0A    },\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  let assert <<len, payload:size({ len + 1 } * 8 + 1)>> = <<>>\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    1:1,\x0A    1:1,\x0A    0:2,\x0A    opcode:4,\x0A    masked:1,\x0A    length_section:bits,\x0A    mask_key:bits,\x0A    data:bits,\x0A  >>\x0A  |> bytes_tree.from_bit_array\x0A}\x0A
+pub fn main() { <<1, 2, a,>> }
+const bit_array = <<1, 2, a,>>
+pub fn main() {\x0A  <<\x0A    1,\x0A    2,\x0A    a,\x0A  >>\x0A}\x0A
+const bit_array = <<\x0A  1,\x0A  2,\x0A  a,\x0A>>\x0A
+pub fn main() {\x0A  <<\x0A    1,\x0A    2,\x0A    a\x0A  >>\x0A}\x0A
+const bit_array = <<\x0A  1,\x0A  2,\x0A  a\x0A>>
+pub fn main() {\x0A  <<\x0A    1,\x0A    a,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    b,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312\x0A  >>\x0A}\x0A
+const bit_array = <<\x0A  1,\x0A  a,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  b,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312\x0A>>\x0A
+pub fn main() {\x0A  <<\x0A    "hello",\x0A    "wibble wobble",\x0A    "these are all simple strings",\x0A    "but the bitarray won't be packed",\x0A    "the formatter will keep",\x0A    "one item",\x0A    "per line",\x0A    "since there's no trailing comma here ->"\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  <<\x0A    "hello",\x0A    "wibble wobble",\x0A    "these are all simple strings",\x0A    "and the bit array will be packed since the following strings are",\x0A    "on the same", "line", "and there's a trailing comma ->",\x0A  >>\x0A}\x0A
+pub const bit_array = <<\x0A  "hello",\x0A  "wibble wobble",\x0A  "these are all simple strings",\x0A  "and the bit array will be packed since the following strings are",\x0A  "on the same", "line", "and there's a trailing comma ->",\x0A>>\x0A
+pub fn main() {\x0A  <<\x0A    "hello", "wibble wobble", "these are all simple strings",\x0A    "and the bit array will be kept packed since it ends with a trailing comma",\x0A    "right here! ->",\x0A  >>\x0A}\x0A
+pub fn main() {\x0A  <<"these are all simple strings", "but the bit array won't be packed", "since it ends with a trailing comma ->",>>\x0A}\x0A
+pub fn main() {\x0A  <<"these are all simple strings", "but the bit array won't be packed", "even if it doesn't end with a trailing comma!">>\x0A}\x0A
+pub fn main() {\x0A  let wubble = <<bits:bits-size(wibble * wobble)-unit(8)>>\x0A}\x0A
+pub fn main() {\x0A  let some_long_variable_name = <<bits:bits-size(some_other_long_variable_name * and_some_other_long_variable_name)-unit(8)>>\x0A}\x0A
+pub fn main() {\x0A  let some_variable = <<bits:bits-size({ some * other })>>\x0A}\x0A
+pub fn main() {\x0A  let some_long_variable_name = <<bits:bits-size({ some_other_long_variable_name * and_some_other_long_variable_name })>>\x0A}\x0A
+fn main() {\x0A  let greeting = {\x0A    "Hello"\x0A  }\x0A\x0A  greeting\x0A}\x0A
+fn main() {\x0A  wibble(\x0A    // Hello\x0A    { Nil },\x0A  )\x0A}\x0A
+fn main() {\x0A  testbldr.demonstrate(\x0A    named: "Hello, this argument is longer to make it all wrap",\x0A    with: {\x0A      // Comment!\x0A      Nil\x0A      Nil\x0A    },\x0A  )\x0A}\x0A
+fn main() {\x0A  {\x0A    hello\x0A    // Hope I'm not yeeted out of this block!\x0A  }\x0A}\x0A
+fn main() {\x0A  {\x0A    hello\x0A    {\x0A      { hi }\x0A      // Some nested comments\x0A    }\x0A    // At the end of multiple blocks\x0A  }\x0A}\x0A
+fn main() {\x0A  case wibble {\x0A    wobble -> {\x0A      1\x0A      // Hope I can stay inside this clause\x0A    }\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case\x0A    wibble(one_long_argument, something_else),\x0A    wobble(another_argument, this_is_long)\x0A  {\x0A    _ -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble, wobble, wubble {\x0A    Wibble(one_thing, something_else, wibble),\x0A      Wobble(\x0A        this_will_go_over_the_line_limit,\x0A        and_the_arguments_get_broken_as_well,\x0A        wobble,\x0A      ),\x0A      Wubble(this_will_go_over_the_line_limit, wubble)\x0A    -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble, wobble, wubble {\x0A    Wibble(one_thing, something_else, wibble),\x0A      Wobble(this_will_go_over_the_line_limit, wobble),\x0A      Wubble(this_will_go_over_the_line_limit, wubble)\x0A      if wibble && wobble || wubble\x0A    -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble, wobble, wubble {\x0A    Wibble(one_thing, something_else, wibble),\x0A      Wobble(this_will_go_over_the_line_limit, wobble),\x0A      Wubble(this_will_go_over_the_line_limit, wubble)\x0A      if { wibble || wobble }\x0A      && { wibble || wobble && wibble > 10 }\x0A      || wobble < 10_000_000\x0A    -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble, wobble, wubble {\x0A    Wibble(one_thing, something_else, wibble),\x0A      Wobble(this_will_go_over_the_line_limit, wobble),\x0A      Wubble(this_will_go_over_the_line_limit, wubble)\x0A    | Wibble(a), Wobble(b), Wubble(c)\x0A    | Wibble(one_thing, something_else, wibble),\x0A      Wobble(this_will_go_over_the_line_limit, wobble),\x0A      Wubble(this_will_go_over_the_line_limit, wubble)\x0A      if { wibble || wobble }\x0A      && { wibble || wobble && wibble > 10 }\x0A      || wobble < 10_000_000\x0A    -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case thing {\x0A    CannotSaveNewSnapshot(\x0A      reason: reason,\x0A      title: title,\x0A      destination: destination,\x0A    ) -> todo\x0A  }\x0A}\x0A
+fn main() {\x0A  case a, b {\x0A    // a very long comment a very long comment a very long comment a very long comment\x0A    _, _ -> True\x0A  }\x0A}\x0A
+fn main() {\x0A  case thing {\x0A    Wibble | Wobble -> {\x0A      todo\x0A      todo\x0A    }\x0A  }\x0A}\x0A
+fn main() {\x0A  case thing {\x0A    Wibble | Wobble | Wabble ->\x0A      loooooooong_function_call_that_barely_goes_over_the_limit()\x0A  }\x0A}\x0A
+fn main() {\x0A  case\x0A    is_all_uppercase(remark),\x0A    string.ends_with(remark, "?"),\x0A    string.trim(remark) == ""\x0A  {\x0A    _, _, _ -> todo\x0A  }\x0A}\x0A
+fn main() {\x0A  do_diff_attributes(\x0A    dict.delete(prev, attr.name),\x0A    rest,\x0A    case attr.value == old.value {\x0A      True -> added\x0A      False -> [attr, ..added]\x0A    },\x0A  )\x0A}\x0A
+fn main() {\x0A  do_diff_attributes(rest, case attr.value == old.value {\x0A    True -> added\x0A    False -> [attr, ..added]\x0A  })\x0A}\x0A
+fn test_1() {\x0A  case a, b, c {\x0A    _ignored, _ignored, _ignored\x0A    | _ignored, _ignored, _ignored\x0A    | _ignored, _ignored, _ignored\x0A    -> True\x0A  }\x0A}\x0A
+fn test_2() {\x0A  case a, b, c {\x0A    _, _, _\x0A    | _, _, _\x0A    | this_is_long_and_is_going_to_split_on_multiple,\x0A      lines,\x0A      and_force_the_arrow_to_break\x0A    -> True\x0A  }\x0A}\x0A
+fn test_3() {\x0A  case a, b, c {\x0A    _, _, _\x0A    | this_is_long_and_is_going_to_split_on_multiple,\x0A      lines,\x0A      and_force_the_alternative_to_break\x0A    | _, _, _\x0A    -> True\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case box {\x0A    StackBox(width:, height:, children_width:, children_height:, child:, ..) -> todo\x0A  }\x0A}\x0A
+type X\x0A\x0A@target(erlang)\x0Atype Y {\x0A  Y\x0A}\x0A\x0A@target(javascript)\x0Atype Z {\x0A  Z\x0A}\x0A
+@target(erl)\x0Afn wibble() {\x0A  todo\x0A}
+@target(js)\x0Afn wibble() {\x0A  todo\x0A}
+@deprecated("Use tau instead")\x0Apub const pi = 3.14\x0A
+pub type Counter {\x0A  Counter(a: Int, b: Int)\x0A}\x0A\x0Apub const c = Counter(0, 0)\x0A\x0Apub const c2 = Counter(..c, a: 1, b: 2)\x0A
+pub type Counter {\x0A  Counter(loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: Int)\x0A}\x0A\x0Apub const c = Counter(0)\x0A\x0Apub const c2 =\x0A  Counter(\x0A    ..c,\x0A    loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: 1,\x0A  )\x0A
+pub type Counter {\x0A  Counter(a: Int, b: Int)\x0A}\x0A\x0Apub const c = Counter(0, 0)\x0A\x0Apub const c2 = mod.Counter(..c, a: 1)\x0A
+pub const wibble = [2, 3, 4]\x0A\x0Apub const wobble = [0, 1, ..wibble]\x0A
+pub const wibble = ["Hello", "world"]\x0A\x0Apub const wobble = [\x0A  "Some really long message that causes the line to wrap",\x0A  "Something else",\x0A  ..wibble\x0A]\x0A
+pub const wibble = ["Hello", "world"]\x0A\x0Apub const wobble = [\x0A  "Some really long message that causes the line to wrap",\x0A  // Some comment\x0A  "Something else",\x0A  // Prepend the values to `wibble`\x0A  ..wibble\x0A  // End of list\x0A]\x0A
+pub const wibble = todo as "message"\x0A
+pub const wibble = todo as\x0A    // some comment\x0A    "message"\x0A
+const wibble = 1 +   2
+type WowThisTypeHasJustTheLongestName(\x0A  some_long_type_variable,\x0A  and_another,\x0A  and_another_again,\x0A) {\x0A  Make\x0A}\x0A
+type Result(a, e) {\x0A  Ok(a)\x0A  Error(e)\x0A}\x0A
+type Result(a, e) {\x0A  Ok(value: a)\x0A  Error(error: e)\x0A}\x0A
+type SillyResult(a, e) {\x0A  Ok(\x0A    first_value_with_really_long_name: a,\x0A    second_value_with_really_long_name: a,\x0A  )\x0A  Error(error: e)\x0A}\x0A
+type SillyResult(a, e) {\x0A  Ok(\x0A    first_value_with_really_long_name: a,\x0A    second_value_with_really_long_name: List(\x0A      #(Int, fn(a, a, a, a, a, a, a) -> List(a)),\x0A    ),\x0A  )\x0A  Error(error: e)\x0A}\x0A
+type X {\x0A  X(\x0A    start: fn() -> a_reall_really_long_name_goes_here,\x0A    stop: fn() -> a_reall_really_long_name_goes_here,\x0A  )\x0A}\x0A
+pub opaque type X {\x0A  X\x0A}\x0A
+///\x0Apub type Option(a) {\x0A  None\x0A}\x0A
+pub type Thingy {\x0A  Thingy(\x0A    /// One?\x0A    /// One!\x0A    one: One,\x0A    /// Two?\x0A    /// Two!\x0A    two: Two,\x0A  )\x0A}\x0A
+@deprecated("Deprecated type")\x0Apub type One {\x0A  One\x0A}\x0A
+import one\x0A\x0A/// one\x0A///two\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+import one\x0A\x0A// one\x0A//two\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+import one\x0A\x0A// one\x0A//two\x0A/// three\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+// one\x0A//two\x0Atype Thingy\x0A
+// one\x0A//two\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+// zero\x0Aimport one\x0A\x0A// one\x0A//two\x0Atype Whatever {\x0A  Whatever\x0A}\x0A
+fn main() {\x0A  // Hello\x0A  "world"\x0A}\x0A
+pub type One {\x0A  @deprecated("Deprecated type")\x0A  One\x0A}\x0A
+pub type One {\x0A  @deprecated("Deprecated type")\x0A  One(Int, Int, Int, Int, Int, Int, Int)\x0A}\x0A
+pub type One {\x0A  @deprecated("Deprecated type with a very long message")\x0A  One(Int, Int, Int, Int, Int, Int, Int)\x0A}\x0A
+pub type One {\x0A  @deprecated("Deprecated type with a very long message\x0A\x0AIt even has multiple lines!\x0A")\x0A  One(Int, Int, Int, Int, Int, Int, Int)\x0A}\x0A
+@external(erlang, "erlang", "map")\x0A@external(javascript, "../dict.d.mts", "Dict")\x0Apub type Dict(key, value)\x0A
+fn main() {\x0A  echo\x0A}\x0A
+fn main() {\x0A  echo value\x0A}\x0A
+fn main() {\x0A  echo [\x0A    this_is_a_long_list_and_requires_splitting,\x0A    wibble_wobble_woo,\x0A    multiple_lines,\x0A  ]\x0A}\x0A
+fn main() {\x0A  wibble\x0A  |> echo\x0A  |> wobble\x0A}\x0A
+fn main() {\x0A  wibble |> echo |> wobble\x0A}\x0A
+fn main() {\x0A  wibble |> wobble |> echo\x0A}\x0A
+fn main() {\x0A  wibble\x0A  |> wobble\x0A  |> echo\x0A}\x0A
+fn main() {\x0A  panic as echo\x0A  "wibble"\x0A}\x0A
+fn main() {\x0A  []\x0A  |> echo wibble\x0A  |> wobble\x0A}\x0A
+fn main() {\x0A  echo first\x0A  |> wibble\x0A  |> wobble\x0A}\x0A
+fn main() {\x0A  echo first |> wibble |> wobble\x0A}\x0A
+fn main() {\x0A  echo as hello\x0A}\x0A
+fn main() {\x0A  echo value as message\x0A}\x0A
+fn main() {\x0A  echo call([\x0A    this_is_a_long_list_and_requires_splitting,\x0A    wibble_wobble_woo,\x0A    multiple_lines,\x0A  ])\x0A    as "tag!"\x0A}\x0A
+fn main() {\x0A  wibble\x0A  |> echo as "echooo o o"\x0A  |> wobble\x0A}\x0A
+fn main() {\x0A  wibble |> echo as string |> wobble\x0A}\x0A
+fn main() {\x0A  wibble |> wobble |> echo as end\x0A}\x0A
+fn main() {\x0A  wibble\x0A  |> wobble\x0A  |> echo as message\x0A}\x0A
+fn main() {\x0A  panic as echo\x0A  "wibble"\x0A  as wobble\x0A}\x0A
+fn main() {\x0A  []\x0A  |> echo as wibble wibble\x0A  |> wobble\x0A}\x0A
+fn main() {\x0A  echo first\x0A  |> wibble\x0A  |> wobble\x0A  as "pipeline"\x0A}\x0A
+fn main() {\x0A  echo first |> wibble |> wobble as "pipeline"\x0A}\x0A
+fn main() {\x0A  echo [wibble, wobble]\x0A    as {\x0A      // Force this block to split\x0A      "wibble" <> wobble()\x0A    }\x0A}\x0A
+@external(erlang, "one", "one")\x0Afn one(x: Int) -> Int\x0A
+@external(javascript, "one", "one")\x0Afn one(x: Int) -> Int\x0A
+@external(erlang, "two", "two")\x0A@external(javascript, "one", "one")\x0Afn one(x: Int) -> Int\x0A
+@external(erlang, "one", "one")\x0Afn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+@external(javascript, "one", "one")\x0Afn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+@external(erlang, "two", "two")\x0A@external(javascript, "one", "one")\x0Afn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+@external(erlang, "ffi", "improper_list_append")\x0Afn improper_list_append(\x0A  a: item_a,\x0A  b: item_b,\x0A  c: improper_tail,\x0A) -> List(anything)\x0A
+@external(javascript, "./client-component.ffi.mjs", "register")\x0Apub fn register(\x0A  _app: App(WebComponent, Nil, model, msg),\x0A  _name: String,\x0A) -> Result(Nil, Error) {\x0A  Error(NotABrowser)\x0A}\x0A
+type Private\x0A
+type Box(a)\x0A
+type Box(a, b, zero)\x0A
+pub type Private\x0A
+pub type Box(a)\x0A
+pub type Box(a, b, zero)\x0A
+pub fn main() -> Nil {\x0A  wibble([], wobble(_))\x0A}\x0A
+@deprecated("use something else instead")\x0Apub fn main() -> Nil {\x0A  Nil\x0A}\x0A
+@deprecated("use something else instead")\x0A@external(erlang, "thing", "main")\x0Apub fn main() -> Nil\x0A
+pub fn main() {\x0A  some_function(123, 456, fn(x) {\x0A    let y = x + 1\x0A    y\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, fn(x) { x })\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, fn(x) {\x0A    call_to_other_function(a, b, c, d, e, f, g, h)\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, fn(x) {\x0A    call_to_other_function(a, b, c, d, e, f, g, { x + x })\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, fn(x) {\x0A    call_to_other_function(a, b, c, d, e, f, g, case wibble {\x0A      Wibble -> 1\x0A      Wobble -> 2\x0A    })\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function_with_a_long_name(\x0A    123,\x0A    456,\x0A    another_function_being_called(123, 456),\x0A  )\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, #(\x0A    "Here is a very long string which causes the formatter to wrap it",\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, [\x0A    "Here is a very long string which causes the formatter to wrap it",\x0A  ])\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, case my_var {\x0A    True -> True\x0A    False -> False\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function(123, 456, {\x0A    let days = 7\x0A    days * 24 * 60 * 60\x0A  })\x0A}\x0A
+pub fn main() {\x0A  some_function(\x0A    variable_with_really_long_name,\x0A    whoah_this_is_getting_out_of_hand,\x0A    ["Here is a very long string which causes the formatter to wrap it"],\x0A  )\x0A}\x0A
+pub fn main() {\x0A  html([attribute("lang", "en")], [\x0A    head([attribute("wibble", "wobble")], [\x0A      title([], [text("Hello this is some HTML")]),\x0A    ]),\x0A    body([], [h1([], [text("Hello, world!")])]),\x0A  ])\x0A}\x0A
+pub fn main() {\x0A  html(#(attribute("lang", "en")), #(\x0A    head(#(attribute("wibble", "wobble")), #(\x0A      title(#(), #(text("Hello this is some HTML"))),\x0A      body(#(), #(text("Hello this is some HTML"))),\x0A    )),\x0A    body(#(), #(h1(#(), #(text("Hello, lisp!"))))),\x0A  ))\x0A}\x0A
+pub fn main() {\x0A  tbd.workbook(for: "my_project")\x0A  |> task(\x0A    doc: "Run the project tests",\x0A    tags: list.concat([["test", "ci"], gleam, typescript]),\x0A    action: fn(_, _) { tbd.command(run: "gleam", with: ["test"]) },\x0A  )\x0A  |> run\x0A}\x0A
+pub fn main() {\x0A  Theme(\x0A    flag: styler([32]),\x0A    heading: styler([1, 95]),\x0A    highlight: styler([1, 36]),\x0A    parameter: styler([34]),\x0A    tag: styler([33]),\x0A    given_tag: styler([3]),\x0A    first_tag: styler([1]),\x0A    tab: "    ",\x0A  )\x0A}\x0A
+pub fn handle_request(\x0A  handler: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\x0A) -> Nil {\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  Builder(\x0A    accumulator: "",\x0A    update: fn(accum, val) { accum <> val },\x0A    final: fn(accum) { accum },\x0A  )\x0A}\x0A
+pub fn main() {\x0A  Builder(accumulator: "", update: fn(accum, val) { accum }, final: fn(accum) {\x0A    accum\x0A  })\x0A}\x0A
+pub fn main() {\x0A  let add = fn(x: Int, y: Int) {\x0A    // This is a comment\x0A    x + y\x0A  }\x0A}\x0A
+pub fn add(x: Int, y: Int) {\x0A  // This is a comment\x0A  x + y\x0A}\x0A
+pub fn main() {\x0A  let add = fn(\x0A    x: Int,\x0A    y: Int,\x0A    // This is a comment\x0A  ) {\x0A    x + y\x0A  }\x0A}\x0A
+pub fn main() {\x0A  let add = fn(x: Int, y: Int, z: Int) {\x0A    let a = x + y\x0A    // This is a comment\x0A    a + z\x0A  }\x0A}\x0A
+pub fn main() -> #(\x0A  // This is a string\x0A  String, // This is an awesome string\x0A) {\x0A  todo\x0A}\x0A
+pub fn main(\x0A  // a function with argument comments\x0A  a: fn(\x0A    // Int,\x0A    String,\x0A    Int,\x0A    // this is A\x0A    String,\x0A    // this is B\x0A    String,\x0A    fn(\x0A      // an inner fn, fn arg\x0A      Int,\x0A      // trailing comment\x0A    ) -> String,\x0A    // multiple lines\x0A    // for a really interesting\x0A    // comment\x0A    Bool,\x0A    // trailing comment\x0A  ) -> Nil,\x0A  // a function with no argument comments\x0A  b: fn(Int) -> Nil,\x0A  c: fn() -> Nil,\x0A) {\x0A  todo\x0A}\x0A
+\x0Afn do_menu_items(acc: Queue(MenuItem), from tasks: List(Task)) -> List(MenuItem) {\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  case x {\x0A    _ if a.b -> 1\x0A    _ -> 0\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case x {\x0A    _ if a.b.c.d -> 1\x0A    _ -> 0\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case list.map(codepoints, string.utf_codepoint_to_int) {\x0A    [drive, colon, slash]\x0A      if { slash == 47 || slash == 92 }\x0A      && colon == 58\x0A      && drive >= 65\x0A      && drive <= 90\x0A      || drive >= 97\x0A      && drive <= 122\x0A    -> {\x0A      1\x0A      |> 2\x0A    }\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case list.map(codepoints, string.utf_codepoint_to_int) {\x0A    [drive, colon, slash]\x0A      if { slash == 47 || slash == 92 }\x0A      && colon == 58\x0A      // Hello\x0A      && drive >= 65\x0A      && drive <= 90\x0A      // This is a comment\x0A      || drive >= 97\x0A      // And another one\x0A      && drive <= 122\x0A    -> {\x0A      1\x0A      |> 2\x0A    }\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble {\x0A    // Apparently this comment breaks everything\x0A    _ if wobble -> Ok(state.newest)\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case wibble {\x0A    Wibble(first_one)\x0A      | Wibble(another_one)\x0A      | Wibble(\x0A        this_is_extra_long_to_go_over_the_line_limit,\x0A        this_gets_broken_as_well,\x0A      )\x0A      if True\x0A    -> Ok(wibble)\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case todo {\x0A    _ if { True && True } && True -> 1\x0A    _ -> 2\x0A  }\x0A}\x0A
+pub fn main() {\x0A  case todo {\x0A    _ if { True && { True && False } } && True -> 1\x0A    _ -> 2\x0A  }\x0A}\x0A
+import one/two.{type Abc, type Bcd, Abc, Bcd, abc, bcd}\x0A
+import one/two as _three\x0A
+import one/two.{type Abc, Bcd, abc} as _three\x0A
+import wibble/wobble as wobble
+import wibble as wibble
+import c import a/a import a/c import b import a/ab import a
+import group_one/a\x0Aimport group_one/b\x0A// another group\x0Aimport group_two/wobble\x0Aimport group_two/wibble\x0A// yet another group\x0Aimport group_three/b\x0Aimport group_three/c\x0Aimport group_three/a\x0A
+import c\x0A@target(javascript)\x0Aimport b\x0A\x0Aimport a\x0A\x0Aimport gleam/string\x0Aimport gleam/list
+import c\x0A@target(javascript)\x0Aimport b\x0A\x0Aimport a\x0A// third group\x0Aimport gleam/string\x0Aimport gleam/list\x0A\x0Aimport wobble\x0Aimport wibble\x0A
+import a\x0Aimport b\x0A\x0Apub type Wibble(a) {\x0A  Wobble\x0A}\x0A\x0Aimport c\x0Aimport d\x0A\x0Aimport e\x0A\x0Apub type Wabble\x0A\x0Aimport f\x0A
+import a\x0Aimport b\x0A\x0Apub fn wibble() {\x0A  todo\x0A}\x0A\x0Aimport c\x0Aimport d\x0A\x0Aimport e\x0A\x0Apub fn wobble() -> Int {\x0A  todo\x0A}\x0A\x0Aimport f\x0A
+import a\x0Aimport b\x0A\x0Apub const wibble = Wibble\x0A\x0Aimport c\x0Aimport d\x0A\x0Aimport e\x0A\x0Aconst wobble = 1\x0A\x0Aimport f\x0A
+import a\x0A\x0A// comment\x0A\x0Aimport b\x0A
+// comment\x0A\x0Aimport filepath\x0Aimport gleam/dynamic.{type Dynamic}\x0Aimport gleam/io\x0Aimport gleam/list\x0A
+import wibble.{Wibble as Wibble}
+import wibble.{type Wibble as Wibble}
+pub fn main() { [ 1, 2, a, ] }
+const list = [ 1, 2, a, ]
+pub fn main() {\x0A  [\x0A    1,\x0A    2,\x0A    a,\x0A  ]\x0A}\x0A
+const list = [\x0A  1,\x0A  2,\x0A  a,\x0A]\x0A
+pub fn main() {\x0A  [\x0A    1,\x0A    2,\x0A    a\x0A  ]\x0A}\x0A
+const list = [\x0A  1,\x0A  2,\x0A  a\x0A]
+pub fn main() {\x0A  [\x0A    1,\x0A    a,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    b,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312,\x0A    12_312_312_312_312_312_312_312\x0A  ]\x0A}\x0A
+const list = [\x0A  1,\x0A  a,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  b,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312,\x0A  12_312_312_312_312_312_312_312\x0A]\x0A
+pub fn main() {\x0A  [\x0A    "hello",\x0A    "wibble wobble",\x0A    "these are all simple strings",\x0A    "but the list won't be packed",\x0A    "the formatter will keep",\x0A    "one item",\x0A    "per line",\x0A    "since there's no trailing comma here ->"\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  [\x0A    "hello",\x0A    "wibble wobble",\x0A    "these are all simple strings",\x0A    "and the list will be packed since the following strings are",\x0A    "on the same", "line", "and there's a trailing comma ->",\x0A  ]\x0A}\x0A
+pub const list = [\x0A  "hello",\x0A  "wibble wobble",\x0A  "these are all simple strings",\x0A  "and the list will be packed since the following strings are",\x0A  "on the same", "line", "and there's a trailing comma ->",\x0A]\x0A
+pub fn main() {\x0A  [\x0A    "hello", "wibble wobble", "these are all simple strings",\x0A    "and the list will be kept packed since it ends with a trailing comma",\x0A    "right here! ->",\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  ["these are all simple strings", "but the list won't be packed", "since it ends with a trailing comma ->",]\x0A}\x0A
+pub fn main() {\x0A  ["these are all simple strings", "but the list won't be packed", "even if it doesn't end with a trailing comma!"]\x0A}\x0A
+pub fn main() {\x0A  [1, 2,\x0A\x0A  3\x0A  ]\x0A}\x0A
+const list =\x0A  [1, 2,\x0A\x0A  3\x0A  ]\x0A
+pub fn main() {\x0A  [\x0A    1,\x0A    2,\x0A\x0A    3, 4, 5\x0A  ]\x0A}\x0A
+const list =\x0A  [\x0A    1,\x0A    2,\x0A\x0A    3, 4, 5\x0A  ]\x0A
+const list = [\x0A  1,\x0A  2,\x0A  3,\x0A  // 4,\x0A  // 5,\x0A  // 6,\x0A]\x0A
+pub fn main() {\x0A  wibble |> wobble |> loooooooooooooooooooooooooooooooooooooooooooong_function_name\x0A}\x0A
+pub fn main() {\x0A  wibble(1) |> wobble\x0A}\x0A
+pub fn main() {\x0A  wibble(1)\x0A  |> wobble\x0A}\x0A
+pub fn main() {\x0A  wibble |> wobble\x0A  |> wabble\x0A}\x0A
+pub fn main() {\x0A  function(\x0A    arg0,\x0A    thing\x0A      |> string.replace(\x0A        "{something something}",\x0A        date.month_to_string(month, config.l10n.context),\x0A      ),\x0A  )\x0A}\x0A
+pub fn main() {\x0A  [\x0A    item1,\x0A    thing\x0A      |> string.replace(\x0A        "{something something}",\x0A        date.month_to_string(month, config.l10n.context),\x0A      ),\x0A  ]\x0A}\x0A
+pub fn main() {\x0A  #(\x0A    item1,\x0A    thing\x0A      |> string.replace(\x0A        "{something something}",\x0A        date.month_to_string(month, config.l10n.context),\x0A      ),\x0A  )\x0A}\x0A
+fn wibble(label1 a, label2 b, lots c, of d, labels e) {\x0A  a + b * c - d / e\x0A}\x0A\x0Afn main() {\x0A  1 |> wibble(label1: _, label2: 2, lots: 3, of: 4, labels: 5)\x0A}\x0A
+fn wibble(descriptive_label value) {\x0A  value\x0A}\x0A\x0Afn main() {\x0A  42 |> wibble(descriptive_label: _)\x0A}\x0A
+pub type Counter {\x0A  Counter(a: Int, b: Int)\x0A}\x0A\x0Afn main() {\x0A  let c = Counter(0, 0)\x0A  let c = Counter(..c, a: c.a + 1, b: c.a + c.b)\x0A  c\x0A}\x0A
+pub type Counter {\x0A  Counter(loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: Int)\x0A}\x0A\x0Afn main() {\x0A  let c = Counter(0)\x0A  let c =\x0A    Counter(\x0A      ..c,\x0A      loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong: 1,\x0A    )\x0A  c\x0A}\x0A
+fn main() {\x0A  Thingy(\x0A    // Def?\x0A    // Def!\x0A    ..thingy.defaults,\x0A    one: One,\x0A  )\x0A}\x0A
+fn main() {\x0A  Thingy(\x0A    ..thingy.defaults,\x0A    // Def?\x0A    // Def!\x0A    one: One,\x0A  )\x0A}\x0A
+fn main() {\x0A  Thingy(\x0A    // Def?\x0A    // Def!\x0A    ..thingy.defaults,\x0A    // One?\x0A    // One!\x0A    one: One,\x0A    // Two?\x0A    // Two!\x0A    two: Two,\x0A  )\x0A}\x0A
+pub fn example() {\x0A  Record(..record, field: {\x0A    use _ <- list.map(record.field)\x0A    io.print("Example")\x0A  })\x0A}\x0A
+pub fn main() {\x0A  case todo {\x0A    Wibble(\x0A      some_field: Wobble(something: 1, ..),\x0A      other_field_1:,\x0A      other_field_2:,\x0A      other_field_3:,\x0A      ..,\x0A    ) -> todo\x0A  }\x0A}\x0A
+pub fn main() {\x0A  { #(1, 2).1 }.1\x0A}\x0A
+pub fn main() {\x0A  {\x0A    1\x0A    #(1, 2)\x0A  }.1\x0A}\x0A
+fn on_attribute_change() -> Dict(String, Decoder(Msg)) {\x0A  dict.from_list([\x0A    #("value", fn(attr) {\x0A      attr\x0A      |> dynamic.int\x0A      |> result.map(Value)\x0A      |> result.map(AttributeChanged)\x0A    }),\x0A  ])\x0A}\x0A
+pub fn main() {\x0A  #("value", [\x0A    "a long list that needs to be split on multiple lines",\x0A    "another long string",\x0A  ])\x0A}\x0A
+const wibble = [\x0A  #(1, 2),\x0A  #(3, 4),\x0A  #(5, 6),\x0A  #(7, 8),\x0A  #(9, 10),\x0A  #(11, 12),\x0A  #(1, 2),\x0A  #(3, 4),\x0A  #(5, 6),\x0A  #(7, 8),\x0A  #(9, 10),\x0A  #(11, 12),\x0A]\x0A\x0Apub fn main() {\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  wibble.1.0\x0A}\x0A
+pub fn main() {\x0A  { wibble.1 }.0\x0A}\x0A
+pub fn main() {\x0A  { #(wibble, wobble).1 }.0\x0A}\x0A
+const tuple = #(\x0A  1,\x0A  2,\x0A  3,\x0A  // 4,\x0A  // 5,\x0A  // 6,\x0A)\x0A
+pub fn main() {\x0A  use <- benchmark("thingy")\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use user <- login()\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use one, two, three, four <- get_multiple_things()\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use\x0A    one,\x0A    two,\x0A    three,\x0A    four,\x0A    five,\x0A    six,\x0A    seven,\x0A    eight,\x0A    nine,\x0A    ten,\x0A    eleven,\x0A    twelve,\x0A    thirteen\x0A  <- get_multiple_things_with_a_longer_function\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use\x0A    one,\x0A    two,\x0A    three,\x0A    four,\x0A    five,\x0A    six,\x0A    seven,\x0A    eight,\x0A    nine,\x0A    ten,\x0A    eleven,\x0A    twelve,\x0A    thirteen\x0A  <- get_multiple_things_with_a_longer_function(a, b, c, d)\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use\x0A    one,\x0A    two,\x0A    three,\x0A    four,\x0A    five,\x0A    six,\x0A    seven,\x0A    eight,\x0A    nine,\x0A    ten,\x0A    eleven,\x0A    twelve,\x0A    thirteen\x0A  <- get_multiple_things_with_a_longer_function(\x0A    "one",\x0A    "two",\x0A    "three",\x0A    "four",\x0A    "five",\x0A    "six",\x0A    "seven",\x0A    "eight",\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use <-\x0A    a\x0A    |> b\x0A  c\x0A}\x0A
+pub fn main() {\x0A  {\x0A    use <- a\x0A    todo\x0A  }\x0A  |> b\x0A  c\x0A}\x0A
+pub fn main() {\x0A  use <- some_really_long_function_call(\x0A    "one",\x0A    "two",\x0A    "three",\x0A    "four",\x0A    "five",\x0A    "six",\x0A    "seven",\x0A    "eight",\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use x <- some_really_long_function_call(\x0A    "one",\x0A    "two",\x0A    "three",\x0A    "four",\x0A    "five",\x0A    "six",\x0A    "seven",\x0A    "eight",\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use x, y <- some_really_long_function_call(\x0A    "one",\x0A    "two",\x0A    "three",\x0A    "four",\x0A    "five",\x0A    "six",\x0A    "seven",\x0A    "eight",\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use x, y <- await(\x0A    file.read()\x0A    |> promise.map(something),\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use x, y <- promise.await(\x0A    file.read()\x0A    |> promise.map(something),\x0A  )\x0A  todo\x0A}\x0A
+pub fn main() {\x0A  use Box(x) <- apply(Box(1))\x0A  x\x0A}\x0A
+pub fn main() {\x0A  use Box(x): Box(Int) <- apply(Box(1))\x0A  x\x0A}\x0A
+pub fn main() {\x0A  use\x0A    Box(\x0A      xxxxxxxxxxxxxxxxxxxxxxx,\x0A      yyyyyyyyyyyyyyyyyyyyyyyyyyy,\x0A      zzzzzzzzzzzzzzzzzzzzzzzzzzzz,\x0A    )\x0A  <- apply(Box(1))\x0A  x\x0A}\x0A
+pub fn main() {\x0A  use\x0A    Box(\x0A      xxxxxxxxxxxxxxxxxxxxxxx,\x0A      yyyyyyyyyyyyyyyyyyyyyyyyyyy,\x0A      zzzzzzzzzzzzzzzzzzzzzzzzzzzz,\x0A    ),\x0A    Box(_),\x0A    Box(_),\x0A    Box(_)\x0A  <- apply(Box(1))\x0A  x\x0A}\x0A
+pub fn main() {\x0A  use\x0A    Box(\x0A      xxxxxxxxxxxxxxxxxxxxxxx,\x0A      yyyyyyyyyyyyyyyyyyyyyyyyyyy,\x0A      zzzzzzzzzzzzzzzzzzzzzzzzzzzz,\x0A    ): Box(Int, Bool, String),\x0A    Box(_)\x0A  <- apply(Box(1))\x0A  x\x0A}\x0A
+pub fn main() {\x0A  use\x0A    Box(_, _): Box(\x0A      Xxzxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,\x0A      Yyyyyyyyyyyyyyyyyyyyyyyy,\x0A    ),\x0A    Box(_)\x0A  <- apply(Box(1))\x0A  x\x0A}\x0A
+fn main() {\x0A  // comment\x0A  use x <- result.then(y)\x0A  todo\x0A}\x0A
+fn main() {\x0A  use wibble, wobble <- woo\x0A}\x0A

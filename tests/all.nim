@@ -6,6 +6,7 @@ import test_ast_typed
 import test_diagnostic
 import test_erlang_generation
 import test_erlang_term_format
+import test_format
 import test_graphemes
 import test_lexer
 import test_lexer_golden

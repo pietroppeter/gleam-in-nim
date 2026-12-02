@@ -146,6 +146,7 @@ nbText: """
 | `Pattern::Constructor { .. }` (its fields) | `PatternConstructorFields` | `PatternConstructor` is a type of `type_.rs` |
 | `break_` (pretty printer) | `breakDoc` | `break` is a keyword |
 | `nil` (pretty printer) | `emptyDocument` | `nil` is a keyword |
+| `int`, `float`, `string`, `tuple`, `block`, `case`, `pattern`, `use_`, `assert`, `echo`, `pub_`, `doc_comments` (formatter) | the name and `Doc`: `intDoc`, `tupleDoc`, `useDoc`, `pubDoc`, `docCommentsDoc`... | keywords, types or routines of Nim's `system` |
 | `ErlangBuilder` (the trait of `erlang-generation`) | no type: each builder has procs with the names of the trait's functions | two implementations, so plain procs; code for both builders is generic |
 | `()` as the associated types of `ErlangBuilder` | `Unit` of `rust_enum` | a `start` proc must return a value for its `end` proc to take |
 | `string` (the function of `ErlangBuilder`) | `stringExpression` | `string` is the type |
