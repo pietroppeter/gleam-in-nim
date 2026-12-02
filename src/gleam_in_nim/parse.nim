@@ -33,7 +33,7 @@
 
 import std/[deques, options, sets, strutils]
 import ./[ast, warning]
-import ./error as core_error
+import ./error/wrap as core_error
 import ./parse/[error, extra, lexer, token]
 
 export error, extra, warning

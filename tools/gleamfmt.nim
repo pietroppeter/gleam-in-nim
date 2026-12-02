@@ -7,10 +7,10 @@
 ## Usage: gleamfmt format --stdin < source.gleam
 ##
 ## Formatted source on stdout. A source that does not parse: exit code 1 and
-## the first line of gleam's message (the rest of it is the step `parse-errors`).
+## gleam's syntax error on stderr.
 
 import std/os
-import gleam_in_nim/format
+import gleam_in_nim/[error, format]
 
 proc main() =
   let args = commandLineParams()
@@ -18,8 +18,9 @@ proc main() =
     quit "usage: gleamfmt format --stdin < source.gleam"
   let src = stdin.readAll
   var output = ""
-  if not pretty(output, src).isOk:
-    stderr.writeLine "error: Syntax error"
+  let formatted = pretty(output, src)
+  if not formatted.isOk:
+    stderr.write prettyParseErrorString("<stdin>", src, formatted.error)
     quit 1
   stdout.write output
 
