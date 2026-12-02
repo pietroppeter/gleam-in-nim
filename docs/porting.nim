@@ -47,7 +47,10 @@ nbText: """
 5. **Comments come along.** Doc comments (`///`) become `##`, ordinary ones stay where they were.
    They are part of the program we are porting.
 6. **Only the standard library** in `src/`, and `bigints`
-   ([decision 0009](../decisions/#0009-the-compiler-depends-on-one-package-bigints)). A Rust
+   ([decision 0009](../decisions/#0009-the-compiler-depends-on-one-package-bigints)). Check the
+   licence of a crate before reading its source to port it: `pubgrub` and `version-ranges` are
+   MPL-2.0 and are not ported
+   ([decision 0011](../decisions/#0011-version-ranges-are-written-here-not-ported-from-version-ranges)). A Rust
    crate is replaced by the standard library or by a small module of ours that is itself a port,
    never by a new dependency without a decision record.
 7. **Three states.** `draft` when translated, `verified` when a second pass with fresh eyes has
@@ -93,6 +96,8 @@ nbText: """
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
 | `tracing::...` | leave out |
 | `#[test] fn name()` | `test "name":` in the test file of the module. *Same name, so a failure can be found upstream* |
+| `mod x;` private, and `x` uses the parent's types | `include x` in the parent, after the types. *An import would be a cycle. The test reaches private names with `{.all.}` and `privateAccess`* |
+| `a.max(b)`, `a.min(b)`, `Iterator::max` | written out. *When the two are equal in order Rust's `max` gives the second and `min` the first; it shows when `Ord` and `Eq` disagree, as for Hex versions with build metadata* |
 | `insta::assert_snapshot!` | compare with the upstream `.snap` through `tools/snapshots.nim`. *Do not create new snapshot files* |
 """
 
@@ -146,6 +151,10 @@ nbText: """
 | `Pattern::Constructor { .. }` (its fields) | `PatternConstructorFields` | `PatternConstructor` is a type of `type_.rs` |
 | `break_` (pretty printer) | `breakDoc` | `break` is a keyword |
 | `nil` (pretty printer) | `emptyDocument` | `nil` is a keyword |
+| `lexer::Error`, `parser::Error` (Hex versions) | `LexerError`, `ParserError` | the two submodules are included in one Nim module |
+| `and` (Hex version lexer) | `andToken` | `and` is a keyword |
+| `Result<T, parser::Error>` (Hex versions) | `ParseResult[T]` | a private exception inside the module, a value outside, as in the lexer |
+| `int`, `float`, `string`, `tuple`, `block`, `case`, `pattern`, `use_`, `assert`, `echo`, `pub_`, `doc_comments` (formatter) | the name and `Doc`: `intDoc`, `tupleDoc`, `useDoc`, `pubDoc`, `docCommentsDoc`... | keywords, types or routines of Nim's `system` |
 | `ErlangBuilder` (the trait of `erlang-generation`) | no type: each builder has procs with the names of the trait's functions | two implementations, so plain procs; code for both builders is generic |
 | `()` as the associated types of `ErlangBuilder` | `Unit` of `rust_enum` | a `start` proc must return a value for its `end` proc to take |
 | `string` (the function of `ErlangBuilder`) | `stringExpression` | `string` is the type |
@@ -216,6 +225,17 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   differ from Nim's `$` on a tie (`2.9802322387695313e-8` in Rust ends in `312` in Nim).
 - **Integer division and remainder** agree for positive numbers and both truncate toward zero
   (`div`, `mod`). Shifts on signed numbers do not: use the unsigned type upstream uses.
+- **`for x in value` inside a generic proc.** The loop calls `items`, and in a generic proc
+  that is looked up where the proc is *instantiated*: a loop over a type of ours compiles in a
+  small test and fails when another module calls the proc. Loop over a named iterator (`ids` in
+  `pubgrub/internal/arena.nim`) or over a `seq`. Found by the translation of pubgrub.
+- **Order of a map that upstream keeps ordered.** `IndexMap` keeps insertion order, and
+  `swap_indices` or `shift_remove` move entries in ways `OrderedTable` cannot: write the few
+  operations used over a `seq` (as `pubgrub/internal/partial_solution.nim` does), not a
+  `Table`.
+- **A crate under another licence.** A crate that is not Gleam's is translated only if its
+  licence allows it; an MPL-2.0 crate becomes MPL-2.0 files of their own
+  ([decision 0014](../decisions/#0014-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
 
 ## A port step, from start to finish
 

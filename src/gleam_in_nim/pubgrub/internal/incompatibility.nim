@@ -179,7 +179,7 @@ func mergeDependents*[P, V, M](self, other: Incompatibility[P, V, M]): Option[In
     self.get(p1).get.unwrapPositive().union(other.get(p1).get.unwrapPositive()),
     (p2, if depTerm.isNone: empty[V]() else: depTerm.get.unwrapNegative())))
 
-func priorCause*[P, V, M](incompat, satisfierCause: IncompId[P, V, M], package: Id[P],
+proc priorCause*[P, V, M](incompat, satisfierCause: IncompId[P, V, M], package: Id[P],
                           incompatibilityStore: Arena[Incompatibility[P, V, M]]): Incompatibility[P, V, M] =
   ## Prior cause of two incompatibilities using the rule of resolution.
   let kind = IncompKind[P, V, M](kind: kDerivedFrom,
@@ -189,7 +189,7 @@ func priorCause*[P, V, M](incompat, satisfierCause: IncompId[P, V, M], package: 
   doAssert found
   let satisfierCauseTerms = incompatibilityStore[satisfierCause].packageTerms
   var others: seq[(Id[P], Term[V])]
-  for (p, t) in satisfierCauseTerms.pairs:
+  for (p, t) in small_map.pairs(satisfierCauseTerms):
     if p != package: others.add((p, t))
   packageTerms.merge(others, proc (a, b: Term[V]): Term[V] = a.intersection(b))
   let term = t1.union(satisfierCauseTerms[package])
@@ -210,7 +210,7 @@ func isTerminal*[P, V, M](self: Incompatibility[P, V, M], rootPackage: Id[P], ro
 
 iterator items*[P, V, M](self: Incompatibility[P, V, M]): (Id[P], Term[V]) =
   ## Iterate over packages.
-  for entry in self.packageTerms.pairs:
+  for entry in small_map.pairs(self.packageTerms):
     yield entry
 
 func terms*[P, V, M](self: Incompatibility[P, V, M]): seq[(Id[P], Term[V])] =
@@ -235,7 +235,7 @@ func buildDerivationTree*[P, V, M](selfId: IncompId[P, V, M],
   of kDerivedFrom:
     let (id1, id2) = kind.vDerivedFrom
     var terms = initOrderedTable[P, Term[V]]()
-    for (a, b) in store[selfId].packageTerms.pairs:
+    for (a, b) in small_map.pairs(store[selfId].packageTerms):
       terms[packageStore[a]] = b
     doAssert id1 in precomputed and id2 in precomputed, "Non-topological calls building tree"
     derived(Derived[P, V, M](
@@ -256,11 +256,11 @@ func buildDerivationTree*[P, V, M](selfId: IncompId[P, V, M],
     let (package, set, metadata) = kind.vCustom
     external(custom[P, V, M](packageStore[package], set, metadata))
 
-func relation*[P, V, M](self: Incompatibility[P, V, M],
+proc relation*[P, V, M](self: Incompatibility[P, V, M],
                         terms: proc (p: Id[P]): Option[Term[V]]): IncompRelation[P] =
   ## CF definition of Relation enum.
   result = IncompRelation[P](kind: irSatisfied)
-  for (package, incompatTerm) in self.packageTerms.pairs:
+  for (package, incompatTerm) in small_map.pairs(self.packageTerms):
     let term = terms(package)
     let rel = if term.isNone: rInconclusive else: incompatTerm.relationWith(term.get)
     case rel

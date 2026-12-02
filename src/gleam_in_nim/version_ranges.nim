@@ -878,3 +878,9 @@ func `$`*[V](self: Ranges[V]): string =
         of bkUnbounded: result.add ">" & $start.value
         of bkIncluded: result.add ">" & $start.value & ", <=" & $stop.value
         of bkExcluded: result.add ">" & $start.value & ", <" & $stop.value
+
+# The calls `empty(Ranges[V])` and `full(Ranges[V])` of the code written before
+# this translation (hexpm/version.nim, its parser).
+
+func empty*[V](T: typedesc[Ranges[V]]): Ranges[V] = empty[V]()
+func full*[V](T: typedesc[Ranges[V]]): Ranges[V] = full[V]()

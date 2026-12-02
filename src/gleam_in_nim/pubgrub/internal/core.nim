@@ -17,7 +17,7 @@
 ## Core model and functions
 ## to write a functional PubGrub algorithm.
 
-import std/[tables, sets, options, algorithm]
+import std/[tables, sets, options, algorithm, sequtils]
 import ../../version_ranges
 import ../term
 import ../report
@@ -90,7 +90,7 @@ proc addIncompatibilityFromDependencies*[P, V, M, Pr](
     incompats.add fromDependency[P, V, M](package, singleton(version), (depPid, depVs))
   let newIncompatsIdRange = self.incompatibilityStore.allocIter(incompats)
   # Merge the newly created incompatibilities with the older ones.
-  for id in newIncompatsIdRange:
+  for id in newIncompatsIdRange.ids:
     self.mergeIncompatibility(id)
   newIncompatsIdRange
 
@@ -110,7 +110,7 @@ proc backtrack[P, V, M, Pr](self: var State[P, V, M, Pr], incompat: IncompId[P, 
   # Remove contradicted incompatibilities that depend on decisions we just
   # backtracked away.
   var dropped: seq[IncompId[P, V, M]]
-  for id, dl in self.contradictedIncompatibilities:
+  for id, dl in tables.pairs(self.contradictedIncompatibilities):
     if not (dl <= decisionLevel): dropped.add id
   for id in dropped:
     self.contradictedIncompatibilities.del(id)
@@ -151,7 +151,7 @@ proc mergeIncompatibility[P, V, M, Pr](self: var State[P, V, M, Pr], id0: Incomp
     if found >= 0:
       let past = depsLookup[found]
       let new = self.incompatibilityStore.alloc(merged)
-      for (pkg, _) in self.incompatibilityStore[new]:
+      for (pkg, _) in self.incompatibilityStore[new].terms:
         var list = self.incompatibilities.getOrDefault(pkg)
         list.keepItIf(it != past)
         self.incompatibilities[pkg] = list
@@ -160,7 +160,7 @@ proc mergeIncompatibility[P, V, M, Pr](self: var State[P, V, M, Pr], id0: Incomp
     else:
       depsLookup.add id
     self.mergedDependencies[key] = depsLookup
-  for (pkg, term) in self.incompatibilityStore[id]:
+  for (pkg, term) in self.incompatibilityStore[id].terms:
     doAssert term != anyTerm[V]()
     self.incompatibilities.mgetOrPut(pkg, @[]).add id
 
@@ -200,6 +200,9 @@ proc conflictResolution[P, V, M, Pr](self: var State[P, V, M, Pr], incompatibili
 proc buildDerivationTree*[P, V, M, Pr](self: State[P, V, M, Pr], incompat: IncompId[P, V, M]): DerivationTree[P, V, M] =
   var allIds = initHashSet[IncompId[P, V, M]]()
   var sharedIds = initHashSet[IncompId[P, V, M]]()
+  var allIdsList: seq[IncompId[P, V, M]]
+    # The ids of `allIds`, to sort them (iterating a HashSet of ids does not
+    # compile here).
   var stack = @[incompat]
   while stack.len > 0:
     let i = stack.pop()
@@ -210,13 +213,13 @@ proc buildDerivationTree*[P, V, M, Pr](self: State[P, V, M, Pr], incompat: Incom
       else:
         stack.add causes.get[0]
         stack.add causes.get[1]
-    allIds.incl i
+    if not allIds.containsOrIncl(i):
+      allIdsList.add i
   # To avoid recursion we need to generate trees in topological order.
   # That is to say we need to ensure that the causes are processed before
   # the incompatibility they effect. It happens to be that sorting by their
   # ID maintains this property.
-  var sortedIds: seq[IncompId[P, V, M]]
-  for id in allIds: sortedIds.add id
+  var sortedIds = allIdsList
   sortedIds.sort(proc (a, b: IncompId[P, V, M]): int = cmp(a.intoRaw, b.intoRaw))
   var precomputed = initTable[IncompId[P, V, M], ref DerivationTree[P, V, M]]()
   for id in sortedIds:

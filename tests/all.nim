@@ -6,7 +6,9 @@ import test_ast_typed
 import test_diagnostic
 import test_erlang_generation
 import test_erlang_term_format
+import test_format
 import test_graphemes
+import test_hexpm_version
 import test_lexer
 import test_lexer_golden
 import test_parse
@@ -15,3 +17,4 @@ import test_pretty
 import test_rust_debug
 import test_src_span
 import test_tools
+import test_pubgrub

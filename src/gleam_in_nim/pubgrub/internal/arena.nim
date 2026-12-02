@@ -40,8 +40,9 @@ func intoRaw*[T](id: Id[T]): int = int(id.raw)
 func idFrom[T](n: uint32): Id[T] = Id[T](raw: n)
 func `$`*[T](id: Id[T]): string = "Id(" & $id.raw & ")"
 
-iterator items*[T](r: IdRange[T]): Id[T] =
-  ## Rust's `Id::range_to_iter`.
+iterator ids*[T](r: IdRange[T]): Id[T] =
+  ## Rust's `Id::range_to_iter`. (Named, not `items`: a `for` loop in a
+  ## generic proc looks `items` up where the proc is instantiated.)
   var n = r.start.raw
   while n < r.stop.raw:
     yield idFrom[T](n)

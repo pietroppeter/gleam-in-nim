@@ -190,7 +190,7 @@ func better[Pr](a, b: QueuePriority[Pr]): bool =
 proc popHighest[P, Pr](self: var PriorityQueue[Id[P], QueuePriority[Pr]], item: var Id[P]): bool =
   var first = true
   var best: QueuePriority[Pr]
-  for k, pr in self.items:
+  for k, pr in tables.pairs(self.items):
     if first or better(pr, best):
       item = k
       best = pr
@@ -388,13 +388,13 @@ proc addPackageVersionIncompatibilities*[P, V, M, Pr](
   let lookup = proc (p: Id[P]): Option[Term[V]] =
     if p == package: some(packageTerm)
     else: partial.termIntersectionForPackage(p)
-  for incompat in newIncompatibilities:
+  for incompat in newIncompatibilities.ids:
     if store[incompat].relation(lookup).kind == irSatisfied:
       return some(incompat)
   self.addDecision(package, version)
   none(IncompId[P, V, M])
 
-func relation*[P, V, M, Pr](self: PartialSolution[P, V, M, Pr],
+proc relation*[P, V, M, Pr](self: PartialSolution[P, V, M, Pr],
                             incompat: Incompatibility[P, V, M]): IncompRelation[P] =
   ## Check if the terms in the partial solution satisfy the incompatibility.
   let partial = self
@@ -439,7 +439,7 @@ func lastMaxByGlobalIndex[P, V, M](satisfied: SmallMap[Id[P], Satisfier[P, V, M]
     (Id[P], Satisfier[P, V, M]) =
   ## Rust's `max_by_key`, which keeps the last of equal maxima.
   var first = true
-  for (p, s) in satisfied.pairs:
+  for (p, s) in small_map.pairs(satisfied):
     if first or result[1].globalIndex <= s.globalIndex:
       result = (p, s)
       first = false
@@ -459,7 +459,7 @@ func findSatisfier[P, V, M](incompat: Incompatibility[P, V, M],
   ## dated_derivation. It would be nice if we could get rid of it, but I
   ## don't know if then it will be possible to return a coherent previous
   ## satisfier level.
-  for (package, incompatTerm) in incompat:
+  for (package, incompatTerm) in incompat.terms:
     let idx = packageAssignments.getIndex(package)
     doAssert idx >= 0, "Must exist"
     let pa = packageAssignments.entries[idx][1]

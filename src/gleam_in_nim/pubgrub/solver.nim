@@ -119,7 +119,7 @@ proc resolve*[P, V, M, Pr, DP](dependencyProvider: DP, package: P, version: V): 
         error: PubGrubError[P, V, M](kind: peNoSolution, vNoSolution: noSolution))
     for (affected, incompat) in satisfierCauses:
       conflictTracker.mgetOrPut(affected, PackageResolutionStatistics()).unitPropagationAffected += 1
-      for (conflictPackage, _) in state.incompatibilityStore[incompat]:
+      for (conflictPackage, _) in state.incompatibilityStore[incompat].terms:
         if conflictPackage == affected:
           continue
         conflictTracker.mgetOrPut(conflictPackage, PackageResolutionStatistics()).unitPropagationCulprit += 1
@@ -179,7 +179,7 @@ proc resolve*[P, V, M, Pr, DP](dependencyProvider: DP, package: P, version: V): 
         let conflict = state.addPackageVersionDependencies(p, v, dependencies.vAvailable)
         if conflict.isSome:
           conflictTracker.mgetOrPut(p, PackageResolutionStatistics()).dependenciesAffected += 1
-          for (incompatPackage, _) in state.incompatibilityStore[conflict.get]:
+          for (incompatPackage, _) in state.incompatibilityStore[conflict.get].terms:
             if incompatPackage == p:
               continue
             conflictTracker.mgetOrPut(incompatPackage, PackageResolutionStatistics()).dependenciesCulprit += 1

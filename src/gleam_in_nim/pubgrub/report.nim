@@ -99,7 +99,7 @@ func packages*[P, V, M](self: DerivationTree[P, V, M]): HashSet[P] =
     of exNotRoot: result.incl external.vNotRoot[0]
     of exCustom: result.incl external.vCustom[0]
   of dtDerived:
-    for p in self.vDerived.terms.keys:
+    for p in tables.keys(self.vDerived.terms):
       result.incl p
     result.incl self.vDerived.cause1[].packages()
     result.incl self.vDerived.cause2[].packages()
