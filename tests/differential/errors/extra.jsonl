@@ -1,0 +1,9 @@
+{"name": "extra: src importing test", "kind": "module", "src": "import wibble\npub fn main() { wibble.x }\n", "deps": [["thepackage", "wibble", "pub const x = 1\n", "test"]]}
+{"name": "extra: src importing dev", "kind": "module", "src": "import wibble\npub fn main() { wibble.x }\n", "deps": [["thepackage", "wibble", "pub const x = 1\n", "dev"]]}
+{"name": "extra: dev importing test", "kind": "module", "origin": "dev", "src": "import wibble\npub fn main() { wibble.x }\n", "deps": [["thepackage", "wibble", "pub const x = 1\n", "test"]]}
+{"name": "extra: reserved module name", "kind": "module", "module": "gleam", "src": "pub fn main() { 1 }\n", "deps": []}
+{"name": "extra: keyword in module name", "kind": "module", "module": "wibble/type", "src": "pub fn main() { 1 }\n", "deps": []}
+{"name": "extra: external missing parameter annotation", "kind": "module", "src": "@external(erlang, \"wibble\", \"wobble\")\npub fn main(x) -> Int\n", "deps": []}
+{"name": "extra: external missing return annotation", "kind": "module", "src": "@external(erlang, \"wibble\", \"wobble\")\npub fn main(x: Int)\n", "deps": []}
+{"name": "extra: invalid javascript module", "kind": "js_module", "src": "@external(javascript, \"\", \"wobble\")\npub fn main() -> Int\n", "deps": []}
+{"name": "extra: unsupported public function target", "kind": "js_module", "src": "@external(erlang, \"wibble\", \"wobble\")\npub fn main() -> Int\n", "deps": []}
