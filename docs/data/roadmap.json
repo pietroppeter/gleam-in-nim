@@ -754,7 +754,7 @@
             "pretty"
           ],
           "post": "source-maps",
-          "pr": "PRNUM",
+          "pr": "37",
           "owner": "Learn from other compiler rewrites"
         },
         {
