@@ -41,6 +41,9 @@ let otherKinds = @["InvalidSource", "EmptyModule", "DetachedDocComment"]
 let allKinds = typeKinds & syntaxKinds & otherKinds
 let unchecked = allKinds.filterIt(it notin kinds)
 
+let uncheckedText =
+  if unchecked.len == 0: "none is left out" else: unchecked.join(", ") & " are not"
+
 proc warningOf(name: string): string =
   ## The first warning of a recorded case, as the port prints it.
   printWarning(cases[name]["warnings"][0][0].getStr)
@@ -57,8 +60,8 @@ with the same oracle.
 
 - **Every kind of warning has its message**: {allKinds.len} kinds, {typeKinds.len} from the
   type checker, {syntaxKinds.len} from the parser (syntax that still parses but is
-  deprecated) and {otherKinds.len} from the build. {allKinds.len - unchecked.len} of them are
-  checked; {if unchecked.len == 0: "none is left out" else: unchecked.join(", ") & " are not"}.
+  deprecated) and {otherKinds.len} about files and comments. {allKinds.len - unchecked.len} of them are
+  checked; {uncheckedText}.
 - **{identical} of {total} warnings identical**, byte for byte, to what the reference prints
   for the same values; {byHand} of them come from cases written by hand.
 - **Upstream's snapshots reproduce**: all {checks["warnings"]["snapshots"].getInt} snapshots of
@@ -67,25 +70,25 @@ with the same oracle.
 
 ## One warning
 
-A test of upstream's: a bit array pattern that reads 2 bits and expects the number 9, which
-needs 4.
+A test of upstream's: a package says, in its `gleam.toml`, that it works with any Gleam from
+1.0.0 on, and uses `@internal` on a constant, which Gleam only understands since 1.1.0.
 """
 
-let segmentTest = "warnings:4704 impossible_to_reach_int_segment"
+let versionTest = "warnings:2469 internal_annotation_on_constant_requires_v1_1"
 nbText: fmt"""
 ```gleam
-{cases[segmentTest]["src"].getStr.strip}
+{cases[versionTest]["src"].getStr.strip}
 ```
 """
 
 nbCode:
-  echo warningOf(segmentTest)
+  echo warningOf(versionTest)
 
 nbText: """
-The value behind it is an `UnreachableCasePattern`, whose reason holds the segments that can
-never match; each becomes a label of its own under the pattern. The arithmetic of *2 bits*
-and *unsigned* is the case compiler's (see [Every case, covered](../exhaustiveness/)); the
-sentence is this step's.
+The value behind it is a `FeatureRequiresHigherGleamVersion`: where, which feature, the version
+that brought it and the oldest version the package allows. The type checker works out the
+versions (the inference of the minimum Gleam version is its job); the sentences, one per
+feature, are this step's.
 
 ## What was new compared with the errors
 
