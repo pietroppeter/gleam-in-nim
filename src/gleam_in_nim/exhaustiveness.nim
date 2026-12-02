@@ -43,10 +43,12 @@ proc collapseLinks(t: Type): Type =
 # -- Patterns -------------------------------------------------------------------
 
 type
-  PatternId* = distinct int
+  # Upstream's `Pattern` is `pub`, but only this module uses it, and here its
+  # names would clash with the patterns of the syntax tree: not exported.
+  PatternId = distinct int
     ## `Id<Pattern>`: an index into the arena of patterns of one compiler.
 
-  PatternKind* = enum
+  PatternKind = enum
     ptDiscard
     ptInt
     ptFloat
@@ -66,39 +68,39 @@ type
     ptEmptyList
     ptBitArray
 
-  PatternInt* = object of StructVariant
-    intValue*: BigInt
-  PatternFloat* = object of StructVariant
-    floatValue*: LiteralFloatValue
-  PatternString* = object of StructVariant
-    value*: string
-  PatternStringPrefix* = object of StructVariant
-    prefix*: string
-    prefixName*: Option[string]
-    rest*: PatternId
-  PatternStringPrefixSlice* = object of StructVariant
-    restName*: string
-    prefix*: string
-  PatternAssign* = object of StructVariant
-    name*: string
-    pattern*: PatternId
-  PatternVariable* = object of StructVariant
-    name*: string
-  PatternTuple* = object of StructVariant
-    elements*: seq[PatternId]
-  PatternVariant* = object of StructVariant
-    index*: int
-    usedName*: string
-    name*: string
-    module*: Option[string]
-    fields*: seq[PatternId]
-  PatternNonEmptyList* = object of StructVariant
-    first*: PatternId
-    rest*: PatternId
-  PatternBitArray* = object of StructVariant
-    tests*: Deque[BitArrayTest]
+  PatternInt = object of StructVariant
+    intValue: BigInt
+  PatternFloat = object of StructVariant
+    floatValue: LiteralFloatValue
+  PatternString = object of StructVariant
+    value: string
+  PatternStringPrefix = object of StructVariant
+    prefix: string
+    prefixName: Option[string]
+    rest: PatternId
+  PatternStringPrefixSlice = object of StructVariant
+    restName: string
+    prefix: string
+  PatternAssign = object of StructVariant
+    name: string
+    pattern: PatternId
+  PatternVariable = object of StructVariant
+    name: string
+  PatternTuple = object of StructVariant
+    elements: seq[PatternId]
+  PatternVariant = object of StructVariant
+    index: int
+    usedName: string
+    name: string
+    module: Option[string]
+    fields: seq[PatternId]
+  PatternNonEmptyList = object of StructVariant
+    first: PatternId
+    rest: PatternId
+  PatternBitArray = object of StructVariant
+    tests: Deque[BitArrayTest]
 
-  Pattern* = object
+  Pattern = object
     ## A user defined pattern such as `Some((x, 10))`.
     ## This is a bit simpler than the full fledged `TypedPattern` used for code analysis
     ## and only focuses on the relevant bits needed to perform exhaustiveness checking
@@ -108,7 +110,7 @@ type
     ## whole lot simpler and more efficient (patterns will have to be cloned, so
     ## we use an arena to allocate those and only store ids to make this operation
     ## extra cheap).
-    case kind*: PatternKind
+    case kind: PatternKind
     of ptDiscard, ptEmptyList: discard
     of ptInt: vInt*: PatternInt
     of ptFloat: vFloat*: PatternFloat

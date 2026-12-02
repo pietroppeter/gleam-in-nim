@@ -234,3 +234,26 @@ suite "printer":
       variant(subjects[0], "Ok", "gleam", @[field(makeVariable(3), none(string))]),
       variant(subjects[2], "False", "gleam")]
     check printer.printTerms(subjects, terms, getMapping(terms)) == "Ok(_), _, False"
+
+# -- The oracle ---------------------------------------------------------------------
+
+import std/[json, os, strutils]
+import ./exhaustiveness_oracle
+
+suite "the reference case compiler":
+  test "every case recorded from upstream's type checker tests":
+    # tests/golden/exhaustiveness/oracle.jsonl, written by
+    # `bash tools/exhaustoracle.sh --golden`.
+    let golden = currentSourcePath().parentDir / "golden" / "exhaustiveness" / "oracle.jsonl"
+    var cases, failed = 0
+    for line in lines(golden):
+      if line.strip.len == 0: continue
+      let module = parseJson(line)
+      for index, record in module["records"].elems:
+        inc cases
+        let mismatches = checkRecord(record)
+        if mismatches.len > 0:
+          inc failed
+          checkpoint module["name"].getStr & " #" & $index & ": " & mismatches[0].what
+    check failed == 0
+    check cases > 400
