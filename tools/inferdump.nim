@@ -14,7 +14,8 @@
 ## `unported` and the step that will port it, instead of crashing the run.
 
 import std/[options, os, sets, strutils, tables, unicode]
-import gleam_in_nim/[analyse, ast, build, parse, rust_debug, uid]
+import gleam_in_nim/[analyse, ast, build, parse, rust_debug, uid, version_ranges]
+import gleam_in_nim/hexpm/version
 import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error, expression, prelude, pretty]
 import ./lexdump

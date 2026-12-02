@@ -582,13 +582,13 @@ proc inferIterStatements(
       # discarded that we think shouldn't be.
       if i < count:
         self.expressionDiscarded(expression)
-      statements.add TypedStatement(kind: stExpression, vExpression: expression)
+      statements.add Statement[Type, TypedExpr](kind: stExpression, vExpression: expression)
     of stAssignment:
       let assignment = self.inferAssignment(statement.vAssignment[])
-      statements.add TypedStatement(kind: stAssignment, vAssignment: box(assignment))
+      statements.add Statement[Type, TypedExpr](kind: stAssignment, vAssignment: box(assignment))
     of stAssert:
       let assert = self.inferAssert(statement.vAssert)
-      statements.add TypedStatement(kind: stAssert, vAssert: assert)
+      statements.add Statement[Type, TypedExpr](kind: stAssert, vAssert: assert)
 
   doAssert statements.len > 0, "empty sequence"
   statements
@@ -803,7 +803,7 @@ proc inferArg(self: var ExprTyper, arg: UntypedArg, expected: Option[Type]): Typ
     if error.isSome:
       fail convertUnifyError(error.get, location)
 
-  TypedArg(names: names, location: location, annotation: annotation, typ: typ)
+  Arg[Type](names: names, location: location, annotation: annotation, typ: typ)
 
 # -- Calls ---------------------------------------------------------------------
 
@@ -1252,7 +1252,7 @@ proc inferAssignment(self: var ExprTyper, assignment: UntypedAssignment): TypedA
   # if they are invalid, it will crash. Therefore, if any errors were found
   # when type checking the pattern, we don't perform the exhaustiveness check.
   if not patternTypecheckedSuccessfully:
-    return TypedAssignment(
+    return Assignment[Type, TypedExpr](
       location: location,
       annotation: annotation,
       kind: kind,
@@ -1298,7 +1298,7 @@ proc inferAssignment(self: var ExprTyper, assignment: UntypedAssignment): TypedA
           # A duplicate pattern warning should not happen, since there is only one pattern.
           discard
 
-  TypedAssignment(
+  Assignment[Type, TypedExpr](
     location: location,
     annotation: annotation,
     kind: kind,
@@ -1327,7 +1327,7 @@ proc inferAssert(self: var ExprTyper, assert: UntypedAssert): TypedAssert =
     message = some(self.inferAndUnify(assert.message.get, stringType()))
   self.trackFeatureUsage(fkBoolAssert, location)
 
-  TypedAssert(location: location, value: value, message: message)
+  Assert[TypedExpr](location: location, value: value, message: message)
 
 proc inferCase(
     self: var ExprTyper,
@@ -1870,7 +1870,7 @@ proc doInferCallWithKnownFun*(
 
     let value = self.inferCallArgument(fun, arg.value, argumentIndex, typ, argumentKind)
 
-    typedArguments.add TypedCallArg(
+    typedArguments.add CallArg[TypedExpr](
       label: arg.label, value: value, implicit: arg.implicit, location: arg.location)
 
   let labelOwner =
@@ -1915,7 +1915,7 @@ proc doInferCallWithKnownFun*(
   # So now what we want to do is add back those labelled arguments to
   # make sure the LS can still see that those were explicitly supplied.
   for ignored in ignoredLabelledArguments:
-    typedArguments.add TypedCallArg(
+    typedArguments.add CallArg[TypedExpr](
       label: ignored.label,
       value: variant(TypedExpr, te, Invalid,
         location = ignored.location,
@@ -2039,7 +2039,7 @@ proc inferFnWithKnownTypes*(
             # the annotated type and allow type inference to keep
             # going.
             let stop = typedBody[^1].location.stop
-            typedBody.add TypedStatement(kind: stExpression,
+            typedBody.add Statement[Type, TypedExpr](kind: stExpression,
               vExpression: variant(TypedExpr, te, Invalid,
                 # This is deliberately an empty span since this
                 # placeholder expression is implicitly inserted by the

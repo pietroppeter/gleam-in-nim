@@ -329,7 +329,10 @@ proc debugFmt*[T](x: T, indent: string, into: var string) =
       into.add ",\n"
     into.add indent & ")"
   elif T is object:
-    const typeName = baseName($T)
+    # The generic's own name: `$T` can give the name of an alias instead
+    # (`TypedArg` for `Arg[Type]`), which Rust never prints.
+    const typeName =
+      when compiles(genericHead(T)): baseName($genericHead(T)) else: baseName($T)
     when isVariantObject(T):
       # A Rust enum: the first field is the kind, the next (if any) the payload.
       var variant = ""
