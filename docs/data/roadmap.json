@@ -249,7 +249,7 @@
             "parser"
           ],
           "post": "the-parser",
-          "pr": "28",
+          "pr": "30",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
@@ -263,7 +263,7 @@
             "parser"
           ],
           "post": "the-parser",
-          "pr": "28",
+          "pr": "30",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
