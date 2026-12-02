@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 H | Reading TOML, the bottom half | Gleam prints the TOML library's own errors when a gleam.toml is broken, so the port reads TOML with a translation of that library. Part one: the lexer, the parser and the decoders, identical to the Rust on two and a half million documents.
+## devlog: 2 Dec 2026 K | Reading TOML, the bottom half | Gleam prints the TOML library's own errors when a gleam.toml is broken, so the port reads TOML with a translation of that library. Part one: the lexer, the parser and the decoders, identical to the Rust on two and a half million documents.
 ## kind: port
 import std/[json, options, os, strutils]
 import nimib
