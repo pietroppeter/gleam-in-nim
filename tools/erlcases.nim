@@ -28,11 +28,15 @@ import common, harvest, lexdump
 
 proc dependency(code: string): seq[string] =
   ## `("package", "name", "source")` written as Rust: its three literals; or
-  ## `("name", "source")`, of the package under test (`assert_js!` only).
+  ## `("name", "source")`, of the package under test (`assert_js!` only),
+  ## as is `(CURRENT_PACKAGE, "name", "source")`.
   let inner = harvestSource("assert_x!" & code)
   if inner.len != 1 or inner[0].args.len notin 2 .. 3: return @[]
   if inner[0].args.len == 2: result.add "thepackage"
-  for arg in inner[0].args:
+  for i, arg in inner[0].args:
+    if i == 0 and arg.kind == akCode and arg.text.strip == "CURRENT_PACKAGE":
+      result.add "thepackage"
+      continue
     if arg.kind != akString: return @[]
     result.add arg.text
 

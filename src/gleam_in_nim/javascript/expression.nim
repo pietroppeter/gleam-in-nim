@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/javascript/expression.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -1171,7 +1171,7 @@ proc fn(self: ExprGenerator, arguments: openArray[TypedArg],
   let currentFunction = self.currentFunction
   self.currentFunction = cfAnonymous
   # Generate the function body
-  let result = self.statements(body)
+  let generated = self.statements(body)
   # Reset function name, scope, and tail position tracking
   self.functionPosition = functionPosition
   self.scopePosition = scopePosition
@@ -1185,7 +1185,7 @@ proc fn(self: ExprGenerator, arguments: openArray[TypedArg],
   docs = docs.append(funArguments(arguments, false))
   docs = docs.append(spaceEqualArrowSpaceOpenCurlyDocument)
   docs = docs.append(breakableSpaceDocument)
-  docs = docs.append(result)
+  docs = docs.append(generated)
   docvec(docs.nest(INDENT).append(breakableSpaceDocument).group, closeCurlyDocument)
 
 proc recordAccess(self: ExprGenerator, record: TypedExpr, label: string): Document =

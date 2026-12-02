@@ -7,6 +7,9 @@
 ##                                               generate the JavaScript of
 ##                                               every typed module and compare
 ##                                               it with upstream's
+##   nim r tools/jsgencheck.nim snap CASES ORACLE the snapshots of upstream's
+##                                               JavaScript tests, from the
+##                                               same cases
 ##   nim r tools/jsgencheck.nim ts ORACLE [NAME]  the same for the TypeScript
 ##                                               declarations
 ##
@@ -110,6 +113,7 @@ proc firstDifference*(a, b: string): string =
 
 when isMainModule:
   import std/os
+  import common, snapshots, lexdump
   let args = commandLineParams()
   if args.len == 2 and args[0] == "read":
     var good, bad = 0
@@ -174,5 +178,86 @@ when isMainModule:
         if crashed <= 30:
           echo "ERROR ", c.name, ": crashed: ", getCurrentExceptionMsg().splitLines[0]
     echo "gen: ", good, " modules identical, ", bad, " different, ", crashed, " crashed"
+  elif args.len == 3 and args[0] == "snap":
+    # What `assert_js!` and `assert_ts_def!` snapshot: the JavaScript, with
+    # the echo helpers replaced by a line (`compile_js` in javascript/tests.rs),
+    # or the TypeScript declarations.
+    let sources = readSources(args[1])
+    var jsByName, tsByName, jsBySource, tsBySource: Table[string, string]
+    for c in readJsOracle(args[2]):
+      if c.ok:
+        let js = generateJs(c, sources[c.name]).replace(ECHO_TEMPLATE,
+          "// ...omitted code from `templates/echo.mjs`...")
+        let ts = generateTs(c)
+        jsByName[c.name] = js
+        tsByName[c.name] = ts
+        jsBySource[sources[c.name].strip] = js
+        tsBySource[sources[c.name].strip] = ts
+    var good, bad, missing = 0
+    for snap in snaps(refDirFrom(""), "compiler-core/src/javascript"):
+      let title =
+        if snap.has("COMPILED JAVASCRIPT"): "COMPILED JAVASCRIPT"
+        elif snap.has("TYPESCRIPT DEFINITIONS"): "TYPESCRIPT DEFINITIONS"
+        else: ""
+      # Source maps are tests/test_source_maps.nim's; errors are not ours.
+      if title.len == 0 or snap.has("SOURCE MAP"): continue
+      var source = snap.section("SOURCE CODE").strip
+      # With dependencies, the snapshot lists each module: `-- NAME.gleam`.
+      let main = source.find("-- main.gleam\n")
+      if source.startsWith("-- ") and main >= 0:
+        source = source[main + "-- main.gleam\n".len .. ^1].strip
+      # The case of the snapshot: `gleam_core__javascript__tests__FILE__TEST-N.snap`
+      # is the case `FILE:TEST#N`.
+      var name = snap.path.extractFilename.changeFileExt("").split("__")[3 .. ^1].join(":")
+      let dash = name.rfind('-')
+      if dash > 0 and name[dash + 1 .. ^1].allCharsInSet(Digits):
+        name = name[0 ..< dash] & "#" & name[dash + 1 .. ^1]
+      let (byName, bySource) =
+        if title == "COMPILED JAVASCRIPT": (jsByName, jsBySource) else: (tsByName, tsBySource)
+      let generated =
+        if name in byName and sources[name].strip == source: byName[name]
+        elif source in bySource: bySource[source]
+        else: "\0missing"
+      if generated == "\0missing":
+        inc missing
+        echo "ERROR ", snap.path, ": no case with this source"
+        continue
+      if generated.strip == snap.section(title).strip:
+        inc good
+      else:
+        inc bad
+        if bad <= 20: echo "ERROR ", snap.path, ": different output"
+    echo "snap: ", good, " snapshots reproduced, ", bad, " different, ", missing, " without a case"
+  elif args.len in 6 .. 7 and args[0] == "golden":
+    # Record the cases of at most MAXBYTES (and the NAMES) in DIR/PREFIX.txt and
+    # .expected, for tests/test_javascript.nim.
+    let maxBytes = parseInt(args[3])
+    let also = if args.len == 7: args[6].split(',') else: @[]
+    var keep: seq[string]
+    var oracleText = ""
+    var current: seq[string]
+    var name = ""
+    proc flush() =
+      if name.len > 0:
+        let text = current.join("\n") & "\n"
+        if "\nok\n" in "\n" & text and (text.len <= maxBytes or name in also):
+          keep.add name
+          oracleText.add text
+      current = @[]
+    for line in lines(args[2]):
+      if line.startsWith("== "):
+        flush()
+        name = line[3 .. ^1]
+      current.add line
+    flush()
+    var casesText = ""
+    let wanted = keep.toHashSet
+    for line in lines(args[1]):
+      if line.len > 0 and unescapeBytes(line.split('\t')[0]) in wanted:
+        casesText.add line & "\n"
+    writeFile(args[4] / args[5] & ".txt", casesText)
+    writeFile(args[4] / args[5] & ".expected", oracleText)
+    echo "golden: ", keep.len, " cases recorded in ", args[4] / args[5], ".{txt,expected}"
   else:
-    quit "usage: jsgencheck read ORACLE | gen CASES ORACLE [NAME] | ts ORACLE [NAME]", 1
+    quit "usage: jsgencheck read ORACLE | gen CASES ORACLE [NAME] | ts ORACLE [NAME] | " &
+      "snap CASES ORACLE | golden CASES ORACLE MAXBYTES DIR PREFIX [NAMES]", 1

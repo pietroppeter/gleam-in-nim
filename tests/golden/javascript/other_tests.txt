@@ -1,0 +1,227 @@
+assert_warning:tests/dead_code_detection:constant_only_referenced_by_unused_function	\x0Aconst value = 10\x0A\x0Afn unused() {\x0A  value\x0A}\x0A
+assert_warning:tests/dead_code_detection:type_and_variant_unused	\x0Atype PrivateType {\x0A  PrivateConstructor\x0A}\x0A
+assert_no_warnings:tests/dead_code_detection:type_used_by_public_alias	\x0Atype PrivateType\x0A\x0Apub type PublicAlias = PrivateType\x0A
+assert_no_warnings:tests/dead_code_detection:imported_module_used_in_type	\x0Aimport wibble\x0A\x0Apub fn main() -> wibble.Wibble {\x0A  panic\x0A}\x0A	thepackage	wibble	\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A
+assert_no_warnings:tests/dead_code_detection:imported_module_used_by_public_constant	\x0Aimport wibble\x0A\x0Apub const value = wibble.Wibble(42)\x0A	thepackage	wibble	\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A
+assert_no_warnings:tests/dead_code_detection:imported_module_used_in_type_alias	\x0Aimport wibble\x0A\x0Apub type Wobble = wibble.Wibble\x0A	thepackage	wibble	\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A
+assert_warning:tests/dead_code_detection:imported_type_only_referenced_by_unused_function	\x0Aimport wibble.{type Wibble}\x0A\x0Afn unused() -> Wibble {\x0A  panic\x0A}\x0A	thepackage	wibble	\x0Apub type Wibble\x0A
+assert_no_warnings:tests/dead_code_detection:imported_value_used_by_public_function	\x0Aimport wibble.{Wibble}\x0A\x0Apub fn main() {\x0A  Wibble\x0A}\x0A	thepackage	wibble	pub type Wibble { Wibble }
+assert_no_warnings:tests/dead_code_detection:imported_type_used_by_public_function	\x0Aimport wibble.{type Wibble}\x0A\x0Apub fn main() -> Wibble {\x0A  wibble.Wibble\x0A}\x0A	thepackage	wibble	pub type Wibble { Wibble }
+assert_warning:tests/dead_code_detection:unused_type_alias	\x0Atype Wibble = Int\x0A
+assert_warning:tests/dead_code_detection:private_type_alias_only_referenced_by_unused_function	\x0Atype Wibble = Int\x0A\x0Afn unused() -> Wibble {\x0A  10\x0A}\x0A
+assert_warning:tests/dead_code_detection:private_type_alias_underlying_type_referenced_by_public_function	\x0Atype Wibble = Int\x0A\x0Apub fn used() -> Int {\x0A  10\x0A}\x0A
+assert_no_warnings:tests/dead_code_detection:private_type_alias_referenced_by_public_function	\x0Atype Wibble = Int\x0A\x0Apub fn used() -> Wibble {\x0A  10\x0A}\x0A
+assert_warning:tests/dead_code_detection:shadowed_imported_value_marked_unused	\x0Aimport wibble.{wibble}\x0A\x0Apub const wibble = 2\x0A	thepackage	wibble	\x0Apub const wibble = 1\x0A
+assert_warning:tests/dead_code_detection:used_shadowed_imported_value	\x0Aimport wibble.{wibble}\x0A\x0Apub const wibble = wibble\x0A	thepackage	wibble	\x0Apub const wibble = 1\x0A
+assert_warning:tests/dead_code_detection:imported_type_and_constructor_with_same_name	\x0Aimport wibble.{type Wibble, Wibble}\x0A\x0Apub fn main() {\x0A  Wibble\x0A}\x0A	thepackage	wibble	\x0Apub type Wibble {\x0A  Wibble\x0A}\x0A
+assert_no_warnings:tests/dead_code_detection:imported_type_and_constructor_with_same_name3	\x0Aimport wibble.{type Wibble, Wibble}\x0A\x0Apub fn main() -> Wibble {\x0A  Wibble\x0A}\x0A	thepackage	wibble	\x0Apub type Wibble {\x0A  Wibble\x0A}\x0A
+assert_warning:tests/warnings:todo_warning_test	pub fn main() { 1 == todo }
+assert_warning:tests/warnings:todo_warning_correct_location	pub fn main() {\x0A        todo\x0A      }
+assert_warning:tests/warnings:todo_with_known_type	pub fn main() -> String {\x0A  todo\x0A}
+assert_warning:tests/warnings:warning_private_function_never_used	fn main() { 5 }
+assert_warning:tests/warnings:unused_int	pub fn main() { 1 2 }
+assert_warning:tests/warnings:unused_float	pub fn main() { 1.0 2 }
+assert_warning:tests/warnings:unused_string	\x0A    pub fn main() {\x0A        "1"\x0A                2\x0A    }
+assert_warning:tests/warnings:unused_bit_array	\x0A    pub fn main() {\x0A        <<3>>\x0A\x09\x09\x09\x092\x0A    }
+assert_warning:tests/warnings:unused_private_type_warnings_test	type X
+assert_no_warnings:tests/warnings:unused_private_type_warnings_test2	pub type Y
+assert_warning:tests/warnings:unused_private_type_warnings_test3	type X = Int
+assert_no_warnings:tests/warnings:unused_private_type_warnings_test4	pub type Y = Int
+assert_warning:tests/warnings:unused_private_type_warnings_test6	type X { X }
+assert_no_warnings:tests/warnings:unused_private_type_warnings_test7	pub type X { X }
+assert_warning:tests/warnings:unused_private_fn_warnings_test	fn a() { 1 }
+assert_no_warnings:tests/warnings:used_private_fn_warnings_test	pub fn a() { 1 }
+assert_warning:tests/warnings:unused_private_const_warnings_test	const a = 1
+assert_no_warnings:tests/warnings:used_private_const_warnings_test	pub const a = 1
+assert_no_warnings:tests/warnings:used_private_const_warnings_test2	const a = 1 pub fn b() { a }
+assert_warning:tests/warnings:unused_variable_warnings_test	pub fn a(b) { 1 }
+assert_no_warnings:tests/warnings:used_variable_warnings_test	pub fn a(b) { b }
+assert_warning:tests/warnings:unused_imported_module_warnings_test	import gleam/wibble	thepackage	gleam/wibble	pub fn wobble() { 1 }
+assert_warning:tests/warnings:unused_imported_module_with_alias_warnings_test	import gleam/wibble as wobble	thepackage	gleam/wibble	pub fn wobble() { 1 }
+assert_warning:tests/warnings:unused_imported_module_with_alias_and_unqualified_name_warnings_test	import gleam/one.{two} as three	thepackage	gleam/one	pub fn two() { 1 }
+assert_no_warnings:tests/warnings:unused_imported_module_no_warning_on_used_function_test	import gleam/wibble pub fn wibble() { wibble.wobble() }	thepackage	gleam/wibble	pub fn wobble() { 1 }
+assert_no_warnings:tests/warnings:module_access_registers_import_usage	import gleam/bibble pub fn main() { bibble.bobble }	thepackage	gleam/bibble	pub const bobble = 1
+assert_no_warnings:tests/warnings:imported_function_referenced_in_constant	\x0Aimport one\x0A\x0Apub const make_two = one.two\x0A	thepackage	one	pub fn two() { 2 }
+assert_warning:tests/warnings:double_unary_int_literal	pub fn main() { let _ = --7 }
+assert_no_warnings:tests/warnings:unused_external_function_arguments	\x0A@external(erlang, "go", "go")\x0Apub fn go(a: item_a) -> Nil\x0A
+assert_warning:tests/warnings:deprecated_imported_function	\x0Aimport module\x0A\x0Apub fn a() {\x0A  module.a\x0A}\x0A	package	module	@deprecated("Don't use this!") pub fn a() { Nil }
+assert_warning:tests/warnings:deprecated_imported_call_function	\x0Aimport module\x0A\x0Apub fn a() {\x0A  module.a()\x0A}\x0A	package	module	@deprecated("Don't use this!") pub fn a() { Nil }
+assert_warning:tests/warnings:deprecated_imported_unqualified_function	\x0Aimport module.{a}\x0A\x0Apub fn b() {\x0A  a\x0A}\x0A	package	module	@deprecated("Don't use this!") pub fn a() { Nil }
+assert_no_warnings:tests/warnings:const_bytes_option	pub const x = <<<<>>:bits>>
+assert_warning:tests/warnings:unused_module_wuth_alias_warning_test	import gleam/wibble as wobble	thepackage	gleam/wibble	pub const one = 1
+assert_warning:tests/warnings:unused_alias_warning_test	\x0A            import gleam/wibble.{one} as wobble\x0A            pub const one = one\x0A        	thepackage	gleam/wibble	pub const one = 1
+assert_no_warnings:tests/warnings:used_type_with_import_alias_no_warning_test	import gleam/wibble as _wobble	gleam	gleam/wibble	pub const one = 1
+assert_no_warnings:tests/warnings:discarded_module_no_warnings_test	import wibble as _wobble	gleam	wibble	pub const one = 1
+assert_warning:tests/warnings:unused_alias_for_duplicate_module_no_warning_for_alias_test	\x0A            import a/wibble\x0A            import b/wibble as wobble\x0A            pub const one = wibble.one\x0A        	thepackage	a/wibble	pub const one = 1	thepackage	b/wibble	pub const two = 2
+assert_warning:tests/warnings:unused_module_alias_not_confused_with_another_module_name	\x0A            import wibble/wobble\x0A            import wobble as my_wobble\x0A            pub const one = wobble.one\x0A        	thepackage	wibble/wobble	pub const one = 1	thepackage	wobble	pub const two = 2
+assert_warning:tests/warnings:opaque_external_type_raises_a_warning	pub opaque type External
+assert_warning:tests/warnings:unused_bool_negation_raises_a_warning	\x0Apub fn main() {\x0A  !True\x0A  1\x0A}\x0A
+assert_warning:tests/warnings:unused_int_negation_raises_a_warning	\x0Apub fn main() {\x0A  -1\x0A  1\x0A}\x0A
+assert_warning:tests/warnings:unused_module_select_function	\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.println\x0A  1\x0A}\x0A	thepackage	wibble	pub fn println(a) { Nil }
+assert_warning:tests/warnings:unused_module_select_const	\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.a\x0A  1\x0A}\x0A	thepackage	wibble	pub const a = 1
+assert_warning:tests/warnings:module_used_by_unused_function_is_not_marked_as_unused	import wibble\x0Afn wobble() {\x0A  wibble.a\x0A}\x0A	thepackage	wibble	pub const a = 1
+assert_warning:tests/warnings:aliased_module_used_by_unused_function_is_not_marked_as_unused	import wibble as woo\x0Afn wobble() {\x0A  woo.a\x0A}\x0A	thepackage	wibble	pub const a = 1
+assert_warning:tests/warnings:panic_used_as_function	pub fn main() {\x0A          panic()\x0A        }
+assert_warning:tests/warnings:todo_used_as_function	pub fn main() {\x0A          todo()\x0A        }
+assert_warning:tests/warnings:unreachable_warning_1	pub fn main() {\x0A          panic\x0A          1\x0A        }
+assert_warning:tests/warnings:unreachable_warning_2	pub fn main() {\x0A          let _ = panic\x0A          1\x0A        }
+assert_no_warnings:tests/warnings:no_unreachable_warning_if_panic_comes_last_in_function_body	\x0A        pub fn wibble() { panic }\x0A        pub fn main() { panic }
+assert_warning:tests/warnings:incomplete_code_block_raises_warning	\x0Apub fn main() {\x0A    {}\x0A}\x0A
+assert_warning:tests/warnings:deprecated_target_shorthand_erlang	\x0A@target(erl)\x0Apub fn wibble() { panic }\x0A
+assert_warning:tests/warnings:deprecated_target_shorthand_javascript	\x0A@target(js)\x0Apub fn wibble() { panic }\x0A
+assert_warning:tests/warnings:unused_block_wrapping_pure_expression	\x0Apub fn main() {\x0A  { 1 }\x0A  Nil\x0A}\x0A
+assert_no_warnings:tests/warnings:bit_array_truncated_segment_in_range	\x0Apub fn main() {\x0A  <<255>>\x0A}\x0A
+assert_no_warnings:tests/warnings:bit_array_truncated_segment_in_range_2	\x0Apub fn main() {\x0A  <<0>>\x0A}\x0A
+assert_no_warnings:tests/warnings:bit_array_negative_truncated_segment_in_range	\x0Apub fn main() {\x0A  <<-128>>\x0A}\x0A
+assert_warning:tests/warnings:shadow_imported_function	\x0Aimport module.{wibble}\x0A\x0Apub fn wibble() { Nil }\x0A	thepackage	module	\x0Apub fn wibble() { Nil }\x0A
+assert_warning:tests/warnings:shadow_imported_constant	\x0Aimport module.{value}\x0A\x0Apub const value = 1\x0A	thepackage	module	\x0Apub const value = 1\x0A
+assert_warning:tests/warnings:int_literals_redundant_comparison	pub fn main() { 1 == 1 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_2	pub fn main() { 1 == 2 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_3	pub fn main() { 1 != 1 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_4	pub fn main() { 1 != 2 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_5	pub fn main() { 1 > 2 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_6	pub fn main() { 1 <= 2 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_7	pub fn main() { 1 < 2 }
+assert_warning:tests/warnings:int_literals_redundant_comparison_8	pub fn main() { 1 >= 2 }
+assert_warning:tests/warnings:float_literals_redundant_comparison	pub fn main() { 1.0 == 1.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_2	pub fn main() { 1.0 == 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_3	pub fn main() { 1.0 != 1.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_4	pub fn main() { 1.0 != 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_5	pub fn main() { 1.0 >. 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_6	pub fn main() { 1.0 <=. 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_7	pub fn main() { 1.0 <. 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_8	pub fn main() { 1.0 >=. 2.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_different_repr	pub fn main() { 1_0.0 == 10.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_different_repr_2	pub fn main() { 10.0 == 1.0e1 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_precision_loss	pub fn main() { 1.0e-500 == 1.0e-600 }
+assert_no_warnings:tests/warnings:float_literals_redundant_comparison_signed_zero	pub fn main() { 0.0 == -0.0 }
+assert_warning:tests/warnings:float_literals_redundant_comparison_omitted_zero	pub fn main() { 10. == 10.0 }
+assert_warning:tests/warnings:string_literals_redundant_comparison	pub fn main() { "wibble" == "wobble" }
+assert_warning:tests/warnings:string_literals_redundant_comparison_1	pub fn main() { "wibble" != "wobble" }
+assert_warning:tests/warnings:detached_doc_comment	\x0A/// This comment is detached\x0A//\x0A\x0A/// This is actual documentation\x0Apub const pi = 3.14\x0A
+assert_warning:tests/assert:bool_literal	\x0Apub fn main() {\x0A  assert True\x0A}\x0A
+assert_warning:tests/assert:negation_of_bool_literal	\x0Apub fn main() {\x0A  assert !False\x0A}\x0A
+assert_warning:tests/assert:equality_check_on_literals	\x0Apub fn main() {\x0A  assert 1 == 2\x0A}\x0A
+assert_warning:tests/assert:comparison_on_literals	\x0Apub fn main() {\x0A  assert 1 < 2\x0A}\x0A
+assert_js:tests/externals:type_	pub type Thing
+assert_js:tests/externals:module_fn	\x0A@external(javascript, "utils", "inspect")\x0Afn show(x: anything) -> Nil
+assert_js:tests/externals:at_namespace_module	\x0A@external(javascript, "@namespace/package", "inspect")\x0Afn show(x: anything) -> Nil
+assert_js:tests/externals:pub_module_fn	\x0A@external(javascript, "utils", "inspect")\x0Apub fn show(x: anything) -> Nil
+assert_ts_def:tests/externals:pub_module_fn_typescript	\x0A@external(javascript, "utils", "inspect")\x0Apub fn show(x: anything) -> Nil
+assert_js:tests/externals:same_name_external	\x0A@external(javascript, "thingy", "fetch")\x0Apub fn fetch(request: Nil) -> Nil
+assert_js:tests/externals:same_module_multiple_imports	\x0A@external(javascript, "./the/module.mjs", "one")\x0Apub fn one() -> Nil\x0A\x0A@external(javascript, "./the/module.mjs", "two")\x0Apub fn two() -> Nil\x0A
+assert_js:tests/externals:duplicate_import	\x0A@external(javascript, "./the/module.mjs", "dup")\x0Apub fn one() -> Nil\x0A\x0A@external(javascript, "./the/module.mjs", "dup")\x0Apub fn two() -> Nil\x0A
+assert_js:tests/externals:name_to_escape	\x0A@external(javascript, "./the/module.mjs", "one")\x0Apub fn class() -> Nil\x0A
+assert_ts_def:tests/externals:external_type_typescript	pub type Queue(a)\x0A\x0A@external(javascript, "queue", "new")\x0Apub fn new() -> Queue(a)\x0A
+assert_js:tests/externals:external_fn_escaping	\x0A@external(javascript, "./ffi.js", "then")\x0Apub fn then(a: a) -> b
+assert_ts_def:tests/externals:tf_type_name_usage	\x0Apub type TESTitem\x0A\x0A@external(javascript, "it", "one")\x0Apub fn one(a: TESTitem) -> TESTitem\x0A
+assert_js:tests/externals:no_body	\x0A@external(javascript, "one", "one")\x0Apub fn one(x: Int) -> Int\x0A
+assert_js:tests/externals:discarded_names_in_external_are_passed_correctly	\x0A@external(javascript, "wibble", "wobble")\x0Apub fn woo(_ignored: a) -> Nil\x0A
+assert_js:tests/functions:reserved_word_fn	pub fn class() {\x0A  Nil\x0A}\x0A
+assert_js:tests/functions:reserved_word_const	const in = 1\x0A\x0Apub fn export() {\x0A  in\x0A}\x0A
+assert_js:tests/functions:reserved_word_argument	pub fn main(with) {\x0A  with\x0A}\x0A
+assert_js:tests/functions:multiple_discard	pub fn main(_, _, _) {\x0A  1\x0A}\x0A
+assert_js:tests/functions:public_function_gets_jsdoc	\x0A/// Hello! This is the documentation of the `main`\x0A/// function.\x0A///\x0Apub fn main() { 1 }\x0A
+assert_js:tests/functions:internal_function_gets_ignored_jsdoc	\x0A/// Hello! This is the documentation of the `main`\x0A/// function, which is internal!\x0A///\x0A@internal\x0Apub fn main() { 1 }\x0A
+assert_js:tests/functions:star_slash_in_jsdoc	\x0A/// */\x0A///\x0Apub fn main() { 1 }\x0A
+assert_ts_def:tests/generics:fn_generics_typescript	pub fn identity(a) -> a {\x0A  a\x0A}\x0A
+assert_ts_def:tests/generics:task_typescript	pub type Promise(value)\x0A    pub type Task(a) = fn() -> Promise(a)
+assert_js:tests/bools:negation	pub fn negate(x) {\x0A    !x\x0A}
+assert_js:tests/bools:negate_panic	pub fn negate(x) {\x0A  !panic\x0A}
+assert_js:tests/bools:negate_todo	pub fn negate(x) {\x0A  !todo\x0A}
+assert_js:tests/assignments:escaped_variables_in_constants	\x0Apub const class = 5\x0Apub const something = class\x0A
+assert_js:tests/custom_types:zero_arity_imported	import other\x0Apub fn main() {\x0A  other.Two\x0A}	thepackage	other	pub type One { Two }
+assert_ts_def:tests/custom_types:zero_arity_imported_typscript	import other\x0Apub fn main() {\x0A  other.Two\x0A}	thepackage	other	pub type One { Two }
+assert_js:tests/custom_types:zero_arity_imported_unqualified	import other.{Two}\x0Apub fn main() {\x0A  Two\x0A}	thepackage	other	pub type One { Two }
+assert_ts_def:tests/custom_types:zero_arity_imported_unqualified_typescript	import other.{Two}\x0Apub fn main() {\x0A  Two\x0A}	thepackage	other	pub type One { Two }
+assert_js:tests/custom_types:zero_arity_imported_unqualified_aliased	import other.{Two as Three}\x0Apub fn main() {\x0A  Three\x0A}	thepackage	other	pub type One { Two }
+assert_ts_def:tests/custom_types:zero_arity_imported_unqualified_aliased_typescript	import other.{Two as Three}\x0Apub fn main() {\x0A  Three\x0A}	thepackage	other	pub type One { Two }
+assert_js:tests/custom_types:const_zero_arity_imported	import other\x0Apub const x = other.Two\x0A	thepackage	other	pub type One { Two }
+assert_js:tests/custom_types:const_zero_arity_imported_unqualified	import other.{Two}\x0Apub const a = Two\x0A	thepackage	other	pub type One { Two }
+assert_js:tests/custom_types:const_imported_no_label	import other\x0Apub const main = other.Two(1)\x0A	thepackage	other	pub type One { Two(Int) }
+assert_js:tests/custom_types:qualified	import other\x0A\x0Apub fn main() {\x0A  other.One\x0A}\x0A	thepackage	other	pub type One { One }
+assert_js:tests/custom_types:new_type_import_syntax	\x0Aimport a.{type A, A}\x0A\x0Apub fn main() {\x0A  A\x0A}\x0A	package	a	pub type A { A }
+assert_ts_def:tests/custom_types:external_annotation	\x0A@external(javascript, "./gleam_stdlib.d.ts", "Dict")\x0Apub type Dict(key, value)\x0A
+assert_js:tests/numbers:float_literals	\x0Apub fn go() {\x0A  1.5\x0A  2.0\x0A  -0.1\x0A  1.\x0A}\x0A
+assert_js:tests/numbers:wide_float_div	\x0Apub fn go() {\x0A  111111111111111111111111111111. /. 22222222222222222222222222222222222.\x0A}\x0A
+assert_js:tests/numbers:remainder	\x0Apub fn go() {\x0A  5 % 0 // => 0\x0A}\x0A
+assert_js:tests/numbers:preceeding_zeros_int	\x0Apub fn main() {\x0A  09_179\x0A}\x0A
+assert_js:tests/numbers:many_preceeding_zeros_int	\x0Apub fn main() {\x0A  0000_000_00_9_179\x0A}\x0A
+assert_js:tests/numbers:preceeding_zeros_float	\x0Apub fn main() {\x0A  09_179.1\x0A}\x0A
+assert_js:tests/numbers:many_preceeding_zeros_float	\x0Apub fn main() {\x0A  0000_000_00_9_179.1\x0A}\x0A
+assert_js:tests/numbers:preceeding_zeros_int_const	\x0Apub const x = 09_179\x0A
+assert_js:tests/numbers:many_preceeding_zeros_int_const	\x0Apub const x = 0000_000_00_9_179\x0A
+assert_js:tests/numbers:preceeding_zeros_float_const	\x0Apub const x = 09_179.1\x0A
+assert_js:tests/numbers:many_preceeding_zeros_float_const	\x0Apub const x = 0000_000_00_9_179.1\x0A
+assert_js:tests/numbers:underscore_after_hexadecimal_prefix	\x0Apub fn main() {\x0A  0x_12_34\x0A}\x0A
+assert_js:tests/numbers:underscore_after_octal_prefix	\x0Apub fn main() {\x0A  0o_12_34\x0A}\x0A
+assert_js:tests/numbers:underscore_after_binary_prefix	\x0Apub fn main() {\x0A  0b_10_01\x0A}\x0A
+assert_js:tests/numbers:underscore_after_zero_after_hex_prefix	\x0Apub fn main() {\x0A  0x0_1_2_3\x0A}\x0A
+assert_js:tests/numbers:underscore_after_zero_after_octal_prefix	\x0Apub fn main() {\x0A  0o0_1_2_3\x0A}\x0A
+assert_js:tests/numbers:underscore_after_zero_after_binary_prefix	\x0Apub fn main() {\x0A  0b0_1_0_1\x0A}\x0A
+assert_js:tests/numbers:underscore_after_zero	\x0Apub fn main() {\x0A  0_1_2_3\x0A}\x0A
+assert_js:tests/numbers:zero_after_underscore_after_hex_prefix	\x0Apub fn main() {\x0A  0x_0_1_2_3\x0A}\x0A
+assert_js:tests/numbers:zero_after_underscore_after_octal_prefix	\x0Apub fn main() {\x0A  0o_0_1_2_3\x0A}\x0A
+assert_js:tests/numbers:zero_after_underscore_after_binary_prefix	\x0Apub fn main() {\x0A  0b_0_1_0_1\x0A}\x0A
+assert_js:tests/numbers:underscore_after_decimal_point	\x0Apub fn main() {\x0A  0._1\x0A}\x0A
+assert_js:tests/numbers:division_by_zero_float	pub fn main() {\x0A  1.1 /. 0.0\x0A}
+assert_js:tests/numbers:division_by_non_zero_float	pub fn main() {\x0A  1.1 /. 2.3\x0A}
+assert_js:tests/numbers:division_by_zero_int	pub fn main() {\x0A  1 / 0\x0A}
+assert_js:tests/numbers:division_by_non_zero_int	pub fn main() {\x0A  1 / 2\x0A}
+assert_js:tests/numbers:remainder_by_zero_int	pub fn main() {\x0A  1 % 0\x0A}
+assert_js:tests/numbers:remainder_by_non_zero_int	pub fn main() {\x0A  1 % 2\x0A}
+assert_js:tests/panic:bare	\x0Apub fn go() {\x0A  panic\x0A}\x0A
+assert_ts_def:tests/panic:bare_typescript	\x0Apub fn go() {\x0A  panic\x0A}\x0A
+assert_js:tests/panic:sequence	\x0Apub fn go(at_the_disco) {\x0A  panic\x0A  at_the_disco\x0A}\x0A
+assert_js:tests/consts:custom_type_constructor_imported_and_aliased	import other_module.{A as B}\x0A\x0Apub const local = B\x0A	package	other_module	pub type T { A }
+assert_js:tests/consts:literal_int_does_not_get_constant_annotation	pub const a = 1
+assert_js:tests/consts:literal_float_does_not_get_constant_annotation	pub const a = 1.1
+assert_js:tests/consts:literal_string_does_not_get_constant_annotation	pub const a = "1"
+assert_js:tests/consts:literal_list_does_not_get_constant_annotation	pub const a = [1, 2, 3]
+assert_js:tests/consts:literal_tuple_does_not_get_constant_annotation	pub const a = #(1, 2, 3)
+assert_js:tests/consts:literal_nil_does_not_get_constant_annotation	pub const a = Nil
+assert_js:tests/consts:constants_get_their_own_jsdoc_comment	\x0A/// 11 is clearly the best number!\x0Apub const jaks_favourite_number = 11\x0A
+assert_ts_def:tests/typescript:typescript_is_variant_function_overload_is_not_added_to_functions_with_no_generics	\x0Apub type Twin {\x0A    Jak\x0A    Tom\x0A}\x0A
+assert_ts_def:tests/typescript:type_from_renamed_module	\x0Aimport x as y\x0Apub fn foo() -> y.Obj { }\x0A	thepackage	x	pub type Obj
+assert_js:tests/assert:assert_literal	\x0Apub fn main() {\x0A  assert False\x0A}\x0A
+assert_js:tests/assert:assert_with_message	\x0Apub fn main() {\x0A  assert True as "This shouldn't fail"\x0A}\x0A
+assert_js:tests/blocks:sequences	\x0Apub fn go() {\x0A  "one"\x0A  "two"\x0A  "three"\x0A}\x0A
+assert_js:tests/blocks:block_with_parenthesised_expression_returning_from_function	\x0Apub fn b() {\x0A  {\x0A    1 + 2\x0A  }\x0A}\x0A
+assert_js:tests/bit_arrays:empty	\x0Apub fn go() {\x0A  <<>>\x0A}\x0A
+assert_js:tests/bit_arrays:one	\x0Apub fn go() {\x0A  <<256>>\x0A}\x0A
+assert_js:tests/bit_arrays:integer	\x0Apub fn go() {\x0A  <<256:int>>\x0A}\x0A
+assert_js:tests/bit_arrays:float	\x0Apub fn go() {\x0A  <<1.1:float>>\x0A}\x0A
+assert_js:tests/bit_arrays:float_big_endian	\x0Apub fn go() {\x0A  <<1.1:float-big>>\x0A}\x0A
+assert_js:tests/bit_arrays:float_little_endian	\x0Apub fn go() {\x0A  <<1.1:float-little>>\x0A}\x0A
+assert_js:tests/bit_arrays:bit_array_literal_string_constant_is_treated_as_utf8	pub const a = <<"hello", " ", "world">>
+assert_js:tests/bit_arrays:utf16	\x0Apub fn main() {\x0A  <<"Hello, world!":utf16>>\x0A}\x0A
+assert_js:tests/bit_arrays:utf32	\x0Apub fn main() {\x0A  <<"Hello, world!":utf32>>\x0A}\x0A
+assert_js:tests/bit_arrays:const_utf16	\x0Apub const message = <<"Hello, world!":utf16>>\x0A
+assert_js:tests/bit_arrays:const_utf32	\x0Apub const message = <<"Hello, world!":utf32>>\x0A
+assert_js:tests/bit_arrays:utf16_little_endian	\x0Apub fn main() {\x0A  <<"Hello, world!":utf16-little>>\x0A}\x0A
+assert_js:tests/bit_arrays:utf32_little_endian	\x0Apub fn main() {\x0A  <<"Hello, world!":utf32-little>>\x0A}\x0A
+assert_js:tests/bit_arrays:zero_size_int_segment_constant	\x0Apub const value = <<0:size(0), 1:size(8)>>\x0A
+assert_js:tests/strings:unicode1	\x0Apub fn emoji() -> String {\x0A  "\x5Cu{1f600}"\x0A}\x0A
+assert_js:tests/strings:unicode2	\x0Apub fn y_with_dieresis() -> String {\x0A  "\x5Cu{0308}y"\x0A}\x0A
+assert_js:tests/strings:ascii_as_unicode_escape_sequence	\x0Apub fn y() -> String {\x0A  "\x5Cu{79}"\x0A}\x0A
+assert_js:tests/strings:unicode_escape_sequence_6_digits	\x0Apub fn unicode_escape_sequence_6_digits() -> String {\x0A  "\x5Cu{10abcd}"\x0A}\x0A
+assert_js:tests/strings:string_literals	\x0Apub fn go() {\x0A  "Hello, Gleam!"\x0A}\x0A
+assert_js:tests/strings:string_concat	\x0Apub fn go() {\x0A  "Hello, " <> "Joe"\x0A}\x0A
+assert_js:tests/todo:without_message	\x0Apub fn go() {\x0A    todo\x0A}\x0A
+assert_ts_def:tests/todo:without_message_typescript	\x0Apub fn go() {\x0A    todo\x0A}\x0A
+assert_js:tests/todo:with_message	\x0Apub fn go() {\x0A  todo as "I should do this"\x0A}\x0A
+assert_js:tests/todo:inside_fn	\x0Apub fn main() {\x0A  fn() { todo }\x0A}\x0A
+assert_ts_def:tests/type_alias:type_alias	\x0Apub type Headers = List(#(String, String))\x0A
+assert_js:tests/prelude:qualified_nil	import gleam\x0Apub fn go() { gleam.Nil }\x0A
+assert_ts_def:tests/prelude:qualified_nil_typescript	import gleam\x0Apub fn go() { gleam.Nil }\x0A
+assert_js:tests/modules:constant	\x0Aimport rocket_ship\x0Apub fn go() { rocket_ship.x }\x0A	thepackage	rocket_ship	pub const x = 1
+assert_js:tests/modules:alias_aliased_constant	\x0Aimport rocket_ship.{ x as y }\x0Apub const z = y\x0A	thepackage	rocket_ship	pub const x = 1
+assert_js:tests/modules:renamed_module	\x0Aimport x as y\x0Apub const z = y.v\x0A	thepackage	x	pub const v = 1
+assert_js:tests/modules:nested_module_constant	\x0Aimport rocket_ship/launcher\x0Apub fn go() { launcher.x }\x0A	thepackage	rocket_ship/launcher	pub const x = 1
+assert_js:tests/modules:alias_constant	\x0Aimport rocket_ship as boop\x0Apub fn go() { boop.x }\x0A	thepackage	rocket_ship	pub const x = 1
+assert_js:tests/modules:alias_fn_call	\x0Aimport rocket_ship as boop\x0Apub fn go() { boop.go() }\x0A	thepackage	rocket_ship	pub fn go() { 1 }
+assert_js:tests/modules:nested_fn_call	import one/two\x0Apub fn go() { two.go() }	thepackage	one/two	pub fn go() { 1 }
+assert_js:tests/modules:nested_nested_fn_call	import one/two/three\x0Apub fn go() { three.go() }	thepackage	one/two/three	pub fn go() { 1 }
+assert_js:tests/modules:different_package_import	import one\x0Apub fn go() { one.go() }\x0A	other_package	one	pub fn go() { 1 }
+assert_js:tests/modules:nested_same_package	import one/two/three\x0Apub fn go() { three.go() }\x0A	thepackage	one/two/three	pub fn go() { 1 }
+assert_js:tests/modules:constant_module_access_with_keyword	\x0Aimport rocket_ship\x0Apub const variable = rocket_ship.class\x0A	thepackage	rocket_ship	pub const class = 1

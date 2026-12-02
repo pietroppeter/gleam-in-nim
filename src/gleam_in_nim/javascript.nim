@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/javascript.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -34,7 +34,7 @@ import ./rust_debug
 
 export imports.JavaScriptCodegenTarget
 
-const ECHO_TEMPLATE = staticRead("templates/echo.mjs")
+const ECHO_TEMPLATE* = staticRead("templates/echo.mjs")
   ## Upstream's `templates/echo.mjs`, copied unchanged. (`PRELUDE` and
   ## `PRELUDE_TS_DEF` wait for the build tool, which writes them.)
 

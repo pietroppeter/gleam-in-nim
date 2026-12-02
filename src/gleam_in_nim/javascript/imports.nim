@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/javascript/import.rs
-## port-status: draft
+## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
