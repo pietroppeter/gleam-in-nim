@@ -18,6 +18,26 @@ proc dumpResult[T](r: ParseResult[T]): string =
   else:
     "error\n" & debugRepr(r.error) & "\n"
 
+proc dumpSource*(mode, source: string): string =
+  ## What the oracle prints for one source, after its `== N` line.
+  if validateUtf8(source) != -1:
+    return "not utf8\n"
+  case mode
+  of "module":
+    var warnings: ParserWarnings
+    result.add dumpResult(parseModule(source, warnings))
+    result.add "-- warnings\n"
+    for warning in warnings.deprecatedSyntax:
+      result.add debugRepr(warning) & "\n"
+    for location in warnings.detachedDocComments:
+      result.add "DetachedDocComment " & debugRepr(location) & "\n"
+  of "statements":
+    result.add dumpResult(parseStatementSequence(source))
+  of "const":
+    result.add dumpResult(parseConstValue(source))
+  else:
+    quit "unknown mode: " & mode
+
 proc main() =
   let args = commandLineParams()
   if args.len != 2:
@@ -27,28 +47,11 @@ proc main() =
   for line in lines(args[1]):
     inc index
     output.add "== " & $index & "\n"
-    let source = unescapeBytes(line)
-    if validateUtf8(source) != -1:
-      output.add "not utf8\n"
-      continue
-    case args[0]
-    of "module":
-      var warnings: ParserWarnings
-      output.add dumpResult(parseModule(source, warnings))
-      output.add "-- warnings\n"
-      for warning in warnings.deprecatedSyntax:
-        output.add debugRepr(warning) & "\n"
-      for location in warnings.detachedDocComments:
-        output.add "DetachedDocComment " & debugRepr(location) & "\n"
-    of "statements":
-      output.add dumpResult(parseStatementSequence(source))
-    of "const":
-      output.add dumpResult(parseConstValue(source))
-    else:
-      quit "unknown mode: " & args[0]
+    output.add dumpSource(args[0], unescapeBytes(line))
     if output.len > 1 shl 20:
       stdout.write output
       output.setLen 0
   stdout.write output
 
-main()
+when isMainModule:
+  main()

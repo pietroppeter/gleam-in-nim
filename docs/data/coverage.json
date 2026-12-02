@@ -313,9 +313,9 @@
       "rust_code": 6759,
       "rust_tests": 2962,
       "status": "started",
-      "nim": "src/gleam_in_nim/parse/literals.nim, parse/error.nim, parse/extra.nim",
-      "post": "lexer",
-      "notes": "So far: the values of number literals and the errors of the lexer. ModuleExtra (comments, empty lines). The parser is next."
+      "nim": "src/gleam_in_nim/parse.nim, parse/literals.nim, parse/error.nim, parse/extra.nim",
+      "post": "the-parser",
+      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Left: the wording of the parse errors (step parse-errors), then upstream's snapshots."
     },
     {
       "module": "compiler-core/parse/lexer",

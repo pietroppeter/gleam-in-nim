@@ -1,0 +1,4662 @@
+== 1
+error
+ParseError {
+    error: DuplicateAttribute,
+    location: SrcSpan {
+        start: 33,
+        end: 67,
+    },
+}
+-- warnings
+== 2
+error
+ParseError {
+    error: DuplicateAttribute,
+    location: SrcSpan {
+        start: 37,
+        end: 75,
+    },
+}
+-- warnings
+== 3
+error
+ParseError {
+    error: UnknownTarget,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 4
+error
+ParseError {
+    error: ExpectedExternalArguments,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 5
+error
+ParseError {
+    error: UnknownTarget,
+    location: SrcSpan {
+        start: 9,
+        end: 12,
+    },
+}
+-- warnings
+== 6
+error
+ParseError {
+    error: ExpectedTargetName,
+    location: SrcSpan {
+        start: 8,
+        end: 9,
+    },
+}
+-- warnings
+== 7
+error
+ParseError {
+    error: ExpectedTargetName,
+    location: SrcSpan {
+        start: 8,
+        end: 9,
+    },
+}
+-- warnings
+== 8
+error
+ParseError {
+    error: UnknownAttribute,
+    location: SrcSpan {
+        start: 0,
+        end: 10,
+    },
+}
+-- warnings
+== 9
+error
+ParseError {
+    error: DuplicateAttribute,
+    location: SrcSpan {
+        start: 18,
+        end: 29,
+    },
+}
+-- warnings
+== 10
+error
+ParseError {
+    error: ExpectedDeprecationMessage,
+    location: SrcSpan {
+        start: 1,
+        end: 12,
+    },
+}
+-- warnings
+== 11
+error
+ParseError {
+    error: ExpectedDeprecationMessage,
+    location: SrcSpan {
+        start: 28,
+        end: 39,
+    },
+}
+-- warnings
+== 12
+error
+ParseError {
+    error: ExpectedDeprecationMessage,
+    location: SrcSpan {
+        start: 1,
+        end: 12,
+    },
+}
+-- warnings
+== 13
+error
+ParseError {
+    error: DuplicateAttribute,
+    location: SrcSpan {
+        start: 11,
+        end: 20,
+    },
+}
+-- warnings
+== 14
+error
+ParseError {
+    error: ExpectedDefinition,
+    location: SrcSpan {
+        start: 1,
+        end: 33,
+    },
+}
+-- warnings
+== 15
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 96,
+                            end: 121,
+                        },
+                        end_position: 121,
+                        name: "Dict",
+                        name_location: SrcSpan {
+                            start: 105,
+                            end: 109,
+                        },
+                        publicity: Public,
+                        constructors: [],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [
+                            (
+                                SrcSpan {
+                                    start: 110,
+                                    end: 113,
+                                },
+                                "key",
+                            ),
+                            (
+                                SrcSpan {
+                                    start: 115,
+                                    end: 120,
+                                },
+                                "value",
+                            ),
+                        ],
+                        typed_parameters: [],
+                        external_erlang: Some(
+                            (
+                                "gleam_stdlib",
+                                "dict",
+                                SrcSpan {
+                                    start: 1,
+                                    end: 42,
+                                },
+                            ),
+                        ),
+                        external_javascript: Some(
+                            (
+                                "./gleam_stdlib.d.ts",
+                                "Dict",
+                                SrcSpan {
+                                    start: 43,
+                                    end: 95,
+                                },
+                            ),
+                        ),
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [
+            0,
+            42,
+            95,
+            121,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 16
+error
+ParseError {
+    error: ExpectedFunctionDefinition,
+    location: SrcSpan {
+        start: 1,
+        end: 35,
+    },
+}
+-- warnings
+== 17
+error
+ParseError {
+    error: ExpectedFunctionDefinition,
+    location: SrcSpan {
+        start: 1,
+        end: 52,
+    },
+}
+-- warnings
+== 18
+error
+ParseError {
+    error: UnexpectedFunction,
+    location: SrcSpan {
+        start: 42,
+        end: 50,
+    },
+}
+-- warnings
+== 19
+error
+ParseError {
+    error: UnexpectedFunction,
+    location: SrcSpan {
+        start: 42,
+        end: 61,
+    },
+}
+-- warnings
+== 20
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: Import(
+                    Import {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 0,
+                            end: 48,
+                        },
+                        module_location: SrcSpan {
+                            start: 7,
+                            end: 13,
+                        },
+                        module: "wibble",
+                        as_name: None,
+                        unqualified_values: [
+                            UnqualifiedImport {
+                                location: SrcSpan {
+                                    start: 28,
+                                    end: 34,
+                                },
+                                name: "Wobble",
+                                name_position: 28,
+                                as_name: None,
+                            },
+                        ],
+                        unqualified_types: [
+                            UnqualifiedImport {
+                                location: SrcSpan {
+                                    start: 15,
+                                    end: 26,
+                                },
+                                name: "Wobble",
+                                name_position: 20,
+                                as_name: None,
+                            },
+                            UnqualifiedImport {
+                                location: SrcSpan {
+                                    start: 36,
+                                    end: 47,
+                                },
+                                name: "Wabble",
+                                name_position: 41,
+                                as_name: None,
+                            },
+                        ],
+                        package: (),
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 21
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 10,
+    },
+}
+-- warnings
+== 22
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 14,
+    },
+}
+-- warnings
+== 23
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 12,
+    },
+}
+-- warnings
+== 24
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 10,
+    },
+}
+-- warnings
+== 25
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 15,
+    },
+}
+-- warnings
+== 26
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 11,
+    },
+}
+-- warnings
+== 27
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 10,
+    },
+}
+-- warnings
+== 28
+error
+ParseError {
+    error: UnexpectedReservedWord,
+    location: SrcSpan {
+        start: 6,
+        end: 10,
+    },
+}
+-- warnings
+== 29
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "_name",
+        },
+        expected: [
+            "An expression",
+            "An underscore",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 23,
+        end: 28,
+    },
+}
+-- warnings
+== 30
+error
+ParseError {
+    error: ListSpreadWithoutTail,
+    location: SrcSpan {
+        start: 54,
+        end: 56,
+    },
+}
+-- warnings
+== 31
+error
+ParseError {
+    error: ListSpreadFollowedByElements,
+    location: SrcSpan {
+        start: 54,
+        end: 58,
+    },
+}
+-- warnings
+== 32
+error
+ParseError {
+    error: ListSpreadFollowedByElements,
+    location: SrcSpan {
+        start: 69,
+        end: 73,
+    },
+}
+-- warnings
+== 33
+error
+ParseError {
+    error: ListSpreadWithAnotherSpread {
+        first_spread_location: SrcSpan {
+            start: 72,
+            end: 74,
+        },
+    },
+    location: SrcSpan {
+        start: 78,
+        end: 80,
+    },
+}
+-- warnings
+== 34
+error
+ParseError {
+    error: ListSpreadFollowedByElements,
+    location: SrcSpan {
+        start: 48,
+        end: 52,
+    },
+}
+-- warnings
+== 35
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnrecognizedToken {
+                token: '\'',
+            },
+            location: SrcSpan {
+                start: 37,
+                end: 37,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 37,
+        end: 37,
+    },
+}
+-- warnings
+== 36
+error
+ParseError {
+    error: RedundantInternalAttribute,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 37
+error
+ParseError {
+    error: RedundantInternalAttribute,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 38
+error
+ParseError {
+    error: RedundantInternalAttribute,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 39
+error
+ParseError {
+    error: RedundantInternalAttribute,
+    location: SrcSpan {
+        start: 1,
+        end: 10,
+    },
+}
+-- warnings
+== 40
+error
+ParseError {
+    error: InvalidModuleTypePattern,
+    location: SrcSpan {
+        start: 37,
+        end: 49,
+    },
+}
+-- warnings
+== 41
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Const,
+        expected: [
+            "`)`",
+            "an expression",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 25,
+        end: 30,
+    },
+}
+-- warnings
+== 42
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Const,
+        expected: [
+            "`>>`",
+            "a bit array segment",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 65,
+        end: 70,
+    },
+}
+-- warnings
+== 43
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Type,
+        expected: [
+            "`}`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 25,
+        end: 29,
+    },
+}
+-- warnings
+== 44
+error
+ParseError {
+    error: UnexpectedToken {
+        token: RArrow,
+        expected: [
+            "`}`",
+            "a case clause",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 34,
+        end: 36,
+    },
+}
+-- warnings
+== 45
+error
+ParseError {
+    error: UnexpectedToken {
+        token: RArrow,
+        expected: [
+            "`}`",
+            "a case clause",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 32,
+        end: 34,
+    },
+}
+-- warnings
+== 46
+error
+ParseError {
+    error: ExpectedPattern,
+    location: SrcSpan {
+        start: 34,
+        end: 35,
+    },
+}
+-- warnings
+== 47
+error
+ParseError {
+    error: ExpectedPattern,
+    location: SrcSpan {
+        start: 21,
+        end: 21,
+    },
+}
+-- warnings
+== 48
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Case,
+        expected: [
+            "`)`",
+            "a pattern",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 26,
+        end: 30,
+    },
+}
+-- warnings
+== 49
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Pub,
+        expected: [
+            "`>>`",
+            "a bit array segment pattern",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 27,
+        end: 30,
+    },
+}
+-- warnings
+== 50
+error
+ParseError {
+    error: ListPatternSpreadFollowedByElements,
+    location: SrcSpan {
+        start: 42,
+        end: 48,
+    },
+}
+-- warnings
+== 51
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Type,
+        expected: [
+            "`}`",
+            "a record constructor",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 32,
+    },
+}
+-- warnings
+== 52
+error
+ParseError {
+    error: ExpectedRecordConstructor {
+        type_name: "User",
+        public: true,
+        opaque: false,
+        fields: [
+            RecordConstructorArg {
+                label: Some(
+                    (
+                        SrcSpan {
+                            start: 21,
+                            end: 25,
+                        },
+                        "name",
+                    ),
+                ),
+                ast: Constructor(
+                    TypeAstConstructor {
+                        location: SrcSpan {
+                            start: 27,
+                            end: 33,
+                        },
+                        name: Unqualified {
+                            name: "String",
+                            location: SrcSpan {
+                                start: 27,
+                                end: 33,
+                            },
+                        },
+                        arguments: [],
+                        start_parentheses: None,
+                    },
+                ),
+                location: SrcSpan {
+                    start: 21,
+                    end: 33,
+                },
+                type_: (),
+                doc: None,
+            },
+        ],
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 33,
+    },
+}
+-- warnings
+== 53
+error
+ParseError {
+    error: ExpectedRecordConstructor {
+        type_name: "User",
+        public: true,
+        opaque: true,
+        fields: [
+            RecordConstructorArg {
+                label: None,
+                ast: Var(
+                    TypeAstVar {
+                        location: SrcSpan {
+                            start: 28,
+                            end: 32,
+                        },
+                        name: "name",
+                    },
+                ),
+                location: SrcSpan {
+                    start: 28,
+                    end: 32,
+                },
+                type_: (),
+                doc: None,
+            },
+        ],
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 32,
+    },
+}
+-- warnings
+== 54
+error
+ParseError {
+    error: IncorrectUpName,
+    location: SrcSpan {
+        start: 17,
+        end: 21,
+    },
+}
+-- warnings
+== 55
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Type,
+        expected: [
+            "`)`",
+            "a name",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 11,
+        end: 15,
+    },
+}
+-- warnings
+== 56
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Type,
+        expected: [
+            "`)`",
+            "a constructor argument name",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 20,
+    },
+}
+-- warnings
+== 57
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Int {
+            value: "3",
+            int_value: 3,
+        },
+        expected: [
+            "`}`",
+            "a record constructor",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 30,
+        end: 31,
+    },
+}
+-- warnings
+== 58
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Int {
+            value: "1",
+            int_value: 1,
+        },
+        expected: [
+            "`)`",
+            "a type",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 18,
+    },
+}
+-- warnings
+== 59
+error
+ParseError {
+    error: UnexpectedToken {
+        token: String {
+            value: "b",
+        },
+        expected: [
+            "`)`",
+            "a function parameter",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 9,
+        end: 12,
+    },
+}
+-- warnings
+== 60
+error
+ParseError {
+    error: UnexpectedToken {
+        token: LArrow,
+        expected: [
+            "`)`",
+            "a constant value",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 21,
+    },
+}
+-- warnings
+== 61
+error
+ParseError {
+    error: UnexpectedToken {
+        token: LArrow,
+        expected: [
+            "`]`",
+            "a constant value",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 18,
+        end: 20,
+    },
+}
+-- warnings
+== 62
+error
+ParseError {
+    error: UnexpectedToken {
+        token: LArrow,
+        expected: [
+            "`>>`",
+            "a bit array segment",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 21,
+    },
+}
+-- warnings
+== 63
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Let,
+        expected: [
+            "`)`",
+            "a constant record argument",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 48,
+        end: 51,
+    },
+}
+-- warnings
+== 64
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 1,
+                            end: 12,
+                        },
+                        end_position: 43,
+                        name: "Wibble",
+                        name_location: SrcSpan {
+                            start: 6,
+                            end: 12,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 19,
+                                    end: 41,
+                                },
+                                name_location: SrcSpan {
+                                    start: 19,
+                                    end: 25,
+                                },
+                                name: "Wibble",
+                                arguments: [
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 26,
+                                                    end: 32,
+                                                },
+                                                "wibble",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 34,
+                                                    end: 40,
+                                                },
+                                                name: Unqualified {
+                                                    name: "String",
+                                                    location: SrcSpan {
+                                                        start: 34,
+                                                        end: 40,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 26,
+                                            end: 40,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                ],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: Function(
+                    Function {
+                        location: SrcSpan {
+                            start: 45,
+                            end: 56,
+                        },
+                        body_start: Some(
+                            57,
+                        ),
+                        end_position: 75,
+                        name: Some(
+                            (
+                                SrcSpan {
+                                    start: 48,
+                                    end: 54,
+                                },
+                                "wobble",
+                            ),
+                        ),
+                        arguments: [],
+                        body: [
+                            Expression(
+                                FieldAccess {
+                                    location: SrcSpan {
+                                        start: 61,
+                                        end: 73,
+                                    },
+                                    label_location: SrcSpan {
+                                        start: 72,
+                                        end: 73,
+                                    },
+                                    label: "",
+                                    container: Call {
+                                        location: SrcSpan {
+                                            start: 61,
+                                            end: 72,
+                                        },
+                                        fun: Var {
+                                            location: SrcSpan {
+                                                start: 61,
+                                                end: 67,
+                                            },
+                                            name: "Wibble",
+                                        },
+                                        arguments: [
+                                            CallArg {
+                                                label: None,
+                                                location: SrcSpan {
+                                                    start: 68,
+                                                    end: 71,
+                                                },
+                                                value: String {
+                                                    location: SrcSpan {
+                                                        start: 68,
+                                                        end: 71,
+                                                    },
+                                                    value: "a",
+                                                },
+                                                implicit: None,
+                                            },
+                                        ],
+                                        open_parenthesis: 67,
+                                    },
+                                },
+                            ),
+                        ],
+                        publicity: Private,
+                        deprecation: NotDeprecated,
+                        return_annotation: None,
+                        return_type: (),
+                        documentation: None,
+                        external_erlang: None,
+                        external_javascript: None,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                        purity: Pure,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [
+            44,
+        ],
+        new_lines: [
+            0,
+            14,
+            41,
+            43,
+            44,
+            58,
+            73,
+            75,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 65
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 1,
+                            end: 11,
+                        },
+                        publicity: Private,
+                        name: "cute",
+                        name_location: SrcSpan {
+                            start: 7,
+                            end: 11,
+                        },
+                        annotation: None,
+                        value: String {
+                            location: SrcSpan {
+                                start: 14,
+                                end: 20,
+                            },
+                            value: "cute",
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 21,
+                            end: 35,
+                        },
+                        publicity: Private,
+                        name: "cute_bee",
+                        name_location: SrcSpan {
+                            start: 27,
+                            end: 35,
+                        },
+                        annotation: None,
+                        value: BinaryOperator {
+                            location: SrcSpan {
+                                start: 38,
+                                end: 51,
+                            },
+                            operator_start: 43,
+                            operator: Concatenate,
+                            left: Var {
+                                location: SrcSpan {
+                                    start: 38,
+                                    end: 42,
+                                },
+                                module: None,
+                                name: "cute",
+                                constructor: None,
+                                type_: (),
+                            },
+                            right: String {
+                                location: SrcSpan {
+                                    start: 46,
+                                    end: 51,
+                                },
+                                value: "bee",
+                            },
+                            type_: (),
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [
+            0,
+            20,
+            51,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 66
+error
+ParseError {
+    error: OpNakedRight,
+    location: SrcSpan {
+        start: 28,
+        end: 30,
+    },
+}
+-- warnings
+== 67
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 0,
+                            end: 16,
+                        },
+                        publicity: Public,
+                        name: "wibble",
+                        name_location: SrcSpan {
+                            start: 10,
+                            end: 16,
+                        },
+                        annotation: None,
+                        value: Record {
+                            location: SrcSpan {
+                                start: 19,
+                                end: 27,
+                            },
+                            arguments_start_position: 25,
+                            module: None,
+                            name: "Wibble",
+                            arguments: Some(
+                                [],
+                            ),
+                            type_: (),
+                            field_map: Unknown,
+                            record_constructor: None,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 68
+error
+ParseError {
+    error: UnexpectedFunction,
+    location: SrcSpan {
+        start: 73,
+        end: 82,
+    },
+}
+-- warnings
+== 69
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 26,
+        end: 27,
+    },
+}
+-- warnings
+== 70
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 26,
+        end: 27,
+    },
+}
+-- warnings
+== 71
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 26,
+        end: 27,
+    },
+}
+-- warnings
+== 72
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 30,
+        end: 31,
+    },
+}
+-- warnings
+== 73
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 30,
+        end: 31,
+    },
+}
+-- warnings
+== 74
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 30,
+        end: 31,
+    },
+}
+-- warnings
+== 75
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 30,
+        end: 31,
+    },
+}
+-- warnings
+== 76
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 34,
+        end: 35,
+    },
+}
+-- warnings
+== 77
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 38,
+        end: 39,
+    },
+}
+-- warnings
+== 78
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 40,
+        end: 41,
+    },
+}
+-- warnings
+== 79
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "my",
+        },
+        expected: [
+            "`(`",
+        ],
+        hint: Some(
+            "Only module-level functions can be named.",
+        ),
+    },
+    location: SrcSpan {
+        start: 22,
+        end: 24,
+    },
+}
+-- warnings
+== 80
+error
+ParseError {
+    error: IncorrectName {
+        kind: Variable,
+    },
+    location: SrcSpan {
+        start: 33,
+        end: 63,
+    },
+}
+-- warnings
+== 81
+error
+ParseError {
+    error: UnexpectedToken {
+        token: At,
+        expected: [
+            "`(`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 22,
+        end: 23,
+    },
+}
+-- warnings
+== 82
+error
+ParseError {
+    error: IncorrectName {
+        kind: Variable,
+    },
+    location: SrcSpan {
+        start: 43,
+        end: 59,
+    },
+}
+-- warnings
+== 83
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Fn,
+        expected: [
+            "`}`",
+            "a record constructor",
+        ],
+        hint: Some(
+            "Gleam is not an object oriented programming language so\nfunctions are declared separately from types.",
+        ),
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 19,
+    },
+}
+-- warnings
+== 84
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Pub,
+        expected: [
+            "`}`",
+            "a record constructor",
+        ],
+        hint: Some(
+            "Gleam is not an object oriented programming language so\nfunctions are declared separately from types.",
+        ),
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 20,
+    },
+}
+-- warnings
+== 85
+error
+ParseError {
+    error: IfExpression,
+    location: SrcSpan {
+        start: 27,
+        end: 29,
+    },
+}
+-- warnings
+== 86
+error
+ParseError {
+    error: TypeDefinitionNoArguments,
+    location: SrcSpan {
+        start: 11,
+        end: 13,
+    },
+}
+-- warnings
+== 87
+error
+ParseError {
+    error: ExprLparStart,
+    location: SrcSpan {
+        start: 34,
+        end: 34,
+    },
+}
+-- warnings
+== 88
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 1,
+                            end: 12,
+                        },
+                        end_position: 61,
+                        name: "Wibble",
+                        name_location: SrcSpan {
+                            start: 6,
+                            end: 12,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 40,
+                                    end: 47,
+                                },
+                                name_location: SrcSpan {
+                                    start: 40,
+                                    end: 47,
+                                },
+                                name: "Wibble1",
+                                arguments: [],
+                                documentation: None,
+                                deprecation: Deprecated {
+                                    message: "1",
+                                },
+                            },
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 52,
+                                    end: 59,
+                                },
+                                name_location: SrcSpan {
+                                    start: 52,
+                                    end: 59,
+                                },
+                                name: "Wibble2",
+                                arguments: [],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [
+            0,
+            14,
+            35,
+            47,
+            59,
+            61,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 89
+error
+ParseError {
+    error: DuplicateAttribute,
+    location: SrcSpan {
+        start: 40,
+        end: 51,
+    },
+}
+-- warnings
+== 90
+error
+ParseError {
+    error: UnknownAttributeRecordVariant,
+    location: SrcSpan {
+        start: 19,
+        end: 34,
+    },
+}
+-- warnings
+== 91
+error
+ParseError {
+    error: UnknownAttributeRecordVariant,
+    location: SrcSpan {
+        start: 19,
+        end: 28,
+    },
+}
+-- warnings
+== 92
+error
+ParseError {
+    error: UnknownAttributeRecordVariant,
+    location: SrcSpan {
+        start: 19,
+        end: 50,
+    },
+}
+-- warnings
+== 93
+error
+ParseError {
+    error: UnknownAttributeRecordVariant,
+    location: SrcSpan {
+        start: 19,
+        end: 84,
+    },
+}
+-- warnings
+== 94
+error
+ParseError {
+    error: IncorrectImportModuleSeparator {
+        module: "gleam",
+        item: "io",
+    },
+    location: SrcSpan {
+        start: 12,
+        end: 13,
+    },
+}
+-- warnings
+== 95
+error
+ParseError {
+    error: IncorrectImportModuleSeparator {
+        module: "one",
+        item: "two",
+    },
+    location: SrcSpan {
+        start: 10,
+        end: 11,
+    },
+}
+-- warnings
+== 96
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "three",
+        },
+        expected: [
+            "`{`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 15,
+        end: 20,
+    },
+}
+-- warnings
+== 97
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 0,
+                            end: 18,
+                        },
+                        end_position: 29,
+                        name: "Wibble",
+                        name_location: SrcSpan {
+                            start: 12,
+                            end: 18,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 21,
+                                    end: 27,
+                                },
+                                name_location: SrcSpan {
+                                    start: 21,
+                                    end: 27,
+                                },
+                                name: "Wobble",
+                                arguments: [],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: true,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 98
+error
+ParseError {
+    error: ConstantInsideFunction,
+    location: SrcSpan {
+        start: 19,
+        end: 24,
+    },
+}
+-- warnings
+== 99
+error
+ParseError {
+    error: FunctionDefinitionAngleGenerics,
+    location: SrcSpan {
+        start: 5,
+        end: 6,
+    },
+}
+-- warnings
+== 100
+error
+ParseError {
+    error: TypeDefinitionAngleGenerics {
+        name: "Either",
+        arguments: [
+            "a",
+            "b",
+        ],
+    },
+    location: SrcSpan {
+        start: 12,
+        end: 13,
+    },
+}
+-- warnings
+== 101
+error
+ParseError {
+    error: TypeDefinitionAngleGenerics {
+        name: "Either",
+        arguments: [
+            "a",
+            "b",
+        ],
+    },
+    location: SrcSpan {
+        start: 12,
+        end: 13,
+    },
+}
+-- warnings
+== 102
+error
+ParseError {
+    error: TypeDefinitionAngleGenerics {
+        name: "Either",
+        arguments: [
+            "value",
+        ],
+    },
+    location: SrcSpan {
+        start: 12,
+        end: 13,
+    },
+}
+-- warnings
+== 103
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "a",
+        },
+        expected: [
+            "`(`",
+        ],
+        hint: Some(
+            "Maybe you meant to create a comment?\nComments in Gleam start with `//`, not `#`",
+        ),
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 22,
+    },
+}
+-- warnings
+== 104
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Colon,
+        expected: [
+            "`->`",
+        ],
+        hint: Some(
+            "Return type annotations are written using `->`, not `:`",
+        ),
+    },
+    location: SrcSpan {
+        start: 14,
+        end: 15,
+    },
+}
+-- warnings
+== 105
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 1,
+                            end: 12,
+                        },
+                        end_position: 49,
+                        name: "Person",
+                        name_location: SrcSpan {
+                            start: 6,
+                            end: 12,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 17,
+                                    end: 47,
+                                },
+                                name_location: SrcSpan {
+                                    start: 17,
+                                    end: 23,
+                                },
+                                name: "Person",
+                                arguments: [
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 24,
+                                                    end: 28,
+                                                },
+                                                "name",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 30,
+                                                    end: 36,
+                                                },
+                                                name: Unqualified {
+                                                    name: "String",
+                                                    location: SrcSpan {
+                                                        start: 30,
+                                                        end: 36,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 24,
+                                            end: 36,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 38,
+                                                    end: 41,
+                                                },
+                                                "age",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 43,
+                                                    end: 46,
+                                                },
+                                                name: Unqualified {
+                                                    name: "Int",
+                                                    location: SrcSpan {
+                                                        start: 43,
+                                                        end: 46,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 38,
+                                            end: 46,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                ],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 51,
+                            end: 62,
+                        },
+                        publicity: Private,
+                        name: "alice",
+                        name_location: SrcSpan {
+                            start: 57,
+                            end: 62,
+                        },
+                        annotation: None,
+                        value: Record {
+                            location: SrcSpan {
+                                start: 65,
+                                end: 84,
+                            },
+                            arguments_start_position: 71,
+                            module: None,
+                            name: "Person",
+                            arguments: Some(
+                                [
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 72,
+                                            end: 79,
+                                        },
+                                        value: String {
+                                            location: SrcSpan {
+                                                start: 72,
+                                                end: 79,
+                                            },
+                                            value: "Alice",
+                                        },
+                                        implicit: None,
+                                    },
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 81,
+                                            end: 83,
+                                        },
+                                        value: Int {
+                                            location: SrcSpan {
+                                                start: 81,
+                                                end: 83,
+                                            },
+                                            value: "30",
+                                            int_value: 30,
+                                        },
+                                        implicit: None,
+                                    },
+                                ],
+                            ),
+                            type_: (),
+                            field_map: Unknown,
+                            record_constructor: None,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 85,
+                            end: 94,
+                        },
+                        publicity: Private,
+                        name: "bob",
+                        name_location: SrcSpan {
+                            start: 91,
+                            end: 94,
+                        },
+                        annotation: None,
+                        value: RecordUpdate {
+                            location: SrcSpan {
+                                start: 97,
+                                end: 125,
+                            },
+                            constructor_location: SrcSpan {
+                                start: 97,
+                                end: 103,
+                            },
+                            module: None,
+                            name: "Person",
+                            record: RecordBeingUpdated {
+                                base: Var {
+                                    location: SrcSpan {
+                                        start: 106,
+                                        end: 111,
+                                    },
+                                    module: None,
+                                    name: "alice",
+                                    constructor: None,
+                                    type_: (),
+                                },
+                                location: SrcSpan {
+                                    start: 104,
+                                    end: 111,
+                                },
+                            },
+                            arguments: [
+                                RecordUpdateArg {
+                                    label: "name",
+                                    location: SrcSpan {
+                                        start: 113,
+                                        end: 124,
+                                    },
+                                    value: String {
+                                        location: SrcSpan {
+                                            start: 119,
+                                            end: 124,
+                                        },
+                                        value: "Bob",
+                                    },
+                                },
+                            ],
+                            type_: (),
+                            field_map: Unknown,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [
+            50,
+        ],
+        new_lines: [
+            0,
+            14,
+            47,
+            49,
+            50,
+            84,
+            125,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 106
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 1,
+                            end: 12,
+                        },
+                        end_position: 63,
+                        name: "Person",
+                        name_location: SrcSpan {
+                            start: 6,
+                            end: 12,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 17,
+                                    end: 61,
+                                },
+                                name_location: SrcSpan {
+                                    start: 17,
+                                    end: 23,
+                                },
+                                name: "Person",
+                                arguments: [
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 24,
+                                                    end: 28,
+                                                },
+                                                "name",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 30,
+                                                    end: 36,
+                                                },
+                                                name: Unqualified {
+                                                    name: "String",
+                                                    location: SrcSpan {
+                                                        start: 30,
+                                                        end: 36,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 24,
+                                            end: 36,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 38,
+                                                    end: 41,
+                                                },
+                                                "age",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 43,
+                                                    end: 46,
+                                                },
+                                                name: Unqualified {
+                                                    name: "Int",
+                                                    location: SrcSpan {
+                                                        start: 43,
+                                                        end: 46,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 38,
+                                            end: 46,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 48,
+                                                    end: 52,
+                                                },
+                                                "city",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 54,
+                                                    end: 60,
+                                                },
+                                                name: Unqualified {
+                                                    name: "String",
+                                                    location: SrcSpan {
+                                                        start: 54,
+                                                        end: 60,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 48,
+                                            end: 60,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                ],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 65,
+                            end: 75,
+                        },
+                        publicity: Private,
+                        name: "base",
+                        name_location: SrcSpan {
+                            start: 71,
+                            end: 75,
+                        },
+                        annotation: None,
+                        value: Record {
+                            location: SrcSpan {
+                                start: 78,
+                                end: 107,
+                            },
+                            arguments_start_position: 84,
+                            module: None,
+                            name: "Person",
+                            arguments: Some(
+                                [
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 85,
+                                            end: 92,
+                                        },
+                                        value: String {
+                                            location: SrcSpan {
+                                                start: 85,
+                                                end: 92,
+                                            },
+                                            value: "Alice",
+                                        },
+                                        implicit: None,
+                                    },
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 94,
+                                            end: 96,
+                                        },
+                                        value: Int {
+                                            location: SrcSpan {
+                                                start: 94,
+                                                end: 96,
+                                            },
+                                            value: "30",
+                                            int_value: 30,
+                                        },
+                                        implicit: None,
+                                    },
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 98,
+                                            end: 106,
+                                        },
+                                        value: String {
+                                            location: SrcSpan {
+                                                start: 98,
+                                                end: 106,
+                                            },
+                                            value: "London",
+                                        },
+                                        implicit: None,
+                                    },
+                                ],
+                            ),
+                            type_: (),
+                            field_map: Unknown,
+                            record_constructor: None,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 108,
+                            end: 121,
+                        },
+                        publicity: Private,
+                        name: "updated",
+                        name_location: SrcSpan {
+                            start: 114,
+                            end: 121,
+                        },
+                        annotation: None,
+                        value: RecordUpdate {
+                            location: SrcSpan {
+                                start: 124,
+                                end: 175,
+                            },
+                            constructor_location: SrcSpan {
+                                start: 124,
+                                end: 130,
+                            },
+                            module: None,
+                            name: "Person",
+                            record: RecordBeingUpdated {
+                                base: Var {
+                                    location: SrcSpan {
+                                        start: 133,
+                                        end: 137,
+                                    },
+                                    module: None,
+                                    name: "base",
+                                    constructor: None,
+                                    type_: (),
+                                },
+                                location: SrcSpan {
+                                    start: 131,
+                                    end: 137,
+                                },
+                            },
+                            arguments: [
+                                RecordUpdateArg {
+                                    label: "name",
+                                    location: SrcSpan {
+                                        start: 139,
+                                        end: 150,
+                                    },
+                                    value: String {
+                                        location: SrcSpan {
+                                            start: 145,
+                                            end: 150,
+                                        },
+                                        value: "Bob",
+                                    },
+                                },
+                                RecordUpdateArg {
+                                    label: "age",
+                                    location: SrcSpan {
+                                        start: 152,
+                                        end: 159,
+                                    },
+                                    value: Int {
+                                        location: SrcSpan {
+                                            start: 157,
+                                            end: 159,
+                                        },
+                                        value: "25",
+                                        int_value: 25,
+                                    },
+                                },
+                                RecordUpdateArg {
+                                    label: "city",
+                                    location: SrcSpan {
+                                        start: 161,
+                                        end: 174,
+                                    },
+                                    value: String {
+                                        location: SrcSpan {
+                                            start: 167,
+                                            end: 174,
+                                        },
+                                        value: "Paris",
+                                    },
+                                },
+                            ],
+                            type_: (),
+                            field_map: Unknown,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [
+            64,
+        ],
+        new_lines: [
+            0,
+            14,
+            61,
+            63,
+            64,
+            107,
+            175,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 107
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: CustomType(
+                    CustomType {
+                        location: SrcSpan {
+                            start: 1,
+                            end: 12,
+                        },
+                        end_position: 49,
+                        name: "Person",
+                        name_location: SrcSpan {
+                            start: 6,
+                            end: 12,
+                        },
+                        publicity: Private,
+                        constructors: [
+                            RecordConstructor {
+                                location: SrcSpan {
+                                    start: 17,
+                                    end: 47,
+                                },
+                                name_location: SrcSpan {
+                                    start: 17,
+                                    end: 23,
+                                },
+                                name: "Person",
+                                arguments: [
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 24,
+                                                    end: 28,
+                                                },
+                                                "name",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 30,
+                                                    end: 36,
+                                                },
+                                                name: Unqualified {
+                                                    name: "String",
+                                                    location: SrcSpan {
+                                                        start: 30,
+                                                        end: 36,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 24,
+                                            end: 36,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                    RecordConstructorArg {
+                                        label: Some(
+                                            (
+                                                SrcSpan {
+                                                    start: 38,
+                                                    end: 41,
+                                                },
+                                                "age",
+                                            ),
+                                        ),
+                                        ast: Constructor(
+                                            TypeAstConstructor {
+                                                location: SrcSpan {
+                                                    start: 43,
+                                                    end: 46,
+                                                },
+                                                name: Unqualified {
+                                                    name: "Int",
+                                                    location: SrcSpan {
+                                                        start: 43,
+                                                        end: 46,
+                                                    },
+                                                },
+                                                arguments: [],
+                                                start_parentheses: None,
+                                            },
+                                        ),
+                                        location: SrcSpan {
+                                            start: 38,
+                                            end: 46,
+                                        },
+                                        type_: (),
+                                        doc: None,
+                                    },
+                                ],
+                                documentation: None,
+                                deprecation: NotDeprecated,
+                            },
+                        ],
+                        documentation: None,
+                        deprecation: NotDeprecated,
+                        opaque: false,
+                        parameters: [],
+                        typed_parameters: [],
+                        external_erlang: None,
+                        external_javascript: None,
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 51,
+                            end: 62,
+                        },
+                        publicity: Private,
+                        name: "alice",
+                        name_location: SrcSpan {
+                            start: 57,
+                            end: 62,
+                        },
+                        annotation: None,
+                        value: Record {
+                            location: SrcSpan {
+                                start: 65,
+                                end: 84,
+                            },
+                            arguments_start_position: 71,
+                            module: None,
+                            name: "Person",
+                            arguments: Some(
+                                [
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 72,
+                                            end: 79,
+                                        },
+                                        value: String {
+                                            location: SrcSpan {
+                                                start: 72,
+                                                end: 79,
+                                            },
+                                            value: "Alice",
+                                        },
+                                        implicit: None,
+                                    },
+                                    CallArg {
+                                        label: None,
+                                        location: SrcSpan {
+                                            start: 81,
+                                            end: 83,
+                                        },
+                                        value: Int {
+                                            location: SrcSpan {
+                                                start: 81,
+                                                end: 83,
+                                            },
+                                            value: "30",
+                                            int_value: 30,
+                                        },
+                                        implicit: None,
+                                    },
+                                ],
+                            ),
+                            type_: (),
+                            field_map: Unknown,
+                            record_constructor: None,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 85,
+                            end: 94,
+                        },
+                        publicity: Private,
+                        name: "bob",
+                        name_location: SrcSpan {
+                            start: 91,
+                            end: 94,
+                        },
+                        annotation: None,
+                        value: RecordUpdate {
+                            location: SrcSpan {
+                                start: 97,
+                                end: 112,
+                            },
+                            constructor_location: SrcSpan {
+                                start: 97,
+                                end: 103,
+                            },
+                            module: None,
+                            name: "Person",
+                            record: RecordBeingUpdated {
+                                base: Var {
+                                    location: SrcSpan {
+                                        start: 106,
+                                        end: 111,
+                                    },
+                                    module: None,
+                                    name: "alice",
+                                    constructor: None,
+                                    type_: (),
+                                },
+                                location: SrcSpan {
+                                    start: 104,
+                                    end: 111,
+                                },
+                            },
+                            arguments: [],
+                            type_: (),
+                            field_map: Unknown,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [
+            50,
+        ],
+        new_lines: [
+            0,
+            14,
+            47,
+            49,
+            50,
+            84,
+            112,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 108
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 1,
+                            end: 18,
+                        },
+                        publicity: Private,
+                        name: "local_const",
+                        name_location: SrcSpan {
+                            start: 7,
+                            end: 18,
+                        },
+                        annotation: None,
+                        value: RecordUpdate {
+                            location: SrcSpan {
+                                start: 21,
+                                end: 61,
+                            },
+                            constructor_location: SrcSpan {
+                                start: 21,
+                                end: 33,
+                            },
+                            module: Some(
+                                (
+                                    "other",
+                                    SrcSpan {
+                                        start: 21,
+                                        end: 26,
+                                    },
+                                ),
+                            ),
+                            name: "Record",
+                            record: RecordBeingUpdated {
+                                base: Var {
+                                    location: SrcSpan {
+                                        start: 36,
+                                        end: 46,
+                                    },
+                                    module: Some(
+                                        (
+                                            "other",
+                                            SrcSpan {
+                                                start: 36,
+                                                end: 41,
+                                            },
+                                        ),
+                                    ),
+                                    name: "base",
+                                    constructor: None,
+                                    type_: (),
+                                },
+                                location: SrcSpan {
+                                    start: 34,
+                                    end: 46,
+                                },
+                            },
+                            arguments: [
+                                RecordUpdateArg {
+                                    label: "field",
+                                    location: SrcSpan {
+                                        start: 48,
+                                        end: 60,
+                                    },
+                                    value: Var {
+                                        location: SrcSpan {
+                                            start: 55,
+                                            end: 60,
+                                        },
+                                        module: None,
+                                        name: "value",
+                                        constructor: None,
+                                        type_: (),
+                                    },
+                                },
+                            ],
+                            type_: (),
+                            field_map: Unknown,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [
+            0,
+            61,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 109
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: ModuleConstant(
+                    ModuleConstant {
+                        documentation: None,
+                        location: SrcSpan {
+                            start: 4,
+                            end: 21,
+                        },
+                        publicity: Private,
+                        name: "local_const",
+                        name_location: SrcSpan {
+                            start: 10,
+                            end: 21,
+                        },
+                        annotation: None,
+                        value: RecordUpdate {
+                            location: SrcSpan {
+                                start: 24,
+                                end: 64,
+                            },
+                            constructor_location: SrcSpan {
+                                start: 24,
+                                end: 36,
+                            },
+                            module: Some(
+                                (
+                                    "other",
+                                    SrcSpan {
+                                        start: 24,
+                                        end: 29,
+                                    },
+                                ),
+                            ),
+                            name: "Record",
+                            record: RecordBeingUpdated {
+                                base: Var {
+                                    location: SrcSpan {
+                                        start: 39,
+                                        end: 49,
+                                    },
+                                    module: Some(
+                                        (
+                                            "other",
+                                            SrcSpan {
+                                                start: 39,
+                                                end: 44,
+                                            },
+                                        ),
+                                    ),
+                                    name: "base",
+                                    constructor: None,
+                                    type_: (),
+                                },
+                                location: SrcSpan {
+                                    start: 37,
+                                    end: 49,
+                                },
+                            },
+                            arguments: [
+                                RecordUpdateArg {
+                                    label: "field",
+                                    location: SrcSpan {
+                                        start: 51,
+                                        end: 63,
+                                    },
+                                    value: Var {
+                                        location: SrcSpan {
+                                            start: 58,
+                                            end: 63,
+                                        },
+                                        module: None,
+                                        name: "value",
+                                        constructor: None,
+                                        type_: (),
+                                    },
+                                },
+                            ],
+                            type_: (),
+                            field_map: Unknown,
+                        },
+                        type_: (),
+                        deprecation: NotDeprecated,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [
+            3,
+            64,
+        ],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 110
+error
+ParseError {
+    error: UnexpectedToken {
+        token: DotDot,
+        expected: [
+            "`]`",
+            "a constant value",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 41,
+        end: 43,
+    },
+}
+-- warnings
+== 111
+error
+ParseError {
+    error: ListSpreadWithAnotherSpread {
+        first_spread_location: SrcSpan {
+            start: 61,
+            end: 63,
+        },
+    },
+    location: SrcSpan {
+        start: 71,
+        end: 73,
+    },
+}
+-- warnings
+== 112
+error
+ParseError {
+    error: ListSpreadWithoutTail,
+    location: SrcSpan {
+        start: 23,
+        end: 25,
+    },
+}
+-- warnings
+== 113
+error
+ParseError {
+    error: ListSpreadWithoutElements,
+    location: SrcSpan {
+        start: 38,
+        end: 48,
+    },
+}
+-- warnings
+== 114
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: Function(
+                    Function {
+                        location: SrcSpan {
+                            start: 0,
+                            end: 13,
+                        },
+                        body_start: Some(
+                            14,
+                        ),
+                        end_position: 24,
+                        name: Some(
+                            (
+                                SrcSpan {
+                                    start: 7,
+                                    end: 11,
+                                },
+                                "main",
+                            ),
+                        ),
+                        arguments: [],
+                        body: [
+                            Expression(
+                                Int {
+                                    location: SrcSpan {
+                                        start: 16,
+                                        end: 22,
+                                    },
+                                    value: "-0b101",
+                                    int_value: -5,
+                                },
+                            ),
+                        ],
+                        publicity: Public,
+                        deprecation: NotDeprecated,
+                        return_annotation: None,
+                        return_type: (),
+                        documentation: None,
+                        external_erlang: None,
+                        external_javascript: None,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                        purity: Pure,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 115
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: Function(
+                    Function {
+                        location: SrcSpan {
+                            start: 0,
+                            end: 13,
+                        },
+                        body_start: Some(
+                            14,
+                        ),
+                        end_position: 24,
+                        name: Some(
+                            (
+                                SrcSpan {
+                                    start: 7,
+                                    end: 11,
+                                },
+                                "main",
+                            ),
+                        ),
+                        arguments: [],
+                        body: [
+                            Expression(
+                                Int {
+                                    location: SrcSpan {
+                                        start: 16,
+                                        end: 22,
+                                    },
+                                    value: "-0o157",
+                                    int_value: -111,
+                                },
+                            ),
+                        ],
+                        publicity: Public,
+                        deprecation: NotDeprecated,
+                        return_annotation: None,
+                        return_type: (),
+                        documentation: None,
+                        external_erlang: None,
+                        external_javascript: None,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                        purity: Pure,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 116
+ok
+Parsed {
+    module: Module {
+        name: "",
+        documentation: [],
+        type_info: (),
+        definitions: [
+            TargetedDefinition {
+                definition: Function(
+                    Function {
+                        location: SrcSpan {
+                            start: 0,
+                            end: 13,
+                        },
+                        body_start: Some(
+                            14,
+                        ),
+                        end_position: 23,
+                        name: Some(
+                            (
+                                SrcSpan {
+                                    start: 7,
+                                    end: 11,
+                                },
+                                "main",
+                            ),
+                        ),
+                        arguments: [],
+                        body: [
+                            Expression(
+                                Int {
+                                    location: SrcSpan {
+                                        start: 16,
+                                        end: 21,
+                                    },
+                                    value: "-0x6f",
+                                    int_value: -111,
+                                },
+                            ),
+                        ],
+                        publicity: Public,
+                        deprecation: NotDeprecated,
+                        return_annotation: None,
+                        return_type: (),
+                        documentation: None,
+                        external_erlang: None,
+                        external_javascript: None,
+                        implementations: Implementations {
+                            gleam: true,
+                            can_run_on_erlang: true,
+                            can_run_on_javascript: true,
+                            uses_erlang_externals: false,
+                            uses_javascript_externals: false,
+                        },
+                        purity: Pure,
+                    },
+                ),
+                target: None,
+            },
+        ],
+        names: Names {
+            local_types: {},
+            imported_modules: {},
+            type_variables: {},
+            local_value_constructors: {},
+            reexport_aliases: {},
+        },
+        unused_definition_positions: {},
+    },
+    extra: ModuleExtra {
+        module_comments: [],
+        doc_comments: [],
+        comments: [],
+        empty_lines: [],
+        new_lines: [],
+        trailing_commas: [],
+    },
+}
+-- warnings
+== 117
+error
+ParseError {
+    error: ListSpreadFollowedByElements,
+    location: SrcSpan {
+        start: 39,
+        end: 47,
+    },
+}
+-- warnings
+== 118
+error
+ParseError {
+    error: ExpectedUpName,
+    location: SrcSpan {
+        start: 24,
+        end: 25,
+    },
+}
+-- warnings
+== 119
+error
+ParseError {
+    error: ExpectedUpName,
+    location: SrcSpan {
+        start: 24,
+        end: 25,
+    },
+}
+-- warnings
+== 120
+error
+ParseError {
+    error: ExpectedUpName,
+    location: SrcSpan {
+        start: 24,
+        end: 25,
+    },
+}
+-- warnings
+== 121
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "double quotation mark",
+                correct: "double quote",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 122
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "double quotation mark",
+                correct: "double quote",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 123
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "single quotation mark",
+                correct: "single quote",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 124
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "single quotation mark",
+                correct: "single quote",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 125
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "en dash",
+                correct: "minus sign",
+            },
+            location: SrcSpan {
+                start: 17,
+                end: 17,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 17,
+    },
+}
+-- warnings
+== 126
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "em dash",
+                correct: "minus sign",
+            },
+            location: SrcSpan {
+                start: 17,
+                end: 17,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 17,
+    },
+}
+-- warnings
+== 127
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "asterisk operator",
+                correct: "asterisk",
+            },
+            location: SrcSpan {
+                start: 17,
+                end: 17,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 17,
+    },
+}
+-- warnings
+== 128
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "division slash",
+                correct: "forward slash",
+            },
+            location: SrcSpan {
+                start: 17,
+                end: 17,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 17,
+        end: 17,
+    },
+}
+-- warnings
+== 129
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "non-breaking space",
+                correct: "space",
+            },
+            location: SrcSpan {
+                start: 19,
+                end: 19,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 19,
+    },
+}
+-- warnings
+== 130
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "zero-width space",
+                correct: "space",
+            },
+            location: SrcSpan {
+                start: 19,
+                end: 19,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 19,
+    },
+}
+-- warnings
+== 131
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "Cyrillic letter а",
+                correct: "latin letter a",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 132
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "Cyrillic letter е",
+                correct: "latin letter e",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 133
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "Cyrillic letter о",
+                correct: "latin letter o",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 134
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "Cyrillic letter р",
+                correct: "latin letter p",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 135
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "modifier letter capital I",
+                correct: "latin letter I",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 136
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "low single comma quotation mark",
+                correct: "comma",
+            },
+            location: SrcSpan {
+                start: 19,
+                end: 19,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 19,
+    },
+}
+-- warnings
+== 137
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth comma",
+                correct: "comma",
+            },
+            location: SrcSpan {
+                start: 19,
+                end: 19,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 19,
+    },
+}
+-- warnings
+== 138
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "ideographic comma",
+                correct: "comma",
+            },
+            location: SrcSpan {
+                start: 19,
+                end: 19,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 19,
+    },
+}
+-- warnings
+== 139
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: UnrecognizedToken {
+                token: '！',
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 140
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth left square bracket",
+                correct: "left square bracket",
+            },
+            location: SrcSpan {
+                start: 16,
+                end: 16,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 16,
+        end: 16,
+    },
+}
+-- warnings
+== 141
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth right square bracket",
+                correct: "right square bracket",
+            },
+            location: SrcSpan {
+                start: 21,
+                end: 21,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 21,
+    },
+}
+-- warnings
+== 142
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth left parenthesis",
+                correct: "left parenthesis",
+            },
+            location: SrcSpan {
+                start: 11,
+                end: 11,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 11,
+        end: 11,
+    },
+}
+-- warnings
+== 143
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth right parenthesis",
+                correct: "right parenthesis",
+            },
+            location: SrcSpan {
+                start: 12,
+                end: 12,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 12,
+        end: 12,
+    },
+}
+-- warnings
+== 144
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth full stop",
+                correct: "dot",
+            },
+            location: SrcSpan {
+                start: 18,
+                end: 18,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 18,
+        end: 18,
+    },
+}
+-- warnings
+== 145
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "ideographic full stop",
+                correct: "dot",
+            },
+            location: SrcSpan {
+                start: 18,
+                end: 18,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 18,
+        end: 18,
+    },
+}
+-- warnings
+== 146
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth less-than sign",
+                correct: "less-than sign",
+            },
+            location: SrcSpan {
+                start: 18,
+                end: 18,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 18,
+        end: 18,
+    },
+}
+-- warnings
+== 147
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth greater-than sign",
+                correct: "greater-than sign",
+            },
+            location: SrcSpan {
+                start: 18,
+                end: 18,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 18,
+        end: 18,
+    },
+}
+-- warnings
+== 148
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth vertical line",
+                correct: "pipe",
+            },
+            location: SrcSpan {
+                start: 21,
+                end: 21,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 21,
+    },
+}
+-- warnings
+== 149
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth commercial at",
+                correct: "at sign",
+            },
+            location: SrcSpan {
+                start: 0,
+                end: 0,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 0,
+        end: 0,
+    },
+}
+-- warnings
+== 150
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth circumflex accent",
+                correct: "caret",
+            },
+            location: SrcSpan {
+                start: 20,
+                end: 20,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 20,
+        end: 20,
+    },
+}
+-- warnings
+== 151
+error
+ParseError {
+    error: LexError {
+        error: LexicalError {
+            error: VisuallySimilarInvalidCharacter {
+                name: "fullwidth colon",
+                correct: "colon",
+            },
+            location: SrcSpan {
+                start: 15,
+                end: 15,
+            },
+        },
+    },
+    location: SrcSpan {
+        start: 15,
+        end: 15,
+    },
+}
+-- warnings
+== 152
+error
+ParseError {
+    error: MissingConstantAsMessage,
+    location: SrcSpan {
+        start: 24,
+        end: 26,
+    },
+}
+-- warnings
+== 153
+error
+ParseError {
+    error: MissingConstantAsMessage,
+    location: SrcSpan {
+        start: 24,
+        end: 26,
+    },
+}
+-- warnings
+== 154
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "something",
+        },
+        expected: [
+            "An int",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 37,
+    },
+}
+-- warnings
+== 155
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Name {
+            name: "something",
+        },
+        expected: [
+            "A positive int",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 28,
+        end: 37,
+    },
+}
+-- warnings
+== 156
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "A variable name or an int",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 40,
+        end: 46,
+    },
+}
+-- warnings
+== 157
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "A positive int",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 29,
+        end: 35,
+    },
+}
+-- warnings
+== 158
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "A positive int",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 40,
+        end: 46,
+    },
+}
+-- warnings
+== 159
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "A valid bit array segment type",
+            "See: https://tour.gleam.run/data-types/bit-arrays/",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 23,
+        end: 29,
+    },
+}
+-- warnings
+== 160
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "a string",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 19,
+        end: 25,
+    },
+}
+-- warnings
+== 161
+error
+ParseError {
+    error: UnexpectedToken {
+        token: UpName {
+            name: "Upname",
+        },
+        expected: [
+            "a string",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 29,
+        end: 35,
+    },
+}
+-- warnings
+== 162
+error
+ParseError {
+    error: ExpectedDeprecationMessage,
+    location: SrcSpan {
+        start: 1,
+        end: 12,
+    },
+}
+-- warnings
+== 163
+error
+ParseError {
+    error: IncorrectName {
+        kind: Function,
+    },
+    location: SrcSpan {
+        start: 3,
+        end: 10,
+    },
+}
+-- warnings
+== 164
+error
+ParseError {
+    error: IncorrectName {
+        kind: Constant,
+    },
+    location: SrcSpan {
+        start: 6,
+        end: 13,
+    },
+}
+-- warnings
+== 165
+error
+ParseError {
+    error: IncorrectName {
+        kind: Module,
+    },
+    location: SrcSpan {
+        start: 7,
+        end: 14,
+    },
+}
+-- warnings
+== 166
+error
+ParseError {
+    error: IncorrectName {
+        kind: AsPattern,
+    },
+    location: SrcSpan {
+        start: 44,
+        end: 51,
+    },
+}
+-- warnings
+== 167
+error
+ParseError {
+    error: ExpectedRecordConstructor {
+        type_name: "Wibble",
+        public: true,
+        opaque: false,
+        fields: [
+            RecordConstructorArg {
+                label: Some(
+                    (
+                        SrcSpan {
+                            start: 24,
+                            end: 29,
+                        },
+                        "field",
+                    ),
+                ),
+                ast: Constructor(
+                    TypeAstConstructor {
+                        location: SrcSpan {
+                            start: 31,
+                            end: 34,
+                        },
+                        name: Unqualified {
+                            name: "Int",
+                            location: SrcSpan {
+                                start: 31,
+                                end: 34,
+                            },
+                        },
+                        arguments: [],
+                        start_parentheses: None,
+                    },
+                ),
+                location: SrcSpan {
+                    start: 24,
+                    end: 34,
+                },
+                type_: (),
+                doc: None,
+            },
+            RecordConstructorArg {
+                label: Some(
+                    (
+                        SrcSpan {
+                            start: 38,
+                            end: 43,
+                        },
+                        "other",
+                    ),
+                ),
+                ast: Var(
+                    TypeAstVar {
+                        location: SrcSpan {
+                            start: 45,
+                            end: 46,
+                        },
+                        name: "a",
+                    },
+                ),
+                location: SrcSpan {
+                    start: 38,
+                    end: 46,
+                },
+                type_: (),
+                doc: None,
+            },
+        ],
+    },
+    location: SrcSpan {
+        start: 24,
+        end: 46,
+    },
+}
+-- warnings
+== 168
+error
+ParseError {
+    error: IncorrectUpName,
+    location: SrcSpan {
+        start: 21,
+        end: 27,
+    },
+}
+-- warnings
+== 169
+error
+ParseError {
+    error: RecordUpdateAfterFields,
+    location: SrcSpan {
+        start: 120,
+        end: 128,
+    },
+}
+-- warnings
+== 170
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Pub,
+        expected: [
+            "`)`",
+            "a constant record argument",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 130,
+        end: 133,
+    },
+}
+-- warnings
+== 171
+error
+ParseError {
+    error: UnexpectedToken {
+        token: DotDot,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 120,
+        end: 122,
+    },
+}
+-- warnings
+== 172
+error
+ParseError {
+    error: RecordUpdateAfterFields,
+    location: SrcSpan {
+        start: 136,
+        end: 144,
+    },
+}
+-- warnings
+== 173
+error
+ParseError {
+    error: UnexpectedToken {
+        token: DotDot,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 136,
+        end: 138,
+    },
+}
+-- warnings
+== 174
+error
+ParseError {
+    error: UnexpectedToken {
+        token: RightBrace,
+        expected: [
+            "`)`",
+        ],
+        hint: None,
+    },
+    location: SrcSpan {
+        start: 145,
+        end: 146,
+    },
+}
+-- warnings
+== 175
+error
+ParseError {
+    error: UnexpectedToken {
+        token: Pipe,
+        expected: [
+            "<>",
+            "A new definition",
+        ],
+        hint: Some(
+            "Pipelines are not allowed in constants",
+        ),
+    },
+    location: SrcSpan {
+        start: 21,
+        end: 23,
+    },
+}
+-- warnings
+== 176
+error
+ParseError {
+    error: UnexpectedFunction,
+    location: SrcSpan {
+        start: 82,
+        end: 91,
+    },
+}
+-- warnings
