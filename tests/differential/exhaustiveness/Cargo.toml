@@ -1,0 +1,17 @@
+# The Rust half of the exhaustiveness checker's differential test: a driver over
+# upstream's type checker, built against a copy of the pinned checkout that
+# records every case it compiles (see build.sh).
+[package]
+name = "exhaustiveness-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../build/exhaustiveness-oracle/gleam/compiler-core" }
+camino = "1"
+src-span = { path = "../../../build/exhaustiveness-oracle/gleam/src-span" }
+serde_json = "1"
+imbl = "7"
+
+[workspace]

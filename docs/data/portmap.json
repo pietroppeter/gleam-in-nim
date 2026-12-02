@@ -3,8 +3,8 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 121,
-      "code": 84551
+      "files": 118,
+      "code": 81148
     },
     "draft": {
       "files": 5,
@@ -15,8 +15,8 @@
       "code": 5057
     },
     "conformant": {
-      "files": 11,
-      "code": 11749
+      "files": 14,
+      "code": 15152
     },
     "skip": {
       "files": 0,
@@ -46,10 +46,10 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 58215,
+      "todo": 54812,
       "draft": 4020,
       "verified": 5057,
-      "conformant": 2736,
+      "conformant": 6139,
       "skip": 0
     },
     {
@@ -1507,8 +1507,10 @@
       "test": false,
       "snaps": 0,
       "cases": 13,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness.nim"
+      ]
     },
     {
       "path": "compiler-core/src/exhaustiveness/missing_patterns.rs",
@@ -1520,8 +1522,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness/missing_patterns.nim"
+      ]
     },
     {
       "path": "compiler-core/src/exhaustiveness/printer.rs",
@@ -1533,8 +1537,10 @@
       "test": false,
       "snaps": 0,
       "cases": 8,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness/printer.nim"
+      ]
     },
     {
       "path": "compiler-core/src/hex.rs",

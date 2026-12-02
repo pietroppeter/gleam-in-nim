@@ -1,0 +1,64 @@
+{
+  "fuzz": [
+    {
+      "seed": 1,
+      "modules": 300,
+      "modules_not_parsed": 54,
+      "cases": 2460,
+      "different": 0,
+      "different_on_zero": 0
+    },
+    {
+      "seed": 2,
+      "modules": 1000,
+      "modules_not_parsed": 169,
+      "cases": 8310,
+      "different": 4,
+      "different_on_zero": 4
+    },
+    {
+      "seed": 3,
+      "modules": 1000,
+      "modules_not_parsed": 160,
+      "cases": 8400,
+      "different": 1,
+      "different_on_zero": 1
+    },
+    {
+      "seed": 4,
+      "modules": 1000,
+      "modules_not_parsed": 169,
+      "cases": 8310,
+      "different": 4,
+      "different_on_zero": 4
+    },
+    {
+      "seed": 5,
+      "modules": 1000,
+      "modules_not_parsed": 156,
+      "cases": 8440,
+      "different": 4,
+      "different_on_zero": 4
+    },
+    {
+      "seed": 6,
+      "modules": 1000,
+      "modules_not_parsed": 174,
+      "cases": 8260,
+      "different": 3,
+      "different_on_zero": 3
+    }
+  ],
+  "zero": {
+    "runs": 300,
+    "reachable": 298,
+    "unreachable": 2,
+    "source": "pub fn main(x: Float) {\n  case x {\n    0.0 -> 1\n    -0.0 -> 2\n    _ -> 3\n  }\n}\n"
+  },
+  "rerun": {
+    "modules": 16,
+    "runs": 40,
+    "cases_per_run": 160,
+    "differences_over_all_runs": 7
+  }
+}
