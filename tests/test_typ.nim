@@ -57,6 +57,19 @@ proc prettyPrint(typ: Type): string =
 proc named(module, name: string, arguments: seq[Type] = @[]): Type =
   namedType("whatever", module, name, Publicity(kind: pbPublic), arguments)
 
+suite "error/edit_distance: against upstream's":
+  test "random cases":
+    # `strip` would eat the tabs of a case whose names are both empty.
+    let cases = readFile(golden / "edit.txt").splitLines.filterIt(it.len > 0)
+    let expected = readFile(golden / "edit.expected").strip.splitLines
+    check cases.len == expected.len
+    var different = 0
+    for i, line in cases:
+      if answerEdit(line) != expected[i]:
+        inc different
+        checkpoint "case " & $(i + 1) & ": " & line.escape
+    check different == 0
+
 suite "typ/pretty: upstream's tests":
   test "next_letter_test":
     var printer = initPrinter()

@@ -20,9 +20,13 @@
 ## for `ValueConstructorVariant`, `ValueConstructor` and `Deprecation`. The few
 ## functions of `type_.rs` that the tree's own functions call (`isInt`,
 ## `fnTypes`, `constructorTypes`...) are in `typ/in_tree_functions.nim`.
-## Still to come, with the environment: `ModuleInterface`, `References`,
-## `named_type_arguments`, `unify_unbound_type`, `match_fun_type` and
-## `assert_suitable_main_function`.
+## `ModuleInterface` and `References` are in `typ/module_interface.nim`: they
+## hold warnings, and `typ/error.nim` cannot be imported here (it imports the
+## exhaustiveness checker, which imports this module). `unify_unbound_type`,
+## `match_fun_type` and `named_type_arguments`, which need the environment,
+## are in `typ/environment.nim`. Still to come, with the build: the main
+## function's checks (`get_main_function`, `assert_suitable_main_function`),
+## which return the compiler's top-level `Error`.
 ##
 ## How this differs from the Rust:
 ##

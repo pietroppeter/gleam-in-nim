@@ -7,6 +7,7 @@
 #   tools/typecheck.sh file FILE         the cases of FILE
 #   tools/typecheck.sh refs COUNT SEED   COUNT random scripts of calls to the
 #                                        reference tracker (tools/refdump.nim)
+#   tools/typecheck.sh edit COUNT SEED   COUNT random cases of edit_distance
 #   tools/typecheck.sh golden            regenerate tests/golden/types
 #                                        from the reference: 300 random cases
 #                                        and the cases of chosen.txt, found by
@@ -40,6 +41,18 @@ compare_refs() { # compare_refs FILE: replay the scripts of FILE with both track
   fi
 }
 
+compare_edit() { # compare_edit FILE: the edit distances of the cases of FILE
+  "$ref" edit < "$1" > "$out/edit.ref"
+  "$out/typedump" answer-edit "$1" "$out/edit.nim"
+  if cmp -s "$out/edit.ref" "$out/edit.nim"; then
+    echo "ok: $(wc -l < "$1") edit distances identical"
+  else
+    echo "DIFFERENT"
+    diff <(paste "$1" "$out/edit.ref") <(paste "$1" "$out/edit.nim") | head -20
+    exit 1
+  fi
+}
+
 compare() { # compare FILE: answer the cases of FILE with both and report
   "$ref" < "$1" > "$out/ref.txt"
   "$out/typedump" answer "$1" "$out/nim.txt"
@@ -69,6 +82,10 @@ case "$mode" in
     "$out/refdump" gen "$1" "$2" > "$out/refs.txt"
     compare_refs "$out/refs.txt"
     ;;
+  edit)
+    "$out/typedump" gen-edit "$1" "$2" > "$out/edit.txt"
+    compare_edit "$out/edit.txt"
+    ;;
   golden)
     mkdir -p tests/golden/types
     { "$out/typedump" gen 300 2026; cat tests/golden/types/chosen.txt; } > tests/golden/types/cases.txt
@@ -77,6 +94,9 @@ case "$mode" in
     "$out/refdump" gen 300 2026 > tests/golden/types/refs.txt
     "$ref" refs < tests/golden/types/refs.txt > tests/golden/types/refs.expected
     compare_refs tests/golden/types/refs.txt
+    "$out/typedump" gen-edit 300 2026 > tests/golden/types/edit.txt
+    "$ref" edit < tests/golden/types/edit.txt > tests/golden/types/edit.expected
+    compare_edit tests/golden/types/edit.txt
     ;;
   *)
     echo "ERROR unknown mode $mode" >&2

@@ -160,6 +160,20 @@ fn main() {
         std::panic::set_hook(Box::new(|_| {}));
         return refs::main();
     }
+    if std::env::args().nth(1).as_deref() == Some("edit") {
+        // One case per line: `a<TAB>b<TAB>limit`; the answer is the distance or `-`.
+        let mut out = io::BufWriter::new(io::stdout().lock());
+        for line in io::stdin().lock().lines() {
+            let line = line.unwrap();
+            let parts: Vec<&str> = line.split('\t').collect();
+            let limit: usize = parts[2].parse().unwrap();
+            match gleam_core::error::edit_distance(parts[0], parts[1], limit) {
+                Some(d) => writeln!(out, "{d}").unwrap(),
+                None => writeln!(out, "-").unwrap(),
+            }
+        }
+        return;
+    }
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());

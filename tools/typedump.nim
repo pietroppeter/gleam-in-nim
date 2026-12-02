@@ -11,6 +11,7 @@
 import std/[options, os, random, strutils]
 import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error]
+import gleam_in_nim/error/edit_distance
 
 type Reader = object
   tokens: seq[string]
@@ -264,9 +265,42 @@ proc genCase*(): string =
   let b = if chance(30): a else: genType(rng.rand(4), cells.len)
   cells.join(" , ") & " ; " & a & " ; " & b & " ; " & $rng.rand(3)
 
+proc genEditCase*(): string =
+  ## A case of `edit_distance`: two names, often close to each other (a
+  ## letter changed, dropped, added or swapped), and a limit.
+  const letters = ["a", "b", "c", "_", "/", "é", "ß", "💜"]
+  proc word(): seq[string] =
+    for _ in 0 ..< rng.rand(7):
+      result.add letters[rng.rand(letters.high)]
+  let a = word()
+  var b = a
+  for _ in 0 ..< rng.rand(3):
+    let i = if b.len == 0: 0 else: rng.rand(b.len - 1)
+    case rng.rand(3)
+    of 0: b.insert(letters[rng.rand(letters.high)], i)
+    of 1: (if b.len > 0: b.delete(i))
+    of 2: (if b.len > 0: b[i] = letters[rng.rand(letters.high)])
+    else: (if i + 1 < b.len: swap(b[i], b[i + 1]))
+  if chance(15): b = word()
+  a.join("") & "\t" & b.join("") & "\t" & $rng.rand(5)
+
+proc answerEdit*(line: string): string =
+  let parts = line.split('\t')
+  let distance = editDistance(parts[0], parts[1], parseInt(parts[2]))
+  if distance.isSome: $distance.get else: "-"
+
 when isMainModule:
   let args = commandLineParams()
-  if args.len == 3 and args[0] == "gen":
+  if args.len == 3 and args[0] == "gen-edit":
+    rng = initRand(parseInt(args[2]))
+    for _ in 1 .. parseInt(args[1]):
+      echo genEditCase()
+  elif args.len == 3 and args[0] == "answer-edit":
+    var output = ""
+    for line in lines(args[1]):
+      output.add answerEdit(line) & "\n"
+    writeFile(args[2], output)
+  elif args.len == 3 and args[0] == "gen":
     rng = initRand(parseInt(args[2]))
     for _ in 1 .. parseInt(args[1]):
       echo genCase()
