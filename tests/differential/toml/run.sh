@@ -8,6 +8,10 @@
 #   tests/differential/toml/run.sh golden           regenerate tests/golden/toml
 #   tests/differential/toml/run.sh fuzz SEED COUNT  new random documents, Nim against Rust
 #   tests/differential/toml/run.sh real DIR...      every *.toml file under DIR, Nim against Rust
+#   tests/differential/toml/run.sh gleam            the committed documents the crate cannot
+#                                                   parse, as gleam.toml files of the reference
+#                                                   gleam (GLEAM_BIN or gleam on the PATH): its
+#                                                   message must be the crate's
 #
 # Needs cargo (which fetches the pinned crates), python3, nim and the pinned Gleam source
 # (reference/fetch.sh source). CRATES is where cargo unpacks crate sources.
@@ -58,5 +62,8 @@ case "${1:-check}" in
     find "$@" -name '*.toml' -type f -print0 | sort -z | xargs -0 python3 cases.py "$crates" "$ref" 3 0 > "$work/cases.txt"
     nim_against_rust
     ;;
-  *) echo "usage: run.sh [check | golden | fuzz SEED COUNT | real DIR...]"; exit 1 ;;
+  gleam)
+    python3 gleam_errors.py "$golden/cases.txt" "$golden/expected_de.txt" "${GLEAM_BIN:-gleam}"
+    ;;
+  *) echo "usage: run.sh [check | golden | fuzz SEED COUNT | real DIR... | gleam]"; exit 1 ;;
 esac

@@ -40,3 +40,4 @@ import devlog/the_formatter
 import devlog/syntax_errors
 import devlog/how_tidy_is_gleam
 import devlog/reading_toml
+import devlog/reading_toml_tables
