@@ -1,0 +1,15 @@
+{
+  "reference": "gleam 1.19.2",
+  "date": "2026-12-02",
+  "command": "nim r tools/difftest.nim format --candidate:$PWD/build/gleamfmt --corpus:DIR",
+  "rust_lines": 4560,
+  "groups": [
+    {"name": "upstream's tests", "what": "sources of the snapshots and of the assert_format tests", "cases": 3420, "same": 2799, "refused_by_both": 621, "different": 0},
+    {"name": "real programs", "what": "every .gleam file of the 75 repositories of the corpus", "cases": 2807, "same": 2783, "refused_by_both": 24, "different": 0},
+    {"name": "real programs, made untidy", "what": "copies with indentation, line breaks, commas and empty lines changed at random", "cases": 7880, "same": 7761, "refused_by_both": 119, "different": 0}
+  ],
+  "corpus_lines": 625598,
+  "recorded_cases": 873,
+  "first_run_differences": 0,
+  "compile_errors_fixed": 3
+}
