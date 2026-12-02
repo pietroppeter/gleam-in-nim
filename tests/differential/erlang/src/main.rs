@@ -19,12 +19,16 @@
 //!                    positions and the definitions
 //!   -- erlang        the Erlang source, as `assert_erl!` snapshots it but
 //!                    without hiding the echo helpers
+//!   -- abstr         the binary output (`ErlangBinaryBuilder`, what
+//!                    `gleam build` writes as `.abstr`), in hex, 64 bytes a line
+//!   -- records       the record headers (`erlang::records`), each a line
+//!                    `-- record NAME` then the text
 //!
 //! The typed module is printed so that the port's generator can be tested
 //! before the port's type checker exists: tools/erlcheck reads it back.
 
 use camino::{Utf8Path, Utf8PathBuf};
-use erlang_generation::ErlangSourceBuilder;
+use erlang_generation::{ErlangBinaryBuilder, ErlangSourceBuilder};
 use gleam_core::analyse::{ModuleAnalyzerConstructor, TargetSupport};
 use gleam_core::build::{self, Origin, Target};
 use gleam_core::config::PackageConfig;
@@ -66,7 +70,9 @@ struct GeneratorInput<'a> {
     definitions: &'a gleam_core::ast::TypedDefinitions,
 }
 
-fn compile(src: &str, dependencies: &[(String, String, String)]) -> Option<(String, String)> {
+type Output = (String, String, String, String);
+
+fn compile(src: &str, dependencies: &[(String, String, String)]) -> Option<Output> {
     let mut modules = imbl::HashMap::new();
     let ids = UniqueIdGenerator::new();
     let _ = modules.insert(PRELUDE_MODULE_NAME.into(), build_prelude(&ids));
@@ -148,7 +154,21 @@ fn compile(src: &str, dependencies: &[(String, String, String)]) -> Option<(Stri
         &line_numbers,
         Utf8Path::new("/root"),
     );
-    Some((printed, erlang))
+    let binary = gleam_core::erlang::module(
+        ErlangBinaryBuilder::new(Some(&line_numbers)),
+        module,
+        &line_numbers,
+        Utf8Path::new("/root"),
+    );
+    let abstr = binary
+        .chunks(64)
+        .map(|chunk| chunk.iter().map(|b| format!("{b:02x}")).collect::<String>())
+        .join("\n");
+    let records = gleam_core::erlang::records(module)
+        .into_iter()
+        .map(|(name, text)| format!("-- record {name}\n{text}"))
+        .join("\n");
+    Some((printed, erlang, abstr, records))
 }
 
 fn main() {
@@ -170,8 +190,9 @@ fn main() {
             .collect();
         writeln!(out, "== {name}").expect("write");
         match std::panic::catch_unwind(|| compile(src, &dependencies)) {
-            Ok(Some((module, erlang))) => {
+            Ok(Some((module, erlang, abstr, records))) => {
                 writeln!(out, "ok\n-- module\n{module}\n-- erlang\n{erlang}").expect("write");
+                writeln!(out, "-- abstr\n{abstr}\n-- records\n{records}").expect("write");
             }
             _ => writeln!(out, "failed").expect("write"),
         }

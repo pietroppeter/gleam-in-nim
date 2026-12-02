@@ -7,6 +7,12 @@
 ## of each dependency, separated by tabs and escaped as tools/lexdump.nim does.
 ##
 ##   nim r tools/erlcases.nim > build/erlang/cases.txt
+##   nim r tools/erlcases.nim --all > build/erlang/more.txt
+##
+## With `--all` it takes instead the modules of the other tests of the whole
+## `compiler-core` (`assert_js!`, `assert_ts_def!`, `assert_warning!`,
+## `assert_no_warnings!`): more programs for the same generator. Those that do
+## not compile for Erlang come back from the oracle as `failed`.
 ##
 ## A call whose arguments are not all string literals (a `&format!(...)`, a
 ## constant) cannot be replayed and is counted as skipped.
@@ -23,15 +29,25 @@ proc dependency(code: string): seq[string] =
 
 proc main() =
   let refDir = refDirFrom("")
-  var files = @["compiler-core/src/erlang/tests.rs"]
-  for path in walkDirRec(refDir / "compiler-core/src/erlang/tests", relative = true):
-    if path.endsWith(".rs"):
-      files.add "compiler-core/src/erlang/tests/" & path.unixPath
+  let all = "--all" in commandLineParams()
+  let macros =
+    if all: @["assert_js", "assert_ts_def", "assert_warning", "assert_no_warnings"]
+    else: @["assert_erl"]
+  var files: seq[string]
+  if all:
+    for path in walkDirRec(refDir / "compiler-core/src", relative = true):
+      if path.endsWith(".rs"):
+        files.add "compiler-core/src/" & path.unixPath
+  else:
+    files.add "compiler-core/src/erlang/tests.rs"
+    for path in walkDirRec(refDir / "compiler-core/src/erlang/tests", relative = true):
+      if path.endsWith(".rs"):
+        files.add "compiler-core/src/erlang/tests/" & path.unixPath
   var cases, skipped = 0
   var seen: CountTable[string]
   for file in files:
     for c in harvestFile(refDir, file):
-      if c.macroName != "assert_erl": continue
+      if c.macroName notin macros: continue
       var fields: seq[string]
       var ok = c.args.len >= 1 and c.args[^1].kind == akString
       for arg in c.args[0 ..< ^1]:
@@ -42,6 +58,7 @@ proc main() =
         inc skipped
         continue
       var name = file.splitFile.name & ":" & c.test
+      if all: name = c.macroName & ":" & file.parentDir.splitPath.tail & "/" & name
       seen.inc name
       if seen[name] > 1: name.add "#" & $seen[name]
       var line = escapeBytes(name) & "\t" & escapeBytes(c.args[^1].text)

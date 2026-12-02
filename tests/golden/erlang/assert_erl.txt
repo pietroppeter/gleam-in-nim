@@ -1,0 +1,157 @@
+tests:integration_test1	pub fn t() { True }
+tests:integration_test1_2	pub fn loop() { loop() }
+tests:integration_test8	pub fn x() { 1. <. 2.3 }
+tests:integration_test10	pub type Null { Null }\x0Apub fn x() { Null }
+tests:integration_test21	\x0Apub fn go(a) {\x0A  let a = 1\x0A  a\x0A}\x0A\x0A                    
+tests:block_assignment	\x0Apub fn main() {\x0A  let x = {\x0A    1\x0A    2\x0A  }\x0A  x\x0A}\x0A
+tests:allowed_string_escapes	pub fn a() { "\x5Cn" "\x5Cr" "\x5Ct" "\x5C\x5C" "\x5C"" "\x5C\x5C^" }
+tests:keyword_constructors	pub type X { Div }
+tests:keyword_constructors1	pub type X { Fun(Int) }
+tests:negation	pub fn negate(x) {\x0A  !x\x0A}
+tests:negation_block	pub fn negate(x) {\x0A  !{\x0A    123\x0A    x\x0A  }\x0A}
+tests:function_argument_shadowing	pub fn main(a) {\x0A  Box\x0A}\x0A\x0Apub type Box {\x0A  Box(Int)\x0A}\x0A
+tests:dynamic	pub type Dynamic
+tests:positive_zero	\x0Apub fn main() {\x0A  0.0\x0A}\x0A
+tests:scientific_notation	\x0Apub fn main() {\x0A  1.0e6\x0A  1.e6\x0A}\x0A
+tests:type_named_else	\x0Apub type Else {\x0A  Else\x0A}\x0A\x0Apub fn main() {\x0A  Else\x0A}\x0A
+tests:type_named_module_info	\x0Apub type ModuleInfo {\x0A    ModuleInfo\x0A}\x0A\x0Apub fn main() {\x0A    ModuleInfo\x0A}\x0A
+tests:function_named_module_info	\x0Apub fn module_info() {\x0A    1\x0A}\x0A\x0Apub fn main() {\x0A    module_info()\x0A}\x0A
+tests:function_named_module_info_imported	\x0Aimport some_module\x0A\x0Apub fn main() {\x0A    some_module.module_info()\x0A}\x0A	some_module	some_module	\x0Apub fn module_info() {\x0A    1\x0A}\x0A            
+tests:function_named_module_info_imported_qualified	\x0Aimport some_module.{module_info}\x0A\x0Apub fn main() {\x0A    module_info()\x0A}\x0A	some_module	some_module	\x0Apub fn module_info() {\x0A    1\x0A}\x0A            
+tests:constant_named_module_info	\x0Apub const module_info = 1\x0A\x0Apub fn main() {\x0A    module_info\x0A}\x0A
+tests:constant_named_module_info_imported	\x0Aimport some_module\x0A\x0Apub fn main() {\x0A    some_module.module_info\x0A}\x0A	some_module	some_module	\x0Apub const module_info = 1\x0A            
+tests:constant_named_module_info_imported_qualified	\x0Aimport some_module.{module_info}\x0A\x0Apub fn main() {\x0A    module_info\x0A}\x0A	some_module	some_module	\x0Apub const module_info = 1\x0A            
+tests:constant_named_module_info_with_function_inside_imported	\x0Aimport some_module\x0A\x0Apub fn main() {\x0A    some_module.module_info()\x0A}\x0A	some_module	some_module	\x0Apub fn function() {\x0A    1\x0A}\x0A\x0Apub const module_info = function\x0A
+tests:constant_named_module_info_with_function_inside_imported_qualified	\x0Aimport some_module.{module_info}\x0A\x0Apub fn main() {\x0A    module_info()\x0A}\x0A	some_module	some_module	\x0Apub fn function() {\x0A    1\x0A}\x0A\x0Apub const module_info = function\x0A
+tests:function_named_module_info_in_constant_imported	\x0Aimport some_module\x0A\x0Apub fn main() {\x0A    some_module.constant()\x0A}\x0A	some_module	some_module	\x0Apub fn module_info() {\x0A    1\x0A}\x0A\x0Apub const constant = module_info\x0A            
+tests:function_named_module_info_in_constant_imported_qualified	\x0Aimport some_module.{constant}\x0A\x0Apub fn main() {\x0A    constant()\x0A}\x0A	some_module	some_module	\x0Apub fn module_info() {\x0A    1\x0A}\x0A\x0Apub const constant = module_info\x0A            
+tests:float_division_by_literal_zero	\x0Apub fn main() {\x0A  1.0 /. 0.0\x0A}        
+tests:float_division_by_literal_non_zero	\x0Apub fn main() {\x0A  1.0 /. 2.0\x0A}        
+lists:empty_list	\x0Apub fn main() {\x0A  []\x0A}\x0A
+lists:single_item_list	\x0Apub fn main() {\x0A  [1]\x0A}\x0A
+lists:list_with_multiple_items	\x0Apub fn main() {\x0A  [1, 2, 3]\x0A}\x0A
+reserved:build_in_erlang_type_escaping	pub type Map
+external_fn:integration_test1_3	\x0A@external(erlang, "Elixir.MyApp", "run")\x0Apub fn run() -> Int\x0A
+external_fn:integration_test7	\x0A@external(erlang, "try", "and")\x0Apub fn receive() -> Int\x0Apub fn catch(x) { receive() }\x0A
+external_fn:inlining_external_functions_from_another_module	import atom\x0Apub fn main() {\x0A  atom.make("ok")\x0A}\x0A	lib	atom	\x0Apub type Atom\x0A\x0A@external(erlang, "erlang", "binary_to_atom")\x0Apub fn make(x: String) -> Atom\x0A
+external_fn:unqualified_inlining_external_functions_from_another_module	import atom.{make}\x0Apub fn main() {\x0A  make("ok")\x0A}\x0A	lib	atom	\x0Apub type Atom\x0A\x0A@external(erlang, "erlang", "binary_to_atom")\x0Apub fn make(x: String) -> Atom\x0A
+external_fn:attribute_erlang	\x0A@external(erlang, "one", "one")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+external_fn:attribute_javascript	\x0A@external(javascript, "./one.mjs", "one")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+external_fn:erlang_and_javascript	\x0A@external(erlang, "one", "one")\x0A@external(javascript, "./one.mjs", "one")\x0Apub fn one(x: Int) -> Int {\x0A  todo\x0A}\x0A
+external_fn:no_body	\x0A@external(erlang, "one", "one")\x0Apub fn one(x: Int) -> Int\x0A
+external_fn:private	\x0Apub fn main() {\x0A  do()\x0A}\x0A\x0A@external(erlang, "library", "main")\x0Afn do() -> Int\x0A
+external_fn:public_elixir	\x0A@external(erlang, "Elixir.String", "main")\x0Apub fn do() -> Int\x0A
+external_fn:javascript_only	\x0Apub fn should_be_generated(x: Int) -> Int {\x0A  x\x0A}\x0A\x0A@external(javascript, "one", "one")\x0Apub fn should_not_be_generated(x: Int) -> Int\x0A
+external_fn:discarded_arg_in_external_are_passed_correctly	\x0A@external(erlang, "wibble", "wobble")\x0Apub fn woo(_a: a) -> Nil\x0A
+external_fn:multiple_discarded_args_in_external_are_passed_correctly	\x0A@external(erlang, "wibble", "wobble")\x0Apub fn woo(_: a, _: b) -> Nil\x0A
+external_fn:multiple_discarded_args_in_external_are_passed_correctly_2	\x0A@external(erlang, "wibble", "wobble")\x0Apub fn woo(__: a, _two: b) -> Nil\x0A
+external_fn:discarded_argument_called_value_does_not_have_the_same_name_as_discarded_one	\x0A@external(erlang, "wibble", "wobble")\x0Apub fn woo(_: a, _value: b) -> Nil\x0A
+functions:function_as_value	\x0Afn other() {\x0A  Nil\x0A}\x0A\x0Apub fn main() {\x0A  other\x0A}\x0A
+functions:nested_imported_function_as_value	\x0Aimport some/other\x0A\x0Apub fn main() {\x0A  other.wibble\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:nested_unqualified_imported_function_as_value	\x0Aimport some/other.{wibble}\x0A\x0Apub fn main() {\x0A  wibble\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:nested_aliased_imported_function_as_value	\x0Aimport some/other.{wibble as wobble}\x0A\x0Apub fn main() {\x0A  wobble\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:function_called	\x0Apub fn main() {\x0A  main()\x0A}\x0A
+functions:nested_imported_function_called	\x0Aimport some/other\x0A\x0Apub fn main() {\x0A  other.wibble()\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:nested_unqualified_imported_function_called	\x0Aimport some/other.{wibble}\x0A\x0Apub fn main() {\x0A  wibble()\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:nested_aliased_imported_function_called	\x0Aimport some/other.{wibble as wobble}\x0A\x0Apub fn main() {\x0A  wobble()\x0A}\x0A	package	some/other	pub fn wibble() { Nil }
+functions:anonymous_function	\x0Apub fn main() {\x0A  fn(wibble) { 1 }\x0A}\x0A
+functions:anonymous_function_with_shadowing	\x0Apub fn main() {\x0A  let wibble = 1\x0A  fn(wibble) { 1 }\x0A}\x0A
+variables:shadow_param	pub fn main(board) {\x0Afn(board) { board }\x0A  board\x0A}
+variables:shadow_and_call	\x0Apub fn main(x) {\x0A  fn(x) { x }(x)\x0A}\x0A
+variables:discarded	pub fn go() {\x0A  let _r = 1\x0A  let _r = 2\x0A  Nil\x0A}
+variables:anon_external_fun_name_escaping	\x0A@external(erlang, "one.two", "three.four")\x0Afn func() -> Nil\x0A\x0Apub fn main() {\x0A  func\x0A}
+case:spread_empty_list	\x0Apub fn main() {\x0A  case [] {\x0A    [..] -> 1\x0A  }\x0A}\x0A
+custom_types:phantom	pub type Map(k, v)
+custom_types:annotated_external_type	\x0A@external(erlang, "gleam_stdlib", "dict")\x0Apub type Dict(key, value)\x0A
+custom_types:unused_opaque_constructor_is_generated_correctly	\x0Atype Wibble {\x0A  Wibble\x0A}\x0A\x0Apub opaque type Wobble {\x0A  Wobble(Wibble)\x0A}\x0A
+numbers:numbers_with_underscores	\x0Apub fn main() {\x0A  100_000\x0A  100_000.00101\x0A}\x0A
+numbers:numbers_with_underscores1	\x0Aconst i = 100_000\x0Aconst f = 100_000.00101\x0Apub fn main() {\x0A  i\x0A  f\x0A}\x0A
+numbers:numbers_with_scientific_notation	\x0Aconst i = 100.001e223\x0Aconst j = -100.001e-223\x0A\x0Apub fn main() {\x0A  i\x0A  j\x0A}\x0A
+numbers:zero_b_in_hex	\x0Apub fn main() {\x0A  0xffe0bb\x0A}\x0A
+panic:panic_as	\x0Apub fn main() {\x0A  panic as "wibble"\x0A}\x0A
+panic:plain	\x0Apub fn main() {\x0A  panic\x0A}\x0A
+panic:piped	\x0Apub fn main() {\x0A  "lets"\x0A  |> panic\x0A}\x0A    
+consts:const_type_variable	\x0Afn identity(a: a) -> a {\x0A  a\x0A}\x0A\x0Aconst id: fn(a) -> a = identity\x0A
+consts:pub_const_equal_to_private_function	\x0A          fn identity(a) {\x0A            a\x0A          }\x0A\x0A          pub const id = identity\x0A        
+consts:use_unqualified_pub_const_equal_to_private_function	\x0A              fn identity(a) {\x0A                a\x0A              }\x0A\x0A              pub const id = identity\x0A        
+consts:use_private_in_tuple	\x0A          fn identity(a) {\x0A            a\x0A          }\x0A\x0A          pub const funcs = #(identity)\x0A        
+consts:string_constant_from_another_module_is_concatenated_correctly	\x0Aimport mod\x0A\x0Apub fn go(x) {\x0A  x <> "-" <> mod.wibble\x0A}\x0A	dep	mod	pub const wibble = "wibble!"
+consts:string_constant_from_another_module_is_concatenated_correctly_2	\x0Aimport mod.{wibble}\x0A\x0Apub fn go(x) {\x0A  x <> "-" <> wibble\x0A}\x0A	dep	mod	pub const wibble = "wibble!"
+echo:echo_with_a_simple_expression_and_a_message	\x0Apub fn main() {\x0A  echo 1 as "hello!"\x0A}\x0A
+assert:assert_literal	\x0Apub fn main() {\x0A  assert False\x0A}\x0A
+assert:assert_with_message	\x0Apub fn main() {\x0A  assert True as "This shouldn't fail"\x0A}\x0A
+let_assert:int_pattern	pub fn go() {\x0A  let assert 1 = 2\x0A}
+let_assert:float_pattern	pub fn go() {\x0A  let assert 1.5 = 5.1\x0A}
+let_assert:string_pattern	pub fn go() {\x0A  let assert "Hello!" = "Hel" <> "lo!"\x0A}
+let_assert:discard_pattern	pub fn go() {\x0A  let assert _ = 123\x0A}
+binops:int_add	pub fn main() { 1 + 2 }
+binops:int_sub	pub fn main() { 1 - 2 }
+binops:int_subs	pub fn main(a) { 1 - 2 - a }
+binops:int_mult	pub fn main() { 1 * 2 }
+binops:int_divide_by_zero	pub fn main(a) { a / 0 }
+binops:int_divide_side_effecting_function_by_zero	pub fn main(a) { a() / 0 }
+binops:int_divide_by_non_zero	pub fn main(a) { a() / 3 }
+binops:int_divide_with_no_side_effect	pub fn main(a, b) { a / b }
+binops:int_remainder_by_zero	pub fn main(a) { a % 0 }
+binops:int_remainder_side_effecting_function_by_zero	pub fn main(a) { a() % 0 }
+binops:int_remainder_by_non_zero	pub fn main(a) { a() % 3 }
+binops:int_remainder_with_no_side_effect	pub fn main(a, b) { a % b }
+binops:float_divide_by_zero	pub fn main(a) { a /. 0.0 }
+binops:float_divide_side_effecting_function_by_zero	pub fn main(a) { a() /. 0.0 }
+binops:float_divide_by_non_zero	pub fn main(a) { a() /. 3.0 }
+binops:float_divide_with_no_side_effect	pub fn main(a, b) { a /. b }
+bit_arrays:unicode_bit_array_2	\x0A    pub fn main() {\x0A        let arr = <<"\x5Cu{1F600}":utf8>>\x0A}
+bit_arrays:bit_array_literal_string_is_treated_as_utf8	\x0Apub fn main() {\x0A  <<"hello", " ", "world">>\x0A}
+bit_arrays:utf16_codepoint_little_endian	\x0Apub fn go(codepoint) {\x0A  <<codepoint:utf16_codepoint-little>>\x0A}\x0A
+bit_arrays:utf32_codepoint_little_endian	\x0Apub fn go(codepoint) {\x0A  <<codepoint:utf32_codepoint-little>>\x0A}\x0A
+bit_arrays:size_8_literal_test	pub fn size_8_literal_test() {\x0A  <<257:size(8)>>\x0A}
+bit_arrays:size_8_variable_test	pub fn size_8_variable_test() {\x0A  let i = 257\x0A  <<i:size(8)>>\x0A}
+bit_arrays:size_16_literal_test	pub fn size_16_literal_test() {\x0A  <<257:size(16)>>\x0A}
+bit_arrays:size_16_variable_test	pub fn size_16_variable_test() {\x0A  let i = 257\x0A  <<i:size(16)>>\x0A}
+bit_arrays:negative_size_test	pub fn size_16_variable_test() {\x0A  let i = 257\x0A  <<i:size(-1)>>\x0A}
+bit_arrays:literal_utf8_string	\x0Apub fn go() {\x0A  <<"wibble":utf8>>\x0A}\x0A
+bit_arrays:variable_utf8_string	\x0Apub fn go(wibble: String) {\x0A  <<wibble:utf8>>\x0A}\x0A
+bit_arrays:literal_utf16_little_string	\x0Apub fn go() {\x0A  <<"wibble":utf16-little>>\x0A}\x0A
+bit_arrays:variable_utf16_little_string	\x0Apub fn go(wibble: String) {\x0A  <<wibble:utf16-little>>\x0A}\x0A
+bit_arrays:literal_utf16_big_string	\x0Apub fn go() {\x0A  <<"wibble":utf16-big>>\x0A}\x0A
+bit_arrays:variable_utf16_big_string	\x0Apub fn go(wibble: String) {\x0A  <<wibble:utf16-big>>\x0A}\x0A
+bit_arrays:literal_utf32_little_string	\x0Apub fn go() {\x0A  <<"wibble":utf32-little>>\x0A}\x0A
+bit_arrays:variable_utf32_little_string	\x0Apub fn go(wibble: String) {\x0A  <<wibble:utf32-little>>\x0A}\x0A
+bit_arrays:literal_utf32_big_string	\x0Apub fn go() {\x0A  <<"wibble":utf32-big>>\x0A}\x0A
+bit_arrays:variable_utf32_big_string	\x0Apub fn go(wibble: String) {\x0A  <<wibble:utf32-big>>\x0A}\x0A
+strings:unicode1	\x0Apub fn emoji() -> String {\x0A  "\x5Cu{1f600}"\x0A}\x0A
+strings:unicode2	\x0Apub fn y_with_dieresis() -> String {\x0A  "\x5Cu{0308}y"\x0A}\x0A
+strings:unicode_concat1	\x0Apub fn main(x) -> String {\x0A  x <> "\x5Cu{0308}"\x0A}\x0A
+strings:unicode_concat2	\x0Apub fn main(x) -> String {\x0A  x <> "\x5C\x5Cu{0308}"\x0A}\x0A
+strings:unicode_concat3	\x0Apub fn main(x) -> String {\x0A  x <> "\x5C\x5C\x5Cu{0308}"\x0A}\x0A
+strings:not_unicode_escape_sequence	\x0Apub fn not_unicode_escape_sequence() -> String {\x0A  "\x5C\x5Cu{03a9}"\x0A}\x0A
+strings:not_unicode_escape_sequence2	\x0Apub fn not_unicode_escape_sequence() -> String {\x0A  "\x5C\x5C\x5C\x5Cu{03a9}"\x0A}\x0A
+strings:unicode3	\x0Apub fn y_with_dieresis_with_slash() -> String {\x0A  "\x5C\x5C\x5Cu{0308}y"\x0A}\x0A
+strings:unicode_escape_sequence_6_digits	\x0Apub fn unicode_escape_sequence_6_digits() -> String {\x0A  "\x5Cu{10abcd}"\x0A}\x0A
+strings:ascii_as_unicode_escape_sequence	\x0Apub fn y() -> String {\x0A  "\x5Cu{79}"\x0A}\x0A
+strings:concat	\x0Apub fn go(x, y) {\x0A  x <> y\x0A}\x0A
+strings:string_of_number_concat	\x0Apub fn go(x) {\x0A  x <> "1"\x0A}\x0A
+strings:concat_constant	\x0Aconst a = "Hello, "\x0Aconst b = "Joe!"\x0A\x0Apub fn go() {\x0A  a <> b\x0A}\x0A
+strings:concat_with_block_with_single_string_expr	\x0Apub fn concat(name) {\x0A  name <> { "/" } <> name\x0A}\x0A
+todo:plain	\x0Apub fn main() {\x0A  todo\x0A}\x0A
+todo:todo_as	\x0Apub fn main() {\x0A  todo as "wibble"\x0A}\x0A
+todo:named	\x0Apub fn main() {\x0A  todo as "testing"\x0A}\x0A
+records:record_constants	pub type Test { A }\x0Aconst some_test = A\x0Apub fn a() { A }
+records:imported_qualified_constructor_as_fn_name_escape	import other_module\x0A\x0Apub fn main() {\x0A  other_module.Let\x0A}	other_package	other_module	pub type Let { Let(Int) }
+records:type_called_record_does_not_overwrite_erlang_builtin_record_type	pub type Record { Record(Int) }
+conditional_compilation:excluded_attribute_syntax	@target(javascript)\x0A  pub fn main() { 1 }\x0A
+conditional_compilation:included_attribute_syntax	@target(erlang)\x0A  pub fn main() { 1 }\x0A
+tuples:simple_tuple	\x0Apub fn main() {\x0A  #(1, 2, False)\x0A}\x0A
+tuples:tuple_index_2	\x0Apub fn main() {\x0A  #(1, 2, 3).1\x0A}\x0A
+prelude:qualified_prelude	import gleam\x0Apub type X { X(gleam.Int) }\x0A
+type_params:result_type_count_once	\x0A        pub fn wibble() -> Result(a, a) {\x0A            todo\x0A        }\x0A        
+type_params:tuple_type_params_count_twice	\x0A        pub fn wibble() -> #(a, b) {\x0A            todo\x0A        }\x0A        
+documentation:function_with_documentation	\x0A/// Function doc!\x0Apub fn documented() { 1 }
+documentation:function_with_multiline_documentation	\x0A/// Function doc!\x0A/// Hello!!\x0A///\x0Apub fn documented() { 1 }
+documentation:quotes_in_documentation_are_escaped	\x0A/// "hello"\x0Apub fn documented() { 1 }
+documentation:backslashes_in_documentation_are_escaped	\x0A/// \x5Chello\x5C\x0Apub fn documented() { 1 }
+documentation:single_line_module_comment	\x0A//// Hello! This is a single line module comment.\x0A\x0Apub fn main() { 1 }
+documentation:multi_line_module_comment	\x0A//// Hello! This is a multi-\x0A//// line module comment.\x0A////\x0A\x0Apub fn main() { 1 }
+documentation:double_quotes_are_escaped_in_module_comment	\x0A//// "quotes!"\x0A\x0Apub fn main() { 1 }
+documentation:backslashes_are_escaped_in_module_comment	\x0A//// \x5Cbackslashes!\x5C\x0A\x0Apub fn main() { 1 }
+documentation:internal_function_has_no_documentation	\x0A/// hidden!\x0A@internal\x0Apub fn main() { 1 }
