@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 118,
-      "code": 83931
+      "files": 117,
+      "code": 83588
     },
     "draft": {
-      "files": 7,
-      "code": 4768
+      "files": 8,
+      "code": 5111
     },
     "verified": {
       "files": 3,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 57595,
-      "draft": 4611,
+      "todo": 57252,
+      "draft": 4954,
       "verified": 5086,
       "conformant": 2736,
       "skip": 0
@@ -2355,8 +2355,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/hydrator.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
