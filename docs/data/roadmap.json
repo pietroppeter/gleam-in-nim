@@ -241,30 +241,30 @@
         {
           "id": "parser-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: expressions and statements",
           "what": "Expression units, operator precedence, blocks, let, use, assert, case, patterns, bit arrays.",
           "done_when": "parse_statement_sequence accepts every expression test input.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "parser-modules",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Parser: modules",
           "what": "Definitions, attributes, imports, custom types, type annotations, constants, doc comments and the extra comment table.",
           "done_when": "Every file of gleam_stdlib and the corpus parses.",
           "components": [
             "parser"
           ],
-          "post": "",
-          "pr": "",
-          "owner": "Port the Gleam lexer to Nim"
+          "post": "the-parser",
+          "pr": "30",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "explain-parser",
@@ -294,7 +294,7 @@
         {
           "id": "parse-errors",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Parse errors",
           "what": "Every parse error message, in upstream wording, through the renderer.",
           "done_when": "The parse error snapshots reproduce byte for byte.",
@@ -304,7 +304,7 @@
           ],
           "post": "",
           "pr": "",
-          "owner": "Learn from other compiler rewrites"
+          "owner": "Plan the compiler port"
         },
         {
           "id": "pretty-printer",
@@ -323,7 +323,7 @@
         {
           "id": "formatter",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Formatter",
           "what": "gleam format: syntax tree and comments back to canonical text.",
           "done_when": "The 918 upstream formatter assertions pass.",
@@ -384,7 +384,7 @@
         {
           "id": "typed-ast",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Typed syntax tree",
           "what": "TypedExpr, typed patterns, constants and definitions.",
           "done_when": "Types compile; visitors walk them.",
@@ -392,7 +392,8 @@
             "ast"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "infer-core",
@@ -483,7 +484,8 @@
             "exhaustiveness"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "explain-exhaustiveness",
@@ -751,7 +753,8 @@
             "pretty"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Learn from other compiler rewrites"
         },
         {
           "id": "m5-js-parity",
@@ -830,7 +833,7 @@
         {
           "id": "dependency-resolution",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Hex versions and dependency resolution",
           "what": "Version and requirement parsing, the PubGrub solver, the manifest.",
           "done_when": "Resolver tests pass.",
@@ -839,7 +842,8 @@
             "config"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set up explainer workflow and repo"
         },
         {
           "id": "hex-client",

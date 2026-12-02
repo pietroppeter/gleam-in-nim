@@ -27,6 +27,9 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - The pull request that starts, ships or replans a step updates `docs/data/roadmap.json`; the
   one that ports a module updates its row in `docs/data/coverage.json`. Both are living pages
   (Roadmap, Coverage map), so the site always says where the port stands.
+- Claim a step before starting it: set its `owner` (the thread's title) and `status: started`
+  in `docs/data/roadmap.json` on `main`, in a small pull request of its own when the work is
+  long. A step with an owner is not started by anyone else; a doubt goes to the plan thread.
 - **Side quests.** After a milestone, or about every five port steps, one thread takes a side
   quest: a post of kind `side` that either researches something recent work made us curious
   about, or uses what is ported so far for something playful. It is its own step in *Along the
