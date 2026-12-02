@@ -303,7 +303,7 @@
             "parser"
           ],
           "post": "syntax-errors",
-          "pr": "",
+          "pr": "38",
           "owner": "Plan the compiler port"
         },
         {
@@ -347,7 +347,7 @@
             "lexer"
           ],
           "post": "syntax-errors",
-          "pr": "",
+          "pr": "38",
           "owner": "Plan the compiler port"
         }
       ]
