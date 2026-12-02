@@ -5,7 +5,8 @@
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/build.rs.
 
-## Only `Target` is ported so far: the syntax tree needs it.
+## Only `Target` and `Origin` are ported so far: the syntax tree and the
+## type checker need them.
 
 type Target* = enum
   tgErlang
@@ -28,3 +29,27 @@ func moduleErlangName*(gleamName: string): string =
   result = newStringOfCap(gleamName.len)
   for c in gleamName:
     result.add (if c == '/': '@' else: c)
+
+type Origin* = enum
+  orSrc
+  orTest
+  orDev
+
+func isSrc*(self: Origin): bool =
+  ## Returns `true` if the origin is `Src`.
+  self == orSrc
+
+func isTest*(self: Origin): bool =
+  ## Returns `true` if the origin is `Test`.
+  self == orTest
+
+func isDev*(self: Origin): bool =
+  ## Returns `true` if the origin is `Dev`.
+  self == orDev
+
+func folderName*(self: Origin): string =
+  ## Name of the folder containing the origin.
+  case self
+  of orSrc: "src"
+  of orTest: "test"
+  of orDev: "dev"

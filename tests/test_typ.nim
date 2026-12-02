@@ -105,3 +105,20 @@ suite "typ/pretty: upstream's tests":
 
   test "prelude_type_clash_custom_first":
     check prettyPrint(tupleType(@[customBool, boolType()])) == "#(Bool, gleam.Bool)"
+
+import gleam_in_nim/uid
+
+suite "uid: upstream's test":
+  test "id_geneation":
+    let ids = newUniqueIdGenerator()
+    let ids2 = ids
+    check ids.next() == 0
+    check ids.next() == 1
+    check ids.next() == 2
+    # Cloned ones use the same counter
+    check ids2.next() == 3
+    check ids2.next() == 4
+    check ids2.next() == 5
+    # The original is updated
+    check ids.next() == 6
+    check ids.next() == 7
