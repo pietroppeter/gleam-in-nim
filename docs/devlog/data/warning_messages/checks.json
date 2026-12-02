@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "snapshots": 623,
+    "identical": 623
+  },
+  "warnings": {
+    "snapshots": 348,
+    "identical": 348
+  },
+  "cases": 1015
+}
