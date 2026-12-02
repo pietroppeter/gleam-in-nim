@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 H | Syntax errors, word for word | Every message the Gleam parser can give, ported, and printed like gleam prints it: milestone M1, gleam format matched on 14,107 sources, mistakes included.
+## devlog: 2 Dec 2026 I | Syntax errors, word for word | Every message the Gleam parser can give, ported, and printed like gleam prints it: milestone M1, gleam format matched on 14,107 sources, mistakes included.
 ## kind: port
 import std/[json, os, sets, strformat, strutils]
 import nimib

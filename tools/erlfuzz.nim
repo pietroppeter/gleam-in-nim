@@ -1,6 +1,7 @@
 ## Random scripts of Erlang builder calls, for tools/erlcheck.sh.
 ##
 ##   erlfuzz COUNT SEED            COUNT scripts in the format of tools/erldump.nim
+##   erlfuzz --binary COUNT SEED   the same, for the binary builder (see below)
 ##   erlfuzz --floats COUNT SEED   one script: a function returning COUNT floats
 ##
 ## Three scripts in four are valid: a module with attributes, records, type
@@ -11,11 +12,20 @@
 ## A valid script never has a `case` without clauses: upstream that
 ## underflows the indentation (a panic in a debug build, a very long line of
 ## spaces in a release build).
+##
+## The binary builder reads what the source builder only copies, so `--binary`
+## changes three things. Most scripts start with a `source` line, a random text
+## whose line breaks decide the line number of every location. The escapes in
+## the strings are valid (the binary builder decodes them, and fails on the
+## first wrong one), except in one script in twenty-five. And an atom is
+## sometimes longer than 255 bytes, which the term format writes differently.
 import std/[os, random, strutils]
 import erldump
 
 var rng: Rand
 var lines: seq[string]
+var binaryMode = false  # scripts for the binary builder
+var wild = false        # this script may hold strings with wrong escapes
 
 proc emit(fields: varargs[string]) =
   var line = ""
@@ -50,10 +60,31 @@ const niceFloats = [0.0, -0.0, 1.0, -1.0, 1.5, 0.1, 1e21, 1e22, 1e23, 1.5e-7, 1e
   1e15, 1e16, 1e17, 9007199254740993.0, 5e-324, 1.7976931348623157e308, 0.3, 2.5e-5, 100.0,
   1e100, 1.0e-10, 3.141592653589793, 4.35, 0.000001, 123456789012345680000.0]
 
-proc atom(): string = pick(atoms)
+const validPieces = ["wibble", " ", "\\u{1F600}", "\\\\u{41}", "\\\\\\u{42}", "\\n", "\\\"",
+  "\"", "u", "\n", "\t", "~", "é", "日本", "\\\\", "{}", "'", "%", "\\r", "\\f", "\\t", "\\u{0}",
+  "\\u{10FFFF}", "\\u{00e9}", "\\u{000000000000000000041}"]
+const wildPieces = ["\\u{}", "\\u{11000000000000000}", "\\u{12", "\\u{zz}", "\\u", "\\e", "\\",
+  "\\x41"]
+
+proc atom(): string =
+  if binaryMode and chance(2): repeat("long_atom_", 20 + rng.rand(10))
+  else: pick(atoms)
 
 proc text(): string =
-  for _ in 0 ..< rng.rand(4): result.add pick(stringPieces)
+  if not binaryMode:
+    for _ in 0 ..< rng.rand(4): result.add pick(stringPieces)
+  else:
+    for _ in 0 ..< rng.rand(4):
+      if wild and chance(15): result.add pick(wildPieces)
+      else: result.add pick(validPieces)
+
+proc gleamSource(): string =
+  ## A text of about 2,000 bytes for the `source` line: only its line breaks
+  ## matter.
+  while result.len < 2100:
+    result.add repeat('a', rng.rand(60))
+    if chance(10): result.add pick(["é", "日", "\r"])
+    result.add '\n'
 
 proc floatBits(): string =
   var value: float64
@@ -273,11 +304,16 @@ proc docValue(call: string) =
 
 proc module() =
   let depth = 1 + rng.rand(3)
+  if binaryMode:
+    wild = chance(4)
+    if chance(85): emit "source", gleamSource()
   if chance(90): emit "module_declaration", pick(modules)
   if chance(40): docValue("moduledoc_attribute")
   if chance(60): emit "compile_attribute", "no_auto_import", "nowarn_unused_vars"
   if chance(20): emit "compile_attribute"
-  if chance(30): emit "module_file_attribute", "src/wibble.gleam"
+  if chance(30):
+    if binaryMode: emit "module_file_attribute", pick(["src/wibble.gleam", "src/caf\xC3\xA9/wobble.gleam"])
+    else: emit "module_file_attribute", "src/wibble.gleam"
   exports("export_attribute")
   exports("export_type_attribute")
   for _ in 0 ..< rng.rand(2):
@@ -344,14 +380,17 @@ proc floats(count: int) =
   emit "end_function"
 
 when isMainModule:
-  let args = commandLineParams()
+  var args = commandLineParams()
   if args.len == 3 and args[0] == "--floats":
     rng = initRand(parseInt(args[2]))
     floats(parseInt(args[1]))
     stdout.write "== floats\n" & lines.join("\n") & "\n"
     quit 0
+  if args.len == 3 and args[0] == "--binary":
+    binaryMode = true
+    args.delete(0)
   if args.len != 2:
-    quit "usage: erlfuzz COUNT SEED", 2
+    quit "usage: erlfuzz [--binary] COUNT SEED", 2
   rng = initRand(parseInt(args[1]))
   var output = ""
   for n in 1 .. parseInt(args[0]):

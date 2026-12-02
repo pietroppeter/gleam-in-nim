@@ -360,7 +360,7 @@
         {
           "id": "types",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Types, prelude and unification",
           "what": "Type and TypeVar, the prelude types, environment, instantiate, unify, generalise, the type printer.",
           "done_when": "Unification and printing unit tests pass.",
@@ -478,7 +478,7 @@
         {
           "id": "exhaustiveness",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Exhaustiveness and decision trees",
           "what": "Compile case expressions to decision trees; report missing and unreachable patterns.",
           "done_when": "The exhaustiveness tests pass.",
@@ -631,13 +631,13 @@
           "kind": "port",
           "status": "started",
           "title": "Reading TOML",
-          "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half, and the part of serde Gleam's config types use, so that a broken gleam.toml fails with the same message.",
+          "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half (decision 0015), in two parts: toml_parser (lexer, parser, decoders), then toml (tables, errors with a caret) and readers for Gleam's config types, so that a broken gleam.toml fails with the same message.",
           "done_when": "The port reads every gleam.toml and manifest.toml of the corpus to the same values as the Rust, and gives the same error text as the Rust on broken and random TOML.",
           "components": [
             "config"
           ],
-          "post": "",
-          "pr": "",
+          "post": "reading-toml",
+          "pr": "46",
           "owner": "Research Gleam, its community and corpus"
         },
         {
@@ -824,7 +824,7 @@
           "kind": "port",
           "status": "planned",
           "title": "build, check, run, test, clean, export",
-          "what": "The everyday commands.",
+          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
@@ -849,15 +849,15 @@
         {
           "id": "erlang-abstract-format",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang abstract format",
           "what": "The binary builder and the Erlang term format encoder: .abstr files, what gleam build writes at the pin.",
           "done_when": "Byte identical .abstr files for gleam_stdlib.",
           "components": [
             "erlgen"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-same-calls-in-bytes",
+          "pr": "36",
           "owner": "Port the Erlang backend foundations"
         },
         {
@@ -1003,6 +1003,20 @@
         "components": [],
         "post": "",
         "pr": ""
+      },
+      {
+        "id": "side-how-tidy",
+        "kind": "side",
+        "status": "done",
+        "title": "How tidy is real Gleam?",
+        "what": "The port's formatter over the corpus: which files gleam format would change, how, and which files gleam 1.19.2 refuses.",
+        "done_when": "The post runs the port on its page and its lessons are carried out or filed.",
+        "components": [
+          "format"
+        ],
+        "post": "how-tidy-is-gleam",
+        "pr": "44",
+        "owner": "Plan the compiler port"
       }
     ]
   }
