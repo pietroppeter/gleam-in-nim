@@ -13,13 +13,18 @@
 ## `include`d by `typ/expression.nim`, after the expression typer, so that it
 ## can do the same; it is not a module of its own.
 ##
-## A bit array in a constant comes later in this step.
+## Upstream's `infer_bit_segment` takes a closure that types a value; here
+## `inferBitSegment` types the constant's value and size, then calls the
+## typer's `finishBitSegment`.
 
 type ConstantTyper = object
   typer: ptr ExprTyper
     ## Upstream a `&mut ExprTyper`, held while the constant is typed.
 
 proc doInfer(self: var ConstantTyper, value: UntypedConstant): TypedConstant
+proc inferConst*(
+  self: var ExprTyper, annotation: Option[TypeAst], value: UntypedConstant
+): TypedConstant
 
 proc newInvalidConstant(self: var ConstantTyper, location: SrcSpan): TypedConstant =
   ## Returns an invalid constant with an unbound type and no extra information
@@ -430,6 +435,62 @@ proc inferRecordUpdate(
     fieldMap = Inferred[FieldMap](kind: inKnown, vKnown: fieldMap),
     recordConstructor = some(box(constructor)))
 
+proc inferBitSegment(
+    self: var ConstantTyper,
+    value: UntypedConstant,
+    options: seq[BitArrayOption[UntypedConstant]],
+    location: SrcSpan,
+): BitArraySegment[TypedConstant, Type] =
+  ## `infer_bit_segment` with `|env, expr| Ok(env.infer_const(&None, expr))`.
+  ## Raises `TypeFailure`.
+  let value = self.typer[].inferConst(none(TypeAst), value)
+  var typedOptions: seq[BitArrayOption[TypedConstant]]
+  for option in options:
+    var size = none(TypedConstant)
+    if option.kind == baSize:
+      let typedValue = self.typer[].inferConst(none(TypeAst), option.vSize.value[])
+      let error = unify(intType(), typedValue.typ)
+      if error.isSome:
+        fail convertUnifyError(error.get, typedValue.location)
+      size = some(typedValue)
+    typedOptions.add option.withTypedSize(size)
+  self.typer[].finishBitSegment(value, typedOptions, location)
+
+proc inferBitArray(
+    self: var ConstantTyper,
+    segments: seq[BitArraySegment[UntypedConstant, Unit]],
+    location: SrcSpan,
+): TypedConstant =
+  ## Raises `TypeFailure`.
+  var typedSegments: seq[BitArraySegment[TypedConstant, Type]]
+  for segment in segments:
+    var options = segment.options
+    # If the segment doesn't have an explicit type option we add a default
+    # one ourselves if the pattern is unambiguous: literal strings are
+    # implicitly considered utf-8 encoded strings, while floats are
+    # implicitly given the float type option.
+    if not segment.hasTypeOption:
+      case segment.value[].kind
+      of coString:
+        self.typer[].trackFeatureUsage(
+          fkUnannotatedUtf8StringSegment, segment.value[].vString.location)
+        options.add BitArrayOption[UntypedConstant](kind: baUtf8,
+          vUtf8: BitArrayOptionLocation(location: SrcSpan()))
+      of coFloat:
+        self.typer[].trackFeatureUsage(
+          fkUnannotatedFloatSegment, segment.value[].vFloat.location)
+        options.add BitArrayOption[UntypedConstant](kind: baFloat,
+          vFloat: BitArrayOptionLocation(location: SrcSpan()))
+      else:
+        discard
+
+    # If we could successfully infer the segment we would need to check if
+    # its `size` option uses any feature that has to be tracked; constants
+    # allow no expression there, so upstream's check does nothing yet.
+    typedSegments.add self.inferBitSegment(segment.value[], options, segment.location)
+
+  variant(Constant[Type], co, BitArray, location = location, segments = typedSegments)
+
 proc inferTuple(
     self: var ConstantTyper, untypedElements: seq[UntypedConstant], location: SrcSpan
 ): TypedConstant =
@@ -500,7 +561,15 @@ proc doInfer(self: var ConstantTyper, value: UntypedConstant): TypedConstant =
     self.inferList(v.elements, v.location, v.tail)
 
   of coBitArray:
-    raiseAssert "bit arrays are typed in step infer-patterns"
+    let v = value.vBitArray
+    try:
+      self.inferBitArray(v.segments, v.location)
+    except TypeFailure as failure:
+      self.typer.problems[].error(failure.error)
+      variant(Constant[Type], co, Invalid,
+        location = v.location,
+        typ = bitArrayType(),
+        extraInformation = none(InvalidExpression))
 
   of coRecordUpdate:
     self.inferRecordUpdate(value.vRecordUpdate)

@@ -24,7 +24,7 @@
 
 import std/[algorithm, math, options, sets, strutils, tables]
 import pkg/bigints
-import ../[ast, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
+import ../[ast, bit_array, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
 import ../hexpm/version
 import ../parse
 import ../parse/literals
@@ -1307,10 +1307,141 @@ proc inferTupleIndex(
   else:
     fail variant(Error, er, NotATuple, location = tupl.location, given = tupl.typ)
 
+proc finishBitSegment*[TypedValue](
+    self: var ExprTyper,
+    value: TypedValue,
+    options: seq[BitArrayOption[TypedValue]],
+    location: SrcSpan,
+): BitArraySegment[TypedValue, Type] =
+  ## The second half of upstream's `infer_bit_segment`, once the value and the
+  ## options are typed: the type the options give the segment, and the checks
+  ## on it. Upstream takes a closure to type the value and the options, which
+  ## each caller here does before calling this. Raises `TypeFailure`.
+  let typ =
+    try:
+      typeOptionsForValue(options, self.environment.target)
+    except BitArrayFailure as failure:
+      fail variant(Error, er, BitArraySegmentError,
+        error = failure.error, location = failure.location)
+
+  # Track usage of the unaligned bit arrays feature on JavaScript so that
+  # warnings can be emitted if the Gleam version constraint is too low
+  if self.environment.target == tgJavaScript and
+      not self.currentFunctionDefinition.hasJavascriptExternal:
+    for option in options:
+      if option.kind == baSize:
+        var usingUnalignedBitArray = false
+
+        if typ.isInt:
+          let size = option.vSize.value[].asIntLiteral
+          if size.isSome and size.get mod 8.initBigInt != 0.initBigInt:
+            usingUnalignedBitArray = true
+        elif typ.isBitArray:
+          usingUnalignedBitArray = true
+
+        if usingUnalignedBitArray:
+          self.trackFeatureUsage(fkJavaScriptUnalignedBitArray, option.vSize.location)
+          break
+
+  let error = unify(typ, value.typ)
+  if error.isSome:
+    fail convertUnifyError(error.get, value.location)
+
+  let segment = BitArraySegment[TypedValue, Type](
+    location: location,
+    typ: typ,
+    value: box(value),
+    options: options,
+  )
+
+  let truncation = segment.checkForTruncatedValue
+  if truncation.isSome:
+    self.problems[].warning variant(Warning, wa, BitArraySegmentTruncatedValue,
+      location = location, truncation = truncation.get)
+
+  segment
+
+proc inferBitSegment(
+    self: var ExprTyper,
+    value: UntypedExpr,
+    options: seq[BitArrayOption[UntypedExpr]],
+    location: SrcSpan,
+): TypedExprBitArraySegment =
+  ## `infer_bit_segment` with `|env, expr| env.infer_or_error(expr)`. Raises
+  ## `TypeFailure`.
+  let value = self.inferOrError(value)
+  var typedOptions: seq[BitArrayOption[TypedExpr]]
+  for option in options:
+    var size = none(TypedExpr)
+    if option.kind == baSize:
+      let typedValue = self.inferOrError(option.vSize.value[])
+      let error = unify(intType(), typedValue.typ)
+      if error.isSome:
+        fail convertUnifyError(error.get, typedValue.location)
+      size = some(typedValue)
+    typedOptions.add option.withTypedSize(size)
+  self.finishBitSegment(value, typedOptions, location)
+
+proc checkSegmentSizeExpression(self: var ExprTyper, options: seq[BitArrayOption[TypedExpr]]) =
+  ## Checks if one of the options is a size option using an expression.
+  ## This needs to be tracked as it was introduced in Gleam 1.12.0.
+  var sizeValue = none(TypedExpr)
+  for option in options:
+    if option.kind == baSize:
+      sizeValue = some(option.vSize.value[])
+      break
+  if sizeValue.isNone:
+    return
+
+  let size = sizeValue.get
+  case size.kind
+  # Ints and vars were always allowed from the start
+  of teInt, teVar:
+    discard
+  # Blocks and binops were added in Gleam 1.12.0!
+  of teBlock:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBlock.location)
+  of teBinOp:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBinOp.location)
+  # None of these are currently supported... for now!
+  of teFloat, teString, tePipeline, teFn, teList, teCall, teCase, teRecordAccess,
+      tePositionalAccess, teModuleSelect, teTuple, teTupleIndex, teTodo, tePanic, teEcho,
+      teBitArray, teRecordUpdate, teNegateBool, teNegateInt, teInvalid:
+    discard
+
 proc inferBitArray(
     self: var ExprTyper, segments: seq[UntypedExprBitArraySegment], location: SrcSpan
 ): TypedExpr =
-  raiseAssert "bit arrays are typed in step infer-patterns"
+  ## Raises `TypeFailure`.
+  var typedSegments: seq[TypedExprBitArraySegment]
+  for segment in segments:
+    var options = segment.options
+    # If the segment doesn't have an explicit type option we add a default
+    # one ourselves if the pattern is unambiguous: literal strings are
+    # implicitly considered utf-8 encoded strings, while floats are
+    # implicitly given the float type option.
+    if not segment.hasTypeOption:
+      case segment.value[].kind
+      of ueString:
+        self.trackFeatureUsage(fkUnannotatedUtf8StringSegment, segment.value[].vString.location)
+        options.add BitArrayOption[UntypedExpr](kind: baUtf8,
+          vUtf8: BitArrayOptionLocation(location: SrcSpan()))
+      of ueFloat:
+        self.trackFeatureUsage(fkUnannotatedFloatSegment, segment.value[].vFloat.location)
+        options.add BitArrayOption[UntypedExpr](kind: baFloat,
+          vFloat: BitArrayOptionLocation(location: SrcSpan()))
+      else:
+        discard
+
+    let typed = self.inferBitSegment(segment.value[], options, segment.location)
+    # If we could successfully infer the segment we need to
+    # check if it's `size` option uses any feature that has to
+    # be tracked!
+    self.checkSegmentSizeExpression(typed.options)
+    typedSegments.add typed
+
+  variant(TypedExpr, te, BitArray,
+    location = location, segments = typedSegments, typ = bitArrayType())
 
 proc infer*(self: var ExprTyper, expression: UntypedExpr): TypedExpr =
   let location = expression.location
