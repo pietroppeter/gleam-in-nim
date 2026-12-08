@@ -16,6 +16,14 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   always keeps them apart, the reference's usual answer. (`exhaustiveness.nim`,
   `BranchSplitter`; the post *Every case, covered*.)
 
+- **The order of requirements in the resolver.** Upstream hands the solver the requirements of
+  a release, and of the project, in the order of a Rust `HashMap`, which changes from run to
+  run; on a few invented package worlds in a hundred, two runs pick other versions or print
+  another error. The port takes them in the order of their names, and pubgrub's maps keep
+  insertion order: one answer, the one the reference gives with that order. Decision 0012 and
+  the post *The resolver changes its mind*. (`pubgrub/internal/core.nim`,
+  `addIncompatibilityFromDependencies`.)
+
 - **Which variable an alternative pattern misses.** When an alternative pattern of a clause
   (`a as b | _`) binds fewer variables than the first one, the error names one of the missing
   ones. Upstream takes the first of a `HashSet`, so the name changes from run to run when more

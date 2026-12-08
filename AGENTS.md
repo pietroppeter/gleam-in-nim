@@ -76,6 +76,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `sh tools/smoke.sh` compiles a tiny package (`tests/smoke/hello`) and runs the output on the
   BEAM and on Node; CI runs it with OTP 28 (workflow *Smoke*). `GLEAM_BIN` picks the compiler,
   `SMOKE_SKIP_MISSING=1` skips the routes whose runtime is not installed.
+- The Erlang source that Gleam 1.19.2 writes uses string sigils (`~"..."`), which an older OTP
+  (25, in some sandboxes) cannot parse. To run the port's Erlang there, run its abstract format:
+  `escript tools/run_abstr.escript FILE.abstr` compiles it without the parser and calls `main/0`.
+  `bash tools/tworuntimes.sh` runs the programs of the side quest *One typed tree, two runtimes*
+  through both generators, on the BEAM and on Node.
 - `bash tools/abstrcheck.sh` compiles the packages of `.corpus-cache` with the reference
   compiler and rebuilds their `.abstr` files with the Nim builder of the abstract format, byte
   for byte; the same workflow runs it for the standard library.

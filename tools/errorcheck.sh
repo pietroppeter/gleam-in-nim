@@ -9,10 +9,12 @@
 #                                      the numbers of the post on it
 #
 # It also checks the oracle against upstream's own snapshots: each snapshot of
-# an error whose source is one of the cases must hold the message the oracle
-# printed for it (so the oracle runs the tests as the tests run).
+# an error or a warning whose source is one of the cases must hold the
+# messages the oracle printed for it (so the oracle runs the tests as the
+# tests run).
 #
-# The golden file is what CI checks without cargo: every case with an error.
+# The golden file is what CI checks without cargo: every case with an error or
+# a warning.
 # Needs cargo (a toolchain recent enough for the pinned checkout: Rust 1.99 or
 # later, for example RUSTUP_TOOLCHAIN=nightly) and the pinned source.
 set -euo pipefail
@@ -27,35 +29,41 @@ nim r --hints:off -d:release tools/errorcheck.nim build/errors/cases.jsonl build
 python3 - "${GLEAM_REF:-reference/gleam}" <<'PY'
 import glob, json, re, sys
 ref = sys.argv[1]
-pretty, sources = {}, {}
+printed = {"ERROR": {}, "WARNING": {}}
+names = {}
 for line in open("build/errors/oracle.jsonl"):
     case = json.loads(line)
-    if "pretty" in case:
-        pretty[case["name"]] = case["pretty"]
+    names[case["name"]] = case
 for line in open("build/errors/cases.jsonl"):
     case = json.loads(line)
-    if case["name"] in pretty:
-        sources.setdefault(case["src"], set()).add(pretty[case["name"]].rstrip("\n"))
-snapshots = same = 0
-for path in sorted(glob.glob(f"{ref}/compiler-core/src/type_/tests/snapshots/*.snap")):
-    body = open(path).read().split("\n---\n", 1)[1]
-    match = re.match(r"----- SOURCE CODE\n(.*)\n\n----- ERROR\n(.*)", body, re.S)
-    if not match:
-        continue
-    src = match.group(1).rsplit("-- main.gleam\n", 1)[-1]
-    if src not in sources:
-        continue
-    snapshots += 1
-    if match.group(2).rstrip("\n") in sources[src]:
-        same += 1
-    else:
-        print(f"ERROR {path}: the oracle prints another message")
-print(f"errorcheck: {snapshots} error snapshots, {same} hold the oracle's message")
-json.dump({"snapshots": snapshots, "identical": same},
-          open("build/errors/snapshots.json", "w"))
+    oracle = names[case["name"]]
+    if "pretty" in oracle:
+        printed["ERROR"].setdefault(case["src"], set()).add(oracle["pretty"].rstrip("\n"))
+    if oracle["warnings"]:
+        text = "".join(pretty for _, pretty in oracle["warnings"])
+        printed["WARNING"].setdefault(case["src"], set()).add(text.rstrip("\n"))
+checks = {}
+for kind in ["ERROR", "WARNING"]:
+    snapshots = same = 0
+    for path in sorted(glob.glob(f"{ref}/compiler-core/src/type_/tests/snapshots/*.snap")):
+        body = open(path).read().split("\n---\n", 1)[1]
+        match = re.match(r"----- SOURCE CODE\n(.*)\n\n----- " + kind + r"\n(.*)", body, re.S)
+        if not match:
+            continue
+        src = match.group(1).rsplit("-- main.gleam\n", 1)[-1]
+        if src not in printed[kind]:
+            continue
+        snapshots += 1
+        if match.group(2).rstrip("\n") in printed[kind][src]:
+            same += 1
+        else:
+            print(f"ERROR {path}: the oracle prints another message")
+    print(f"errorcheck: {snapshots} {kind.lower()} snapshots, {same} hold the oracle's messages")
+    checks[kind.lower()] = {"snapshots": snapshots, "identical": same}
+json.dump(checks, open("build/errors/snapshots.json", "w"))
 PY
 if [ "${1:-}" = "--golden" ]; then
-  mkdir -p tests/golden/errors docs/devlog/data/type_error_messages
+  mkdir -p tests/golden/errors docs/devlog/data/warning_messages
   python3 - <<'PY'
 import json
 sources = {}
@@ -65,17 +73,18 @@ for line in open("build/errors/cases.jsonl"):
 out = []
 for line in open("build/errors/oracle.jsonl"):
     case = json.loads(line)
-    if "errors" in case:
-        out.append(json.dumps({"name": case["name"], "src": sources[case["name"]],
-                               "errors": case["errors"], "names": case["names"],
-                               "pretty": case["pretty"]},
-                              sort_keys=True, separators=(",", ":")))
+    if "errors" in case or case["warnings"]:
+        record = {"name": case["name"], "src": sources[case["name"]],
+                  "warnings": case["warnings"]}
+        if "errors" in case:
+            record.update(errors=case["errors"], names=case["names"], pretty=case["pretty"])
+        out.append(json.dumps(record, sort_keys=True, separators=(",", ":")))
 open("tests/golden/errors/oracle.jsonl", "w").write("\n".join(out) + "\n")
 print(f"errorcheck: golden has {len(out)} cases")
-checks = json.load(open("build/errors/snapshots.json"))
-checks["cases"] = sum(1 for line in open("build/errors/cases.jsonl"))
-checks["warning_tests"] = sum(1 for line in open("build/errors/oracle.jsonl")
-                              if json.loads(line)["warnings"])
-json.dump(checks, open("docs/devlog/data/type_error_messages/checks.json", "w"), indent=2)
+snapshots = json.load(open("build/errors/snapshots.json"))
+cases = sum(1 for line in open("build/errors/cases.jsonl"))
+# The numbers of the latest post (the type error post keeps the ones it was written with).
+json.dump(dict(errors=snapshots["error"], warnings=snapshots["warning"], cases=cases),
+    open("docs/devlog/data/warning_messages/checks.json", "w"), indent=2)
 PY
 fi

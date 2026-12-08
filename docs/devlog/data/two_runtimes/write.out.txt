@@ -1,0 +1,1 @@
+write: 4 programs; the same as upstream's generators: 4 in Erlang, 4 in JavaScript

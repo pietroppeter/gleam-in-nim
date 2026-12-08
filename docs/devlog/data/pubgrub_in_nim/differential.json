@@ -1,0 +1,17 @@
+{
+  "generator": {"packages": 8, "versions": 7},
+  "runs": [
+    {"seed": 11, "universes": 20000, "solved": 3872, "unsolved": 16128, "identical": true},
+    {"seed": 12, "universes": 20000, "solved": 3885, "unsolved": 16115, "identical": true},
+    {"seed": 13, "universes": 20000, "solved": 3786, "unsolved": 16214, "identical": true},
+    {"seed": 14, "universes": 20000, "solved": 3818, "unsolved": 16182, "identical": true},
+    {"seed": 15, "universes": 20000, "solved": 3823, "unsolved": 16177, "identical": true}
+  ],
+  "shapes": {
+    "seed": 11, "universes": 20000,
+    "derived": 14557, "shared": 10,
+    "from_dependency_of": 19093, "no_versions": 9139,
+    "custom": 588, "not_root": 1865
+  },
+  "mutants": {"total": 16, "caught": 16, "survived": 0, "universes": 3000}
+}

@@ -19,3 +19,10 @@ One file is a port of a Rust crate under another licence, and keeps that licence
 9.3.2 (https://github.com/getsentry/rust-sourcemap), Copyright (c) 2016 by
 Armin Ronacher, under the BSD 3-clause licence. Its text is in
 LICENSES/BSD-3-Clause-sourcemap.txt.
+
+Some files have another licence (decision 0017). src/gleam_in_nim/version_ranges.nim and the
+files of src/gleam_in_nim/pubgrub/ are translations of the Rust crates
+version-ranges 0.1.3 and pubgrub 0.3.0 (https://github.com/pubgrub-rs/pubgrub),
+Copyright the pubgrub-rs contributors, which the Gleam compiler depends on.
+They are licensed under the Mozilla Public License, Version 2.0: a copy is in
+LICENSES/MPL-2.0.txt, and each file says so in its first lines.

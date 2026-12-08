@@ -241,6 +241,17 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   differ from Nim's `$` on a tie (`2.9802322387695313e-8` in Rust ends in `312` in Nim).
 - **Integer division and remainder** agree for positive numbers and both truncate toward zero
   (`div`, `mod`). Shifts on signed numbers do not: use the unsigned type upstream uses.
+- **`for x in value` inside a generic proc.** The loop calls `items`, and in a generic proc
+  that is looked up where the proc is *instantiated*: a loop over a type of ours compiles in a
+  small test and fails when another module calls the proc. Loop over a named iterator (`ids` in
+  `pubgrub/internal/arena.nim`) or over a `seq`. Found by the translation of pubgrub.
+- **Order of a map that upstream keeps ordered.** `IndexMap` keeps insertion order, and
+  `swap_indices` or `shift_remove` move entries in ways `OrderedTable` cannot: write the few
+  operations used over a `seq` (as `pubgrub/internal/partial_solution.nim` does), not a
+  `Table`.
+- **A crate under another licence.** A crate that is not Gleam's is translated only if its
+  licence allows it; an MPL-2.0 crate becomes MPL-2.0 files of their own
+  ([decision 0017](../decisions/#0017-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
 
 ## A port step, from start to finish
 

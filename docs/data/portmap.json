@@ -3,8 +3,8 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 107,
-      "code": 68667
+      "files": 102,
+      "code": 60891
     },
     "draft": {
       "files": 12,
@@ -15,8 +15,8 @@
       "code": 5086
     },
     "conformant": {
-      "files": 17,
-      "code": 20073
+      "files": 22,
+      "code": 27849
     },
     "skip": {
       "files": 0,
@@ -46,10 +46,10 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 42331,
+      "todo": 34555,
       "draft": 11551,
       "verified": 5086,
-      "conformant": 11060,
+      "conformant": 18836,
       "skip": 0
     },
     {
@@ -1599,8 +1599,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/javascript.nim"
+      ]
     },
     {
       "path": "compiler-core/src/javascript/decision.rs",
@@ -1612,8 +1614,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/javascript/decision.nim"
+      ]
     },
     {
       "path": "compiler-core/src/javascript/expression.rs",
@@ -1625,8 +1629,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/javascript/expression.nim"
+      ]
     },
     {
       "path": "compiler-core/src/javascript/import.rs",
@@ -1638,8 +1644,10 @@
       "test": false,
       "snaps": 0,
       "cases": 1,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/javascript/imports.nim"
+      ]
     },
     {
       "path": "compiler-core/src/javascript/tests.rs",
@@ -2028,8 +2036,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/javascript/typescript.nim"
+      ]
     },
     {
       "path": "compiler-core/src/lib.rs",

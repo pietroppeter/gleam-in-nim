@@ -1,0 +1,14 @@
+# The Rust half of the differential test of the translation of pubgrub
+# (src/gleam_in_nim/pubgrub): a driver over the crate itself, at the version of
+# Gleam's Cargo.lock, with its maps made ordered as for the resolver's oracle
+# (../dependency/vendor.sh, decision 0012). See run.sh.
+[package]
+name = "pubgrub-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pubgrub = { path = "../dependency/vendor/pubgrub" }
+
+[workspace]

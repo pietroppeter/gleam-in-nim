@@ -1,0 +1,6 @@
+read: 816 typed modules read and printed back identical, 0 not
+gen: 816 modules identical, 0 different, 0 crashed
+ts: 816 declaration files identical, 0 different, 0 crashed
+gen: 1259 modules identical, 0 different, 0 crashed
+ts: 1259 declaration files identical, 0 different, 0 crashed
+snap: 815 snapshots reproduced, 0 different, 0 without a case
