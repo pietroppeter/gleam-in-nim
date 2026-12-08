@@ -12,7 +12,7 @@
 ## engine answers, and the answer is printed the way upstream's tests print it.
 
 import std/[algorithm, json, options, os, sequtils, sets, strutils, tables, unicode]
-import gleam_in_nim/[analyse, ast, build, parse, src_span, uid]
+import gleam_in_nim/[analyse, ast, build, parse, rust_debug, src_span, uid]
 import gleam_in_nim/parse/extra
 import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error, prelude, module_interface]
@@ -184,6 +184,39 @@ proc showHover*(code: string, range: Range, position: Position): string =
       result.add underline
     result.add '\n'
 
+proc showRanges*(code: string, position: Option[Position], ranges: seq[Range]): string =
+  ## Upstream `show_references` and `show_highlights` (one function, twice).
+  for lineNumber, line in code.rustLines:
+    var underline = ""
+    var underlineEmpty = true
+    var column = 0
+    for _ in line.runes:
+      let current = Position(line: lineNumber, character: column)
+      var inRange = false
+      for range in ranges:
+        if range.start <= current and current < range.stop: inRange = true
+      if position.isSome and current == position.get:
+        underlineEmpty = false
+        underline.add "↑"
+      elif inRange:
+        underlineEmpty = false
+        underline.add "▔"
+      else:
+        underline.add ' '
+      inc column
+    result.add line
+    if not underlineEmpty:
+      result.add '\n'
+      result.add underline
+    result.add '\n'
+
+proc moduleNameFromPath(path: string): string =
+  ## Upstream `TestProject::module_name_from_url`: the segments after `src`.
+  let parts = path.split('/')
+  let at = parts.find("src")
+  if at < 0: return ""
+  parts[at + 1 .. ^1].join("/").replace(".gleam", "")
+
 proc srcFromPath(c: Case, path: string): Option[string] =
   ## Upstream `TestProject::src_from_module_url`: the module named by the part
   ## of the path after `src`.
@@ -206,6 +239,20 @@ proc jumpLocationsToString(c: Case, locations: seq[Location]): string =
       showHover(code.get, location.range, location.range.start)
   "----- Jumping from `src/app.gleam`\n" & src & "\n" & destinations.join("\n\n")
 
+proc prettySignatureHelp(help: SignatureHelp): string =
+  ## Upstream `tests::signature_help::pretty_signature_help`.
+  let signature = help.signatures[help.activeSignature.get]
+  let documentation =
+    if signature.documentation.isSome:
+      "Documentation:\nMarkupContent(\n    MarkupContent {\n        kind: Markdown,\n" &
+        "        value: " & debugRepr(signature.documentation.get) & ",\n    },\n)"
+    else: "No documentation"
+  var label = signature.label
+  if help.activeParameter.isSome and help.activeParameter.get < signature.parameters.len:
+    let p = signature.parameters[help.activeParameter.get]
+    label = label & "\n" & " ".repeat(p.start) & "▔".repeat(p.stop - p.start)
+  label & "\n\n" & documentation
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -223,6 +270,37 @@ proc answer*(c: Case, project: LspProject): Option[string] =
   of "type_definition":
     let locations = project.gotoTypeDefinition(rootPackage, c.position)
     some("Jumping to type definition\n\n" & jumpLocationsToString(c, locations))
+  of "reference":
+    let locations = project.findReferences(rootPackage, c.position)
+    if locations.isNone: return
+    var byModule = initTable[string, seq[Range]]()
+    for location in locations.get:
+      byModule.mgetOrPut(moduleNameFromPath(location.path), @[]).add location.range
+    var output = ""
+    for (name, src) in c.data["modules"].modulePairs:
+      output.add "-- " & name & ".gleam\n"
+      output.add showRanges(src, none(Position), byModule.getOrDefault(name))
+      output.add "\n\n"
+    output.add "-- app.gleam\n"
+    output.add showRanges(c.src, some(c.position), byModule.getOrDefault(rootPackage))
+    some(output)
+  of "document_highlight":
+    let highlights = project.documentHighlight(rootPackage, c.position)
+    if highlights.isNone: return
+    var output = ""
+    for (name, src) in c.data["modules"].modulePairs:
+      output.add "-- " & name & ".gleam\n"
+      output.add showRanges(src, none(Position), @[])
+      output.add "\n\n"
+    output.add "-- app.gleam\n"
+    output.add showRanges(c.src, some(c.position), highlights.get)
+    some(output)
+  of "signature_help":
+    let help = project.signatureHelp(rootPackage, c.position)
+    if help.isNone: return
+    some(showHover(c.src, Range(start: Position(line: 1, character: 1),
+                                stop: Position(line: 0, character: 0)), c.position) &
+         "\n\n----- Signature help -----\n" & prettySignatureHelp(help.get))
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -257,7 +335,8 @@ proc snapshotBody(path: string): Option[string] =
   let second = text.find("\n---\n", first + 3)
   some(text[second + 5 .. ^1].normal)
 
-const checkedKinds* = ["hover", "definition", "type_definition"]
+const checkedKinds* = ["hover", "definition", "type_definition", "reference",
+                       "document_highlight", "signature_help"]
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
@@ -271,14 +350,35 @@ when isMainModule:
   if args.len >= 2 and args[0] == "join":
     let refDir = getEnv("GLEAM_REF", root / "reference" / "gleam")
     let snaps = refDir / "language-server" / "src" / "tests" / "snapshots"
-    var output = ""
+    # A test may build its project more than once (rename asks twice): the
+    # same case twice is kept once. Lines with `extra` hold the arguments of
+    # a test's request, and go into its case.
+    var order: seq[string]
+    var cases = initTable[string, seq[JsonNode]]()
+    var extras = initTable[string, JsonNode]()
+    var seen = initHashSet[string]()
     for line in lines(args[1]):
       if line.len == 0: continue
       let d = parseJson(line)
-      let parts = d["test"].getStr.split("::")
+      let test = d["test"].getStr
+      if d.hasKey("extra"):
+        if test notin extras: extras[test] = newJObject()
+        for k, v in d["extra"]: extras[test][k] = v
+        continue
+      if line in seen: continue
+      seen.incl line
+      if test notin cases:
+        order.add test
+        cases[test] = @[]
+      cases[test].add d
+    var output = ""
+    for test in order:
+      let parts = test.split("::")
       let body = snapshotBody(snaps / ("gleam_language_server__" & parts.join("__") & ".snap"))
-      d["expected"] = if body.isSome: %body.get else: newJNull()
-      output.add $d & "\n"
+      for d in cases[test]:
+        if test in extras: d["extra"] = extras[test]
+        d["expected"] = if body.isSome: %body.get else: newJNull()
+        output.add $d & "\n"
     writeFile(casesFile, output)
     echo "wrote ", casesFile
   elif args.len >= 1 and args[0] == "check":

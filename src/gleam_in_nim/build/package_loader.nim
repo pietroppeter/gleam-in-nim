@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/build/package_loader.rs
-## port-status: draft
+## port-status: verified
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2022 The Gleam contributors

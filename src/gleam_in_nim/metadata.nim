@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/metadata.rs
-## port-status: draft
+## port-status: verified
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
