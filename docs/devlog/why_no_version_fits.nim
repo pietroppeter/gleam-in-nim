@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 A | Why no version fits | Gleam's side of the resolver is ported: how Hex packages become questions for pubgrub, how an optional dependency becomes a version called absent, and how a failure becomes the message `gleam` prints. Same answers as the reference, error messages included, on 100,000 invented worlds.
+## devlog: 8 Dec 2026 B | Why no version fits | Gleam's side of the resolver is ported: how Hex packages become questions for pubgrub, how an optional dependency becomes a version called absent, and how a failure becomes the message `gleam` prints. Same answers as the reference, error messages included, on 100,000 invented worlds.
 ## kind: port
 import std/[json, os, strformat, strutils, tables, options]
 import nimib
