@@ -1,18 +1,18 @@
 {
   "pin": "1.19.2",
-  "code": 105534,
+  "code": 105584,
   "totals": {
     "todo": {
       "files": 105,
-      "code": 62476
+      "code": 62126
     },
     "draft": {
-      "files": 9,
-      "code": 10123
+      "files": 10,
+      "code": 10525
     },
     "verified": {
       "files": 3,
-      "code": 5086
+      "code": 5084
     },
     "conformant": {
       "files": 22,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 36140,
-      "draft": 9966,
-      "verified": 5086,
+      "todo": 35790,
+      "draft": 10368,
+      "verified": 5084,
       "conformant": 18836,
       "skip": 0
     },
@@ -2121,8 +2121,8 @@
       "path": "compiler-core/src/parse.rs",
       "crate": "compiler-core",
       "component": "parse",
-      "lines": 5544,
-      "code": 4596,
+      "lines": 5542,
+      "code": 4594,
       "fns": 126,
       "test": false,
       "snaps": 0,
@@ -2274,8 +2274,8 @@
       "path": "compiler-core/src/type_.rs",
       "crate": "compiler-core",
       "component": "type_",
-      "lines": 1850,
-      "code": 1445,
+      "lines": 1851,
+      "code": 1446,
       "fns": 104,
       "test": false,
       "snaps": 0,
@@ -2383,6 +2383,19 @@
       ]
     },
     {
+      "path": "compiler-core/src/type_/oracle.rs",
+      "crate": "compiler-core",
+      "component": "type_",
+      "lines": 59,
+      "code": 51,
+      "fns": 1,
+      "test": false,
+      "snaps": 0,
+      "cases": 0,
+      "status": "todo",
+      "nim": []
+    },
+    {
       "path": "compiler-core/src/type_/pattern.rs",
       "crate": "compiler-core",
       "component": "type_",
@@ -2407,8 +2420,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/pipe.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/prelude.rs",

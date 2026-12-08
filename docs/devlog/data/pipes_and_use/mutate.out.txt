@@ -1,0 +1,5 @@
+unported 233: bit arrays are typed in step infer-patterns
+unported 51: constructor patterns are typed in step infer-patterns
+unported 16: case expressions are typed in step infer-patterns
+unported 1: bit array patterns are typed in step infer-patterns
+identical 4699, different 0, unported 301 of 5000 sources
