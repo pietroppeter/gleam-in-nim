@@ -1,0 +1,19 @@
+# The Rust half of the type checker's differential test: a driver over upstream's
+# analysis, read from the same copy of the pinned checkout as the parser's oracle
+# (see ../parse/build.sh for why a copy).
+[package]
+name = "analyse-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../build/parse-oracle/gleam/compiler-core" }
+camino = "1"
+src-span = { path = "../../../build/parse-oracle/gleam/src-span" }
+imbl = "*"
+ecow = "*"
+itertools = "*"
+vec1 = "*"
+
+[workspace]

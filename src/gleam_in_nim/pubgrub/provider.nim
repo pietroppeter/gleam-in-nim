@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/provider.rs (the pubgrub-rs contributors, MPL-2.0). This file
-# keeps the crate's licence (decision 0014).
+# keeps the crate's licence (decision 0017).
 #
 # The compiler has its own provider; this one is what the crate's tests and
 # the differential test of this translation use. Its priority, the crate's

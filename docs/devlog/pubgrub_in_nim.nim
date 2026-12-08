@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 H | pubgrub, in Nim | Gleam resolves dependencies with pubgrub, a Rust library. We translated it to Nim, file by file, and on invented package worlds it finds the same versions and explains a failure with the same reasoning, step for step.
+## devlog: 2 Dec 2026 S | pubgrub, in Nim | Gleam resolves dependencies with pubgrub, a Rust library. We translated it to Nim, file by file, and on invented package worlds it finds the same versions and explains a failure with the same reasoning, step for step.
 ## kind: port
 import std/[json, os, strformat, strutils, options, tables]
 import nimib
@@ -53,7 +53,7 @@ nbText: fmt"""
 - **Why translate a library**: when no versions fit, Gleam's error message is written from
   pubgrub's record of *why*. To print the same message, the port has to reason the same way, in
   the same order. Pietro agreed to the translation keeping pubgrub's licence, the MPL-2.0, on
-  those files ([decision 0014](../../decisions/#0014-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
+  those files ([decision 0017](../../decisions/#0017-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
 - **Checked**: {thousands(universes)} invented package worlds, solved by the crate and by the
   translation: {thousands(solved)} with a solution, {thousands(unsolved)} without. The outputs are
   **{(if identical: "identical" else: "different")}**: the same versions, and for every
@@ -296,7 +296,7 @@ nbText: fmt"""
   over Hex packages (`Presence`, optional requirements, retired releases), the error message
   written from the tree, and then the whole of `dependency.rs` against the resolver's judge.
 - The repository now holds MPL-2.0 files, {mplFiles} of them with the translated tests, each saying so in its first line
-  ([decision 0014](../../decisions/#0014-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
+  ([decision 0017](../../decisions/#0017-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
   `version_ranges.nim` is now the translation of the crate, replacing the one written from its
   behaviour ([decision 0011](../../decisions/#0011-version-ranges-are-written-here-not-ported-from-version-ranges)
   is superseded).

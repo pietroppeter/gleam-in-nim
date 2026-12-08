@@ -1,0 +1,10 @@
+{
+  "about": "Runs on 2026-12-02. fuzz: tests/differential/toml/run.sh fuzz SEED COUNT, the Nim port against the Rust crates toml 1.1.4 (tables and rendered errors) and toml_parser 1.1.3; documents = the base documents of cases.py plus COUNT mutations. gleam: tests/differential/toml/gleam_errors.py with the reference gleam 1.19.2, on the committed goldens (run.sh gleam) and on cases.py with seed 7 and 6000 mutations; the broken documents without a carriage return. rust_lines counts the code lines (no comments, blank lines, tests or debug tracing) of toml's src/de/error.rs and src/de/parser/*.rs and of toml_datetime's src/datetime.rs up to its serde part.",
+  "rust_lines": 2118,
+  "fuzz": [
+    {"seed": 5, "count": 20000, "documents": 20707, "different": 0},
+    {"seed": 6, "count": 100000, "documents": 100707, "different": 0},
+    {"seed": 8, "count": 1000000, "documents": 1000707, "different": 0}
+  ],
+  "gleam": {"goldens": 1153, "fuzz_seed": 7, "fuzz": 4956}
+}

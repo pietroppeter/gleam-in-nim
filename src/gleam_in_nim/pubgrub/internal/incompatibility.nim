@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/internal/incompatibility.rs (the pubgrub-rs contributors,
-# MPL-2.0). This file keeps the crate's licence (decision 0014).
+# MPL-2.0). This file keeps the crate's licence (decision 0017).
 
 ## An incompatibility is a set of terms for different packages
 ## that should never be satisfied all together.

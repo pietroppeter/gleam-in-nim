@@ -52,7 +52,13 @@ nbText: """
    MPL-2.0 and are not ported
    ([decision 0011](../decisions/#0011-version-ranges-are-written-here-not-ported-from-version-ranges)). A Rust
    crate is replaced by the standard library or by a small module of ours that is itself a port,
-   never by a new dependency without a decision record.
+   never by a new dependency without a decision record. A port of a crate under another
+   permissive licence keeps that licence, in a file of its own
+   ([decision 0014](../decisions/#0014-a-port-of-a-permissively-licensed-crate-keeps-the-crate-s-licence-and-notice)). The TOML crates
+   (`toml_parser`, `toml`) are under "MIT OR Apache-2.0": their ports take Apache-2.0, at the
+   versions of the reference compiler's lock file, with a header naming the crate instead of
+   `port-of`
+   ([decision 0015](../decisions/#0015-toml-is-read-by-a-port-of-the-crates-gleam-uses)).
 7. **Three states.** `draft` when translated, `verified` when a second pass with fresh eyes has
    read it against the Rust, `conformant` when the upstream tests pass on it
    ([decision 0005](../decisions/#0005-every-file-goes-through-translate-verify-conform)).
@@ -93,6 +99,7 @@ nbText: """
 | `impl Display` | `proc `$`` |
 | `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
+| a string literal with `\` at the end of a line | `"..." & "..."`. *The backslash joins the next line and drops its leading spaces; a line break without one stays in the text, so write it as `\n`* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
 | `tracing::...` | leave out |
 | `#[test] fn name()` | `test "name":` in the test file of the module. *Same name, so a failure can be found upstream* |
@@ -161,6 +168,9 @@ nbText: """
 | `type_::int()`, `bool()`, `float()`, `string()`, `nil()`, `tuple(..)`, `bit_array()` | `intType()`, `boolType()`, `floatType()`, `stringType()`, `nilType()`, `tupleType(..)`, `bitArrayType()` | `int`, `bool`, `float`, `string` are types, `nil` and `tuple` keywords |
 | `finally` (a field of `TypedExpr::Pipeline`) | `final` | `finally` is a keyword |
 | `Type::Var { .. }` (its fields) | `TypeVarFields` | `TypeVar` is the variable itself |
+| `type_::list(..)`, `result(..)`, `fn_(..)`, `named(..)`, `utf_codepoint()`, `link(..)` | `listType(..)`, `resultType(..)`, `fnType(..)`, `namedType(..)`, `utfCodepointType()`, `linkType(..)` | like the other builders of `prelude.rs`; `result` is Nim's return variable |
+| `Type::list_type()` | `listInnerType` | `listType` builds a list type, as `Type::list` does |
+| `Type::is_nil()`, `TypeVar::is_nil()` | `isNilType` | an `isNil` on a `ref` replaces the system's, which `std/options` calls on every `Option[Type]` (a crash on the `nil` of a `none`) |
 | `BoundVariable::name()`, `TypedClause::location()` | `variableName`, `clauseLocation` | the type has a field of that name, and `x.name` is always the field in Nim |
 | `Visit::visit_typed_module(module)` | `visitTypedModule(definitions)` | it reads only the definitions, and `TypedModule` needs the type checker |
 
@@ -209,6 +219,11 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
 - **Order of a hash table.** Rust's `HashMap` iterates in a random order, so upstream already
   sorts, or uses an ordered map, wherever the order can be seen in an output. Port the sort with
   its exact key. Never iterate a `Table` or a `HashSet` on the way to an output without one.
+- **A hash that disagrees with `==`.** Upstream hashes a float literal by its bits but compares
+  it as a float, so `0.0` and `-0.0` are equal with different hashes, and a `HashMap` finds one
+  from the other only when the random seed makes their hashes collide. Keep the bit hash and
+  let Nim's table compare hashes first: it gives the answer the Rust gives in almost every run
+  (`docs/divergences.md`, found by the exhaustiveness oracle).
 - **Copies.** Assigning a Nim `object`, `seq`, `string` or `Table` copies it; assigning a `ref`
   shares it. Rust makes this visible (`clone()`, `&`, `&mut`), Nim does not. When upstream
   mutates through `&mut` something it got from a collection, take it with `addr` or `mitems`, or
@@ -235,7 +250,7 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   `Table`.
 - **A crate under another licence.** A crate that is not Gleam's is translated only if its
   licence allows it; an MPL-2.0 crate becomes MPL-2.0 files of their own
-  ([decision 0014](../decisions/#0014-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
+  ([decision 0017](../decisions/#0017-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
 
 ## A port step, from start to finish
 
@@ -260,6 +275,8 @@ nim r tools/snapcorpus.nim list compiler-core/src/parse   # upstream snapshots o
 nim r tools/harvest.nim cases format/src --macro:assert_format   # upstream test cases as JSON
 nim r -d:release tools/difftest.nim format --candidate:PATH --fast:10   # compare with gleam
 nim r tools/golden.nim list | nim r tools/difftest.nim erlang --candidate:PATH --cases:-   # compare with the corpus goldens
+bash tools/exhaustoracle.sh                # the case compiler against the Rust one, on recorded cases
+bash tools/errorcheck.sh                   # the error messages against the Rust ones, on recorded errors
 tools/parsecheck.sh gen 20000 1            # the parser against the Rust parser, on random sources
 nim r tests/all.nim                        # our tests
 ```

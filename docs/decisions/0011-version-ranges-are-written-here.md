@@ -1,6 +1,6 @@
 ---
 title: Version ranges are written here, not ported from version-ranges
-status: superseded by 0014
+status: superseded by 0017
 date: 2026-11-12
 ---
 

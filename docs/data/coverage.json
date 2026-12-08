@@ -112,10 +112,10 @@
       "stage": "parse",
       "rust_code": 434,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
+      "status": "started",
+      "nim": "src/gleam_in_nim/bit_array.nim",
       "post": "",
-      "notes": ""
+      "notes": "So far: ErrorType and UnsupportedOption, which the type errors hold."
     },
     {
       "module": "compiler-core/build",
@@ -175,7 +175,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/pubgrub/ (the solver under it)",
       "post": "pubgrub-in-nim",
-      "notes": "The solver it calls, the crate pubgrub 0.3.0, is translated (MPL-2.0 files, decision 0014) and identical to the crate on 100,000 invented package worlds. dependency.rs itself is next."
+      "notes": "The solver it calls, the crate pubgrub 0.3.0, is translated (MPL-2.0 files, decision 0017) and identical to the crate on 100,000 invented package worlds. dependency.rs itself is next."
     },
     {
       "module": "compiler-core/derivation_tree",
@@ -222,10 +222,10 @@
       "stage": "erlang",
       "rust_code": 6750,
       "rust_tests": 6810,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/erlang.nim, erlang/pattern.nim, erlang/echo.nim",
+      "post": "the-erlang-generator",
+      "notes": "The whole generator: modules, functions, expressions, patterns, guards, bit arrays, type specs, records, documentation, assert, echo. Every snapshot of compiler-core/src/erlang reproduces (468 from assert_erl!, 6 unit tests); on the 470 cases of assert_erl! and 1,169 modules of other upstream tests, the Erlang source, the binary output and the record headers are identical to upstream's generator, run on the same typed tree (tools/erlgen.sh, oracle tests/differential/erlang)."
     },
     {
       "module": "compiler-core/error",
@@ -233,19 +233,19 @@
       "rust_code": 5568,
       "rust_tests": 291,
       "status": "started",
-      "nim": "src/gleam_in_nim/error.nim",
-      "post": "lexer",
-      "notes": "So far: text wrapping only."
+      "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim, error/type_errors.nim",
+      "post": "type-error-messages",
+      "notes": "So far: text wrapping, syntax errors (the Error::Parse arm, post syntax-errors) and type errors (the Error::Type arm: every message of the type checker, identical to the reference on all 665 recorded errors and the 623 error snapshots, post type-error-messages). The other variants come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
     },
     {
       "module": "compiler-core/exhaustiveness",
       "stage": "analyse",
       "rust_code": 5185,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/exhaustiveness.nim, exhaustiveness/in_tree.nim, exhaustiveness/missing_patterns.nim, exhaustiveness/printer.nim",
+      "post": "exhaustiveness",
+      "notes": "The case compiler, the missing patterns and their printer. Identical to the reference on every case of upstream's type checker tests (recorded by tests/differential/exhaustiveness) and on about 42,000 random cases; the one difference is the reference's own, 0.0 against -0.0 (docs/divergences.md). The environment is a stand-in (CaseEnvironment) until the types step ports it."
     },
     {
       "module": "compiler-core/hex",
@@ -272,10 +272,10 @@
       "stage": "javascript",
       "rust_code": 9771,
       "rust_tests": 12032,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/javascript/source_map.nim",
+      "post": "source-maps",
+      "notes": "Source maps only so far: the observer and the per-module builder (javascript/source_map.nim), the sourcemap crate (sourcemap.nim, BSD-3-Clause, decision 0014). The 20 source map snapshots reproduce from the reference's JavaScript and maps."
     },
     {
       "module": "compiler-core/manifest",
@@ -315,7 +315,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/parse.nim, parse/literals.nim, parse/error.nim, parse/extra.nim",
       "post": "the-parser",
-      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Left: the wording of the parse errors (step parse-errors), then upstream's snapshots."
+      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Error messages as gleam prints them, on upstream's 203 error snapshots and on every source gleam format refuses (step parse-errors). Left: upstream's tree snapshots."
     },
     {
       "module": "compiler-core/parse/lexer",
@@ -352,10 +352,10 @@
       "stage": "analyse",
       "rust_code": 861,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/reference.nim, reference_tracker.nim",
+      "post": "types-meet",
+      "notes": "The reference tracker matches upstream on random scripts of calls (tools/typecheck.sh refs)."
     },
     {
       "module": "compiler-core/requirement",
@@ -372,30 +372,30 @@
       "stage": "errors",
       "rust_code": 183,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
+      "status": "started",
+      "nim": "src/gleam_in_nim/strings.nim",
       "post": "",
-      "notes": ""
+      "notes": "So far: escapes, UTF-16 and UTF-32 (exhaustiveness) and the changes of case (error messages)."
     },
     {
       "module": "compiler-core/type_",
       "stage": "analyse",
       "rust_code": 16838,
       "rust_tests": 20090,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/typ.nim, typ/pretty.nim, typ/in_tree.nim, typ/in_tree_functions.nim, typ/prelude_in_tree.nim, typ/prelude.nim, typ/environment.nim, typ/module_interface.nim, typ/hydrator.nim, typ/type_printer.nim, typ/printer.nim, typ/error.nim, typ/error_in_tree.nim",
+      "post": "types-meet",
+      "notes": "Part 1 (what-a-type-knows): the functions on Type and TypeVar, accessors, type constructors, pretty.rs (verified). Part 2 (types-meet): unify (checked against upstream on random pairs of types), the environment, the hydrator, the prelude, printer.rs (its 15 tests pass). Also type_/error.rs as data (typ/error.nim). Next: inference (expression.rs, pattern.rs), another step."
     },
     {
       "module": "compiler-core/uid",
       "stage": "analyse",
       "rust_code": 44,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/uid.nim",
+      "post": "types-meet",
+      "notes": "With its upstream test."
     },
     {
       "module": "compiler-core/version",
@@ -432,10 +432,10 @@
       "stage": "erlang",
       "rust_code": 5723,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/erlang_generation.nim",
-      "post": "the-erlang-builder",
-      "notes": "The shared types and ErlangSourceBuilder (text) are ported and identical to the reference on random scripts of calls (tools/erlcheck.sh). ErlangBinaryBuilder (abstract format) is the next step."
+      "post": "the-same-calls-in-bytes",
+      "notes": "Both builders are ported: ErlangSourceBuilder (text, post the-erlang-builder) and ErlangBinaryBuilder (abstract format). Each is identical to the reference on random scripts of calls (tools/erlcheck.sh), and the binary one rebuilds the .abstr files of the standard library byte for byte (tools/abstrcheck.sh, in the Smoke workflow)."
     },
     {
       "module": "erlang-term-format",
@@ -475,7 +475,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim",
       "post": "hex-versions",
-      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0014). The Hex API client is not ported."
+      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The Hex API client is not ported."
     },
     {
       "module": "language-server",

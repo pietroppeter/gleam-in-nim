@@ -1,0 +1,10 @@
+{
+  "about": "Runs of tests/differential/toml/run.sh on 2026-12-02: the Nim port against the Rust crate toml_parser 1.1.3+spec-1.1.0. `fuzz SEED COUNT` reads the 643 base documents and COUNT random mutations of them; `real` reads every .toml file under /root, /home/user/src, /usr and /opt in the sandbox (TOML_MAX_SIZE=10000000), plus the base documents. rust_lines counts the lines of the crate's source without tests, comments and blank lines.",
+  "rust_lines": 4145,
+  "fuzz": [
+    {"seed": 2, "count": 100000, "documents": 100643, "different": 0},
+    {"seed": 3, "count": 400000, "documents": 400643, "different": 0},
+    {"seed": 4, "count": 2000000, "documents": 2000643, "different": 0}
+  ],
+  "real": {"documents": 1728, "files": 1083, "different": 0}
+}

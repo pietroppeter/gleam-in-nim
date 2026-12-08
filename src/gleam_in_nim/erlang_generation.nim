@@ -1,5 +1,5 @@
-## port-part-of: erlang-generation/src/lib.rs
-## (only a part of that file is ported so far: when the rest is, this becomes `port-of` with a `port-status`)
+## port-of: erlang-generation/src/lib.rs
+## port-status: conformant
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 The Gleam contributors
 #
@@ -8,10 +8,13 @@
 #   erlang-generation/src/lib.rs
 # https://github.com/gleam-lang/gleam/blob/v1.19.2/erlang-generation/src/lib.rs
 #
-# What is ported so far: the types shared by the two builders and
+# The whole file is here: the types shared by the two builders, then
 # `ErlangSourceBuilder`, the builder that writes Erlang source text (lines 1 to
-# 3803 upstream). `ErlangBinaryBuilder`, the builder that writes the Erlang
-# Abstract Format, is the next step and comes in this same module.
+# 3803 upstream), then `ErlangBinaryBuilder`, the builder that writes the Erlang
+# Abstract Format (the rest). Upstream has no tests in this file: both builders
+# are compared with the Rust ones call by call (`tools/erlcheck.sh`), and
+# `tests/test_erlang_generation.nim` replays the golden files of that
+# comparison.
 #
 # How the trait is written here. Upstream `ErlangBuilder<Output>` is a trait
 # with two implementations. Following the porting guide ("`impl Trait for T`
@@ -26,8 +29,9 @@
 # `start` proc returns a value and the matching `end` proc takes it, as
 # upstream.
 import std/[math, options, strutils]
+from std/unicode import Rune, fastRuneAt, `==`
 import pkg/bigints
-import rust_enum, src_span
+import rust_enum, src_span, erlang_term_format
 export rust_enum.Unit
 
 ## Upstream, this is the documentation of the trait `ErlangBuilder<Output>`:
@@ -3031,3 +3035,1751 @@ proc atomExpression*(self: var ErlangSourceBuilder, location: SrcSpan, name: str
   ## ```
   self.newExpression()
   self.code.add quoteAtomName(name)
+
+
+# --- ErlangBinaryBuilder ------------------------------------------------------------------------
+#
+# The second implementation of the trait: the same calls, but the output is the
+# module in the Erlang Abstract Format, encoded in the Erlang Term Format (the
+# bytes of an `.abstr` file).
+#
+# The associated types of the trait are not all `()` here. Most are a
+# `ListEnder`: the `start` proc opens a list of the term format whose length is
+# not known yet, and the matching `end` proc closes it. `Function`,
+# `RemoteNamedType` and `FunctionTypeArguments` are two of them,
+# `CalledExpression` and `CaseSubject` are `Unit`, and `TypeSpec` is the list of
+# the type parameters, written only when the type spec ends.
+
+type
+  ExpectedBinaryCallItemKind = enum
+    bclCalledExpression
+      ## We're waiting for the expression to be called to be generated.
+    bclArguments
+      ## We've generated the expression to be called, and now are waiting for
+      ## the arguments of the call.
+  ExpectedBinaryCallItemArguments = object of StructVariant
+    count: uint32  ## This is the number of arguments we've generated so far.
+  ExpectedBinaryCallItem = object
+    ## Generating a call expression is done in two steps: first we generate the
+    ## thing being called, then we generate the arguments of the call.
+    case kind: ExpectedBinaryCallItemKind
+    of bclCalledExpression: discard
+    of bclArguments: vArguments: ExpectedBinaryCallItemArguments
+
+  ExpectedBinaryCaseItemKind = enum
+    bciSubject
+      ## We're waiting for the expression to be matched on to be generated.
+    bciBranches
+      ## We've generated the expression to be matched on, and now are waiting for
+      ## the case branches to be generated.
+  ExpectedBinaryCaseItemBranches = object of StructVariant
+    count: uint32  ## This is the number of branches we've generated so far.
+  ExpectedBinaryCaseItem = object
+    ## Generating a case expression is done in two steps: first we generate the
+    ## subject being matched on, then we generate the branches of the case
+    ## expression.
+    case kind: ExpectedBinaryCaseItemKind
+    of bciSubject: discard
+    of bciBranches: vBranches: ExpectedBinaryCaseItemBranches
+
+  ExpectedBinaryCaseClauseItemKind = enum
+    bccPattern, bccGuards, bccBody
+  ExpectedBinaryCaseClauseItemGuards = object of StructVariant
+    guard: bool
+      ## This is true if a guard has been generated, false otherwise.
+      ## The way Gleam is compiled a guards sequence is only going to have
+      ## at most a single guard!
+  ExpectedBinaryCaseClauseItemBody = object of StructVariant
+    count: uint32
+      ## This is the number of statements that have been generated in the
+      ## clause body so far.
+  ExpectedBinaryCaseClauseItem = object
+    ## Generating a case clause is done in three separate steps: first we generate
+    ## a single pattern, then we have to generate the guards for the clause,
+    ## finally we will be generating the statements making up the clause's body.
+    case kind: ExpectedBinaryCaseClauseItemKind
+    of bccPattern: discard
+    of bccGuards: vGuards: ExpectedBinaryCaseClauseItemGuards
+    of bccBody: vBody: ExpectedBinaryCaseClauseItemBody
+
+  ExpectedBinaryFunctionTypeItemKind = enum
+    bftArguments, bftReturnType
+  ExpectedBinaryFunctionTypeItemArguments = object of StructVariant
+    count: uint32  ## This is the number of arguments generated so far.
+  ExpectedBinaryFunctionTypeItem = object
+    ## A function type is generated in two steps: first we generate its arguments,
+    ## second we generate the return type. This is used to keep track of which
+    ## thing we're expecting to be generated next.
+    case kind: ExpectedBinaryFunctionTypeItemKind
+    of bftArguments: vArguments: ExpectedBinaryFunctionTypeItemArguments
+    of bftReturnType: discard
+
+  BinaryBuilderPositionKind = enum
+    bpRecordAttribute
+      ## We are generating a record attribute.
+    bpRecordField
+      ## We are generating a record's field.
+    bpFunctionSpec
+      ## We are generating the type of a function spec.
+    bpTypeSpec
+      ## We are generating a type spec.
+    bpFunctionType
+      ## We are generating a function type.
+    bpNamedType
+      ## We're generating a named type.
+    bpTupleType
+      ## We're generating a tuple type.
+    bpUnionType
+      ## We're generating a union type.
+    bpFunction
+      ## We're generating a function's body.
+    bpBlock
+      ## We're generating a block.
+    bpCall
+      ## We're generating a function call.
+    bpTuple
+      ## We're generating a tuple expression.
+    bpMap
+      ## We're generating a map expression.
+    bpMapEntry
+      ## We're generating a map key-value pair.
+    bpBitArray
+      ## We're generating a bit array.
+    bpBitArraySegment
+      ## We're generating a segment for a bit array.
+    bpList
+      ## We're generating a list. Lists are represented as cons lists in Erlang
+      ## so the only expected items are either the head or the tail.
+    bpUnaryOperator
+      ## We're generating a unary operator and we're waiting for the expression
+      ## that comes after the operator.
+    bpBinaryOperator
+      ## We're generating a binary operator.
+    bpMatchOperator
+      ## We're generating a match expression.
+    bpMatchPatternOperator
+      ## We're generating a match pattern.
+    bpTuplePattern
+      ## We're generating a tuple pattern.
+    bpBitArrayPattern
+      ## We're generating a bit array pattern.
+    bpListPattern
+      ## We're generating a list pattern.
+    bpCase
+      ## We're generating a case expression.
+    bpCaseClause
+      ## We're generating a case clause.
+    bpClauseGuard
+      ## We're generating a single clause guard in a case clause.
+
+  BinaryBuilderPositionRecordAttribute = object of StructVariant
+    fields: uint32
+      ## The number of fields that have been generated so far for the record.
+  BinaryBuilderPositionRecordField = object of StructVariant
+    expected: ExpectedRecordFieldItem
+      ## A record field has to be generated by first generating a name, and
+      ## then a type. This keeps track of what we're expecting to see next.
+  BinaryBuilderPositionFunctionType = object of StructVariant
+    expected: ExpectedBinaryFunctionTypeItem
+  BinaryBuilderPositionNamedType = object of StructVariant
+    arguments: uint32
+      ## This is the number of type fields we've generated so far the named
+      ## type.
+  BinaryBuilderPositionTupleType = object of StructVariant
+    items: uint32
+      ## This is the number of items in the tuple we've generated so far.
+  BinaryBuilderPositionUnionType = object of StructVariant
+    variants: uint32
+      ## This is the number of variants in the union we've generated so far.
+  BinaryBuilderPositionFunction = object of StructVariant
+    statements: uint32
+      ## This is the number of statements in the function body we've
+      ## generated so far.
+  BinaryBuilderPositionBlock = object of StructVariant
+    statements: uint32
+      ## This is the number of statements in the block we've generated so
+      ## far.
+  BinaryBuilderPositionCall = object of StructVariant
+    expected: ExpectedBinaryCallItem
+  BinaryBuilderPositionTuple = object of StructVariant
+    items: uint32
+      ## This is the number of items inside the tuple we've generated so far.
+  BinaryBuilderPositionMap = object of StructVariant
+    entries: uint32
+      ## This is the number of key-value pairs we've generated for the map so
+      ## far.
+  BinaryBuilderPositionMapEntry = object of StructVariant
+    expected: ExpectedMapFieldItem
+  BinaryBuilderPositionBitArray = object of StructVariant
+    segments: uint32
+      ## This is the number of segments we've generated for the bit array so
+      ## far.
+  BinaryBuilderPositionBitArraySegment = object of StructVariant
+    expected: ExpectedBitArraySegmentItem
+  BinaryBuilderPositionList = object of StructVariant
+    expected: ExpectedListItem
+  BinaryBuilderPositionBinaryOperator = object of StructVariant
+    expected: ExpectedBinaryOperatorSide
+  BinaryBuilderPositionMatchOperator = object of StructVariant
+    expected: ExpectedMatchSide
+  BinaryBuilderPositionMatchPatternOperator = object of StructVariant
+    expected: ExpectedMatchPatternSide
+  BinaryBuilderPositionTuplePattern = object of StructVariant
+    items: uint32
+      ## The number of items we've generated inside the tuple so far.
+  BinaryBuilderPositionBitArrayPattern = object of StructVariant
+    segments: uint32
+      ## This is the number of segments we've generated inside the pattern
+      ## so far.
+  BinaryBuilderPositionListPattern = object of StructVariant
+    expected: ExpectedListItem
+  BinaryBuilderPositionCase = object of StructVariant
+    expected: ExpectedBinaryCaseItem
+  BinaryBuilderPositionCaseClause = object of StructVariant
+    expected: ExpectedBinaryCaseClauseItem
+
+  BinaryBuilderPosition = object
+    case kind: BinaryBuilderPositionKind
+    of bpRecordAttribute: vRecordAttribute: BinaryBuilderPositionRecordAttribute
+    of bpRecordField: vRecordField: BinaryBuilderPositionRecordField
+    of bpFunctionSpec, bpTypeSpec, bpUnaryOperator, bpClauseGuard: discard
+    of bpFunctionType: vFunctionType: BinaryBuilderPositionFunctionType
+    of bpNamedType: vNamedType: BinaryBuilderPositionNamedType
+    of bpTupleType: vTupleType: BinaryBuilderPositionTupleType
+    of bpUnionType: vUnionType: BinaryBuilderPositionUnionType
+    of bpFunction: vFunction: BinaryBuilderPositionFunction
+    of bpBlock: vBlock: BinaryBuilderPositionBlock
+    of bpCall: vCall: BinaryBuilderPositionCall
+    of bpTuple: vTuple: BinaryBuilderPositionTuple
+    of bpMap: vMap: BinaryBuilderPositionMap
+    of bpMapEntry: vMapEntry: BinaryBuilderPositionMapEntry
+    of bpBitArray: vBitArray: BinaryBuilderPositionBitArray
+    of bpBitArraySegment: vBitArraySegment: BinaryBuilderPositionBitArraySegment
+    of bpList: vList: BinaryBuilderPositionList
+    of bpBinaryOperator: vBinaryOperator: BinaryBuilderPositionBinaryOperator
+    of bpMatchOperator: vMatchOperator: BinaryBuilderPositionMatchOperator
+    of bpMatchPatternOperator: vMatchPatternOperator: BinaryBuilderPositionMatchPatternOperator
+    of bpTuplePattern: vTuplePattern: BinaryBuilderPositionTuplePattern
+    of bpBitArrayPattern: vBitArrayPattern: BinaryBuilderPositionBitArrayPattern
+    of bpListPattern: vListPattern: BinaryBuilderPositionListPattern
+    of bpCase: vCase: BinaryBuilderPositionCase
+    of bpCaseClause: vCaseClause: BinaryBuilderPositionCaseClause
+
+  ErlangBinaryBuilder* = object
+    topLevelForms: uint32
+      ## This keeps track of the number of top level forms that have been
+      ## generated for this module.
+    moduleEnder: ListEnder
+      ## This is used to end the module once we're ready to produce the binary
+      ## output.
+    etf: TermBuilder
+      ## This is the builder used to create the binary Erlang Term Format
+      ## representation of a module.
+    position: seq[BinaryBuilderPosition]
+    lineNumbers: Option[LineNumbers]
+      ## The line numbers used to properly annotate each node with its position
+      ## inside the module.
+      ## Might be null in case we're not generating code for a module, for
+      ## example if we're just generating record headers!
+      ##
+      ## Upstream this is a borrowed `Option<&LineNumbers>`; here the builder
+      ## holds its own copy.
+
+# As for the source builder: one short constructor per position and per
+# "expected" value with data, so that a call reads like the Rust literal
+# (`BinaryBuilderPosition::Tuple { items: 0 }` is `atTuple()`: every count
+# starts from zero).
+func expectBinaryArguments(count: uint32): ExpectedBinaryFunctionTypeItem =
+  ExpectedBinaryFunctionTypeItem(kind: bftArguments,
+    vArguments: ExpectedBinaryFunctionTypeItemArguments(count: count))
+func expectBinaryCallArguments(count: uint32): ExpectedBinaryCallItem =
+  ExpectedBinaryCallItem(kind: bclArguments, vArguments: ExpectedBinaryCallItemArguments(count: count))
+func expectBinaryBranches(count: uint32): ExpectedBinaryCaseItem =
+  ExpectedBinaryCaseItem(kind: bciBranches, vBranches: ExpectedBinaryCaseItemBranches(count: count))
+func expectBinaryGuards(guard: bool): ExpectedBinaryCaseClauseItem =
+  ExpectedBinaryCaseClauseItem(kind: bccGuards, vGuards: ExpectedBinaryCaseClauseItemGuards(guard: guard))
+func expectBinaryBody(count: uint32): ExpectedBinaryCaseClauseItem =
+  ExpectedBinaryCaseClauseItem(kind: bccBody, vBody: ExpectedBinaryCaseClauseItemBody(count: count))
+
+func atRecordAttribute(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpRecordAttribute)
+func atRecordField(expected: ExpectedRecordFieldItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpRecordField,
+    vRecordField: BinaryBuilderPositionRecordField(expected: expected))
+func atFunctionSpec(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpFunctionSpec)
+func atTypeSpec(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpTypeSpec)
+func atFunctionType(expected: ExpectedBinaryFunctionTypeItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpFunctionType,
+    vFunctionType: BinaryBuilderPositionFunctionType(expected: expected))
+func atNamedType(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpNamedType)
+func atTupleType(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpTupleType)
+func atUnionType(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpUnionType)
+func atFunction(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpFunction)
+func atBlock(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpBlock)
+func atCall(expected: ExpectedBinaryCallItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpCall, vCall: BinaryBuilderPositionCall(expected: expected))
+func atTuple(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpTuple)
+func atMap(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpMap)
+func atMapEntry(expected: ExpectedMapFieldItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpMapEntry, vMapEntry: BinaryBuilderPositionMapEntry(expected: expected))
+func atBitArray(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpBitArray)
+func atBitArraySegment(expected: ExpectedBitArraySegmentItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpBitArraySegment,
+    vBitArraySegment: BinaryBuilderPositionBitArraySegment(expected: expected))
+func atList(expected: ExpectedListItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpList, vList: BinaryBuilderPositionList(expected: expected))
+func atUnaryOperator(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpUnaryOperator)
+func atBinaryOperator(expected: ExpectedBinaryOperatorSide): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpBinaryOperator,
+    vBinaryOperator: BinaryBuilderPositionBinaryOperator(expected: expected))
+func atMatchOperator(expected: ExpectedMatchSide): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpMatchOperator,
+    vMatchOperator: BinaryBuilderPositionMatchOperator(expected: expected))
+func atMatchPatternOperator(expected: ExpectedMatchPatternSide): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpMatchPatternOperator,
+    vMatchPatternOperator: BinaryBuilderPositionMatchPatternOperator(expected: expected))
+func atTuplePattern(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpTuplePattern)
+func atBitArrayPattern(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpBitArrayPattern)
+func atListPattern(expected: ExpectedListItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpListPattern,
+    vListPattern: BinaryBuilderPositionListPattern(expected: expected))
+func atCase(expected: ExpectedBinaryCaseItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpCase, vCase: BinaryBuilderPositionCase(expected: expected))
+func atCaseClause(expected: ExpectedBinaryCaseClauseItem): BinaryBuilderPosition =
+  BinaryBuilderPosition(kind: bpCaseClause,
+    vCaseClause: BinaryBuilderPositionCaseClause(expected: expected))
+func atClauseGuard(): BinaryBuilderPosition = BinaryBuilderPosition(kind: bpClauseGuard)
+
+func debug(position: BinaryBuilderPosition): string =
+  ## What `{:?}` prints for the position upstream (`#[derive(Debug)]`): it is
+  ## part of the message of the internal errors.
+  let p = position
+  case p.kind
+  of bpRecordAttribute: "RecordAttribute { fields: " & $p.vRecordAttribute.fields & " }"
+  of bpRecordField: "RecordField { expected: " & $p.vRecordField.expected & " }"
+  of bpFunctionSpec: "FunctionSpec"
+  of bpTypeSpec: "TypeSpec"
+  of bpFunctionType:
+    "FunctionType { expected: " & (case p.vFunctionType.expected.kind
+      of bftArguments: "Arguments { count: " & $p.vFunctionType.expected.vArguments.count & " }"
+      of bftReturnType: "ReturnType") & " }"
+  of bpNamedType: "NamedType { arguments: " & $p.vNamedType.arguments & " }"
+  of bpTupleType: "TupleType { items: " & $p.vTupleType.items & " }"
+  of bpUnionType: "UnionType { variants: " & $p.vUnionType.variants & " }"
+  of bpFunction: "Function { statements: " & $p.vFunction.statements & " }"
+  of bpBlock: "Block { statements: " & $p.vBlock.statements & " }"
+  of bpCall:
+    "Call { expected: " & (case p.vCall.expected.kind
+      of bclCalledExpression: "CalledExpression"
+      of bclArguments: "Arguments { count: " & $p.vCall.expected.vArguments.count & " }") & " }"
+  of bpTuple: "Tuple { items: " & $p.vTuple.items & " }"
+  of bpMap: "Map { entries: " & $p.vMap.entries & " }"
+  of bpMapEntry: "MapEntry { expected: " & $p.vMapEntry.expected & " }"
+  of bpBitArray: "BitArray { segments: " & $p.vBitArray.segments & " }"
+  of bpBitArraySegment:
+    "BitArraySegment { expected: " & (case p.vBitArraySegment.expected.kind
+      of bsValue: "Value { kind: " & $p.vBitArraySegment.expected.vValue.kind & " }"
+      of bsSize: "Size"
+      of bsSpecifiers: "Specifiers") & " }"
+  of bpList: "List { expected: " & $p.vList.expected & " }"
+  of bpUnaryOperator: "UnaryOperator"
+  of bpBinaryOperator: "BinaryOperator { expected: " & $p.vBinaryOperator.expected & " }"
+  of bpMatchOperator: "MatchOperator { expected: " & $p.vMatchOperator.expected & " }"
+  of bpMatchPatternOperator:
+    "MatchPatternOperator { expected: " & $p.vMatchPatternOperator.expected & " }"
+  of bpTuplePattern: "TuplePattern { items: " & $p.vTuplePattern.items & " }"
+  of bpBitArrayPattern: "BitArrayPattern { segments: " & $p.vBitArrayPattern.segments & " }"
+  of bpListPattern: "ListPattern { expected: " & $p.vListPattern.expected & " }"
+  of bpCase:
+    "Case { expected: " & (case p.vCase.expected.kind
+      of bciSubject: "Subject"
+      of bciBranches: "Branches { count: " & $p.vCase.expected.vBranches.count & " }") & " }"
+  of bpCaseClause:
+    "CaseClause { expected: " & (case p.vCaseClause.expected.kind
+      of bccPattern: "Pattern"
+      of bccGuards: "Guards { guard: " & $p.vCaseClause.expected.vGuards.guard & " }"
+      of bccBody: "Body { count: " & $p.vCaseClause.expected.vBody.count & " }") & " }"
+  of bpClauseGuard: "ClauseGuard"
+
+func errorWithPosition(self: ErlangBinaryBuilder, expected: string): string =
+  ## Upstream takes the position as an argument: it is the last one, or the one
+  ## that was just popped. Here a proc checks the last position before popping
+  ## it, so the position of the message is always the last one.
+  let position =
+    if self.position.len == 0: "None" else: "Some(" & debug(self.position[^1]) & ")"
+  "tried " & expected & ", position: " & position
+
+template invalid(self: ErlangBinaryBuilder, expected: string) =
+  ## `invalid_code_for_position!(self, expected)`
+  invalidCodeForPosition(self.errorWithPosition(expected))
+
+template top(self: ErlangBinaryBuilder): untyped = self.position[^1]
+  ## `self.current_position()`, when there is one.
+
+func isAt(self: ErlangBinaryBuilder, kind: BinaryBuilderPositionKind): bool =
+  ## Whether the last position is of this kind.
+  self.position.len > 0 and self.position[^1].kind == kind
+
+proc popCurrentPosition(self: var ErlangBinaryBuilder) =
+  ## Upstream this returns the position, an `Option`. Here the callers read
+  ## what they need from `top` first.
+  if self.position.len > 0: discard self.position.pop()
+
+proc newErlangBinaryBuilder*(lineNumbers: Option[LineNumbers]): ErlangBinaryBuilder =
+  ## `ErlangBinaryBuilder::new`
+  var etf = newTermBuilder()
+  let moduleEnder = etf.startList()
+  ErlangBinaryBuilder(
+    topLevelForms: 0,
+    moduleEnder: moduleEnder,
+    etf: etf,
+    lineNumbers: lineNumbers,
+    position: @[],
+  )
+
+# The helpers upstream declares after the trait implementation come first here,
+# because Nim wants a proc declared before its use. They are in upstream's order.
+#
+# Naming: upstream's private `atom`, `int` and `float` are `atomRepresentation`,
+# `intRepresentation` and `floatRepresentation` here (as upstream's own
+# `variable_representation`): `int` and `float` are types in Nim.
+
+proc annotation(self: var ErlangBinaryBuilder, location: Option[SrcSpan]) =
+  if location.isSome and self.lineNumbers.isSome:
+    let line = self.lineNumbers.get.lineNumber(location.get.start)
+    self.etf.usize(uint(line))
+  else:
+    self.etf.usize(0)
+
+proc newExpression(self: var ErlangBinaryBuilder) =
+  if self.position.len == 0:
+    self.invalid("new expression")
+
+  case self.top.kind
+  of bpRecordAttribute, bpFunctionSpec, bpTypeSpec, bpFunctionType, bpNamedType, bpTupleType,
+      bpMap, bpBitArray, bpTuplePattern, bpBitArrayPattern, bpListPattern,
+      bpMatchPatternOperator, bpUnionType:
+    self.invalid("new expression")
+
+  of bpRecordField:
+    case self.top.vRecordField.expected
+    of ExpectedRecordFieldItem.Type: self.invalid("new expression")
+    of ExpectedRecordFieldItem.Name:
+      self.top.vRecordField.expected = ExpectedRecordFieldItem.Type
+
+  of bpBlock: self.top.vBlock.statements += 1
+  of bpFunction: self.top.vFunction.statements += 1
+  of bpTuple: self.top.vTuple.items += 1
+
+  of bpCall:
+    case self.top.vCall.expected.kind
+    of bclArguments: self.top.vCall.expected.vArguments.count += 1
+    of bclCalledExpression: self.top.vCall.expected = expectBinaryCallArguments(0)
+
+  of bpMatchOperator:
+    case self.top.vMatchOperator.expected
+    of ExpectedMatchSide.Pattern: self.invalid("new expression")
+    of ExpectedMatchSide.Expression: self.popCurrentPosition()
+
+  of bpClauseGuard, bpUnaryOperator:
+    self.popCurrentPosition()
+
+  of bpBinaryOperator:
+    case self.top.vBinaryOperator.expected
+    of ExpectedBinaryOperatorSide.Left:
+      self.top.vBinaryOperator.expected = ExpectedBinaryOperatorSide.Right
+    of ExpectedBinaryOperatorSide.Right, ExpectedBinaryOperatorSide.BinaryOperatorIsOver:
+      self.popCurrentPosition()
+
+  of bpMapEntry:
+    case self.top.vMapEntry.expected
+    of ExpectedMapFieldItem.Key: self.top.vMapEntry.expected = ExpectedMapFieldItem.Value
+    of ExpectedMapFieldItem.Value: self.popCurrentPosition()
+
+  of bpList:
+    case self.top.vList.expected
+    of ExpectedListItem.First: self.top.vList.expected = ExpectedListItem.Rest
+    of ExpectedListItem.Rest, ExpectedListItem.ListIsOver: self.popCurrentPosition()
+
+  of bpBitArraySegment:
+    case self.top.vBitArraySegment.expected.kind
+    of bsSpecifiers: self.invalid("new expression")
+    of bsSize:
+      self.top.vBitArraySegment.expected = ExpectedBitArraySegmentItem(kind: bsSpecifiers)
+    of bsValue:
+      case self.top.vBitArraySegment.expected.vValue.kind
+      of BitArrayKind.Pattern: self.invalid("new expression")
+      of BitArrayKind.Expression:
+        self.top.vBitArraySegment.expected = ExpectedBitArraySegmentItem(kind: bsSize)
+
+  of bpCase:
+    case self.top.vCase.expected.kind
+    of bciBranches: self.invalid("new expression")
+    of bciSubject: self.top.vCase.expected = expectBinaryBranches(0)
+
+  of bpCaseClause:
+    case self.top.vCaseClause.expected.kind
+    of bccPattern, bccGuards: self.invalid("new expression")
+    of bccBody: self.top.vCaseClause.expected.vBody.count += 1
+
+proc newPattern(self: var ErlangBinaryBuilder) =
+  if self.position.len == 0:
+    # (the message says "expression" upstream too)
+    self.invalid("new expression")
+
+  case self.top.kind
+  of bpRecordAttribute, bpRecordField, bpFunctionSpec, bpTypeSpec, bpFunctionType, bpNamedType,
+      bpTupleType, bpUnionType, bpFunction, bpBlock, bpCall, bpTuple, bpMap, bpMapEntry,
+      bpBitArray, bpList, bpCase, bpClauseGuard, bpUnaryOperator, bpBitArrayPattern,
+      bpBinaryOperator:
+    self.invalid("new pattern")
+
+  of bpTuplePattern: self.top.vTuplePattern.items += 1
+
+  of bpListPattern:
+    case self.top.vListPattern.expected
+    of ExpectedListItem.First: self.top.vListPattern.expected = ExpectedListItem.Rest
+    of ExpectedListItem.Rest, ExpectedListItem.ListIsOver: self.popCurrentPosition()
+
+  of bpBitArraySegment:
+    case self.top.vBitArraySegment.expected.kind
+    of bsSize, bsSpecifiers: self.invalid("new pattern")
+    of bsValue:
+      case self.top.vBitArraySegment.expected.vValue.kind
+      of BitArrayKind.Expression: self.invalid("new pattern")
+      of BitArrayKind.Pattern:
+        self.top.vBitArraySegment.expected = ExpectedBitArraySegmentItem(kind: bsSize)
+
+  of bpMatchOperator:
+    case self.top.vMatchOperator.expected
+    of ExpectedMatchSide.Expression: self.invalid("new pattern")
+    of ExpectedMatchSide.Pattern:
+      self.top.vMatchOperator.expected = ExpectedMatchSide.Expression
+
+  of bpMatchPatternOperator:
+    case self.top.vMatchPatternOperator.expected
+    of ExpectedMatchPatternSide.Left:
+      self.top.vMatchPatternOperator.expected = ExpectedMatchPatternSide.Right
+    of ExpectedMatchPatternSide.Right: self.popCurrentPosition()
+
+  of bpCaseClause:
+    case self.top.vCaseClause.expected.kind
+    of bccBody, bccGuards: self.invalid("new pattern")
+    of bccPattern: self.top.vCaseClause.expected = expectBinaryGuards(false)
+
+proc newTopLevelForm(self: var ErlangBinaryBuilder) =
+  if self.position.len > 0:
+    self.invalid("new top level form")
+  self.topLevelForms += 1
+
+proc newType(self: var ErlangBinaryBuilder) =
+  if self.position.len == 0:
+    # (the message says "expression" upstream too)
+    self.invalid("new expression")
+
+  case self.top.kind
+  of bpRecordField:
+    case self.top.vRecordField.expected
+    of ExpectedRecordFieldItem.Type: self.popCurrentPosition()
+    of ExpectedRecordFieldItem.Name: self.invalid("new type")
+  of bpFunctionSpec: discard
+  of bpTypeSpec: discard
+  of bpFunctionType:
+    case self.top.vFunctionType.expected.kind
+    of bftArguments: self.top.vFunctionType.expected.vArguments.count += 1
+    of bftReturnType: discard
+  of bpNamedType: self.top.vNamedType.arguments += 1
+  of bpTupleType: self.top.vTupleType.items += 1
+  of bpUnionType: self.top.vUnionType.variants += 1
+
+  of bpCase, bpCaseClause, bpClauseGuard, bpRecordAttribute, bpFunction, bpBlock, bpCall,
+      bpTuple, bpMap, bpMapEntry, bpBitArray, bpBitArraySegment, bpList, bpUnaryOperator,
+      bpBinaryOperator, bpMatchOperator, bpTuplePattern, bpBitArrayPattern, bpListPattern,
+      bpMatchPatternOperator:
+    self.invalid("new type")
+
+proc newRecordField(self: var ErlangBinaryBuilder) =
+  if self.isAt(bpRecordAttribute):
+    self.top.vRecordAttribute.fields += 1
+  else:
+    self.invalid("new record field")
+
+proc newBitArraySegment(self: var ErlangBinaryBuilder): BitArrayKind =
+  if self.isAt(bpBitArray):
+    self.top.vBitArray.segments += 1
+    BitArrayKind.Expression
+  elif self.isAt(bpBitArrayPattern):
+    self.top.vBitArrayPattern.segments += 1
+    BitArrayKind.Pattern
+  else:
+    self.invalid("new bit array segment")
+
+proc newMapField(self: var ErlangBinaryBuilder) =
+  if self.isAt(bpMap):
+    self.top.vMap.entries += 1
+  else:
+    self.invalid("new map field")
+
+proc newCaseClause(self: var ErlangBinaryBuilder) =
+  if self.isAt(bpCase) and self.top.vCase.expected.kind == bciBranches:
+    self.top.vCase.expected.vBranches.count += 1
+  else:
+    self.invalid("new case clause")
+
+proc variableRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    name: string) =
+  ## This pushes the representation of a variable according to the Erlang
+  ## Abstract Format.
+  ## No additional check about the current position is performed!
+  self.etf.smallTuple(3)
+  self.etf.atom("var")
+  self.annotation(location)
+  self.etf.atom(name)
+
+proc pushStringChars(self: var ErlangBinaryBuilder, str: string): uint32
+
+proc charlistRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    content: string) =
+  ## Given a string this pushes its representation as an Erlang charlist.
+  ## > NOTE: Gleam strings should always be turned to binaries using
+  ## > `binary_string_representation`. This function is only used to build
+  ## > other inner parts of the Abstract Format, like literal string segments
+  ## > in bit arrays.
+  self.etf.smallTuple(3)
+  self.etf.atom("string")
+  self.annotation(location)
+
+  let characters = self.etf.startList()
+  let count = self.pushStringChars(content)
+  self.etf.endList(characters, count)
+
+proc binaryStringRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    content: string) =
+  ## This pushes the representation of a literal string according to the
+  ## Erlang Abstract Format.
+  ## No additional check about the current position is performed!
+  self.etf.smallTuple(3)
+  self.etf.atom("bin")
+  self.annotation(location)
+  let segmentsList = self.etf.startList()
+
+  self.etf.smallTuple(5)
+  self.etf.atom("bin_element")
+  self.annotation(location)
+
+  self.charlistRepresentation(location, content)
+
+  self.etf.atom("default")
+  let optionsList = self.etf.startList()
+  self.etf.atom("utf8")
+  self.etf.endList(optionsList, 1)
+
+  self.etf.endList(segmentsList, 1)
+
+proc intRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    number: BigInt) =
+  ## This pushes the representation of a literal int according to the Erlang
+  ## Abstract Format.
+  ## How is this different from:
+  ## - `self.builder.int()`: the `erlang_term_format::Builder` can be used
+  ##   to push _bare_ integers, this function pushes the _representation_ of
+  ##   an int.
+  ## - `self.int()`: `self.int()` performs additional checks and updates to
+  ##   make sure that it is called only in certain places. This function does
+  ##   not perform any additional check about the current position!
+  self.etf.smallTuple(3)
+  self.etf.atom("integer")
+  self.annotation(location)
+  self.etf.bigint(number)
+
+proc atomRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    name: string) =
+  ## This pushes the representation of a literal atom according to the Erlang
+  ## Abstract Format.
+  ##
+  ## This is used when we need to generate the representation of an atom in
+  ## the Erlang Abstract Format, but it is not a sub expression in the source
+  ## code.
+  ## Unlike `atom_pattern()` or `atom_expression()` this doesn't
+  ## perform any additional checks, so you should only use it when generating
+  ## other bits of the EAF representation of some other expression node which
+  ## needs a known atom representation as one of its pieces.
+  self.etf.smallTuple(3)
+  self.etf.atom("atom")
+  self.annotation(location)
+  self.etf.atom(name)
+
+proc floatRepresentation(self: var ErlangBinaryBuilder, location: Option[SrcSpan],
+    number: float64) =
+  ## This pushes the representation of a literal float according to the
+  ## Erlang Abstract Format.
+  ## No additional check about the current position is performed!
+
+  # Positive and negative zero have to be explicitly written as the
+  # appropriate unary operator applied to 0.0:
+  if number == 0.0:
+    self.etf.smallTuple(4)
+    self.etf.atom("op")
+    self.annotation(location)
+    self.etf.atom(if signbit(number): "-" else: "+")
+
+    self.etf.smallTuple(3)
+    self.etf.atom("float")
+    self.annotation(location)
+    self.etf.newFloat(0.0)
+  else:
+    self.etf.smallTuple(3)
+    self.etf.atom("float")
+    self.annotation(location)
+    self.etf.newFloat(number)
+
+proc newClauseGuard(self: var ErlangBinaryBuilder) =
+  if self.isAt(bpCaseClause) and self.top.vCaseClause.expected.kind == bccGuards and
+      not self.top.vCaseClause.expected.vGuards.guard:
+    self.top.vCaseClause.expected.vGuards.guard = true
+  else:
+    self.invalid("new clause guard")
+
+proc pushStringChars(self: var ErlangBinaryBuilder, str: string): uint32 =
+  ## Given the content of a literal Gleam string this pushes its charlist
+  ## chars to the current code. That is, all its
+  ## escape sequences are replaced with the actual chars they represent:
+  ## If we have `"\n"` we want the charlist to be `[10]`, not `[92, 110]`!
+  ##
+  ## This returns the number of chars that were pushed.
+  var chars = 0'u32
+  var i = 0
+
+  # We need to go over all the characters one by one and see if we run
+  # into an escape sequence.
+  while i < str.len:
+    var c: Rune
+    fastRuneAt(str, i, c, true)
+    # If this is not the start of an escape sequence we can just push
+    # the char and keep going!
+    if c != Rune(ord('\\')):
+      chars += 1
+      self.etf.usize(uint(c.int32))
+      continue
+
+    # Otherwise we need to check which escape sequence we've run into.
+    # By doing that we have to inspect the char that comes next.
+    var next = Rune(-1)
+    if i < str.len: fastRuneAt(str, i, next, true)
+    var charValue: uint
+    case int(next.int32)
+    of ord('n'): charValue = uint('\n')
+    of ord('r'): charValue = uint('\r')
+    of ord('f'): charValue = 0xC
+    of ord('t'): charValue = uint('\t')
+    of ord('"'): charValue = uint('"')
+    of ord('\\'): charValue = uint('\\')
+    of ord('u'):
+      if i < str.len and str[i] == '{': inc i
+      else: raiseAssert "internal error: entered unreachable code: invalid open escape unicode"
+      var codepointStr = ""
+      while i < str.len and str[i] in HexDigits:
+        codepointStr.add str[i]
+        inc i
+
+      if i < str.len and str[i] == '}': inc i
+      else: raiseAssert "internal error: entered unreachable code: invalid closed escape unicode"
+      # `usize::from_str_radix(..).expect("invalid escape unicode codepoint")`,
+      # with the two ways it can fail (a `usize` is 64 bits).
+      if codepointStr.len == 0:
+        raiseAssert "invalid escape unicode codepoint: ParseIntError { kind: Empty }"
+      if codepointStr.strip(trailing = false, chars = {'0'}).len > 16:
+        raiseAssert "invalid escape unicode codepoint: ParseIntError { kind: PosOverflow }"
+      charValue = uint(fromHex[uint64](codepointStr))
+    else:
+      # We're in code generation so we're assuming that we can only
+      # find valid escape sequences and not any kind of nonsense.
+      # If there's just a `\` and no character following it that must
+      # be a bug
+      stdout.writeLine(str)  # `println!("{str}")` upstream
+      raiseAssert "internal error: entered unreachable code: " &
+        "invalid escape code sequence made it to codegen"
+    self.etf.usize(charValue)
+    chars += 1
+
+  chars
+
+proc attributeTuple(self: var ErlangBinaryBuilder, attributeName: string) =
+  ## This generates the tuple for an attribute in the following form:
+  ## `{attribute, EMPTY_ANNOTATION, <attribute_name>, _}`.
+  ## You're supposed to then generate the fourth item in the tuple with the
+  ## appropriate value for the attribute you're generating!
+  self.etf.smallTuple(4)
+  self.etf.atom("attribute")
+  self.annotation(none(SrcSpan))
+  self.etf.atom(attributeName)
+
+# The trait's functions, in upstream's order. Their documentation is on the
+# procs of `ErlangSourceBuilder`.
+
+proc moduleDeclaration*(self: var ErlangBinaryBuilder, moduleName: ErlangModuleName) =
+  self.newTopLevelForm()
+  # The EAF representation of `-module(Module).` is
+  # `{attribute, ANNOTATION, module, Module}`.
+  self.attributeTuple("module")
+  self.etf.atom(moduleName.name)
+
+proc intoOutput*(self: var ErlangBinaryBuilder): seq[uint8] =
+  # Before returning the binary representation we've gotta make sure
+  # that we're not halfway through generating some other definition.
+  # If there's any current position that means we've made a mistake
+  # somewhere else!
+  if self.position.len > 0:
+    self.invalid("close module")
+  self.etf.endList(self.moduleEnder, self.topLevelForms)
+  self.etf.intoVec()
+
+proc exportAttribute*(self: var ErlangBinaryBuilder, exported: openArray[(string, int)]) =
+  self.newTopLevelForm()
+
+  # -export([Fun_1/A_1, ..., Fun_k/A_k])
+  #   becomes
+  # {attribute,ANNO,export,[{Fun_1,A_1}, ..., {Fun_k,A_k}]}
+  self.attributeTuple("export")
+  let list = self.etf.startList()
+  var count = 0'u32
+  for (name, arity) in exported.items:
+    count += 1
+    self.etf.smallTuple(2)
+    self.etf.atom(name)
+    self.etf.usize(uint(arity))
+  self.etf.endList(list, count)
+
+proc exportTypeAttribute*(self: var ErlangBinaryBuilder, exported: openArray[(string, int)]) =
+  self.newTopLevelForm()
+
+  # -export_type([Type_1/A_1, ..., Type_k/A_k])
+  #   becomes
+  # {attribute,ANNO,export_type,[{Type_1,A_1}, ..., {Type_k,A_k}]}
+  self.attributeTuple("export_type")
+  let list = self.etf.startList()
+  var count = 0'u32
+  for (name, arity) in exported.items:
+    count += 1
+    self.etf.smallTuple(2)
+    self.etf.atom(name)
+    self.etf.usize(uint(arity))
+  self.etf.endList(list, count)
+
+proc docContent(self: var ErlangBinaryBuilder, content: DocContent) =
+  ## (upstream writes this `match` twice, in `doc_attribute` and in
+  ## `moduledoc_attribute`)
+  case content.kind
+  of dcString:
+    self.etf.binary(uint32(content.vString.len),
+      content.vString.toOpenArrayByte(0, content.vString.high))
+  of dcFalse: self.etf.atom("false")
+
+proc docAttribute*(self: var ErlangBinaryBuilder, content: DocContent) =
+  self.newTopLevelForm()
+
+  # -doc(Content)
+  #   becomes
+  # {attribute,ANNO,doc,Content}
+  self.attributeTuple("doc")
+  self.docContent(content)
+
+proc moduledocAttribute*(self: var ErlangBinaryBuilder, content: DocContent) =
+  self.newTopLevelForm()
+
+  # -moduledoc(Content)
+  #   becomes
+  # {attribute,ANNO,moduledoc,Content}
+  self.attributeTuple("moduledoc")
+  self.docContent(content)
+
+proc compileAttribute*(self: var ErlangBinaryBuilder, arguments: openArray[string]) =
+  self.newTopLevelForm()
+
+  # -compile([Option1, ..., OptionK])
+  #   becomes
+  # {attribute,ANNO,compile,[Option1,...,OptionK]}
+  self.attributeTuple("compile")
+  let options = self.etf.startList()
+  var count = 0'u32
+  for argument in arguments:
+    count += 1
+    self.etf.atom(argument)
+  self.etf.endList(options, count)
+
+proc moduleFileAttribute*(self: var ErlangBinaryBuilder, file: string) =
+  self.newTopLevelForm()
+
+  # -file(File)
+  #   becomes
+  # {attribute,ANNO,file,{File,Line}}
+  self.attributeTuple("file")
+
+  self.etf.smallTuple(2)
+
+  let fileName = self.etf.startList()
+  let charactersCount = self.pushStringChars(file)
+  self.etf.endList(fileName, charactersCount)
+
+  self.etf.usize(0)
+
+proc startRecordAttribute*(self: var ErlangBinaryBuilder, recordName: string): ListEnder =
+  self.newTopLevelForm()
+  self.position.add atRecordAttribute()
+
+  # -record(Name,{V_1, ..., V_k})
+  #   becomes
+  # {attribute,ANNO,record,{Name,[Rep(V_1), ..., Rep(V_k)]}}
+  self.attributeTuple("record")
+
+  self.etf.smallTuple(2)
+  self.etf.atom(recordName)
+  let recordFields = self.etf.startList()
+
+  # The representations of the arguments are left to be added separately
+  # and the list will be closed once that's done!
+  recordFields
+
+proc endRecordAttribute*(self: var ErlangBinaryBuilder, record: ListEnder) =
+  if self.isAt(bpRecordAttribute):
+    let fields = self.position.pop().vRecordAttribute.fields
+    self.etf.endList(record, fields)
+  else:
+    self.invalid("end record attribute")
+
+proc recordField*(self: var ErlangBinaryBuilder) =
+  self.newRecordField()
+  self.position.add atRecordField(ExpectedRecordFieldItem.Name)
+
+  # A :: T
+  #   becomes
+  # {typed_record_field,{record_field,ANNO,Rep(A)},Rep(T)}
+  self.etf.smallTuple(3)
+  self.etf.atom("typed_record_field")
+
+  # We generate the tuples so that the only two things left to generate
+  # are `Rep(A)` (the name of the field), and `Rep(T)` (the type of the
+  # field). Those will be generated by the caller!
+  self.etf.smallTuple(3)
+  self.etf.atom("record_field")
+  self.annotation(none(SrcSpan))
+
+proc startFunctionSpec*(self: var ErlangBinaryBuilder, name: string, arity: int): ListEnder =
+  self.newTopLevelForm()
+  self.position.add atFunctionSpec()
+
+  # -spec Name Ft_1
+  #   becomes
+  # {attribute,ANNO,Spec,{{Name,Arity},[Rep(Ft_1)]}}
+  self.attributeTuple("spec")
+  self.etf.smallTuple(2)
+
+  self.etf.smallTuple(2)
+  self.etf.atom(name)
+  self.etf.usize(uint(arity))
+
+  # This list will always contain just a single item since Gleam
+  # functions are compiled to functions with a single clause.
+  self.etf.startList()
+
+proc endFunctionSpec*(self: var ErlangBinaryBuilder, functionSpec: ListEnder) =
+  if self.isAt(bpFunctionSpec):
+    self.popCurrentPosition()
+    self.etf.endList(functionSpec, 1)
+  else:
+    self.invalid("end function spec")
+
+proc startTypeSpec*(self: var ErlangBinaryBuilder, opaque: bool, name: string,
+    typeParameters: openArray[string]): seq[string] =
+  self.newTopLevelForm()
+  self.position.add atTypeSpec()
+
+  # -type Name(V_1, ..., V_k) :: T
+  #   becomes
+  # {attribute,ANNO,type,{Name,Rep(T),[Rep(V_1), ..., Rep(V_k)]}}
+  self.attributeTuple(if opaque: "opaque" else: "type")
+  self.etf.smallTuple(3)
+  self.etf.atom(name)
+
+  # After the name, we are expecting the representation of the type `T`,
+  # and only after that we can generate the list with the type
+  # parameters.
+  # So we will carry those type parameters around waiting for the type
+  # spec to be closed.
+  @typeParameters
+
+proc endTypeSpec*(self: var ErlangBinaryBuilder, typeSpec: seq[string]) =
+  if self.isAt(bpTypeSpec):
+    self.popCurrentPosition()
+  else:
+    self.invalid("end type spec")
+
+  # We need to generate a list with the representation of the
+  # type parameters.
+  let typeParameters = self.etf.startList()
+  var count = 0'u32
+  for parameter in typeSpec:
+    count += 1
+    # Each type parameter is a simple type variable in Gleam.
+    self.variableRepresentation(none(SrcSpan), parameter)
+  self.etf.endList(typeParameters, count)
+
+proc startFunctionType*(self: var ErlangBinaryBuilder): (ListEnder, ListEnder) =
+  self.newType()
+  self.position.add atFunctionType(expectBinaryArguments(0))
+
+  # fun((T_1, ..., T_n) -> T_0)
+  #   becomes
+  # {type,ANNO,'fun',[{type,ANNO,product,[Rep(T_1), ..., Rep(T_n)]},Rep(T_0)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom("fun")
+
+  let outerList = self.etf.startList()
+  self.etf.smallTuple(4)
+  self.etf.atom("type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom("product")
+
+  let argumentTypes = self.etf.startList()
+  (outerList, argumentTypes)
+
+proc endFunctionTypeArguments*(self: var ErlangBinaryBuilder,
+    functionType: (ListEnder, ListEnder)): ListEnder =
+  let (outerList, arguments) = functionType
+  if not self.isAt(bpFunctionType):
+    self.invalid("end function type arguments")
+
+  var count: uint32
+  case self.top.vFunctionType.expected.kind
+  of bftArguments: count = self.top.vFunctionType.expected.vArguments.count
+  of bftReturnType: self.invalid("end function type arguments")
+
+  self.top.vFunctionType.expected = ExpectedBinaryFunctionTypeItem(kind: bftReturnType)
+  self.etf.endList(arguments, count)
+  outerList
+
+proc endFunctionType*(self: var ErlangBinaryBuilder, functionType: ListEnder) =
+  if self.isAt(bpFunctionType) and self.top.vFunctionType.expected.kind == bftReturnType:
+    self.popCurrentPosition()
+    self.etf.endList(functionType, 2)
+  else:
+    self.invalid("end function type")
+
+proc startBuiltInNamedType*(self: var ErlangBinaryBuilder, typ: ErlangBuiltInType): ListEnder =
+  self.newType()
+  self.position.add atNamedType()
+
+  # N(T_1, ..., T_k)
+  #   becomes
+  # {type,ANNO,N,[Rep(T_1), ..., Rep(T_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom(typ.asStr)
+
+  self.etf.startList()
+
+proc startCustomNamedType*(self: var ErlangBinaryBuilder, name: string): ListEnder =
+  self.newType()
+  self.position.add atNamedType()
+
+  # N(T_1, ..., T_k)
+  #   becomes
+  # {type,ANNO,N,[Rep(T_1), ..., Rep(T_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("user_type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom(name)
+
+  self.etf.startList()
+
+proc endNamedType*(self: var ErlangBinaryBuilder, namedType: ListEnder) =
+  if self.isAt(bpNamedType):
+    let arguments = self.position.pop().vNamedType.arguments
+    self.etf.endList(namedType, arguments)
+  else:
+    self.invalid("end named type")
+
+proc startRemoteNamedType*(self: var ErlangBinaryBuilder, module: ErlangModuleName,
+    name: string): (ListEnder, ListEnder) =
+  self.newType()
+  self.position.add atNamedType()
+
+  # M:N(T_1, ..., T_k)
+  #   becomes
+  # {remote_type,ANNO,[Rep(M),Rep(N),[Rep(T_1), ..., Rep(T_k)]]}
+  self.etf.smallTuple(3)
+  self.etf.atom("remote_type")
+  self.annotation(none(SrcSpan))
+
+  let outerList = self.etf.startList()
+  # Crucially, when it comes to a remote type, we require the
+  # _representation_ of the module and name. Those are atoms so we want
+  # the Erlang Abstract Format representation of an atom, NOT a bare
+  # Erlang atom. That's why here we call `self.atom` and not `self.etf.atom`:
+  # - `self.atom` produces an abstract form atom
+  # - `self.etf.atom` produces an ETF atom
+  self.atomRepresentation(none(SrcSpan), module.name)
+  self.atomRepresentation(none(SrcSpan), name)
+  let arguments = self.etf.startList()
+  (outerList, arguments)
+
+proc endRemoteNamedType*(self: var ErlangBinaryBuilder, namedType: (ListEnder, ListEnder)) =
+  let (outerList, argumentsList) = namedType
+  if self.isAt(bpNamedType):
+    let arguments = self.position.pop().vNamedType.arguments
+    self.etf.endList(argumentsList, arguments)
+    self.etf.endList(outerList, 3)
+  else:
+    self.invalid("end named type")
+
+proc startTupleType*(self: var ErlangBinaryBuilder): ListEnder =
+  self.newType()
+  self.position.add atTupleType()
+
+  # {T_1, ..., T_k}
+  #   becomes
+  # {type,ANNO,tuple,[Rep(T_1), ..., Rep(T_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom("tuple")
+
+  self.etf.startList()
+
+proc endTupleType*(self: var ErlangBinaryBuilder, tupl: ListEnder) =
+  if self.isAt(bpTupleType):
+    let items = self.position.pop().vTupleType.items
+    self.etf.endList(tupl, items)
+  else:
+    self.invalid("end tuple type")
+
+proc startUnionType*(self: var ErlangBinaryBuilder): ListEnder =
+  self.newType()
+  self.position.add atUnionType()
+
+  # T_1 | ... | T_k
+  #   becomes
+  # {type,ANNO,union,[Rep(T_1), ..., Rep(T_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("type")
+  self.annotation(none(SrcSpan))
+  self.etf.atom("union")
+  self.etf.startList()
+
+proc endUnionType*(self: var ErlangBinaryBuilder, unionType: ListEnder) =
+  if self.isAt(bpUnionType):
+    let variants = self.position.pop().vUnionType.variants
+    self.etf.endList(unionType, variants)
+  else:
+    self.invalid("end union type")
+
+proc typeVariable*(self: var ErlangBinaryBuilder, name: string) =
+  self.newType()
+  self.variableRepresentation(none(SrcSpan), name)
+
+proc literalAtomType*(self: var ErlangBinaryBuilder, name: string) =
+  self.newType()
+  self.atomRepresentation(none(SrcSpan), name)
+
+proc startFunction*(self: var ErlangBinaryBuilder, location: SrcSpan, name: string, arity: int,
+    argumentsNames: openArray[(SrcSpan, string)]): (ListEnder, ListEnder) =
+  self.newTopLevelForm()
+  self.position.add atFunction()
+
+  # Name(Ps) -> B
+  #   becomes
+  # {function,ANNO,Name,Arity,[{clause,ANNO,Rep(Ps),[],Rep(B)}]}
+  self.etf.smallTuple(5)
+  self.etf.atom("function")
+  self.annotation(some(location))
+  self.etf.atom(name)
+  self.etf.usize(uint(arity))
+
+  let clauses = self.etf.startList()
+  self.etf.smallTuple(5)
+  self.etf.atom("clause")
+  self.annotation(some(location))
+
+  let arguments = self.etf.startList()
+  var argumentsCount = 0'u32
+  for (argumentLocation, argument) in argumentsNames.items:
+    argumentsCount += 1
+    self.variableRepresentation(some(argumentLocation), argument)
+  self.etf.endList(arguments, argumentsCount)
+
+  self.etf.emptyList()
+
+  let bodyStatements = self.etf.startList()
+  (clauses, bodyStatements)
+
+proc startAnonymousFunction*(self: var ErlangBinaryBuilder, location: SrcSpan,
+    argumentsNames: openArray[(SrcSpan, string)]): (ListEnder, ListEnder) =
+  self.newExpression()
+  self.position.add atFunction()
+
+  # fun(Ps) -> B end
+  #   becomes
+  # {'fun',ANNO,{clauses,[{clause,ANNO,Rep(Ps),[],Rep(B)}]}}
+
+  self.etf.smallTuple(3)
+  self.etf.atom("fun")
+  self.annotation(some(location))
+
+  self.etf.smallTuple(2)
+  self.etf.atom("clauses")
+
+  let clauses = self.etf.startList()
+  self.etf.smallTuple(5)
+  self.etf.atom("clause")
+  self.annotation(some(location))
+  let arguments = self.etf.startList()
+  var argumentsCount = 0'u32
+  for (argumentLocation, argument) in argumentsNames.items:
+    argumentsCount += 1
+    self.variableRepresentation(some(argumentLocation), argument)
+  self.etf.endList(arguments, argumentsCount)
+
+  self.etf.emptyList()
+
+  let bodyStatements = self.etf.startList()
+  (clauses, bodyStatements)
+
+proc endFunction*(self: var ErlangBinaryBuilder, function: (ListEnder, ListEnder)) =
+  let (clauses, body) = function
+  if self.isAt(bpFunction):
+    let statements = self.position.pop().vFunction.statements
+    self.etf.endList(body, statements)
+    self.etf.endList(clauses, 1)
+  else:
+    self.invalid("end function")
+
+proc startBlock*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newExpression()
+  self.position.add atBlock()
+
+  # begin B end
+  #   becomes
+  # {block,ANNO,Rep(B)}
+  self.etf.smallTuple(3)
+  self.etf.atom("block")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endBlock*(self: var ErlangBinaryBuilder, blck: ListEnder) =
+  if self.isAt(bpBlock):
+    let statements = self.position.pop().vBlock.statements
+    self.etf.endList(blck, statements)
+  else:
+    self.invalid("end block")
+
+proc startRemoteCall*(self: var ErlangBinaryBuilder, location: SrcSpan,
+    module: ErlangModuleName, function: string): ListEnder =
+  self.newExpression()
+  self.position.add atCall(expectBinaryCallArguments(0))
+
+  # E_m:E_0(E_1, ..., E_k)
+  #   becomes
+  # {call,ANNO,{remote,ANNO,Rep(E_m),Rep(E_0)},[Rep(E_1), ..., Rep(E_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("call")
+  self.annotation(some(location))
+
+  self.etf.smallTuple(4)
+  self.etf.atom("remote")
+  self.annotation(some(location))
+  # Crucially, when it comes to a call, we require the
+  # _representation_ of the module and name of the called thing.
+  # Those are atoms so we want the Erlang Abstract Format
+  # representation of an atom, NOT a bare Erlang atom.
+  # That's why here we call `self.atom` and not `self.etf.atom`:
+  # - `self.atom` produces an abstract form atom
+  # - `self.etf.atom` produces an ETF atom
+  self.atomRepresentation(none(SrcSpan), module.name)
+  self.atomRepresentation(none(SrcSpan), function)
+
+  self.etf.startList()
+
+proc startCall*(self: var ErlangBinaryBuilder, location: SrcSpan): Unit =
+  self.newExpression()
+  self.position.add atCall(ExpectedBinaryCallItem(kind: bclCalledExpression))
+
+  # E_0(E_1, ..., E_k)
+  #   becomes
+  # {call,ANNO,Rep(E_0),[Rep(E_1), ..., Rep(E_k)]}
+  self.etf.smallTuple(4)
+  self.etf.atom("call")
+  self.annotation(some(location))
+
+proc endCalledExpression*(self: var ErlangBinaryBuilder, called: Unit): ListEnder =
+  if self.isAt(bpCall) and self.top.vCall.expected.kind == bclArguments and
+      self.top.vCall.expected.vArguments.count == 0:
+    self.etf.startList()
+  else:
+    self.invalid("end called expression")
+
+proc endCall*(self: var ErlangBinaryBuilder, call: ListEnder) =
+  if self.isAt(bpCall) and self.top.vCall.expected.kind == bclArguments:
+    let count = self.position.pop().vCall.expected.vArguments.count
+    self.etf.endList(call, count)
+  else:
+    self.invalid("end call")
+
+proc startTuple*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newExpression()
+  self.position.add atTuple()
+
+  # {E_1, ..., E_K}
+  #   becomes
+  # {tuple,ANNO,[Rep(E_1), ..., Rep(E_k)]}
+  self.etf.smallTuple(3)
+  self.etf.atom("tuple")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endTuple*(self: var ErlangBinaryBuilder, tupl: ListEnder) =
+  if self.isAt(bpTuple):
+    let items = self.position.pop().vTuple.items
+    self.etf.endList(tupl, items)
+  else:
+    self.invalid("end tuple")
+
+proc startMap*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newExpression()
+  self.position.add atMap()
+
+  # #{A_1, ..., A_k}
+  #   becomes
+  # {map,ANNO,[Rep(A_1), ..., Rep(A_k)]}
+  self.etf.smallTuple(3)
+  self.etf.atom("map")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endMap*(self: var ErlangBinaryBuilder, map: ListEnder) =
+  if self.isAt(bpMap):
+    let entries = self.position.pop().vMap.entries
+    self.etf.endList(map, entries)
+  else:
+    self.invalid("end map")
+
+proc mapField*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newMapField()
+  self.position.add atMapEntry(ExpectedMapFieldItem.Key)
+
+  # K => V
+  #   becomes
+  # {map_field_assoc,ANNO,Rep(K),Rep(V)}
+  self.etf.smallTuple(4)
+  self.etf.atom("map_field_assoc")
+  self.annotation(some(location))
+
+proc startBitArray*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newExpression()
+  self.position.add atBitArray()
+
+  # <<E_1:Size_1/TSL_1, ..., E_k:Size_k/TSL_k>>
+  #   becomes
+  # {bin,ANNO,[
+  #   {bin_element,ANNO,Rep(E_1),Rep(Size_1),Rep(TSL_1)},
+  #   ...,
+  #   {bin_element,ANNO,Rep(E_k),Rep(Size_k),Rep(TSL_k)}
+  # ]}
+  self.etf.smallTuple(3)
+  self.etf.atom("bin")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endBitArray*(self: var ErlangBinaryBuilder, bitArray: ListEnder) =
+  if self.isAt(bpBitArray):
+    let segments = self.position.pop().vBitArray.segments
+    self.etf.endList(bitArray, segments)
+  else:
+    self.invalid("end bit array")
+
+proc bitArraySegment*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  let kind = self.newBitArraySegment()
+  self.position.add atBitArraySegment(expectValue(kind))
+
+  # E_1:Size_1/TSL_1
+  #   becomes
+  # {bin_element,ANNO,Rep(E_1),Rep(Size_1),Rep(TSL_1)}
+  self.etf.smallTuple(5)
+  self.etf.atom("bin_element")
+  self.annotation(some(location))
+
+proc bitArraySegmentDefaultSize*(self: var ErlangBinaryBuilder) =
+  if not (self.isAt(bpBitArraySegment) and self.top.vBitArraySegment.expected.kind == bsSize):
+    self.invalid("segment default size")
+
+  # We are now expecting to see the specifiers list
+  self.top.vBitArraySegment.expected = ExpectedBitArraySegmentItem(kind: bsSpecifiers)
+  # The default size is represented by the default atom
+  self.etf.atom("default")
+
+proc bitArraySegmentSpecifiers*(self: var ErlangBinaryBuilder,
+    specifiers: openArray[BitArraySegmentSpecifier]) =
+  # Upstream pops the position first and checks it after, and the error
+  # message is made from the position that is the last one after the pop: the
+  # one under the position that was wrong.
+  let expectingSpecifiers =
+    self.isAt(bpBitArraySegment) and self.top.vBitArraySegment.expected.kind == bsSpecifiers
+  self.popCurrentPosition()
+  if not expectingSpecifiers:
+    self.invalid("bit array segment specifier")
+
+  if specifiers.len == 0:
+    self.etf.atom("default")
+    return
+
+  let list = self.etf.startList()
+  var count = 0'u32
+  for specifier in specifiers:
+    count += 1
+    case specifier.kind
+    of spUtf8: self.etf.atom("utf8")
+    of spUtf16: self.etf.atom("utf16")
+    of spUtf32: self.etf.atom("utf32")
+    of spInteger: self.etf.atom("integer")
+    of spFloat: self.etf.atom("float")
+    of spBinary: self.etf.atom("binary")
+    of spBitstring: self.etf.atom("bitstring")
+    of spSigned: self.etf.atom("signed")
+    of spUnsigned: self.etf.atom("unsigned")
+    of spLittle: self.etf.atom("little")
+    of spBig: self.etf.atom("big")
+    of spNative: self.etf.atom("native")
+    of spUnit:
+      self.etf.smallTuple(2)
+      self.etf.atom("unit")
+      self.etf.usize(uint(specifier.vUnit))
+  self.etf.endList(list, count)
+
+proc consList*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newExpression()
+  self.position.add atList(ExpectedListItem.First)
+
+  # [E_h | E_t]
+  #   becomes
+  # {cons,ANNO,Rep(E_h),Rep(E_t)}
+  self.etf.smallTuple(4)
+  self.etf.atom("cons")
+  self.annotation(some(location))
+
+proc emptyList*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newExpression()
+
+  # []
+  #   becomes
+  # {nil,ANNO}
+  self.etf.smallTuple(2)
+  self.etf.atom("nil")
+  self.annotation(some(location))
+
+proc startCase*(self: var ErlangBinaryBuilder, location: SrcSpan): Unit =
+  self.newExpression()
+  self.position.add atCase(ExpectedBinaryCaseItem(kind: bciSubject))
+
+  # case E_0 of Cc_1 ; ... ; Cc_k end
+  #   becomes
+  # {'case',ANNO,Rep(E_0),[Rep(Cc_1), ..., Rep(Cc_k)]}
+
+  self.etf.smallTuple(4)
+  self.etf.atom("case")
+  self.annotation(some(location))
+
+proc endCaseSubject*(self: var ErlangBinaryBuilder, cas: Unit): ListEnder =
+  if not (self.isAt(bpCase) and self.top.vCase.expected.kind == bciBranches and
+      self.top.vCase.expected.vBranches.count == 0):
+    self.invalid("end case subject")
+
+  self.etf.startList()
+
+proc endCase*(self: var ErlangBinaryBuilder, cas: ListEnder) =
+  if self.isAt(bpCase) and self.top.vCase.expected.kind == bciBranches:
+    let count = self.position.pop().vCase.expected.vBranches.count
+    self.etf.endList(cas, count)
+  else:
+    self.invalid("end case")
+
+proc startCaseClause*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newCaseClause()
+  self.position.add atCaseClause(ExpectedBinaryCaseClauseItem(kind: bccPattern))
+
+  # P when Gs -> B
+  #   becomes
+  # {clause,ANNO,[Rep(P)],Rep(Gs),Rep(B)}
+  self.etf.smallTuple(5)
+  self.etf.atom("clause")
+  self.annotation(some(location))
+  self.etf.startList()
+
+proc endClausePattern*(self: var ErlangBinaryBuilder, clausePattern: ListEnder): ListEnder =
+  if not (self.isAt(bpCaseClause) and self.top.vCaseClause.expected.kind == bccGuards and
+      not self.top.vCaseClause.expected.vGuards.guard):
+    self.invalid("end clause pattern")
+
+  self.etf.endList(clausePattern, 1)
+
+  # The guards of a pattern are repesented like this:
+  # `[Rep(G1),...,Rep(GN)]`, and each guard is represented as
+  # `[Rep(Cond1),...,Rep(CondN)]`.
+  #
+  # The way Gleam guards are represented, there's always gonna be at
+  # most a single guard. So this list will be closed with a 0 or a 1
+  # depending if a guard has been generated at all!
+  self.etf.startList()
+
+proc startClauseGuard*(self: var ErlangBinaryBuilder): ListEnder =
+  self.newClauseGuard()
+  self.position.add atClauseGuard()
+  self.etf.startList()
+
+proc endClauseGuard*(self: var ErlangBinaryBuilder, clauseGuard: ListEnder) =
+  if not (self.isAt(bpCaseClause) and self.top.vCaseClause.expected.kind == bccGuards and
+      self.top.vCaseClause.expected.vGuards.guard):
+    self.invalid("end clause guard")
+  self.etf.endList(clauseGuard, 1)
+
+proc endClauseGuards*(self: var ErlangBinaryBuilder, clauseGuards: ListEnder): ListEnder =
+  if not self.isAt(bpCaseClause):
+    # (the message says "pattern" upstream too)
+    self.invalid("end clause pattern")
+
+  var hasGuard: bool
+  case self.top.vCaseClause.expected.kind
+  of bccGuards: hasGuard = self.top.vCaseClause.expected.vGuards.guard
+  of bccPattern, bccBody: self.invalid("end clause guards")
+
+  self.top.vCaseClause.expected = expectBinaryBody(0)
+  self.etf.endList(clauseGuards, if hasGuard: 1 else: 0)
+  self.etf.startList()
+
+proc endClauseBody*(self: var ErlangBinaryBuilder, clauseBody: ListEnder) =
+  if self.isAt(bpCaseClause) and self.top.vCaseClause.expected.kind == bccBody:
+    let count = self.position.pop().vCaseClause.expected.vBody.count
+    self.etf.endList(clauseBody, count)
+  else:
+    self.invalid("end clause body")
+
+proc variable*(self: var ErlangBinaryBuilder, location: SrcSpan, name: string) =
+  self.newExpression()
+  self.variableRepresentation(some(location), name)
+
+proc unaryOperator*(self: var ErlangBinaryBuilder, location: SrcSpan, operator: string) =
+  self.newExpression()
+  self.position.add atUnaryOperator()
+
+  # Op E_0
+  #   becomes
+  # {op,ANNO,Op,Rep(E_0)}
+  self.etf.smallTuple(4)
+  self.etf.atom("op")
+  self.annotation(some(location))
+  self.etf.atom(operator)
+
+proc binaryOperator*(self: var ErlangBinaryBuilder, location: SrcSpan, operator: string) =
+  self.newExpression()
+  self.position.add atBinaryOperator(ExpectedBinaryOperatorSide.Left)
+
+  # E_1 Op E_2
+  #   becomes
+  # {op,ANNO,Op,Rep(E_1),Rep(E_2)}
+  self.etf.smallTuple(5)
+  self.etf.atom("op")
+  self.annotation(some(location))
+  self.etf.atom(operator)
+
+proc functionReference*(self: var ErlangBinaryBuilder, location: SrcSpan,
+    module: Option[ErlangModuleName], name: string, arity: int) =
+  self.newExpression()
+
+  # fun Fun
+  #  becomes
+  # {'fun',ANNO,Rep(Fun)}
+  self.etf.smallTuple(3)
+  self.etf.atom("fun")
+  self.annotation(some(location))
+
+  # function references have two possible formats:
+  #
+  # - fun Module:Name/Arity
+  # - fun Name/Arity
+
+  if module.isSome:
+    # Module:Name/Arity
+    #   becomes
+    # {function,Rep(Module),Rep(Name),Rep(Arity)}
+    self.etf.smallTuple(4)
+    self.etf.atom("function")
+    self.atomRepresentation(none(SrcSpan), module.get.name)
+    self.atomRepresentation(none(SrcSpan), name)
+    self.intRepresentation(none(SrcSpan), initBigInt(arity))
+  else:
+    # Name/Arity
+    #   becomes
+    # {function,Name,Arity}
+    self.etf.smallTuple(3)
+    self.etf.atom("function")
+    self.etf.atom(name)
+    self.etf.usize(uint(arity))
+
+proc matchOperator*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newExpression()
+  self.position.add atMatchOperator(ExpectedMatchSide.Pattern)
+
+  # P = E_0
+  #   becomes
+  # {match,ANNO,Rep(P),Rep(E_0)}
+  self.etf.smallTuple(4)
+  self.etf.atom("match")
+  self.annotation(some(location))
+
+proc matchPattern*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newPattern()
+  self.position.add atMatchPatternOperator(ExpectedMatchPatternSide.Left)
+
+  # P_1 = P_2
+  #   becomes
+  # {match,ANNO,Rep(P_1),Rep(P_2)}
+  self.etf.smallTuple(4)
+  self.etf.atom("match")
+  self.annotation(some(location))
+
+proc variablePattern*(self: var ErlangBinaryBuilder, location: SrcSpan, name: string) =
+  self.newPattern()
+  self.variableRepresentation(some(location), name)
+
+proc discardPattern*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newPattern()
+  self.variableRepresentation(some(location), "_")
+
+proc intPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, number: BigInt) =
+  self.newPattern()
+  self.intRepresentation(some(location), number)
+
+proc floatPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, number: float64) =
+  self.newPattern()
+  self.floatRepresentation(some(location), number)
+
+proc isSegmentValue(self: ErlangBinaryBuilder): bool =
+  ## (upstream writes this `match` twice, in `string_pattern` and in `string`)
+  self.isAt(bpBitArraySegment) and self.position[^1].vBitArraySegment.expected.kind == bsValue
+
+proc stringPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, content: string) =
+  # With strings we want to be careful. If a string is generated as the
+  # value in a segment, we want to use the literal string as a charlist:
+  # ```
+  # <<"wibble"/utf8>>
+  #   ^^^^^^^^ This is not a binary string, but a literal charlist that
+  #            is then followed by the `utf8` specifier.
+  # ```
+  let isSegmentValue = self.isSegmentValue()
+
+  self.newPattern()
+  if isSegmentValue:
+    self.charlistRepresentation(some(location), content)
+  else:
+    self.binaryStringRepresentation(some(location), content)
+
+proc atomPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, name: string) =
+  self.newPattern()
+  self.atomRepresentation(some(location), name)
+
+proc startTuplePattern*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newPattern()
+  self.position.add atTuplePattern()
+
+  # {P_1, ..., P_k}
+  #   becomes
+  # {tuple,ANNO,[Rep(P_1), ..., Rep(P_k)]}
+  self.etf.smallTuple(3)
+  self.etf.atom("tuple")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endTuplePattern*(self: var ErlangBinaryBuilder, tupl: ListEnder) =
+  if self.isAt(bpTuplePattern):
+    let items = self.position.pop().vTuplePattern.items
+    self.etf.endList(tupl, items)
+  else:
+    self.invalid("end tuple pattern")
+
+proc startBitArrayPattern*(self: var ErlangBinaryBuilder, location: SrcSpan): ListEnder =
+  self.newPattern()
+  self.position.add atBitArrayPattern()
+
+  # <<P_1:Size_1/TSL_1, ..., P_k:Size_k/TSL_k>>
+  #   becomes
+  # {bin,ANNO,[
+  #   {bin_element,ANNO,Rep(P_1),Rep(Size_1),Rep(TSL_1)},
+  #   ...,
+  #   {bin_element,ANNO,Rep(P_k),Rep(Size_k),Rep(TSL_k)}
+  # ]}
+  self.etf.smallTuple(3)
+  self.etf.atom("bin")
+  self.annotation(some(location))
+
+  self.etf.startList()
+
+proc endBitArrayPattern*(self: var ErlangBinaryBuilder, bitArray: ListEnder) =
+  if self.isAt(bpBitArrayPattern):
+    let segments = self.position.pop().vBitArrayPattern.segments
+    self.etf.endList(bitArray, segments)
+  else:
+    self.invalid("end bit array pattern")
+
+proc consListPattern*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newPattern()
+  self.position.add atListPattern(ExpectedListItem.First)
+
+  # [E_h | E_t]
+  #   becomes
+  # {cons,ANNO,Rep(E_h),Rep(E_t)}
+  self.etf.smallTuple(4)
+  self.etf.atom("cons")
+  self.annotation(some(location))
+
+proc emptyListPattern*(self: var ErlangBinaryBuilder, location: SrcSpan) =
+  self.newPattern()
+
+  # []
+  #   becomes
+  # {nil,ANNO}
+  self.etf.smallTuple(2)
+  self.etf.atom("nil")
+  self.annotation(some(location))
+
+proc stringExpression*(self: var ErlangBinaryBuilder, location: SrcSpan, str: string) =
+  # With strings we want to be careful. If a string is generated as the
+  # value in a segment, we want to use the literal string as a charlist:
+  # ```
+  # <<"wibble"/utf8>>
+  #   ^^^^^^^^ This is not a binary string, but a literal charlist that
+  #            is then followed by the `utf8` specifier.
+  # ```
+  let isSegmentValue = self.isSegmentValue()
+
+  self.newExpression()
+  if isSegmentValue:
+    self.charlistRepresentation(some(location), str)
+  else:
+    self.binaryStringRepresentation(some(location), str)
+
+proc intExpression*(self: var ErlangBinaryBuilder, location: SrcSpan, value: BigInt) =
+  self.newExpression()
+  self.intRepresentation(some(location), value)
+
+proc floatExpression*(self: var ErlangBinaryBuilder, location: SrcSpan, value: float64) =
+  self.newExpression()
+  self.floatRepresentation(some(location), value)
+
+proc atomExpression*(self: var ErlangBinaryBuilder, location: SrcSpan, name: string) =
+  self.newExpression()
+  self.atomRepresentation(some(location), name)

@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the tests of the Rust
 # crate pubgrub 0.3.0, tests/examples.rs and tests/tests.rs (the pubgrub-rs
-# contributors, MPL-2.0). This file keeps the crate's licence (decision 0014).
+# contributors, MPL-2.0). This file keeps the crate's licence (decision 0017).
 #
 # Where a test compares the text of the crate's `DefaultStringReporter`, which
 # is not translated (the compiler writes its own report), it checks the

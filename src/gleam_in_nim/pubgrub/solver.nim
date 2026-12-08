@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/solver.rs and src/error.rs (the pubgrub-rs contributors,
-# MPL-2.0). This file keeps the crate's licence (decision 0014).
+# MPL-2.0). This file keeps the crate's licence (decision 0017).
 #
 # The crate's `DependencyProvider` trait is a set of procs the provider type
 # has (`prioritize`, `chooseVersion`, `getDependencies`), found when

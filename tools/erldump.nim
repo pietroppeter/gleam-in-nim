@@ -3,7 +3,12 @@
 ## `erlang-generation` crate).
 ##
 ## Usage:
-##   erldump source FILE     replay with `ErlangSourceBuilder`
+##   erldump source FILE [OUT]   replay with `ErlangSourceBuilder`
+##   erldump binary FILE [OUT]   replay with `ErlangBinaryBuilder`
+##
+## The result goes to OUT, or to the standard output. Give OUT in binary mode:
+## as upstream, the binary builder prints a string with a wrong escape on the
+## standard output before it fails.
 ##
 ## A file holds scripts. A script starts with a line `== NAME` and has one
 ## builder call per line: the name of the function upstream (snake_case), then
@@ -19,16 +24,21 @@
 ## - the module of `function_reference` is `-` when there is none;
 ## - a module name is a Gleam module name (`ErlangModuleName::new`).
 ##
+## A script may start with the line `source` and the text of a Gleam module:
+## the binary builder then gets the `LineNumbers` of that text, and writes the
+## line of each location (without it, it gets none and writes line 0). The
+## source builder ignores it.
+##
 ## The `end_*` calls take no argument: the value their `start_*` returned is
 ## kept on a stack, one stack per associated type of the trait upstream.
 ## `into_output` is called when the script ends.
 ##
-## Output: `== NAME`, then each line of the output as `| LINE`, or
-## `! MESSAGE` when the builder failed (a panic upstream, an `AssertionDefect`
+## Output: `== NAME`, then each line of the output as `| LINE` (in binary
+## mode: one line, the bytes in hexadecimal), or `! MESSAGE` when the builder failed (a panic upstream, an `AssertionDefect`
 ## here).
 import std/[options, strutils]
 import pkg/bigints
-import gleam_in_nim/[erlang_generation, src_span]
+import gleam_in_nim/[erlang_generation, erlang_term_format, src_span]
 
 func escapeBytes*(s: string): string =
   for c in s:
@@ -98,14 +108,16 @@ proc take[T](stack: var seq[T]): T =
   if stack.len == 0: raiseAssert "stack"
   stack.pop()
 
-proc replaySource*(script: seq[seq[string]]): string =
-  ## The output of `ErlangSourceBuilder` for one script.
-  var b = default(ErlangSourceBuilder)
+template replayCalls(b: untyped, script: seq[seq[string]], Token, Pair, Called, TypeSpec: typedesc) =
+  ## Replay the calls of a script on the builder `b`. The four types are the
+  ## associated types of the trait upstream: what a `start` proc returns.
   # One stack per associated type of the trait upstream.
-  var functions, calls, calledExpressions, cases, caseSubjects, clausePatterns, clauseGuards,
-    guards, clauseBodies, tuples, maps, bitArrays, bitArrayPatterns, tupleTypes, tuplePatterns,
-    recordAttributes, functionTypes, namedTypes, remoteNamedTypes, unionTypes, functionSpecs,
-    blocks, functionTypeArguments, typeSpecs: seq[Unit]
+  var calls, cases, clausePatterns, clauseGuards, guards, clauseBodies, tuples, maps, bitArrays,
+    bitArrayPatterns, tupleTypes, tuplePatterns, recordAttributes, functionTypes, namedTypes,
+    unionTypes, functionSpecs, blocks: seq[Token]
+  var functions, remoteNamedTypes, functionTypeArguments: seq[Pair]
+  var calledExpressions, caseSubjects: seq[Called]
+  var typeSpecs: seq[TypeSpec]
 
   for f in script:
     case f[0]
@@ -202,13 +214,40 @@ proc replaySource*(script: seq[seq[string]]): string =
     of "float_expression": b.floatExpression(location(f[1]), float(f[2]))
     of "atom_expression": b.atomExpression(location(f[1]), f[2])
     else: raiseAssert "unknown call " & f[0]
+
+func withoutSource(script: seq[seq[string]]): seq[seq[string]] =
+  if script.len > 0 and script[0][0] == "source": script[1 .. ^1] else: script
+
+proc replaySource*(script: seq[seq[string]]): string =
+  ## The output of `ErlangSourceBuilder` for one script.
+  var b = default(ErlangSourceBuilder)
+  replayCalls(b, withoutSource(script), Unit, Unit, Unit, Unit)
   b.intoOutput()
 
-proc dump*(script: seq[seq[string]]): string =
+proc replayBinary*(script: seq[seq[string]]): seq[uint8] =
+  ## The output of `ErlangBinaryBuilder` for one script.
+  var lineNumbers = none(LineNumbers)
+  if script.len > 0 and script[0][0] == "source":
+    lineNumbers = some(initLineNumbers(if script[0].len > 1: script[0][1] else: ""))
+  var b = newErlangBinaryBuilder(lineNumbers)
+  replayCalls(b, withoutSource(script), ListEnder, (ListEnder, ListEnder), Unit, seq[string])
+  b.intoOutput()
+
+func hex*(bytes: openArray[uint8]): string =
+  const digits = "0123456789abcdef"
+  result = newStringOfCap(bytes.len * 2)
+  for byte in bytes:
+    result.add digits[byte shr 4]
+    result.add digits[byte and 15]
+
+proc dump*(script: seq[seq[string]], binary = false): string =
   ## What the oracle prints for one script, after its `== NAME` line.
   try:
-    for line in replaySource(script).split('\n'):
-      result.add "| " & line & "\n"
+    if binary:
+      result = "| " & hex(replayBinary(script)) & "\n"
+    else:
+      for line in replaySource(script).split('\n'):
+        result.add "| " & line & "\n"
   except AssertionDefect as error:
     result = "! " & error.msg.replace("\n", "\\n") & "\n"
 
@@ -225,10 +264,11 @@ when isMainModule:
   import std/os
 
   let args = commandLineParams()
-  if args.len != 2 or args[0] != "source":
-    quit "usage: erldump source FILE", 2
+  if args.len notin [2, 3] or args[0] notin ["source", "binary"]:
+    quit "usage: erldump source|binary FILE [OUT]", 2
   var output = ""
   for (name, calls) in parseScripts(readFile(args[1])):
     output.add "== " & name & "\n"
-    output.add dump(calls)
-  stdout.write output
+    output.add dump(calls, binary = args[0] == "binary")
+  if args.len == 3: writeFile(args[2], output)
+  else: stdout.write output

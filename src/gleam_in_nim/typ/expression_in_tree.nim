@@ -1,12 +1,14 @@
 ## port-part-of: compiler-core/src/type_/expression.rs
-## (only a part of that file is ported so far: when the rest is, this becomes `port-of` with a `port-status`)
+## (the types of `type_/expression.rs` that the syntax tree and the type errors hold, and their functions)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/type_/expression.rs.
 
-## Only `Implementations` and `Purity` are ported so far: the syntax tree
-## needs them. The typing of expressions comes with the type checker.
+## `Implementations` and `Purity` (the syntax tree holds them), and the kinds
+## of call and argument and `ComparisonOutcome` (the type errors hold them).
+## Included by `ast.nim` (decision 0013), so `ast` exports them; the typing
+## of expressions, which needs the tree, is in `typ/expression.nim`.
 
 type
   Implementations* = object
@@ -84,3 +86,43 @@ func merge*(self, other: Purity): Purity =
     # If we call an impure function from a function we don't know the
     # purity of, we are now certain that it is impure.
     puImpure
+
+# `CallKind`, `ArgumentKind` and `ComparisonOutcome` come before the rest of
+# the file because the type checker's errors hold them.
+type
+  CallKindKind* = enum
+    ckFunction
+    ckUse
+
+  CallKindUse* = object of StructVariant
+    callLocation*: SrcSpan
+    assignmentsLocation*: SrcSpan
+    lastStatementLocation*: SrcSpan
+
+  CallKind* = object
+    case kind*: CallKindKind
+    of ckFunction:
+      discard
+    of ckUse:
+      vUse*: CallKindUse
+
+  ArgumentKindKind* = enum
+    agkRegular
+    agkUseCallback
+
+  ArgumentKindUseCallback* = object of StructVariant
+    functionLocation*: SrcSpan
+    assignmentsLocation*: SrcSpan
+    lastStatementLocation*: SrcSpan
+
+  ArgumentKind* = object
+    case kind*: ArgumentKindKind
+    of agkRegular:
+      discard
+    of agkUseCallback:
+      vUseCallback*: ArgumentKindUseCallback
+
+  ComparisonOutcome* = enum
+    cmoAlwaysFails
+    cmoAlwaysSucceeds
+

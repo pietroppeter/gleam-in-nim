@@ -5,79 +5,65 @@
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/error.rs.
 
-## The compiler's error module. Only the text wrapping helpers are ported so
-## far, because lexical error messages need them.
+## The compiler's error module. Ported so far: the text wrapping helpers (in
+## error/wrap.nim, see there why), syntax errors (the `Error::Parse` arm of
+## `Error::to_diagnostics`, with `Error::pretty`) and type errors (the
+## `Error::Type` arm, whose messages are in error/type_errors.nim). The
+## `Error` enum itself, with its hundred other variants, comes with the
+## stages that raise them.
 
-func floorCharBoundary(s: string, index: int): int =
-  ## The closest UTF-8 character boundary at or before `index`.
-  if index >= s.len:
-    return s.len
-  result = index
-  while result > 0 and (s[result].ord and 0xC0) == 0x80:
-    dec result
+import std/options
+import ./[diagnostic, src_span, termcolor]
+import std/algorithm
+import ./error/[type_errors, wrap]
+import ./parse/error as parse_error
 
-func breakWord(word: string, width: int): tuple[lines: seq[string], remainder: string] =
-  ## Breaks a word into lines of at most `width` bytes.
-  var cut = word.floorCharBoundary(width)
-  result.lines.add word[0 ..< cut]
-  var remainder = word[cut .. ^1]
-  while remainder.len > width:
-    cut = remainder.floorCharBoundary(width)
-    result.lines.add remainder[0 ..< cut]
-    remainder = remainder[cut .. ^1]
-  result.remainder = remainder
+export type_errors, wrap
 
-func split1(s: string, sep: char): seq[string] =
-  ## Like Rust's `str::split` with a char: always at least one piece.
-  result = @[""]
-  for c in s:
-    if c == sep:
-      result.add ""
-    else:
-      result[^1].add c
+func parseErrorToDiagnostic*(path: string, src: string, error: ParseError): Diagnostic =
+  ## Upstream: the arm `Error::Parse { path, src, error }` of `Error::to_diagnostics`.
+  let location =
+    if error.error.kind == peUnexpectedEof: SrcSpan(start: src.len - 1, stop: src.len - 1)
+    else: error.location
 
-func breakLine(line: string, width: int): seq[string] =
-  var newline = ""
-  var i = 0
-  for word in line.split1(' '):
-    let isNewLine = i < 1 or newline.len == 0
-    inc i
-    let canAddWord =
-      if isNewLine:
-        newline.len + word.len <= width
-      else:
-        # +1 accounts for space added before word
-        newline.len + (word.len + 1) <= width
-    if canAddWord:
-      if not isNewLine:
-        newline.add ' '
-      newline.add word
-    else:
-      # word too big, save existing line if present
-      if newline.len > 0:
-        result.add newline
-        newline = ""
-      # then save word to a new line or break it
-      if word.len > width:
-        let (lines, remainder) = breakWord(word, width)
-        result.add lines
-        newline.add remainder
-      else:
-        newline.add word
-  if newline.len > 0:
-    result.add newline
+  let title = "Syntax error"
+  let details = error.error.details()
+  Diagnostic(
+    title: title,
+    text: details.text,
+    level: Level.Error,
+    location: some(Location(
+      src: src,
+      path: path,
+      label: Label(text: some(details.labelText), span: location),
+      extraLabels: details.extraLabels,
+    )),
+    hint: details.hint,
+  )
 
-func wrapText(text: string, width: int): seq[string] =
-  for line in text.split1('\n'):
-    if line.len > width:
-      result.add breakLine(line, width)
-    else:
-      result.add line
+proc prettyParseError*(path: string, src: string, error: ParseError, buffer: Buffer) =
+  ## Upstream: `Error::pretty`, for an `Error::Parse`. One diagnostic, then an
+  ## empty line.
+  parseErrorToDiagnostic(path, src, error).write(buffer)
+  buffer.write "\n"
 
-func wrap*(text: string): string =
-  ## Wraps text at 75 columns, the width of Gleam's diagnostics.
-  let lines = wrapText(text, 75)
-  for i, line in lines:
-    if i > 0:
-      result.add '\n'
-    result.add line
+proc prettyParseErrorString*(path: string, src: string, error: ParseError): string =
+  ## Upstream: `Error::pretty_string`, for an `Error::Parse`.
+  let buffer = Buffer.noColor
+  prettyParseError(path, src, error, buffer)
+  buffer.asString
+
+proc typeErrorDiagnostics*(failedModules: seq[FailedModule]): seq[Diagnostic] =
+  ## Upstream: the arm `Error::Type { failed_modules, .. }` of
+  ## `Error::to_diagnostics`, the modules sorted by path.
+  for failedModule in failedModules.sortedByIt(it.path):
+    result.add failedModuleDiagnostics(failedModule)
+
+proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =
+  ## Upstream: `Error::pretty_string`, for an `Error::Type`. Each diagnostic,
+  ## then an empty line.
+  let buffer = Buffer.noColor
+  for diagnostic in typeErrorDiagnostics(failedModules):
+    diagnostic.write(buffer)
+    buffer.write "\n"
+  buffer.asString

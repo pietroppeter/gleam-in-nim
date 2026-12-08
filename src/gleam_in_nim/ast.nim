@@ -44,15 +44,15 @@
 ##   `Constant` needs it.
 ## - There is no `==` on the tree: compare two trees by their `debugRepr`.
 
-import std/[options, sets, strutils]
+import std/[options, sets, strutils, tables]
 import pkg/bigints
-import ./[analyse, build, exhaustiveness, reference, rust_enum, src_span]
+import ./[analyse, build, reference, rust_enum, src_span]
 import ./parse/literals
-import ./typ/[error, expression, fields, printer]
+import ./typ/[fields, printer]
 
-export options, bigints
-export analyse, build, exhaustiveness, reference, rust_enum, src_span
-export literals, error, expression, fields, printer
+export options, bigints, tables
+export analyse, build, reference, rust_enum, src_span
+export literals, fields, printer
 
 const
   PIPE_VARIABLE* = "_pipe"
@@ -73,7 +73,8 @@ const
     ## identifier cannot end with an underscore.
 
   methodRenames* =
-    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location"}
+    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location",
+     "checkKind": "RuntimeCheck::kind"}
     ## The functions whose name is not the upstream one in camelCase: Nim name,
     ## Rust method. Upstream the type has a field and a method of the same
     ## name; in Nim `value.name` would always be the field.
@@ -94,6 +95,8 @@ type
     of pbPublic, pbPrivate: discard
     of pbInternal: vInternal*: PublicityInternal
 
+include ./typ/error_in_tree
+include ./typ/expression_in_tree
 include ./typ/in_tree
 
 type
@@ -555,6 +558,7 @@ type
 func precedence*(self: BinOp): uint8
   # Defined with the other functions, below; the two included files call it.
 
+include ./exhaustiveness/in_tree
 include ./ast/constant
 
 type
@@ -1314,6 +1318,11 @@ func isImportable*(self: Publicity): bool =
   case self.kind
   of pbInternal, pbPublic: true
   of pbPrivate: false
+
+func `==`*(a, b: Publicity): bool =
+  ## Upstream's derived `PartialEq`: the location of `@internal` counts too.
+  a.kind == b.kind and
+    (a.kind != pbInternal or a.vInternal.attributeLocation == b.vInternal.attributeLocation)
 
 func fullLocation*[T, E](self: Function[T, E]): SrcSpan =
   initSrcSpan(self.location.start, self.endPosition)

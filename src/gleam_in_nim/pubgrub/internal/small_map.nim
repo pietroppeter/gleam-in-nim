@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/internal/small_map.rs (the pubgrub-rs contributors, MPL-2.0). This
-# file keeps the crate's licence (decision 0014).
+# file keeps the crate's licence (decision 0017).
 #
 # The crate keeps up to two entries inline and moves to a hash map from the
 # third. Here every shape is a sequence of pairs, and `flexible` says the map

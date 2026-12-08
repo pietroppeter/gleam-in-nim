@@ -1,0 +1,886 @@
+pub fn repeat(i, x) {\x0A           case i {\x0A             0 -> []\x0A             i -> [x .. repeat(i - 1, x)]\x0A           }\x0A         }
+pub fn length(list) {\x0A           case list {\x0A           [] -> 0\x0A           [x .. xs] -> length(xs) + 1\x0A           }\x0A        }
+fn private() { 1 }\x0A         pub fn public() { 1 }
+pub type Is { Yes No }\x0A         pub fn yes() { Yes }\x0A         pub fn no() { No }
+pub type Num { I(Int) }\x0A         pub fn one() { I(1) }
+pub type Box(a) { Box(a) }\x0A        pub fn int() { Box(1) }\x0A        pub fn float() { Box(1.0) }
+pub type Singleton { Singleton }\x0A        pub fn go(x) { let Singleton = x 1 }
+pub type Box(a) { Box(a) }\x0A        pub fn unbox(x) { let Box(a) = x a }
+pub type I { I(Int) }\x0A        pub fn open(x) { case x { I(i) -> i  } }
+pub fn status() { 1 } pub fn list_of(x) { [x] }
+\x0A@external(erlang, "", "")\x0Apub fn go(x: String) -> String\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(x: Int) -> Float\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(x: Int) -> Int\x0A
+\x0A@external(erlang, "", "")\x0Apub fn ok() -> fn(Int) -> Int\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(x: Int) -> b\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(x: Bool) -> b\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(x: List(a)) -> a\x0A
+\x0A@external(erlang, "", "")\x0Afn go(x: Int) -> b\x0A        pub fn x() { go(1) }
+@external(erlang, "", "")\x0A        fn id(a: a) -> a\x0A        pub fn i(x) { id(x) }\x0A        pub fn a() { id(1) }\x0A        pub fn b() { id(1.0) }
+\x0A@external(erlang, "", "")\x0Apub fn len(a: List(a)) -> Int\x0A
+pub type Connection\x0A\x0A@external(erlang, "", "")\x0Apub fn is_open(x: Connection) -> Bool\x0A
+pub type Pair(a, b)\x0A\x0A@external(erlang, "", "")\x0Apub fn pair(x: a) -> Pair(a, a)\x0A
+pub fn one() { 1 }\x0A         pub fn zero() { one() - 1 }\x0A         pub fn two() { one() + zero() }
+pub type Box { Box(boxed: Int) }
+pub type Tup(a, b) { Tup(first: a, second: b) }
+pub type Tup(a, b, c) { Tup(first: a, second: b, third: c) }\x0A         pub fn third(t) { let Tup(_ , _, third: a) = t a }
+pub type Tup(a, b, c) { Tup(first: a, second: b, third: c) }\x0A         pub fn third(t) { let Tup(_, _, third:) = t third }
+pub fn ok(x) { #(1, x) }
+\x0A@external(erlang, "", "")\x0Apub fn ok(a: Int) -> #(Int, Int)\x0A
+\x0A@external(erlang, "", "")\x0Apub fn go(a: #(a, c)) -> c\x0A
+pub fn always(ignore _a, return b) { b }
+pub type I { I(Num) } pub type Num { Num }
+pub type I { I(Num) } pub type Num
+type Html = String\x0A         pub fn go() { 1 }
+type IntString = Result(Int, String)\x0A         pub fn ok_one() -> IntString { Ok(1) }
+type Int = Float\x0A         pub fn ok_one() -> Int { 1.0 }
+\x0Apub type Person { Person(name: String, age: Int) }\x0Apub fn get_age(person: Person) { person.age }\x0Apub fn get_name(person: Person) { person.name }
+\x0Apub type One { One(name: String) }\x0Apub type Two { Two(one: One) }\x0Apub fn get(x: Two) { x.one.name }
+\x0Apub type Box(a) { Box(inner: a) }\x0Apub fn get_box(x: Box(Box(a))) { x.inner }\x0Apub fn get_generic(x: Box(a)) { x.inner }\x0Apub fn get_get_box(x: Box(Box(a))) { x.inner.inner }\x0Apub fn get_int(x: Box(Int)) { x.inner }\x0Apub fn get_string(x: Box(String)) { x.inner }\x0A
+\x0Apub fn name(cat: Cat) {\x0A  cat.name\x0A}\x0A\x0Apub opaque type Cat {\x0A  Cat(name: String)\x0A}
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A\x0A        pub fn create_person(name: String) {\x0A            let x: Person = Person(name: name, age: 1)\x0A            x\x0A        }
+\x0A        pub type Box(inner) {\x0A            Box(inner)\x0A        }\x0A\x0A        pub fn create_int_box(value: Int) {\x0A            let x: Box(Int) = Box(value)\x0A            x\x0A        }\x0A\x0A        pub fn create_float_box(value: Float) {\x0A            let x: Box(Float) = Box(value)\x0A            x\x0A        }
+\x0Apub opaque type One { One(name: String) }\x0Apub fn get(x: One) { x.name }
+\x0A        pub type Box(a) {\x0A            Box(value: a)\x0A        }\x0A        pub fn go(box1: Box(a)) {\x0A            fn(box2: Box(a)) { box1.value == box2.value }\x0A        }
+\x0A        pub type Box(a) {\x0A            Box(value: a)\x0A        }\x0A        pub fn go(box1: Box(a)) {\x0A            let x: Box(a) = box1\x0A            fn(box2: Box(a)) { x.value == box2.value }\x0A        }
+\x0Apub type Person {\x0A    Teacher(name: String, title: String)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_name(person: Person) { person.name }
+\x0Apub type Person {\x0A    Teacher(name: String, age: List(Int), title: String)\x0A    Student(name: String, age: List(Int))\x0A}\x0Apub fn get_name(person: Person) { person.name }\x0Apub fn get_age(person: Person) { person.age }
+\x0Apub type Person {\x0A    Teacher(name: String, age: Int, title: String)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_name(person: Person) { person.name }\x0Apub fn get_age(person: Person) { person.age }
+\x0Apub type Box {\x0A  Box(a: Nil, b: Int, c: Int, d: Int)\x0A}\x0A\x0Apub fn main() {\x0A  Box(b: 1, c: 1, d: 1, a: Nil)\x0A}
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn identity(person: Person) {\x0A            Person(..person)\x0A        }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_name(person: Person, name: String) {\x0A            Person(..person, name: name)\x0A        }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_person(person: Person, name: String, age: Int) {\x0A            Person(..person, name: name, age: age, )\x0A        }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_person(person: Person, name: String, age: Int) {\x0A            Person(..person, age: age, name: name)\x0A        }
+\x0A        pub type Box(a, b) {\x0A            Box(left: a, right: b)\x0A        }\x0A\x0A        pub fn combine_boxes(a: Box(Int, Bool), b: Box(Bool, Int)) {\x0A            Box(..a, left: a.left + b.right, right: b.left)\x0A        }
+\x0A        pub type Box(a, b) {\x0A            Box(left: a, right: b)\x0A        }\x0A\x0A        pub fn combine_boxes(a: Box(t1, t2), b: Box(t2, t1)) {\x0A            Box(..a, left: b.right, right: b.left)\x0A        }
+\x0Apub type Shape {\x0A  Circle(cx: Int, cy: Int, radius: Int)\x0A  Square(x: Int, y: Int, width: Int, height: Int)\x0A}\x0A\x0Apub fn grow(shape) {\x0A  case shape {\x0A    Circle(radius:, ..) as circle -> Circle(..circle, radius: radius + 1)\x0A    Square(width:, height:, ..) as square -> Square(..square, width: width + 1, height: height + 1)\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: Int)\x0A}\x0A\x0Apub fn get(wibble) {\x0A  case wibble {\x0A    Wibble(..) as w -> w.b\x0A    Wobble(..) as w -> w.c\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let always_wibble = Wibble(1, 2)\x0A  always_wibble.b\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: String)\x0A}\x0A\x0Apub fn update(wibble: Wibble) -> Wibble {\x0A  case wibble {\x0A    Wibble(..) -> Wibble(..wibble, a: 1)\x0A    Wobble(..) -> Wobble(..wibble, c: "hello")\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: Int)\x0A}\x0A\x0Apub fn get(wibble) {\x0A  case wibble {\x0A    Wibble(..) -> wibble.b\x0A    Wobble(..) -> wibble.c\x0A  }\x0A}\x0A
+\x0Apub type Vector {\x0A  Vector2(x: Float, y: Float)\x0A  Vector3(x: Float, y: Float, z: Float)\x0A}\x0A\x0Apub fn increase_y(vector, by increase) {\x0A  case vector {\x0A    Vector2(y:, ..) as vector -> Vector2(..vector, y: y +. increase)\x0A    Vector3(y:, z: 12.3, ..) as vector | Vector3(y:, z: 15.0, ..) as vector ->\x0A      Vector3(..vector, y: y +. increase, z: 0.0)\x0A    _ -> panic as "Could not increase Y"\x0A  }\x0A}\x0A
+\x0A    pub const test_int1 = 123\x0A    pub const test_int2: Int = 321\x0A    pub const test_int3 = 0xE\x0A    pub const test_int4 = 0o10\x0A    pub const test_int5 = 0o10011\x0A    pub const test_float: Float = 4.2\x0A    pub const test_string = "hey!"\x0A    pub const test_list = [1,2,3]\x0A    pub const test_tuple = #("yes!", 42)\x0A    pub const test_var1 = test_int1\x0A    pub const test_var2: Int = test_int1
+pub type Test { A }\x0A        pub const some_test = A
+pub type Person { Person(name: String, age: Int) }\x0A\x0A        pub const alice = Person("Alice", 30)\x0A        pub const bob = Person(..alice, name: "Bob")
+pub type Person { Person(name: String, age: Int, city: String) }\x0A\x0A        pub const alice = Person("Alice", 30, "London")\x0A        pub const bob = Person(..alice, name: "Bob")\x0A        pub const charlie = Person(..bob, age: 25)
+pub type Person { Person(name: String, age: Int, city: String) }\x0A        pub const alice = Person(name: "Alice", age: 30, city: "London")\x0A        pub const bob = Person(..alice, name: "Bob")
+pub type Pet {\x0A          Dog(name: String, age: Int)\x0A          Cat(name: String, breed: String)\x0A        }\x0A\x0A        pub const my_dog = Dog("Rex", 5)\x0A        pub const another_dog = Dog(..my_dog, name: "Max")
+pub type Box(a) {\x0A            Box(name: String, value: a)\x0A        }\x0A\x0A        pub const base = Box("score", 50)\x0A        pub const updated = Box(..base, value: "Hello")
+pub fn int_identity(i: Int) -> Int { i }\x0A        pub const int_identity_alias1 = int_identity\x0A        pub const int_identity_alias2 = int_identity_alias1\x0A        pub const int_identity_alias3: fn(Int) -> Int = int_identity_alias2
+pub fn a() { b() }\x0A         pub fn b() { 1 }
+pub fn a() { b() + c() }\x0A         fn b() { 1 }\x0A         fn c() { 1 }
+fn b() { 1 }\x0A         pub fn a() { b() + c() }\x0A         fn c() { 1 }
+pub fn a() { Thing }\x0A         pub type Thing { Thing }
+pub type Y { Y(X) }\x0A         pub type X
+pub type Y { Y(x: X) }\x0A         pub type X
+pub fn a() { b }\x0A        const b = 1
+pub fn a() { b() }\x0A         fn b() { a() }
+pub fn a() { b() }\x0A         fn b() { a() + 1 }
+pub type Box(x) { Box(label: String, contents: x) }\x0A         pub fn id(x: Box(y)) { x }
+pub fn go(x: Int) { x }
+pub fn go(x: b) -> b { x }
+pub fn go(x) -> b { x }
+pub fn go(x: b) { x }
+pub fn go(x: List(b)) -> List(b) { x }
+pub fn go(x: List(b)) { x }
+pub fn go(x: List(String)) { x }
+pub fn go(x: b, y: c) { x }
+pub fn go(x) -> Int { x }
+pub fn id(x: x) { x }\x0A         pub fn float() { id(1.0) }\x0A         pub fn int() { id(1) }
+pub fn id(x) { x }\x0A         pub fn int() { id(1) }
+pub fn id(x) { x }\x0A         pub fn int() { id(1) }\x0A         pub fn float() { id(1.0) }\x0A         
+pub fn m(x) { case x { <<>> -> Nil _ -> Nil} }
+import gleam\x0Apub fn a() {\x0A  gleam.Ok(1)\x0A}
+pub const empty = []\x0Apub fn a() {\x0A    empty\x0A}
+pub type B(b) { B(value: b) }\x0Apub fn b_get_first(b: B(#(a))) {\x0A  b.value.0\x0A}
+\x0Atype Box {\x0A  Box(inner: Int)\x0A}\x0A\x0Afn call(argument: t, function: fn(t) -> tt) -> tt {\x0A  function(argument)\x0A}\x0A\x0Apub fn main() {\x0A  call(Box(1), fn(box) { box.inner })\x0A}\x0A
+pub fn run(args: List(_)) -> List(_) {\x0A  todo\x0A}
+pub fn do(max, min) {\x0A  { max -. min } /. { max +. min }\x0A}
+\x0A    pub fn main() {\x0A        let arg1 = 1\x0A        let arg2 = 1.0\x0A        let arg3 = False\x0A        wibble(arg2:, arg3:, arg1:)\x0A    }\x0A\x0A    pub fn wibble(arg1 arg1: Int, arg2 arg2: Float, arg3 arg3: Bool) { Nil }\x0A        
+\x0A    pub type Wibble { Wibble(arg1: Int, arg2: Bool, arg3: Float) }\x0A    pub fn main() {\x0A        let arg1 = 1\x0A        let arg2 = True\x0A        let arg3 = 1.0\x0A        Wibble(arg2:, arg3:, arg1:)\x0A    }\x0A
+\x0A    pub type Wibble { Wibble(arg1: Int, arg2: Bool, arg3: Float) }\x0A    pub const arg1 = 1\x0A    pub const arg2 = True\x0A    pub const arg3 = 1.0\x0A\x0A    pub const wibble = Wibble(arg2:, arg3:, arg1:)\x0A
+\x0A    pub type Wibble { Wibble(arg1: Int, arg2: Bool, arg3: Int) }\x0A    pub fn main() {\x0A        case Wibble(1, True, 2) {\x0A           Wibble(arg2:, arg3:, arg1:) if arg2 -> arg1 * arg3\x0A           _ -> 0\x0A        }\x0A    }\x0A
+\x0A    pub type Wibble { Wibble(arg1: Int, arg2: Bool, arg3: Float) }\x0A    pub fn main() {\x0A        let wibble = Wibble(1, True, 2.0)\x0A        let arg3 = 3.0\x0A        let arg2 = False\x0A        Wibble(..wibble, arg3:, arg2:)\x0A    }\x0A
+\x0Apub fn main() {\x0A  let a = 1\x0A     |> fn (x) { #(x, x + 1) }\x0A     |> fn (x) { x.0 }\x0A     |> fn (x) { x }\x0A}\x0A
+\x0Apub fn main() {\x0A  let a = "abc"\x0A     |> fn (x) { #(x, x <> "d") }\x0A     |> fn (x) { x.0 }\x0A     |> fn (x: String) { x }\x0A}\x0A
+\x0Atype Date {\x0A  Date(day: Day)\x0A}\x0Atype Day {\x0A  Day(year: Int)\x0A}\x0Afn now() -> Date {\x0A  Date(Day(2024))\x0A}\x0Afn get_day(date: Date) -> Day {\x0A  date.day\x0A}\x0Apub fn main() {\x0A  now() |> get_day() |> fn (it) { it.year }\x0A}\x0A
+\x0Atype A { A }\x0Atype B { B }\x0Atype C { C }\x0Atype D { D }\x0A\x0Afn wibble(a a: A, b b: B, c c: C, d d: D) {\x0A  Nil\x0A}\x0A\x0Apub fn main() {\x0A  wibble(A, C, D, b: B)\x0A  wibble(A, C, D, b: B)\x0A  wibble(B, C, D, a: A)\x0A  wibble(B, C, a: A, d: D)\x0A  wibble(B, C, d: D, a: A)\x0A  wibble(B, D, a: A, c: C)\x0A  wibble(B, D, c: C, a: A)\x0A  wibble(C, D, b: B, a: A)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int)\x0A  Wobble(b: Int)\x0A}\x0A\x0Apub fn do_a_thing(wibble) {\x0A  case wibble {\x0A    Wibble(..) -> wibble.a\x0A    _ -> todo\x0A  }\x0A  wibble\x0A}\x0A
+\x0Apub type Box(a) {\x0A  Box(inner: a)\x0A  UnBox\x0A}\x0A\x0Apub fn rebox(box) {\x0A  case box {\x0A    Box(..) -> Box(box.inner + 1)\x0A    UnBox -> UnBox\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let always_ok = Ok(10)\x0A  case always_ok {\x0A    Ok(1) -> 1\x0A    Ok(2) -> 3\x0A    _ -> panic\x0A  }\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(n: Int, b: Bool)\x0A  Wobble\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = wibble()\x0A  let assert Wibble(..) = wibble\x0A  wibble.n\x0A}\x0A\x0Afn wibble() {\x0A  Wibble(1, True)\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(n: Int, b: Bool)\x0A  Wobble\x0A}\x0A\x0Apub fn main() {\x0A  let assert Wibble(..) as wibble = wibble()\x0A  wibble.n\x0A}\x0A\x0Afn wibble() {\x0A  Wibble(1, True)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: String)\x0A  Wobble(a: String, b: Int)\x0A}\x0A\x0Apub fn get_int(w: Wibble) {\x0A  case echo w {\x0A    Wibble(..) -> w.wibble\x0A    Wobble(..) -> w.b\x0A  }\x0A}\x0A
+\x0Aconst list = [3, 4, 5]\x0Apub const full_list = [1, 2, ..list]\x0A
+\x0Afn bool() {\x0A  True\x0A}\x0A\x0Apub fn main() {\x0A  assert bool()\x0A}\x0A
+@target(javascript)\x0Apub type X = Y\x0A\x0Apub const x = 1\x0A
+@target(erlang)\x0Apub type X = Int\x0A\x0Apub const x: X = 1\x0A
+@target(erlang)\x0Apub type X = Int \x0A\x0A@target(erlang)\x0Apub const x: X = 1\x0A
+\x0A@target(erlang)\x0Apub fn id(x) { x }\x0A\x0A@target(erlang)\x0Apub fn x() { id(1) }\x0A
+\x0A@target(javascript)\x0Apub fn id(x) { x }\x0A\x0A@target(javascript)\x0Apub fn x() { id(1) }\x0A\x0Apub const y = 1\x0A
+\x0A@target(erlang)\x0Aconst x = 1\x0A\x0Apub fn main() { x }\x0A
+pub fn main() { x }\x0A\x0A@target(erlang)\x0Aconst x = 1\x0A
+\x0A@external(erlang, "blah", "wub")\x0A@target(erlang)\x0Apub fn main() -> Int\x0A
+\x0Apub type Test(a) {\x0A  MakeTest(field: Test(Int))\x0A}\x0A
+\x0Apub type Box(a) {\x0A  Box(value: a, i: Int)\x0A}\x0A\x0Apub fn update_box(box: Box(Int), value: String) {\x0A  Box(..box, value: value)\x0A}
+\x0Apub type Box(a) {\x0A  Box(value: a, i: Int)\x0A}\x0Apub fn update_box(box: Box(a), value: b) {\x0A  Box(..box, value: value)\x0A}
+\x0Apub type Box(a) {\x0A  Locked(password: String, value: a)\x0A  Unlocked(password: String, value: a)\x0A}\x0A\x0Apub fn main() {\x0A  let box = Locked("ungu\xE2\x82\xAC$$4bLe", 11)\x0A  case box {\x0A    Locked(..) as box -> Locked(..box, value: True)\x0A    Unlocked(..) as box -> Unlocked(..box, value: False)\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  echo 1\x0A}\x0A
+\x0Apub fn main() {\x0A  let wibble = todo\x0A  echo wibble\x0A}\x0A
+\x0Apub fn main() {\x0A  [1, 2, 3]\x0A  |> echo\x0A}\x0A
+\x0Apub fn main() {\x0A  1\x0A  |> echo\x0A  |> fn(_: Int) { True }\x0A}\x0A
+\x0Apub fn main() {\x0A  [1, 2, 3]\x0A  |> echo\x0A  |> echo\x0A  |> wibble\x0A}\x0A\x0Afn wibble(_: List(Int)) -> List(String) { todo }\x0A
+@external(javascript, "one", "two")\x0Afn js_only() -> Int\x0A\x0Apub fn main() {\x0A  10\x0A}\x0A
+pub fn prepend(to list: List(a), this item: a) -> List(a) {\x0A  [item, ..list]\x0A}\x0A
+\x0Apub fn main() {\x0A  call(fn() {\x0A    "Hello"\x0A  })\x0A}\x0A\x0Afn call(f: fn() -> a) {\x0A  f()\x0A}\x0A
+\x0Apub fn zero() {\x0A  one()\x0A}\x0A\x0Afn one() {\x0A  one()\x0A  two()\x0A}\x0A\x0Afn two() {\x0A  two\x0A  Nil\x0A}\x0A
+\x0Apub fn zero() {\x0A  one()\x0A}\x0A\x0Afn one() {\x0A  one()\x0A  two()\x0A}\x0A\x0Afn two() {\x0A  two\x0A  two\x0A  Nil\x0A}\x0A
+\x0Apub fn aaa(input) {\x0A  case [] {\x0A    [] -> input\x0A\x0A    _ -> {\x0A      let input2 = bbb()\x0A      aaa(input2)\x0A    }\x0A  }\x0A}\x0A\x0Apub fn bbb() {\x0A  ccc() + bbb()\x0A}\x0A\x0Apub fn ccc() {\x0A  ccc() + bbb()\x0A}\x0A
+\x0A@deprecated("use wibble instead")\x0Apub fn main() {\x0A  Nil\x0A}
+\x0Apub fn main() {\x0A   let z = #(1,2)\x0A   fn(x) { x.0 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   let z = #(1,2)\x0A   fn(x: #(Int, Int)) { x.0 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   let a = #(1,2)\x0A   let b = #(1,2)\x0A   fn(x, y) { x.0 + y.1 }(a, b)\x0A}\x0A
+\x0Apub type A {\x0A  A(b: B)\x0A}\x0A\x0Apub type B {\x0A  B(c: C)\x0A}\x0A\x0Apub type C {\x0A  C(d: Bool)\x0A}\x0A\x0Apub fn a(a: A) {\x0A  case a {\x0A    _ if a.b.c.d -> 1\x0A    _ -> 0\x0A  }\x0A}\x0A
+\x0Apub fn a() {\x0A  fn(_) { Nil }\x0A}\x0A\x0Apub fn b(_) {\x0A  fn(_) { Nil }\x0A}\x0A\x0Apub fn c() {\x0A  Nil\x0A  |> b(\x0A    Nil\x0A    |> a(),\x0A  )\x0A}
+\x0Apub fn main() {\x0A  let f = fn(a, b) { fn(c) { a + b + c } }\x0A  1 |> f(2)\x0A}\x0A
+\x0Afn relu(t) {\x0A  fn(theta: String) {\x0A    // use t and theta and return a Float\x0A    0.0\x0A  }\x0A}\x0A\x0Apub fn k_relu(k: Int) {\x0A  fn(t: Float) {\x0A    fn(theta: String) {\x0A      case k {\x0A        0 -> t\x0A        _ -> {\x0A          // following code is OK on gleam 1.3.2,\x0A          // but raised error on gleam 1.4.1\x0A          // The key here is that it is not a direct function call,\x0A          // but a "var" call, which points to the same function.\x0A          let next_layer = theta |> relu(t) |> k_relu(k - 1)\x0A          theta |> next_layer\x0A        }\x0A      }\x0A    }\x0A  }\x0A}
+\x0Apub fn main() {\x0A  let f = fn(a) { fn(b) { #(a, b) } }\x0A  let x = 1 |> f()\x0A}\x0A
+\x0Apub fn main() {\x0A  let f = fn(a) { fn(b) { #(a, b) } }\x0A  let x = 1 |> f(1)\x0A}\x0A
+\x0Afn callback(a: Int) {\x0A  fn() -> String {\x0A    "Called"\x0A  }\x0A}\x0A\x0Apub fn main() {\x0A  let x = 1 |> callback()\x0A}\x0A
+\x0Afn callback(a: Float) {\x0A  fn(b: Int) -> String {\x0A    "Called"\x0A  }\x0A}\x0A\x0Apub fn main() {\x0A  let x = 1 |> callback(2.5)\x0A}\x0A
+\x0Atype E = #(F, C)\x0Atype F = fn(CustomA) -> CustomB(B)\x0Atype A = Int\x0Atype B = C\x0Atype C = CustomA\x0Atype D = CustomB(C)\x0A\x0Atype CustomA {\x0A  CustomA()\x0A}\x0Atype CustomB(a) {\x0A  CustomB(a)\x0A}\x0A
+\x0Atype A {\x0A    A(Blah)\x0A}\x0A\x0Atype Blah {\x0A    B(Int)\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- pair()\x0A  123\x0A}\x0A\x0Afn pair(f) {\x0A  let x = f()\x0A  #(x, x)\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- pair(1.0)\x0A  123\x0A}\x0A\x0Afn pair(x, f) {\x0A  let y = f()\x0A  #(x, y)\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- trip(1.0, "")\x0A  123\x0A}\x0A\x0Afn trip(x, y, f) {\x0A  let z = f()\x0A  #(x, y, z)\x0A}\x0A
+\x0Apub fn main() {\x0A  use x <- apply(arg: 1)\x0A  x\x0A}\x0A\x0Afn apply(fun fun, arg arg) {\x0A  fun(arg)\x0A}\x0A
+\x0Apub fn main() {\x0A  use Box(x) <- apply(Box(1))\x0A  x\x0A}\x0A\x0Atype Box(a) {\x0A  Box(a)\x0A}\x0A\x0Afn apply(arg, fun) {\x0A  fun(arg)\x0A}\x0A
+\x0Apub fn main() {\x0A  use Box(x), Box(y), Box(z) <- apply(Box(1))\x0A  x + y + z\x0A}\x0A\x0Atype Box(a) {\x0A  Box(a)\x0A}\x0A\x0Afn apply(arg, fun) {\x0A  fun(arg, arg, arg)\x0A}\x0A
+\x0Apub fn main() {\x0A  use Box(x): Box(Int), Box(y), Box(z) <- apply(Box(1))\x0A  x + y + z\x0A}\x0A\x0Atype Box(a) {\x0A  Box(a)\x0A}\x0A\x0Afn apply(arg, fun) {\x0A  fun(arg, arg, arg)\x0A}\x0A
+\x0Apub type Vector {\x0A  Vector2(x: Float, y: Float)\x0A  Vector3(x: Float, y: Float, z: Float)\x0A}\x0A\x0Apub fn increase_y(vector, by increase) {\x0A  case vector {\x0A    Vector2(y:, ..) as vector | Vector3(y:, ..) as vector ->\x0A      Vector2(..vector, y: y +. increase)\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: String)\x0A}\x0A\x0Apub fn update(wibble: Wibble) -> Wibble {\x0A  case wibble {\x0A    Wibble(..) | Wobble(..) -> Wibble(..wibble, a: 1)\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: String)\x0A}\x0A\x0Apub fn wibbler() { todo }\x0A\x0Apub fn main() {\x0A  let c = wibbler()\x0A\x0A  case todo {\x0A    Wibble(..) -> Wibble(..c, b: 1)\x0A    _ -> todo\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int)\x0A  Wobble(a: Int, c: String)\x0A}\x0A\x0Apub fn main() {\x0A  let a = case todo {\x0A    Wibble(..) as b -> Wibble(..b, b: 1)\x0A    Wobble(..) as b -> Wobble(..b, c: "a")\x0A  }\x0A\x0A  a.b\x0A}\x0A
+\x0Apub fn main() {\x0A  case 42 > 42 {\x0A    true -> 1\x0A    false -> 2\x0A  }\x0A}\x0A
+\x0Apub type Thingy {\x0A  A(a: Int)\x0A  B(x: Int, b: Int)\x0A}\x0A\x0Apub fn fun(x) {\x0A  case x {\x0A    A(..) -> x.a\x0A    B(..) -> x.b\x0A  }\x0A  x.b\x0A}\x0A
+\x0Apub type Either(a, b) {\x0A  Left(value: a)\x0A  Right(value: b)\x0A}\x0A\x0Afn a_or_b(_first: value, second: value) -> value {\x0A  second\x0A}\x0A\x0Apub fn main() {\x0A  let #(right) = a_or_b(#(Left(5)), #(Right("hello")))\x0A  Left(..right, value: 10)\x0A}\x0A
+\x0Apub type Either(a, b) {\x0A  Left(value: a)\x0A  Right(value: b)\x0A}\x0A\x0Afn a_or_b(_first: value, second: value) -> value {\x0A  second\x0A}\x0A\x0Apub fn main() {\x0A  let func = a_or_b(fn() { Left(1) }, fn() { Right("hello") })\x0A  Left(..func(), value: 10)\x0A}\x0A
+\x0Apub type Box(a) {\x0A  Box(inner: a)\x0A}\x0A\x0Apub type Either(a, b) {\x0A  Left(value: a)\x0A  Right(value: b)\x0A}\x0A\x0Afn a_or_b(_first: value, second: value) -> value {\x0A  second\x0A}\x0A\x0Apub fn main() {\x0A  let Box(inner) = a_or_b(Box(Left(1)), Box(Right("hello")))\x0A  Left(..inner, value: 10)\x0A}\x0A
+pub type Person { Person(name: String, age: Int) }\x0A        pub type Animal { Animal(species: String) }\x0A\x0A        pub const alice = Person("Alice", 30)\x0A        pub const dog = Animal(..alice)
+pub type Subject {\x0A            Person(name: String, age: Int)\x0A            Animal(species: String)\x0A        }\x0A\x0A        pub const alice = Person("Alice", 30)\x0A        pub const dog = Animal(..alice)
+pub type Person { Person(name: String, age: Int) }\x0A\x0A        pub const alice = Person("Alice", 30)\x0A        pub const bob = Person(..alice, age: "not a number")
+pub type Person { Person(name: String, age: Int) }\x0A\x0A        pub const alice = Person("Alice", 30)\x0A        pub const bob = Person(..alice, nonexistent: "value")
+pub type Person { Person(name: String, age: Int) }\x0A\x0A        pub const number = 42\x0A        pub const bob = Person(..number, name: "Bob")
+pub type Status { Active Inactive }\x0A        pub const status1 = Active\x0A        pub const status2 = Active(..status1)
+pub type Point { Point(Int, Int) }\x0A\x0A        pub const origin = Point(0, 0)\x0A        pub const point = Point(..origin)
+pub type Wibble(a) {\x0A            Wibble(a, b: Int, c: a)\x0A        }\x0A\x0A        const w = Wibble(1, 2, 3)\x0A        const w2 = Wibble(..w, c: False)
+\x0Apub fn main() {\x0A  let a = 1\x0A     |> fn (x) { #(x, x + 1) }\x0A     |> fn (x, y) { x.0 }\x0A     |> fn (x) { x }\x0A}\x0A
+\x0Apub fn main() {\x0A  let a = 1\x0A     |> fn (x) { #(x, x + 1) }\x0A     |> fn (x) { x.0 }\x0A     |> fn (x, y) { x }\x0A}\x0A
+\x0Apub fn main() {\x0A  let a = 1\x0A     |> fn (x) { #(x, x + 1) }\x0A     |> fn (x) { x.0 }\x0A     |> fn () { x }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A}\x0A\x0Apub fn main() {\x0A  case Wibble, Wobble {\x0A    Wibble, Wibble -> todo\x0A  }\x0A}\x0A
+\x0Apub type Bad {\x0A  Bad(labelled: Int, Float)\x0A}\x0A
+\x0Apub fn wibble(x: NonExistent) {\x0A  1 + False\x0A}\x0A
+\x0Apub fn wibble(id) {\x0A  wobble(id, True)\x0A}\x0A\x0Apub fn wobble(id, bool) {\x0A  case bool {\x0A    True -> wibble(id)\x0A    False -> wubble(id, bool)\x0A  }\x0A}\x0A\x0Apub fn wubble(id, bool) {\x0A  case bool {\x0A    True -> final(id)\x0A    False -> wobble(id, bool)\x0A  }\x0A}\x0A\x0Apub fn final(id) {\x0A  let #(a, b) = id\x0A  echo #(a, b)\x0A}\x0A\x0Apub fn main() {\x0A  wibble(#("a", "b"))\x0A  wibble(2)\x0A}\x0A
+\x0Apub fn main() {\x0A  let _ = step(Leaf, Leaf)\x0A  Nil\x0A}\x0A\x0Atype Tree {\x0A  Leaf\x0A  Node(List(Tree))\x0A}\x0A\x0Afn step(left: Tree, right: Tree) -> Int {\x0A  sum(diff(left, right, []))\x0A}\x0A\x0Afn sum(xs: List(Int)) -> Int {\x0A  case xs {\x0A    [] -> 0\x0A    [first, ..rest] -> first + sum(rest)\x0A  }\x0A}\x0A\x0Afn diff(left, right, effect) {\x0A  case left, right {\x0A    Node(olds), Node(news) -> diff_batch(olds, news, effect)\x0A    _, _ -> start(right, effect)\x0A  }\x0A}\x0A\x0Afn diff_batch(left, right, effect) {\x0A  case left, right {\x0A    [old, ..left], [new, ..right] ->\x0A      diff_batch(left, right, diff(old, new, effect))\x0A    _, _ -> effect\x0A  }\x0A}\x0A\x0Afn start(node, effect) {\x0A  case node {\x0A    Leaf -> "wat"\x0A    Node(children) -> start_batch(children, effect)\x0A  }\x0A}\x0A\x0Afn start_batch(children, effect) {\x0A  case children {\x0A    [] -> effect\x0A    [child, ..rest] -> start_batch(rest, start(child, effect))\x0A  }\x0A}\x0A
+\x0Aconst pi = 3.14\x0Apub const full_list = [1.0, 2.0, ..pi]\x0A
+\x0Aconst list = [3, 4, 5]\x0Apub const full_list = [1.0, 2.0, ..list]\x0A
+\x0Apub type Numbers {\x0A  @deprecated("1")\x0A  One\x0A  @deprecated("2")\x0A  Two\x0A}\x0A
+\x0A@deprecated("2")\x0Apub type Numbers {\x0A  @deprecated("1")\x0A  One\x0A  Two\x0A}\x0A\x0Apub fn num() {\x0A  let _two = Two\x0A  Nil\x0A}\x0A
+\x0Apub type Cat {\x0A  Cat(UnknownType)\x0A}\x0A\x0Apub type Kitten = AnotherUnknownType\x0A        
+\x0Atype Two(a, a) {\x0A  Two(a, a)\x0A}\x0A\x0Atype Three(a, a) {\x0A  Three\x0A}\x0A
+\x0Atype Fish {\x0A  Starfish()\x0A  Jellyfish(name: String, jiggly: Bool)\x0A}\x0A\x0Afn handle_fish(fish: Fish) {\x0A  case fish {\x0A    Starfish() -> False\x0A    Jellyfish(jiggly:) -> jiggly  // <- error is here\x0A  }\x0A}\x0A
+\x0Atype Fish {\x0A  Starfish()\x0A  Jellyfish(String, Bool)\x0A}\x0A\x0Afn handle_fish(fish: Fish) {\x0A  case fish {\x0A    Starfish() -> False\x0A    Jellyfish(jiggly) -> jiggly\x0A  }\x0A}\x0A
+fn x() { "test" }\x0A\x0Afn main() {\x0A    let a = <<1:size(x())>>\x0A    a\x0A}
+import xpto
+pub fn main() -> String {\x0A            1\x0A            |> add_two\x0A         }\x0A\x0A         fn add_two(i: Int) -> Int {\x0A            i + 2\x0A         }
+pub fn main() -> String {\x0A            Orange\x0A            |> eat_veggie\x0A         }\x0A\x0A         type Fruit{ Orange }\x0A         type Veg{ Lettuce }\x0A\x0A         fn eat_veggie(v: Veg) -> String {\x0A            "Ok"\x0A         }
+pub fn main() -> String {\x0A            eat_veggie\x0A            |> Orange\x0A         }\x0A\x0A         type Fruit{ Orange }\x0A         type Veg{ Lettuce }\x0A\x0A         fn eat_veggie(v: Veg) -> String {\x0A            "Ok"\x0A         }
+\x0Apub type Person {\x0A    Teacher(name: String, age: Int, title: String)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_title(person: Person) { person.title }
+\x0Apub type Person {\x0A    Teacher(name: String, age: Int, title: String)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_height(person: Person) { person.height }
+\x0Apub type Shape {\x0A    Square(x: Int, y: Int)\x0A    Rectangle(x: String, y: String)\x0A}\x0Apub fn get_x(shape: Shape) { shape.x }\x0A
+\x0Apub type Person {\x0A    Teacher(name: String, title: String, age: Int)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_name(person: Person) { person.name }\x0Apub fn get_age(person: Person) { person.age }
+\x0Apub type Person {\x0A    Teacher(title: String, age: Int, name: String)\x0A    Student(name: String, age: Int)\x0A}\x0Apub fn get_name(person: Person) { person.name }\x0Apub fn get_age(person: Person) { person.age }
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int)\x0A  Wobble(wobble: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let always_wibble = Wibble(10)\x0A  always_wibble.wobble\x0A}\x0A
+fn go() { 1 + 2.0 }
+\x0Afn id(x: a, y: a) { x }\x0Apub fn x() { id(1, 1.0) }
+\x0Afn wobble() -> Int {\x0A    5\x0A}\x0A\x0Afn run(one: fn() -> String) {\x0A    one()\x0A}\x0A\x0Afn demo() {\x0A    run(wobble)\x0A}
+\x0Afn wobble(x: Int) -> Int {\x0A    x * 5\x0A}\x0A\x0Afn run(one: fn(String) -> Int) {\x0A    one("one.")\x0A}\x0A\x0Afn demo() {\x0A    run(wobble)\x0A}
+fn main() { let x: String = 5 x }
+fn main() { let assert 5 = "" }
+fn main() { let x: #(x, x) = #(5, 5.0) x }
+fn main() { let assert [1, 2, ..x]: List(String) = [1,2,3] x }
+fn main() {\x0A            let #(y, [..x]): #(x, List(x)) = #("one", [1,2,3])\x0A            x\x0A        }
+\x0A        pub type Box(inner) {\x0A            Box(inner)\x0A        }\x0A\x0A        pub fn create_int_box(value: Int) {\x0A            let x: Box(Float) = Box(value)\x0A            x\x0A        }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A\x0A        pub fn create_person(age: Float) {\x0A            let x: Person = Person(name: "Quinn", age: age)\x0A            x\x0A        }
+fn go(x: List(a, b)) -> Int { 1 }
+type PrivateType\x0A\x0A@external(erlang, "a", "b")\x0Apub fn leak_type() -> PrivateType\x0A
+type PrivateType\x0A\x0A@external(erlang, "a", "b")\x0Afn go() -> PrivateType\x0A\x0Apub fn leak_type() { go() }
+type PrivateType\x0A@external(erlang, "a", "b")\x0Afn go() -> PrivateType\x0Apub fn leak_type() { [go()] }
+type PrivateType\x0A@external(erlang, "a", "b")\x0Apub fn go(x: PrivateType) -> Int
+type PrivateType\x0Apub type LeakType { Variant(PrivateType) }
+fn id(x) { x } fn y() { id(x: 4) }
+type X { X(Int) } fn y() { X(a: 0) }
+\x0A    fn id(x) { x }\x0A    fn y() {\x0A        let x = 4\x0A        id(x:)\x0A    }\x0A
+type X { X(a: Int, b: Int, c: Int) }\x0Afn x() { X(b: 1, a: 1, 1) }
+type X { X(a: Int, b: Int, c: Int) }\x0Afn x() {\x0A  let b = 1\x0A  let a = 1\x0A  X(b:, a:, 1)\x0A}
+type Thing { Thing(unknown: x) }
+type IntMap = IllMap(Int, Int)
+type IntMap = Map(Inf, Int)
+type X = List(a)
+fn one() { 1 }\x0Afn main() { case 1 { _ if one -> 1 } }
+\x0Apub type Box(a) { Box(inner: a) }\x0Apub fn main(box: Box(Int)) { box.unknown }\x0A
+\x0Apub type Box(a) { Box(inner: a) }\x0Apub fn main(box: Box(Box(Int))) { box.inner.unknown }
+\x0Atype Triple {\x0A  Triple(a: Int, b: Int, c: Int)\x0A}\x0A\x0Afn main() {\x0A  let triple = Triple(1,2,3)\x0A  let Triple(a, b, c, ..) = triple\x0A}
+type X { X(a: Int, b: Int, c: Int) }\x0Afn x() {\x0A  case X(1,2,3) { X(x, y, x) -> 1 }\x0A}
+type X { X(a: Int, b: Int, c: Int) }\x0Afn x() {\x0A  case X(1,2,3) { X(a:, b:, c: a) -> 1 }\x0A}
+type X { X(a: Int, b: Float) }\x0Afn x() {\x0A  case X(1, 2.0) { x if x == X(1) -> 1 _ -> 2 }\x0A}
+type X { X(a: Int, b: Float) }\x0Afn x() { case X(1, 2.0) { x if x == X(2.0, 1) -> 1 _ -> 2 } }
+\x0Apub type Box(a) {\x0A  Box(value: a)\x0A}\x0Apub fn go(box1: Box(a), box2: Box(b)) {\x0A  let _: Box(a) = box2\x0A  let _: Box(b) = box1\x0A  5\x0A}
+fn dupe() { 1 }\x0Afn dupe() { 2 }
+fn dupe() { 1 }\x0Afn dupe() { 2.0 }
+fn dupe() { 1 }\x0Afn dupe(x) { x }
+fn dupe() { 1 }\x0A@external(erlang, "a", "b")\x0Afn dupe(x) -> x\x0A
+\x0A@external(erlang, "a", "b")\x0Afn dupe(x) -> x\x0Afn dupe() { 1 }\x0A
+type Box { Box(x: Int) }\x0Atype Boxy { Box(Int) }
+type Boxy { Box(Int) }\x0Atype Box { Box(x: Int) }
+type Boxy { Box(Int) Box(Float) }
+type X = Int type X = Int
+type DupType { A } type DupType { B }
+const duplicate = 1\x0Apub const duplicate = 1
+const duplicate = 1\x0Afn duplicate() { 2 }
+const wibble = 1\x0Aconst wibble = 2
+fn wibble() { 1 }\x0Afn wibble() { 2 }
+\x0A@external(erlang, "module1", "function1")\x0Afn wibble() -> Float\x0A@external(erlang, "module2", "function2")\x0Afn wibble() -> Float\x0A
+\x0A@external(erlang, "module1", "function1")\x0Afn wibble() -> Float\x0A\x0Afn wibble() { 2 }
+fn wibble() { 1 }\x0A\x0A@external(erlang, "module2", "function2")\x0Afn wibble() -> Float\x0A
+const wibble = 1\x0A\x0A@external(erlang, "module2", "function2")\x0Afn wibble() -> Float\x0A
+\x0A@external(erlang, "module1", "function1")\x0Afn wibble() -> Float\x0A\x0Aconst wibble = 2
+const wibble = 1\x0Afn wibble() { 2 }
+fn wibble() { 1 }\x0Aconst wibble = 2
+const myInvalid_Constant = 42
+fn add(numA: Int, num_b: Int) { numA + num_b }
+fn pass(label paramName: Bool) { paramName }
+fn ignore(_ignoreMe: Bool) { 98 }
+fn ignore(labelled_discard _ignoreMe: Bool) { 98 }
+fn func(thisIsALabel param: Int) { param }
+fn ignore(thisIsALabel _ignore: Int) { 25 }
+type MyType { Int_Value(Int) }
+type IntWrapper { IntWrapper(innerInt: Int) }
+type Boxed_value { Box(Int) }
+type Fancy_Bool = Bool
+fn doStuff() {}
+fn use_test(f) { f(Nil) }\x0Apub fn main() { use useVar <- use_test() }
+fn use_test(f) { f(Nil) }\x0Apub fn main() { use _discardVar <- use_test() }
+pub type Box { Box(Int) } pub fn main() { let Box(innerValue) = Box(203) }
+pub type Box { Box(Int) } pub fn main() { let Box(_ignoredInner) = Box(203)}
+type Wrapper(innerType) {}
+type GleamOption(okType) = Result(okType, Nil)
+fn identity(value: someType) { value }
+fn x(x, y) { x }\x0Afn main() { 1 |> x() }
+pub const group_id: Int = "42"
+pub const numbers: List(Int) = [1, 2, 2.3]
+pub const numbers: List(Int) = [1.1, 2.2, 3.3]
+pub const pair: #(Int, Float) = #(4.1, 1)
+const mismatched_types: String = 7\x0Aconst invalid_annotation: MyInvalidType = "str"
+const invalid_annotation: MyInvalidType = "str"\x0Aconst invalid_value: String = MyInvalidValue
+const invalid_value: String = MyInvalidValue\x0Aconst invalid_unannotated_value = [1, 2.0]
+const invalid_unannotated_value = [1, 2.0]\x0Aconst invalid_everything: MyInvalidType = MyInvalidValue
+const invalid_everything: MyInvalidType = MyInvalidValue\x0Aconst mismatched_types: String = 7
+const num: String = 7\x0Aconst tpl: String = #(Ok(1), MyInvalidType, 3)\x0Aconst assignment1: String = num\x0Aconst assignment2: String = tpl
+const str: MyInvalidType = "str"\x0Aconst assignment: String = str
+const lst = [1, 2.0]\x0Aconst unbound: MyInvalidType = MyInvalidType\x0Aconst assignment1: String = lst\x0Aconst assignment2: String = unbound
+const pair = #(1, 2.0)\x0Afn main() { 1 == pair }
+const pair = [1, 1.0]
+type X { X }\x0Aconst x = unknown.X
+type X { X(a: Int, b: Float) }\x0Afn x() {\x0A  let x = X(a: 1, c: 2.0)\x0A  x\x0A}
+type X { X(a: Int, b: Float) }\x0Afn x() {\x0A  let c = 2.0\x0A  let x = X(a: 1, c:)\x0A  x\x0A}
+fn wibble(x: String) { x }\x0Afn multi_result(x: some_name) {\x0A  wibble(x)\x0A}
+\x0Afn wibble(x: List(Int)) { x }\x0Afn main(y: List(something)) {\x0A  wibble(y)\x0A}
+pub fn main(x: something) -> Int {\x0A  let y = x\x0A  y\x0A}
+\x0A pub type Person {\x0A   Person(name: String, age: Int)\x0A }\x0A pub type Box(a) {\x0A   Box(a)\x0A }\x0A pub fn update_person(person: Person, box: Box(a)) {\x0A   Person(..box)\x0A }
+\x0Apub type Person {\x0A  Person(name: String, age: Int)\x0A}\x0Apub fn update_person() {\x0A  Person(..person)\x0A}
+\x0A pub type Person {\x0A   Person(name: String)\x0A }\x0A pub fn update_person(person: Person) {\x0A   Person(..person, one: 5)\x0A }
+\x0A pub type Person {\x0A   Person(name: String, age: Int, size: Int)\x0A }\x0A pub fn update_person(person: Person) {\x0A   Person(..person, size: 66, one: 5, age: 3)\x0A }
+\x0Apub type Person {\x0A   Person(name: String, age: Int)\x0A}\x0Apub fn update_person(person: Person) {\x0A   NotAPerson(..person)\x0A}
+\x0Apub type Person {\x0A  Person(name: String, age: Int)\x0A}\x0Apub fn identity(a) { a }\x0Apub fn update_person(person: Person) {\x0A  identity(..person)\x0A}
+\x0Apub type Person {\x0A  Person(name: String, age: Int)\x0A}\x0Apub fn update_person(person: Person) {\x0A  let constructor = Person\x0A  constructor(..person)\x0A}
+type A(a) { A }\x0Atype B = a
+type A { A(_) }
+\x0A@external(erlang, "a", "b")\x0Afn main() -> List(_)\x0A
+\x0A@external(erlang, "a", "b")\x0Afn main(x: List(_)) -> Nil\x0A
+type X = List(_)
+fn inc(x: a) { x + 1 }
+\x0Apub fn change(x: String) -> String {\x0A  ""\x0A}\x0A\x0Apub fn parse(input: BitArray) -> String {\x0A  case input {\x0A    <<>> -> 1\x0A    <<"(":utf8, b:bytes>> ->\x0A      parse(input)\x0A      |> change\x0A    _ -> 3\x0A  }\x0A}
+\x0Afn go(x, y) {\x0A  x + y\x0A}\x0A\x0Afn main(x) {\x0A  1\x0A  |> go\x0A}\x0A
+\x0Apub type Point {\x0A  Point2(a: Int, b: Int)\x0A  Point3(a: Int, b: Int, c: Int)\x0A}\x0A\x0Apub fn main() {\x0A  Point3(..Point2(a: 1, b: 2))\x0A}
+\x0Apub type User {\x0A  User(id: Int, name: String)\x0A}\x0A\x0Apub fn main(user: User) {\x0A  user.login()\x0A}\x0A
+\x0Apub type User {\x0A  User(id: Int, name: String)\x0A}\x0A\x0Afn login(user: User) {\x0A  user\x0A}\x0A\x0Apub fn main(user: User) {\x0A  login(user.wibble)\x0A}\x0A
+\x0Apub fn main(x, x) {\x0A  Nil\x0A}\x0A
+\x0A        type Private {\x0A            Private\x0A        }\x0A\x0A        pub fn ret_private() -> Private {\x0A            Private\x0A        }\x0A\x0A        pub fn ret_private2() -> Private {\x0A            Private\x0A        }\x0A\x0A        pub fn main() {\x0A            ret_private()\x0A        }\x0A        
+\x0Aconst some_int = 5\x0Aconst invalid_concat = some_int <> "with_string"\x0A
+\x0Apub type Wibble { Wibble(arg: Int) }\x0Apub fn main() {\x0A  let Wibble(not_a_label:) = Wibble(1)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wobble\x0A  Wobble\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wobble\x0A  case wibble {\x0A    Wobble -> Nil\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A  Wobble\x0A  Wubble\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wobble\x0A  case wibble {\x0A    Wibble -> Nil\x0A    Wobble -> Nil\x0A    Wubble -> Nil\x0A  }\x0A}\x0A
+\x0Aimport gleam\x0Atype Int {\x0A  Int(bit_size: gleam.Int, bits: BitArray)\x0A}\x0A\x0Apub fn main(not_a_record: gleam.Int) {\x0A  not_a_record.bits\x0A}\x0A
+\x0Aimport gleam\x0A\x0Atype Bool {\x0A  True\x0A  False\x0A}\x0A\x0Aconst list_of_bools = [True, False, gleam.False]\x0A
+\x0Apub fn main() {\x0A  let value = Ok(1)\x0A  add_1(value)\x0A}\x0A\x0Afn add_1(to x) { x + 1 }\x0A
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A  Wobble(not_field: String, field: Int)\x0A}\x0A\x0Apub fn main(wibble: Wibble) {\x0A  wibble.field\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A  Wobble(not_field: String, field: Int)\x0A}\x0A\x0Apub fn main(wibble: Wibble) {\x0A  wibble.wibble\x0A}\x0A
+\x0Apub type User {\x0A  User(name: String)\x0A}\x0A\x0Apub fn main() {\x0A  User("Jak").nam\x0A}\x0A
+\x0Apub type X {\x0A  A\x0A  B(e0: Int, e0: Int)\x0A}\x0A\x0Afn compiler_crash(x: X) {\x0A  case x {\x0A    A -> todo\x0A    _ -> todo\x0A  }\x0A}\x0A  
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wubble: Bool)\x0A  Wobble(wobble: Int, wubble: Bool)\x0A}\x0A\x0Apub fn wibble(value: Wibble) {\x0A  Wibble(..value, wubble: True)\x0A}\x0A
+\x0Apub type MyRecord {\x0A  A(common: Int, other: String)\x0A  B(common: Int, different: Float)\x0A}\x0A\x0Apub fn b_to_a(value: MyRecord) {\x0A  case value {\x0A    A(..) -> value\x0A    B(..) as b -> A(..b, other: "Hi")\x0A  }\x0A}\x0A
+\x0Apub type Box(a) {\x0A  Locked(password: String, value: a)\x0A  Unlocked(password: String, value: a)\x0A}\x0A\x0Apub fn main() {\x0A  let box = Locked("ungu\xE2\x82\xAC$$4bLe", 11)\x0A  case box {\x0A    Locked(..) as box -> Locked(..box, value: True)\x0A    Unlocked(..) as box -> Unlocked(..box, password: "pwd")\x0A  }\x0A}\x0A
+\x0Apub type Wibble { Wibble(thing: Int, other: Int) }\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(1, 2)\x0A  let wobble = Wibble(..wibble, thing: 1, thing: 2)\x0A}\x0A
+\x0Apub type Wibble {\x0A  A(a: Int, b: Int)\x0A  B(a: Int, b: Int)\x0A}\x0A\x0Apub fn b_to_a(value: Wibble) {\x0A  case value {\x0A    A(..) -> value\x0A    B(..) as b -> A(..b, b: 3)\x0A  }\x0A}\x0A
+\x0Apub type A {\x0A  A(a: Int, b: Int)\x0A}\x0A\x0Apub type B {\x0A  B(a: Int, b: Int)\x0A}\x0A\x0Apub fn b_to_a(value: B) {\x0A  A(..value, b: 5)\x0A}\x0A
+\x0Apub type Wibble(a) {\x0A  Wibble(a: a, b: a)\x0A}\x0A\x0Apub fn b_to_a(value: Wibble(a)) -> Wibble(Int) {\x0A  Wibble(..value, a: 5)\x0A}\x0A
+const x = 1.8e308
+const x = -1.8e308
+\x0Apub fn main() {\x0A  case todo {\x0A    1 -> Ok(2)\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(1)\x0A}\x0A\x0Afn wibble(arg: Result(Int, String)) { todo }\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    1 -> Ok(2)\x0A    _ -> {\x0A      todo\x0A      1\x0A    }\x0A  }\x0A}\x0A
+\x0Apub fn first(list: List(a)) -> Result(a, Nil) {\x0A  case list {\x0A    [] -> Error(Nil)\x0A    [first, ..rest] -> first\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    1 -> Ok(2)\x0A    _ -> {\x0A      todo\x0A      1\x0A      |> add_1\x0A    }\x0A  }\x0A}\x0A\x0Afn add_1(n: Int) { n + 1 }\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    1 -> Error(1)\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A    wibble("a")\x0A}\x0A\x0Afn wibble(arg: Result(Int, String)) { todo }\x0A
+\x0Apub fn main() -> Result(Int, Bool) {\x0A  1\x0A}\x0A
+\x0Apub fn main() -> Result(Int, Bool) {\x0A  True\x0A}\x0A
+\x0Apub fn main() -> Result(Int, Bool) {\x0A  use <- want_result\x0A  1\x0A}\x0A\x0Apub fn want_result(wibble: fn() -> Result(Int, Bool)) {\x0A  todo\x0A}\x0A
+\x0Apub fn main() -> Result(Int, Bool) {\x0A  use <- want_result\x0A  False\x0A}\x0A\x0Apub fn want_result(wibble: fn() -> Result(Int, Bool)) {\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(wobble(todo))\x0A}\x0A\x0Apub fn wobble(arg: a) -> Result(a, String) {\x0A  todo\x0A}\x0A\x0Apub fn wibble(arg: Result(a, Int)) -> a {\x0A  todo\x0A}
+\x0Apub fn main() {\x0A  wibble(wobble(todo))\x0A}\x0A\x0Apub fn wobble(arg: a) -> Result(Int, a) {\x0A  todo\x0A}\x0A\x0Apub fn wibble(arg: Result(Float, a)) -> a {\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  let assert Ok(message) = Error("Not Message") as { "Uh oh: " <> message }\x0A}\x0A
+\x0A  pub fn wibble(a) { a }\x0A\x0A  pub fn main() {\x0A    wibble(echo)\x0A  }\x0A
+\x0A  pub fn main() {\x0A    echo + 1\x0A  }\x0A
+\x0A  pub fn main() {\x0A    "wibble" <> echo\x0A  }\x0A
+\x0Apub fn main() {\x0A  panic as echo\x0A}\x0A
+\x0Apub fn main() {\x0A  [echo, 1, 2]\x0A}\x0A
+\x0Apub fn main() {\x0A  #(1, echo)\x0A}\x0A
+\x0Apub fn main() {\x0A  todo\x0A  |> fn(_) { echo }\x0A  |> todo\x0A}\x0A
+\x0Apub fn main() {\x0A  todo\x0A  |> { echo }\x0A  |> todo\x0A}\x0A
+\x0Apub fn main() {\x0A  echo\x0A  |> todo\x0A}\x0A
+\x0Apub fn main() {\x0A  // We only want to error on `wibble` since it doesn't exist, we don't want\x0A  // an error on the label at this point!\x0A  wibble(label: 1)\x0A}\x0A
+\x0Apub fn main() {\x0A  // We only want to error on `Wibble` since it doesn't exist, we don't want\x0A  // an error on the label at this point!\x0A  Wibble(label: 1)\x0A}\x0A
+\x0Apub fn main() {\x0A  [1, "a", 1.0, "a" + 1]\x0A}\x0A
+\x0Apub fn main() {\x0A  [1, "a", ..["a", "b"]]\x0A}\x0A
+\x0Apub fn main() {\x0A  !!{ True || a }\x0A}\x0A
+\x0Apub fn main() {\x0A  --{ 1 + a }\x0A}\x0A
+\x0Apub fn main() {\x0A  #(1, 1 + "a", not_in_scope)\x0A}\x0A
+\x0Atype Wibble(a)\x0A\x0Atype Wobble {\x0A  Wobble(Wibble)\x0A}\x0A
+\x0Apub fn go(_x) {\x0A  x + 1\x0A}\x0A
+\x0Apub fn go(x) {\x0A  fn(_y) {\x0A    y + x\x0A  }\x0A}\x0A
+\x0Apub fn go() {\x0A  let _x = 1\x0A  x + 1\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(Int)\x0A}\x0A\x0Apub fn go(x) {\x0A  case x {\x0A    Wibble(_y) -> y + 1\x0A  }\x0A}\x0A
+\x0Apub fn go() {\x0A  let _ = {\x0A    let _y = 1 // <- this shouldn't be highlighted!\x0A  }\x0A  y\x0A}\x0A
+\x0Apub type Pokemon { Pokemon(name: String, id: Int) }\x0A\x0Apub fn main() {\x0A  case todo {\x0A    Pokemon(name:) -> todo\x0A  }\x0A}\x0A
+\x0Afn wibble(a a: Int, b b: Float, c c: String) {\x0A    todo\x0A}\x0A\x0Apub fn wobble() {\x0A    wibble(1, 2.0)\x0A}\x0A
+\x0Aopaque type Wibble {\x0A  Wobble\x0A}\x0A
+pub fn main() -> Result() {}
+pub fn main() {\x0A  let a: Result() = todo\x0A}
+pub fn main() -> Int() {}
+pub fn main() {\x0A  let a: Int() = todo\x0A}
+pub fn main() {\x0A  let a: Int(Int, String) = todo\x0A}
+pub type Wibble {\x0A  Wibble(x: Int, f: fn(Wobble) -> Int)\x0A}\x0A\x0Apub fn wibble() {\x0A  Wibble(1, fn(_) { 2 })\x0A}\x0A\x0Apub fn wobble(wibble: Wibble) {\x0A  wibble.f\x0A}\x0A\x0Apub fn woo(wibble: Wibble) {\x0A  Wibble(..wibble, x: 1)\x0A}
+\x0A@external(erlang, "gleam_stdlib", "dict")\x0Apub type Dict(key, value) {\x0A  Dict(pairs: List(#(key, value)))\x0A}\x0A
+\x0Apub type Wibble(a) {\x0A  Wibble(a, b: Int, c: a)\x0A}\x0A\x0Apub fn main() {\x0A  let w = Wibble(1, 2, 3)\x0A  Wibble(..w, c: False)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Int, Bool)\x0A}\x0A\x0Apub fn main() {\x0A  let one = Wibble(False, a: 5, b: 6)\x0A  let two = Wibble(..one, b: 1)\x0A}\x0A        
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, c: 1, a: 1.0)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, a: 1.0, a: 2, c: 2)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, a: 1.0, a: 2)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, a: 2, a: 3, b: 1)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, b: 1, a: True, c: 2)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(Int, Bool)\x0A}\x0A\x0Apub fn go(wibble: Wibble) {\x0A    Wibble(..wibble, b: 1)\x0A}
+\x0Apub type Wibble {\x0A  Wibble(Int, Bool)\x0A}\x0A\x0Apub const wibble = Wibble(1, True)\x0Apub const wobble = Wibble(..wobble)\x0A
+pub fn main() -> wibble. { todo }
+\x0Apub type Wibble { Wibble(a: Int, b: Int) }\x0A\x0Apub fn main() {\x0A  //                       v should see an error here\x0A  Wibble(..does_not_exist, a: True)\x0A}\x0A
+pub const wibble = todo
+pub const wibble = [todo, todo]\x0A\x0Apub fn main() -> List(Int) {\x0A  // This is not an error!!\x0A  wibble\x0A}
+pub const wibble = [todo, todo]\x0A\x0Apub fn main() -> Int {\x0A  // This is an error!!\x0A  wibble\x0A}
+pub const wibble = todo as [1, 2, 3]
+\x0Apub const message = "hello"\x0Apub const wibble = todo as message\x0A
+\x0Apub const message = 1\x0Apub const wibble = todo as message\x0A
+\x0Apub fn main(x: Int) {\x0A  case x {\x0A    _ if x == "" && wibble -> 2\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub type Wibble { Wibble(field: Int) }\x0A\x0Apub fn main(wibble: Wibble) {\x0A  case wibble {\x0A    _ if wibble.field == "" && wibble -> 2\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  case x {\x0A    _ if x + "" -> 2\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  case x {\x0A    _ if x != "" || False -> 2\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  case x {\x0A    _ if { x != "" } +. 2.0 -> 2\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub type A {\x0A  A(Int)\x0A}\x0A\x0Aconst a = A()\x0A
+\x0Apub type A { A }\x0Aconst a = A()\x0A
+const a = 1 > 2
+const a = 1 <=. 2
+const a = [\x0A  1 + 2,\x0A  1 - 2,\x0A  "this is ok" <> "no error here!",\x0A  1 * 2,\x0A  1 >=. 3.0,\x0A]
+\x0A// We will see an error here\x0Aconst a = 1 + 2\x0A// And an error here!\x0Aconst b = 1 - 2\x0A// And an error here!\x0Aconst c = 1 - does_not_exist\x0A
+\x0Apub type Wibble { Wibble(a: Int, b: Int) }\x0A\x0Apub const wibble = Wibble\x0A\x0Apub const wobble = Wibble(..wibble)\x0A
+\x0Atype Wibble {\x0A    Wibble(wibble: Int, wobble: Int)\x0A}\x0A\x0Aconst a = Wibble(wibble: 0)\x0Aconst b = Wibble(..a, wobble: 8)\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    True -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    False -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(_) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Error(_) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(Nil) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Error(Nil) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(False) -> 1\x0A    Error(True) -> 2\x0A    Error(False) -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(True) -> 1\x0A    Error(True) -> 2\x0A    Error(False) -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(True) -> 1\x0A    Ok(False) -> 2\x0A    Error(False) -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(True) -> 1\x0A    Ok(False) -> 2\x0A    Error(True) -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(True) -> 1\x0A    Ok(False) -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Error(True) -> 1\x0A    Error(False) -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Error(True) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(False) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [_, ..] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [_] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [_] -> 1\x0A    [_, _] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A    [_] -> 1\x0A    [_, _] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A    [_, _] -> 1\x0A    [_, _, ..] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    "" -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    "a" -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    "a" -> 1\x0A    "b" -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<>> -> 1\x0A    <<1>> -> 1\x0A    <<2>> -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<>> -> 1\x0A    <<1>> -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0 -> 1\x0A    1 -> 1\x0A    2 -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0 -> 1\x0A    1 -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0.0 -> 1\x0A    1.1 -> 1\x0A    2.2 -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0.0 -> 1\x0A    1.1 -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A    [True] -> 2\x0A    [_, _, ..] -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A    [True] -> 2\x0A    [_, False] -> 2\x0A    [_, _, _, ..] -> 2\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(a: True, ..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(a: False, ..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(False, ..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(a: False, b: True) -> 1\x0A    Thing(b: False, a: True) -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x, y) {\x0A  case x {\x0A    _ if y -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x, y) {\x0A  case x {\x0A    True if y -> 1\x0A    False -> 2\x0A  }\x0A}\x0A
+\x0Apub type Type {\x0A  One\x0A  Two\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    One -> 1\x0A  }\x0A}\x0A
+\x0Apub type Type {\x0A  One\x0A  Two\x0A  Three(Type)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    One -> 1\x0A    Two -> 2\x0A    Three(One) -> 4\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  let True = x\x0A  0\x0A}\x0A
+\x0Apub fn main(x, y) {\x0A  case #(x, y) {\x0A    #(True, _) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Returned(a) {\x0A  Returned(List(a))\x0A}\x0A\x0Afn wibble(user: Returned(#())) -> Int {\x0A  let Returned([#()]) = user\x0A  1\x0A}\x0A
+\x0Apub type Thingy\x0A\x0Apub fn main(x: Thingy) {\x0A  case x {\x0A  }\x0A}\x0A
+\x0Apub fn main(x: something) {\x0A  case x {\x0A  }\x0A}\x0A
+\x0Atype Wibble {\x0A    One(Int)\x0A    Two(Absent)\x0A}\x0A\x0Apub fn main(wibble) {\x0A    case wibble {\x0A        One(x) -> x\x0A    }\x0A}\x0A
+\x0Apub fn main(result: Result(Nil, Nil)) {\x0A  case result {\x0A    Ok(Nil) -> Nil\x0A  }\x0A}\x0A
+\x0Aimport gleam\x0Atype MyResult { Ok Error }\x0Apub fn main(res: Result(Int, Nil)) {\x0A  case res {\x0A    gleam.Ok(n) -> Nil\x0A  }\x0A}\x0A
+\x0Apub fn main(b: Bool) {\x0A  case b {}\x0A}\x0A
+\x0Apub type Wibble { Wibble Wobble Wubble }\x0Apub fn main(wibble: Wibble) {\x0A  case wibble {}\x0A}\x0A
+\x0Apub fn main(a: Result(a, b), b: Bool) {\x0A  case a, b {}\x0A}\x0A
+\x0Apub fn main(a: Result(Int, Nil), b: Bool) {\x0A  case a, b {\x0A    Ok(1), True -> Nil\x0A  }\x0A}\x0A
+\x0Apub fn main(c: Bool) {\x0A  let a = 12\x0A  let b = 3.14\x0A  case a, b, c {\x0A    1, 2.0, True -> Nil\x0A  }\x0A}\x0A
+\x0Apub fn main(c: Bool) {\x0A  let a = 12\x0A  let b = 3.14\x0A  case a, b, c {\x0A    12, _, False -> Nil\x0A  }\x0A}\x0A
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_:bytes>> -> 1\x0A  }\x0A}
+\x0Apub opaque type Wibble { Wibble(Int) Wobble(String) }\x0A\x0Apub fn main(w: Wibble) {\x0A  case w {}\x0A}\x0A
+\x0Afn wibble(b: Bool, i: Int) {\x0A  case b, i {\x0A    False, 1 -> todo\x0A    True, 2 -> todo\x0A  }\x0A}\x0A\x0Apub fn main() { wibble(False, 1) }
+fn main(wibble wibber, wobber) {\x0A  Nil\x0A}
+fn main(wibble wibber, wobber: Int) {\x0A  Nil\x0A}
+\x0A@external(erlang, "", "")\x0Afn main(wibble x: Int, y: Int) -> Int\x0A
+\x0Apub fn one(x) {\x0A  two([x])\x0A}\x0A\x0Apub fn two(x) {\x0A  one(x)\x0A}\x0A
+\x0Apub fn no_impl() -> Nil\x0A\x0Apub type X = UnknownType\x0A
+\x0Apub fn bad(x: Int) -> Float {\x0A  // Invalid body.\x0A  "" + ""\x0A}\x0A\x0Apub fn user() -> Float {\x0A  // This checks that the bad function is still usable, the types coming from\x0A  // its annotations. This function is valid.\x0A  bad(1)\x0A}\x0A\x0A// Another bad function to make sure that analysis has not stopped. This error\x0A// should also be emitted.\x0Apub fn bad_2() {\x0A  bad(Nil)\x0A}\x0A
+\x0Apub fn bad(x: Int) -> Float {\x0A  // This does not match the return annotation\x0A  1\x0A}\x0A\x0Apub fn user() -> Float {\x0A  // This checks that the bad function is still usable, the types coming from\x0A  // its annotations. This function is valid.\x0A  bad(1)\x0A}\x0A\x0A// Another bad function to make sure that analysis has not stopped. This error\x0A// should also be emitted.\x0Apub fn bad_2() {\x0A  bad(Nil)\x0A}\x0A
+\x0A@external(javascript, "somemodule", "() => 123")\x0Apub fn one() -> Nil {\x0A  Nil\x0A}\x0A\x0Apub fn two() -> Nil {\x0A  ""\x0A}\x0A
+\x0Apub fn main() {\x0A  let a = 1 + 2.0\x0A  let b = 3 + 4.0\x0A  let c = a + b\x0A}\x0A
+\x0Apub fn main() {\x0A  let a: Int = "not an int"\x0A  let b: String = 1\x0A  let c = a + 2\x0A}\x0A
+\x0Apub fn main() {\x0A  // Since the value is invalid the type is the annotation\x0A  let a: Int = Junk\x0A  let b: String = 1\x0A  let c = a + 2\x0A}\x0A
+\x0Apub fn main() {\x0A  // Since the pattern is invalid no variable is created\x0A  let Junk(a) = 7\x0A  // Pattern is valid but does not type check\x0A  let Ok(b) = 1\x0A  let c = a + b\x0A}\x0A
+\x0Apub fn main() {\x0A  1 + 2.0\x0A  3 + 4.0\x0A  let c = 1 + 2\x0A}\x0A
+\x0Afn add(x: Int, y: Int) {\x0A  x + y\x0A}\x0A\x0Apub fn main() {\x0A  add(1.0, 1.0)\x0A}\x0A
+\x0Afn add(x: Int, y: Int) {\x0A  x + y\x0A}\x0A\x0Apub fn main() {\x0A  add(1.0)\x0A}\x0A
+\x0Afn wibble(wibble arg1: fn() -> Int, wobble arg2: Int) -> Int {\x0A  arg1() + arg2\x0A}\x0A\x0Apub fn main() {\x0A  wibble(wobble: "")\x0A}\x0A
+\x0Afn wibble(wibble arg1: fn() -> Int, wobble arg2: Int) -> Int {\x0A  arg1() + arg2\x0A}\x0A\x0Apub fn main() {\x0A  let wobble = ""\x0A  wibble(wobble:)\x0A}\x0A
+\x0Afn wibble(wibble arg1: fn() -> Int, wobble arg2: Int, wabble arg3: Int) -> Int {\x0A  arg1() + arg2 + arg3\x0A}\x0A\x0Apub fn main() {\x0A  wibble(fn() {""}, wobble: "")\x0A}\x0A
+\x0Afn wibble(wibble arg1: fn() -> Int, wobble arg2: Int, wabble arg3: Int) -> Int {\x0A  arg1() + arg2 + arg3\x0A}\x0A\x0Apub fn main() {\x0A  let wobble = ""\x0A  wibble(fn() {""}, wobble:)\x0A}\x0A
+\x0Apub fn main() {\x0A  let wibble = True\x0A  case wibble {\x0A    True -> 0\x0A    Wibble -> 1\x0A    Wibble2 -> 2\x0A    _ -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let wibble = True\x0A  case wibble {\x0A    a if a == Wibble -> 0\x0A    b if b == Wibble -> 0\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let wibble = True\x0A  case wibble {\x0A    True -> {\x0A      1.0 + 1.0\x0A    }\x0A    _ -> {\x0A      1.0 + 1.0\x0A    }\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A   let z = #(1,2)\x0A   fn(x) { x.2 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   let z = #(1,2)\x0A   fn(x: #(Int, Int)) { x.2 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   fn(x) { x.2 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   let z = "not a tuple"\x0A   fn(x) { x.2 }(z)\x0A}\x0A
+\x0Apub fn main() {\x0A   let a = #(1,2)\x0A   fn(x, y) { x.0 + y.1 }(a)\x0A}\x0A
+\x0Apub fn main() {\x0A   let a = 1\x0A   let b = "not an int"\x0A   fn(x, y) { x + y }(a, b)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(Int, Int)\x0A}\x0A\x0Apub const wibble = Wibble(1.0, 1.0)\x0A
+\x0Apub fn a(a: String) {\x0A  case a {\x0A    _ if a.b -> 1\x0A    _ -> 0\x0A  }\x0A}\x0A
+import unknown_module\x0A\x0Apub fn main() {\x0A  1 + Nil\x0A}
+import gleam.{Unknown, type Int as Integer}\x0A\x0Apub fn main() -> Integer {\x0A  Nil\x0A}
+\x0Afn callback(a: Int) {\x0A  fn() -> String {\x0A    "Called"\x0A  }\x0A}\x0A\x0Apub fn main() {\x0A  let x = 1 |> callback(2)\x0A}\x0A
+\x0A@external(javascript, "wibble", "wobble")\x0Afn javascript_only() -> Int\x0A\x0A@external(erlang, "wibble", "wobble")\x0Afn erlang_only() -> Int\x0A\x0Apub fn main() {\x0A    javascript_only()\x0A    erlang_only()\x0A}\x0A
+\x0Atype A = B\x0Atype B = C\x0Atype C = D\x0Atype D = E\x0Atype E = A\x0A
+\x0Atype A = #(A, A)\x0A
+\x0Atype A(a, a) =\x0A  List(a)\x0A
+\x0Atype A(a) =\x0A  Int\x0A
+\x0Atype UnusedParameter(a) =\x0A  Int\x0A\x0Atype UnknownType =\x0A  Dunno\x0A
+\x0Atype Two(a, a) =\x0A  #(a, a)\x0A\x0Atype UnknownType =\x0A  Dunno\x0A
+\x0Atype X =\x0A  List(Intt)\x0A\x0Afn example(a: X) {\x0A  todo\x0A}\x0A
+\x0Apub type UnknownAlias = UnknownType\x0Apub type UsageOfUnknownAlias = UnknownAlias\x0A
+\x0Apub type UnknownAlias = UnknownType\x0A\x0Apub type One = List(UnknownAlias)\x0Apub type Two = Result(UnknownAlias, Nil)\x0A
+\x0Apub type Box {\x0A  Box(Int)\x0A}\x0A\x0Apub fn main() {\x0A  let x = fn(f) { "Hello, " <> f(Box(1)) }\x0A  use Box("hi") <- x()\x0A  "Giacomo!"\x0A}\x0A
+\x0Apub type Box {\x0A  Box(Int)\x0A}\x0A\x0Apub fn main() {\x0A  let x = fn(f) { "Hello, " <> f(1) }\x0A  use Box(1) <- x()\x0A  "Giacomo!"\x0A}\x0A
+\x0Apub fn main() {\x0A  use Box(x): Box(Bool), Box(y), Box(z) <- apply(Box(1))\x0A  x + y + z\x0A}\x0A\x0Atype Box(a) {\x0A  Box(a)\x0A}\x0A\x0Afn apply(arg, fun) {\x0A  fun(arg, arg, arg)\x0A}\x0A
+\x0Afn wibble(f: fn(Int, String) -> Nil) -> Nil {\x0A  f(1, "")\x0A}\x0A\x0Apub fn main() {\x0A  use _a: Int, _b: Float <- wibble()\x0A  Nil\x0A}\x0A
+pub type Person { Person(name: String, age: Int, city: String) }\x0A\x0A        pub const base = Person("Alice", 30, "London")\x0A        pub const updated = Person(..base, name: "Bob", age: 25, city: "Paris")
+pub type Animal { Animal(species: String) }\x0A\x0A        pub const alice = Animal("Cat")\x0A        pub const dog = Animal(..alice)
+\x0Apub fn main() {\x0A  assert True\x0A}\x0A
+\x0Apub fn main() {\x0A  assert !False\x0A}\x0A
+\x0Apub fn main() {\x0A  assert 1 == 2\x0A}\x0A
+\x0Apub fn main() {\x0A  assert 1 < 2\x0A}\x0A
+\x0A@deprecated("Dont use this!")\x0Apub type Cat {\x0A  Cat(name: String, cuteness: Int)\x0A}\x0A\x0Apub fn name() -> String {\x0A  let c = Cat("Numi", 20)\x0A  c.name\x0A}\x0A        
+\x0Apub type Numbers {\x0A  @deprecated("1")\x0A  One\x0A  Two\x0A}\x0A\x0Apub fn num() {\x0A  let _one = One\x0A  let _two = Two\x0A  Nil\x0A}\x0A
+\x0Afn unused(value: Int) -> Int {\x0A  case value {\x0A    0 -> 0\x0A    _ -> unused(value - 1)\x0A  }\x0A}\x0A
+\x0Afn wibble(value: Int) -> Int {\x0A  wobble(value)\x0A}\x0A\x0Afn wobble(value: Int) -> Int {\x0A  wibble(value)\x0A}\x0A
+\x0Aconst value = 10\x0A\x0Afn unused() {\x0A  value\x0A}\x0A
+\x0Aconst value = 10\x0A\x0Aconst value_twice = #(value, value)\x0A
+\x0Atype Wibble {\x0A  Wibble\x0A  Wobble\x0A}\x0A\x0Afn unused() {\x0A  Wibble\x0A}\x0A\x0Apub fn used() {\x0A  let _ = Wobble\x0A  Nil\x0A}\x0A
+\x0Atype PrivateType {\x0A  PrivateConstructor\x0A}\x0A
+\x0Atype Wibble = Int\x0A
+\x0Atype Wibble = Int\x0A\x0Afn unused() -> Wibble {\x0A  10\x0A}\x0A
+\x0Atype Wibble = Int\x0A\x0Apub fn used() -> Int {\x0A  10\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    _ -> 1\x0A    _ -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    True -> 1\x0A    False -> 2\x0A    True -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0Acase x {\x0A59 -> "gleew"\x0A14 -> "glabber"\x0A1 -> ""\x0A_ -> "glooper"\x0A2 -> ""\x0A3 -> "glen"\x0A4 -> "glew"\x0A}\x0A}\x0A
+\x0Apub fn main(x) {\x0Acase x {\x0A"P" -> 4\x0A_ -> 3\x0A"geeper!" -> 5\x0A}\x0A}\x0A
+\x0Apub fn main(x) {\x0Acase x {\x0A"P" -> 4\x0A"" -> 65\x0A"P" -> 19\x0A_ -> 3\x0A}\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    10 -> "ten"\x0A    1_0 -> "also ten"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    1_000_000 -> "one million"\x0A    1000000 -> "also one million"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    1.0 -> "one"\x0A    1.00 -> "also one"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    1.0 -> "one"\x0A    1. -> "another one"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    10.0 -> "ten"\x0A    1_0.0 -> "also ten"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    10.0 -> "ten"\x0A    1.0e1 -> "also ten"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    1.0e2 -> "one hundred"\x0A    1_0_0.0 -> "one hundred again"\x0A    _ -> "other"\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A}\x0A\x0Apub fn main() {\x0A  let always_wobble = Wobble\x0A  case always_wobble {\x0A    Wibble -> panic\x0A    Wobble -> Nil\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A  Wubble\x0A}\x0A\x0Apub fn main() {\x0A  let always_wobble = Wobble\x0A  case always_wobble {\x0A    Wibble | Wubble -> panic\x0A    Wobble -> Nil\x0A  }\x0A}\x0A
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest -> rest\x0A    "wibble" -> "a"\x0A    _ -> "b"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  let number = 1\x0A  case string, number {\x0A    "ab", 1 -> "a"\x0A    "a" <> _, _ -> "b"\x0A    "ab", _ -> "c"\x0A    _, _ -> "d"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "abcd" if True -> "a"\x0A    "abc" <> _ -> "b"\x0A    "abcd" -> "c"\x0A    _ -> "d"\x0A  }\x0A}
+pub fn main(string: String, result: Result(Int, Nil), flag: Bool) -> String {\x0A  case string, result {\x0A    "abcd", _ if flag -> "0"\x0A    "abc" <> _, _ -> "2"\x0A    "abcd", Ok(_) -> "3"\x0A    "abcd" <> rest, _ if flag -> rest\x0A    _, _ -> "X"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest -> rest\x0A    "wibble" <> rest -> rest\x0A    _ -> "a"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest -> rest\x0A    "wibble" <> rest -> rest\x0A    "wibblest" <> rest -> rest\x0A    _ -> "a"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest if True -> rest\x0A    "wibble" <> rest -> rest\x0A    "wibblest" <> rest -> rest\x0A    _ -> "a"\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_:bits>> -> 1\x0A    <<1>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<1, a:size(16)>> -> a\x0A    <<1, b:size(8)-unit(2)>> -> b\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  let len = 3\x0A  case bit_array {\x0A    <<a:size(len), _:size(16)>> -> a\x0A    <<_:size(len), b:size(8)-unit(2)>> -> b\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<len, _:size(len)-unit(3)>> -> 1\x0A    <<len, _:size(len)-unit(2), 1:size(len)>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_:bytes>> -> <<>>\x0A    <<a:bytes>> -> a\x0A    _ -> <<>>\x0A  }\x0A}
+\x0Apub fn main() {\x0A  let x = 1\x0A  case x {\x0A    2 | 2 -> 2\x0A    _ -> panic\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 1\x0A  case x {\x0A    2 -> x\x0A    1 | 2 -> x - 4\x0A    _ -> panic\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 1\x0A  case x {\x0A    1 -> 1\x0A    3 -> 3\x0A    5 -> 5\x0A    1 | 2 | 3 | 4 | 5 -> x - 1\x0A    _ -> panic\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 1\x0A  let y = 2\x0A  case x, y {\x0A    1, 2 -> True\x0A    1, 2 -> False\x0A    _, _ -> panic\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 1\x0A  let y = 2\x0A  case x, y {\x0A    1, 2 -> True\x0A    3, 4 | 1, 2 -> False\x0A    _, _ -> panic\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let thingy = fn(f) { f() }\x0A  use <- thingy()\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- wibble()\x0A}\x0A\x0Afn wibble(f) {\x0A  f()\x0A}\x0A
+pub fn main() { 1 == todo }
+\x0Apub fn curry(_f: fn(a, b) -> c) -> fn(a) -> fn(b) -> c {\x0A  fn(_a: a) {\x0A    todo\x0A  }\x0A}
+pub fn main() {\x0A        todo\x0A      }
+pub fn main() -> String {\x0A  todo\x0A}
+pub fn main() { wibble() }\x0Apub fn wibble() { }\x0A
+\x0Apub fn wibble() { Ok(5) }\x0Apub fn main() { let five = wibble() }
+fn main() { 5 }
+\x0Afn main() { let five = 5 }
+\x0Apub fn wibble() { Ok(5) }\x0Apub fn main() {\x0A  wibble()\x0A  5\x0A}
+pub fn main() { 1 2 }
+pub fn main() { 1.0 2 }
+\x0A    pub fn main() {\x0A        "1"\x0A                2\x0A    }
+\x0A    pub fn main() {\x0A        <<3>>\x0A\x09\x09\x09\x092\x0A    }
+\x0A    pub fn main() {\x0A        #(1.0, "Hello world")\x0A\x09\x09\x09\x092\x0A    }
+\x0A    pub fn main() {\x0A        [1, 2, 3]\x0A\x09\x09\x09\x092\x0A    }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_person() {\x0A            let past = Person("Quinn", 27)\x0A            let present = Person(..past)\x0A            present\x0A        }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_person() {\x0A            let past = Person("Quinn", 27)\x0A            let present = Person(..past, name: "Quinn", age: 28)\x0A            present\x0A        }
+type X
+type X = Int
+type X { X }
+fn a() { 1 }
+const a = 1
+pub fn a(b) { 1 }
+pub fn a() { let b = 1 5 }
+pub fn a() { let b = 1 let b = 2 b }
+pub fn a(b) { case b { #(c, _) -> 5 } }
+pub fn main() { let _ = --7 }
+pub fn main() { let _ = ----7 }
+pub fn main() { let _ = -----7 }
+pub fn main() { let _ = !!!!True }
+pub fn main() { let _ = !!!!!False }
+\x0A        pub fn main() {\x0A            let x = 7\x0A            let _ = --x\x0A        }\x0A        
+pub fn main() { let _ = !!True }
+\x0A        pub fn main() {\x0A            let x = True\x0A            let _ = !!x\x0A        }\x0A        
+\x0A@deprecated("Don't use this!")\x0Apub const a = Nil\x0A\x0Apub fn b() {\x0A  a\x0A}\x0A
+\x0A@deprecated("Don't use this!")\x0Apub fn a() {\x0A  Nil\x0A}\x0A\x0Apub fn b() {\x0A  a\x0A}\x0A        
+\x0A@deprecated("Don't use this!")\x0Apub type Cat {\x0A    Cat(name: String)\x0A}\x0A\x0Apub type Dog = Cat\x0A        
+\x0A@deprecated("Don't use this!")\x0Apub type Cat {\x0A    Cat(name: String)\x0A}\x0A\x0Apub fn cat_name(cat: Cat) {\x0A  cat.name\x0A}\x0A        
+\x0A@deprecated("The type Animal has been deprecated.")\x0Apub type Animal {\x0A    Cat\x0A    Dog\x0A}\x0A\x0Apub fn sound(animal) -> String {\x0A  case animal {\x0A    Dog -> "Woof"\x0A    Cat -> "Meow"\x0A  }\x0A}\x0A\x0Apub fn main(){\x0A    let cat = Cat\x0A    sound(cat)\x0A}\x0A        
+\x0Apub fn main(x) {\x0A  case x {\x0A    _ -> Error(Nil)\x0A  }\x0A  Nil\x0A}
+pub fn main() {\x0A        case #(1, 2) {\x0A            _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        let wibble = 1\x0A        case #(1, 2), #(wibble, wibble) {\x0A            _, _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        case #() {\x0A            _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        case [1, 2] {\x0A            _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        case [1, 2, ..[]] {\x0A            _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        case [] {\x0A            _ -> Nil\x0A        }\x0A      }
+pub fn main() {\x0A        case <<>> {\x0A            _ -> Nil\x0A        }\x0A      }
+\x0Apub type Wibble { Wibble(Int) }\x0Apub fn main() {\x0A  let n = 1\x0A  case Wibble(n) {\x0A    _ -> Nil\x0A  }\x0A}
+\x0Apub type Wibble { Wibble }\x0Apub fn main() {\x0A  case Wibble {\x0A    _ -> Nil\x0A  }\x0A}
+\x0Apub type Wibble { Wibble }\x0Apub fn main() {\x0A  case 1 {\x0A    _ -> Nil\x0A  }\x0A}
+\x0Apub type Wibble { Wibble }\x0Apub fn main() {\x0A  case 1.0 {\x0A    _ -> Nil\x0A  }\x0A}
+\x0Apub type Wibble { Wibble }\x0Apub fn main() {\x0A  case "hello" {\x0A    _ -> Nil\x0A  }\x0A}
+pub opaque type External
+\x0Apub fn main() {\x0A  let string = "a" <> "b" "c" <> "d"\x0A  string\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(value: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let thing = Thing(1)\x0A  thing.value\x0A  1\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(value: Int)\x0A}\x0A\x0Apub fn main() {\x0A  Thing(1)\x0A  1\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(value: Int, other: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let thing = Thing(1, 2)\x0A  Thing(..thing, value: 1)\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  let number = 1\x0A  number\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  fn(n) { n + 1 }\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  #(1, 2).0\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  !True\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  -1\x0A  1\x0A}\x0A
+\x0Apub type Wibble(a) { Wibble(a) }\x0Apub fn wibble(a) { a }\x0A\x0Apub fn main() {\x0A  1 |> wibble |> Wibble\x0A  1\x0A}\x0A
+\x0Apub fn main() {\x0A  let assert wibble = [1, 2, 3]\x0A  wibble\x0A}\x0A
+\x0Apub type Wibble {\x0A    Wibble(Int, Bool)\x0A}\x0A\x0Apub fn main() {\x0A  let assert Wibble(_, bool) = Wibble(1, True)\x0A  bool\x0A}\x0A
+pub fn main() {\x0A          panic()\x0A        }
+pub fn main() {\x0A          panic(1)\x0A        }
+pub fn main() {\x0A          panic(1, Nil)\x0A        }
+pub fn main() {\x0A          todo()\x0A        }
+pub fn main() {\x0A          todo(1)\x0A        }
+pub fn main() {\x0A          todo(1, Nil)\x0A        }
+pub fn main() {\x0A          panic\x0A          1\x0A        }
+pub fn main() {\x0A          let _ = panic\x0A          1\x0A        }
+pub fn main() {\x0A          let n = 1\x0A          case n {\x0A            0 -> panic\x0A            _ -> panic\x0A          }\x0A          1\x0A        }
+\x0Apub fn main() {\x0A  panic\x0A  use <- wibble\x0A  1\x0A}\x0A\x0Afn wibble(f) { f() }\x0A
+\x0Apub fn main() -> Nil {\x0A  panic\x0A  use <- fn(_) { Nil }\x0A  1\x0A}\x0A
+pub fn main() {\x0A          let n = 1\x0A          case n {\x0A            0 -> {\x0A              panic\x0A              2\x0A            }\x0A            _ -> panic\x0A          }\x0A          1\x0A        }
+pub fn main() {\x0A          let n = {\x0A            panic\x0A            1\x0A          }\x0A          n\x0A        }
+pub fn main() {\x0A          let _ = {\x0A            panic\x0A          }\x0A          1\x0A        }
+\x0A        pub fn wibble(_, _) { 1 }\x0A        pub fn main() {\x0A          wibble(panic, 1)\x0A        }
+\x0A        pub fn wibble(_, _) { 1 }\x0A        pub fn main() {\x0A          wibble(1, panic)\x0A          1\x0A        }
+\x0A        pub fn wibble(_, _) { 1 }\x0A        pub fn main() {\x0A          wibble(1, panic)\x0A        }
+\x0A        pub fn wibble(_) { 1 }\x0A        pub fn main() {\x0A            panic |> wibble\x0A        }\x0A        
+\x0A        pub fn wibble(_) { 1 }\x0A        pub fn main() {\x0A            1 |> panic |> wibble\x0A        }\x0A        
+\x0A        pub fn wibble(_) { 1 }\x0A        pub fn main() {\x0A            1 |> wibble |> panic\x0A            "unreachable"\x0A        }\x0A        
+\x0A        pub fn wibble(_) { 1 }\x0A        pub fn main() {\x0A            panic\x0A            let _ = "unreachable" // warning here\x0A            panic\x0A            "no warning here!"\x0A        }\x0A        
+\x0A        pub fn main() {\x0A            let _ = {\x0A              panic\x0A              1 // warning here\x0A            }\x0A            "no warning here!"\x0A        }\x0A        
+\x0A        pub fn wibble(_) { 1 }\x0A        pub fn main() {\x0A            panic\x0A            use <- wibble\x0A            1\x0A        }\x0A        
+\x0A        pub fn main(a, b) {\x0A            case a, panic, b {\x0A                _, _, _ -> "no warning here!"\x0A            }\x0A        }\x0A        
+\x0A        pub fn main(a, b) {\x0A            case a, b, panic {\x0A                _, _, _ -> "no warning here!"\x0A            }\x0A            "warning here!"\x0A        }\x0A        
+\x0A        pub fn main() {\x0A            let _ = fn() {\x0A              panic\x0A              "warning here!"\x0A            }\x0A            panic\x0A            "warning here!"\x0A        }\x0A        
+\x0A        pub fn main() {\x0A            panic\x0A            let _ = "warning here!"\x0A            let _ = fn() {\x0A              panic\x0A              "warning here!"\x0A            }\x0A        }\x0A        
+\x0A    pub fn main() {\x0A        case True {\x0A          _ -> 1\x0A        }\x0A    }\x0A        
+\x0A    pub fn main() {\x0A        case True {\x0A          True -> 1\x0A        }\x0A    }\x0A        
+\x0A  pub fn wibble(_, _) { 1 }\x0A\x0A  pub fn main() {\x0A    1 |> wibble(_, 2) |> wibble(2)\x0A  }\x0A
+\x0A  pub fn wobble(_) { 1 }\x0A\x0A  pub fn main() {\x0A    1 |> wobble(_) |> wobble\x0A  }\x0A
+\x0A  pub fn wobble(_) { 1 }\x0A\x0A  pub fn main() {\x0A    1 |> wobble |> wobble(_)\x0A  }\x0A
+\x0A  pub fn wibble(_, _) { 1 }\x0A\x0A  pub fn main() {\x0A    1 |> wibble(2) |> wibble(_, 2)\x0A  }\x0A
+\x0A    pub fn main() {\x0A      let letters = ["b", "c"]\x0A      ["a"..letters]\x0A    }\x0A        
+\x0A    pub fn main() {\x0A      let letters = ["b", "c"]\x0A      case letters {\x0A        ["a"..rest] -> rest\x0A        _ -> []\x0A      }\x0A    }\x0A        
+\x0A    pub fn main() {\x0A      let letters = ["b", "c"]\x0A      case letters {\x0A        [] -> []\x0A        [..] -> []\x0A      }\x0A    }\x0A        
+\x0Apub fn main() {\x0A  let letters = ["b", "c"]\x0A  case letters {\x0A    [] -> []\x0A    [..x] -> x\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(one: Int, two: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(one: 1, two: 2)\x0A  case wibble {\x0A    Wibble(one: one ..) -> one\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(one: Int, two: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(one: 1, two: 2)\x0A  case wibble {\x0A    Wibble(one ..) -> one\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(one: Int, two: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(one: 1, two: 2)\x0A  case wibble {\x0A    Wibble(one: ..) -> one\x0A  }\x0A}\x0A
+\x0Apub type Wibble { Wibble(arg1: Int, arg2: Bool ) }\x0A\x0Apub fn main() {\x0A  let Wibble(arg1:, arg2:) = Wibble(1, True)\x0A  arg1\x0A}\x0A
+\x0Apub type Wibble { Wibble(arg1: Int, arg2: Bool ) }\x0A\x0Apub fn main() {\x0A  let Wibble(arg1:, arg2:) = Wibble(1, True)\x0A  let arg1 = False\x0A  arg1\x0A}\x0A
+\x0Apub fn main() {\x0A    {}\x0A}\x0A
+\x0A@target(erl)\x0Apub fn wibble() { panic }\x0A
+\x0A@target(js)\x0Apub fn wibble() { panic }\x0A
+\x0Apub fn main() {\x0A  {\x0A    True\x0A    1\x0A  }\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  { 1 }\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    let a = 1\x0A    case a {\x0A        1 -> a\x0A        _ -> 12\x0A    }\x0A    Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    fn(a) { a + 1 }(1)\x0A    Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    1\x0A    |> fn(n) { n + 1 }\x0A\x0A    Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    {\x0A        use _ <- fn(a) { a }\x0A        1\x0A    }\x0A\x0A    Nil\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(a: Int, b: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let Wibble(a:, ..) as w = Wibble(1, 2)\x0A  a\x0A}\x0A
+\x0Apub fn main() {\x0A  let assert "hello" as hello <> rest = "hello, world"\x0A  rest\x0A}\x0A
+\x0Apub fn main() {\x0A  let assert "hello" as hello <> rest = "hello, world"\x0A  hello\x0A}\x0A
+\x0Apub fn main() {\x0A  echo panic\x0A}\x0A
+\x0Apub fn main(a) {\x0A  echo case a {\x0A    1 -> panic\x0A    _ -> [1, panic]\x0A  }\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(w: Int)\x0A  Wobble(w: String)\x0A}\x0A\x0Apub fn main() {\x0A  let assert Wobble(w) = Wibble(10)\x0A  w\x0A}\x0A
+\x0Apub fn main() {\x0A  <<12:size(1)>>\x0A}\x0A
+\x0Afn add(a, b) { a + b }\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  <<258:size(8)>>\x0A}\x0A
+\x0Afn sub(a, b) { add(a, -b) }\x0A\x0Afn add(a, b) { a + b }\x0A\x0Apub fn main() {\x0A  sub(1, 2)\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  <<65_537:size(2)-unit(8)>>\x0A}\x0A
+\x0Apub fn main() {\x0A  // -5 in 2's complement is 1111...111011\x0A  // so if we truncate it to its first 3 bits we\x0A  // get 011, which is positive 3!\x0A  <<-5:size(3)>>\x0A}\x0A
+\x0Apub fn main() {\x0A  <<-200:size(8)>>\x0A}\x0A
+\x0Afn add(a: Int, b: Int) -> Int {\x0A  case a + b {\x0A    0 -> todo as "Handle zero"\x0A    x -> x\x0A  }\x0A}\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Afn add(a, b) { a + b }\x0A\x0Apub fn main() {\x0A  1 |> add(2)\x0A  Nil\x0A}\x0A
+\x0Afn add(a, b) { a + b }\x0A\x0Apub fn main() {\x0A  1 |> add(2) |> add(3) |> add(4)\x0A  Nil\x0A}\x0A
+\x0A@external(javascript, "./maths.mjs", "add")\x0Afn add(a: Int, b: Int) -> Int { a + b }\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Afn make_panic(message) {\x0A  fn() { panic as message }\x0A}\x0A\x0Apub fn main() {\x0A  make_panic("This is a crash")\x0A  Nil\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<_:64-float>> -> "unreachable"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+pub fn main() { 1 == 1 }
+pub fn main() { 1 == 2 }
+pub fn main() { 1 != 1 }
+pub fn main() { 1 != 2 }
+pub fn main() { 1 > 2 }
+pub fn main() { 1 <= 2 }
+pub fn main() { 1 < 2 }
+pub fn main() { 1 >= 2 }
+pub fn main() { 1.0 == 1.0 }
+pub fn main() { 1.0 == 2.0 }
+pub fn main() { 1.0 != 1.0 }
+pub fn main() { 1.0 != 2.0 }
+pub fn main() { 1.0 >. 2.0 }
+pub fn main() { 1.0 <=. 2.0 }
+pub fn main() { 1.0 <. 2.0 }
+pub fn main() { 1.0 >=. 2.0 }
+pub fn main() { 1_0.0 == 10.0 }
+pub fn main() { 10.0 == 1.0e1 }
+pub fn main() { 1.0e-500 == 1.0e-600 }
+pub fn main() { 1.0e500 == 1.0e600 }
+pub fn main() { 10. == 10.0 }
+pub fn main() { True == False }
+pub fn main() { True != False }
+pub fn main(a, b) { [1] == [a, b(1)] }
+pub fn main(a, b) { [1] != [a, b(1)] }
+pub fn main() { [1] != [1] }
+pub fn main(a) { [1, ..[1, a]] == [1, ..[1, a]] }
+pub fn main(a) { [1, ..a] == [1, ..a] }
+pub fn main(a) { [a(1), 2] == [a(1), 3] }
+pub fn main() { "wibble" == "wobble" }
+pub fn main() { "wibble" != "wobble" }
+pub fn main(a) { a == a }
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A}\x0A\x0Apub fn main(wibble: Wibble) { wibble.field == wibble.field }\x0A
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A}\x0A\x0Apub fn main(wibble: Wibble) { wibble.field != wibble.field }\x0A
+\x0Apub type Either {\x0A  Left\x0A  Right\x0A}\x0A\x0Apub fn main() -> Bool {\x0A  Left == Right\x0A}\x0A
+\x0Apub type Either {\x0A  Left(Int)\x0A  Right\x0A}\x0A\x0Apub fn main() -> Bool {\x0A  Left(1) == Right\x0A}\x0A
+\x0Apub type Either {\x0A  Left(Int)\x0A  Right(Int)\x0A}\x0A\x0Apub fn main() -> Bool {\x0A  Left(1) == Right(1)\x0A}\x0A
+\x0Apub type Either {\x0A  Left\x0A  Right(Int)\x0A}\x0A\x0Apub fn main() -> Bool {\x0A  Left == Right(1)\x0A}\x0A
+pub fn main() {\x0A  let a = 10\x0A  let _ = case a {\x0A    _ as b -> b\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A    let wibble = 10\x0A    case wibble {\x0A        10 if -> True\x0A        _ -> False\x0A    }\x0A\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<9:size(2)>> -> True\x0A    _ -> False\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<-9:unsigned>> -> True\x0A    _ -> False\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<312>> -> True\x0A    _ -> False\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<-1>> -> True\x0A    _ -> False\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<1, -1, 2, -3>> -> True\x0A    _ -> False\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  let assert <<1, -1, 2, -3>> = x\x0A}
+\x0Apub fn wibble(bits) {\x0A  case bits {\x0A    <<"\x5Cu{0000}a\x5Cu{0000}b":utf8>> -> 1\x0A    // This is the same as the one above, it shouldn't be reachable\x0A    <<"ab":utf16>> -> 2\x0A    _ -> 3\x0A  }\x0A}
+\x0Apub fn wibble(bits) {\x0A  case bits {\x0A    <<"a">> -> 1\x0A    <<97>> -> 2\x0A    _ -> 3\x0A  }\x0A}
+\x0Apub fn wibble(bits) {\x0A  case bits {\x0A    <<0b1:1, _:1>> -> 1\x0A    <<0b11:2>> -> 2\x0A    _ -> 3\x0A  }\x0A}
+\x0Apub fn wibble(bits) {\x0A  case bits {\x0A    <<97:3>> -> 1\x0A    <<"a">> -> 2\x0A    _ -> 3\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  main(x)\x0A}\x0A
+\x0Apub fn main(x, times) {\x0A  case times {\x0A    0 -> main(x, 0)\x0A    _ -> main(x, times - 1)\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  let _useless = fn(x) { main(x) }\x0A  main(x)\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  let _useless = fn(_) { main(x) }\x0A  Nil\x0A}\x0A
+\x0A/// This comment is detached\x0A//\x0A\x0A/// This is actual documentation\x0Apub const pi = 3.14\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn main() {\x0A  let original = Wibble(a: 1, b: True)\x0A  Wibble(..original, a: True, b: 1)\x0A}\x0A
+\x0Apub fn main() {\x0A  1 |> wibble(2)\x0A}\x0A\x0Afn wibble(a) {\x0A  fn(b) { #(a, b) }\x0A}\x0A
+\x0A@deprecated("Don't use this!")\x0Apub fn wibble() {\x0A  Nil\x0A}\x0A\x0Apub fn main() {\x0A  use <- fn(f) { f() }\x0A  wibble()\x0A}\x0A
+\x0A@deprecated("Don't use this!")\x0Apub fn wibble() {\x0A  Nil\x0A}\x0A\x0Apub fn main() {\x0A  use <- fn(f) { f() }\x0A  use <- fn(f) { f() }\x0A  wibble()\x0A}\x0A
+\x0Apub fn wibble() {\x0A  Nil\x0A}\x0A\x0Apub fn main() {\x0A  use <- fn(f) { f() }\x0A  panic\x0A  wibble()\x0A}\x0A
+\x0Apub fn thingy(wibble) {\x0A  case wibble {\x0A    <<>> -> 1\x0A    <<"">> -> 2\x0A    _ -> 3\x0A  }\x0A}\x0A    
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<"">> -> True\x0A    _ -> False\x0A  }\x0A}\x0A
+\x0Aconst value = 10\x0A\x0Apub const value_twice = #(value, value)\x0A
+\x0Atype PrivateType {\x0A  PrivateConstructor\x0A}\x0A\x0Apub fn public_function() {\x0A  let _constructor = PrivateConstructor\x0A  Nil\x0A}\x0A
+\x0Atype PrivateType\x0A\x0Apub type PublicAlias = PrivateType\x0A
+\x0Atype Wibble = Int\x0A\x0Apub fn used() -> Wibble {\x0A  10\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    _ -> 0\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Nil -> 0\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    True -> 1\x0A    False -> 0\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(_) -> 1\x0A    Error(_) -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(Nil) -> 1\x0A    Error(Nil) -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    Ok(True) -> 1\x0A    Ok(False) -> 3\x0A    Error(True) -> 2\x0A    Error(False) -> 4\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [_, ..] -> 1\x0A    [] -> 2\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    [] -> 1\x0A    [_] -> 1\x0A    [_, _] -> 1\x0A    [_, _, ..] -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    "" -> 1\x0A    "a" -> 1\x0A    "b" -> 1\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<>> -> 1\x0A    <<1>> -> 1\x0A    <<2>> -> 1\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0 -> 1\x0A    1 -> 1\x0A    2 -> 1\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main(x) {\x0A  case x {\x0A    0.0 -> 1\x0A    1.1 -> 1\x0A    2.2 -> 1\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Thing {\x0A  Thing(a: Bool, b: Bool)\x0A}\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    Thing(a: True, ..) -> 1\x0A    Thing(a: False, ..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(Bool)\x0A  Wobble(Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(False)\x0A  case wibble {\x0A    Wibble(True) -> 1\x0A    Wibble(False) -> 0\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A}\x0A\x0Apub fn main(b: Bool) {\x0A  let wibble = Wibble\x0A  case wibble, b {\x0A    Wibble, True -> True\x0A    Wibble, False -> False\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(Int, Float, Bool)\x0A  Wobble(String)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(1, 3.14, False)\x0A  let Wibble(_int, _float, _bool) = wibble\x0A}\x0A
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest if True -> rest\x0A    "wibble" -> "a"\x0A    _ -> "b"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wibble" <> rest -> rest\x0A    "wib" -> "a"\x0A    _ -> "b"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "abcd" -> "a"\x0A    "ab" <> _ -> "b"\x0A    _ -> "c"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wib" <> rest if True -> rest\x0A    "wibble" <> rest -> rest\x0A    _ -> "a"\x0A  }\x0A}
+pub fn main() {\x0A  let string = ""\x0A  case string {\x0A    "wibble" <> rest -> rest\x0A    "wib" <> rest -> rest\x0A    _ -> "a"\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<1, a:size(16)>> -> a\x0A    <<2, b:size(8)-unit(2)>> -> b\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<len, 1:size(len)-unit(3)>> -> 1\x0A    <<len, _:size(len)-unit(2), 1:size(len)>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  let len = 10\x0A  case bit_array {\x0A    <<_, _:size(len)-unit(3)>> -> 1\x0A    // Down here len is not the same as the len above, so the branch below is\x0A    // not redundant!\x0A    <<len, _:size(len)-unit(3)>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  let len = 10\x0A  case bit_array {\x0A    <<len, _:size(len)-unit(3)>> -> 1\x0A    // Down here len is not the same as the len above, so the branch below is\x0A    // not redundant!\x0A    <<_, _:size(len)-unit(3)>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_, len, _:size(len)>> -> 1\x0A    // Down here len is not the same as the len above, so the branch below is\x0A    // not redundant!\x0A    <<len, _, _:size(len)>> -> 2\x0A    _ -> 2\x0A  }\x0A}
+pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_, _:bytes>> -> <<>>\x0A    <<_:bytes>> -> <<>>\x0A    _ -> <<>>\x0A  }\x0A}
+\x0Apub fn main(x) {\x0A  case x {\x0A    <<_, "==">> -> 1\x0A    <<_, _, "=">> -> 2\x0A    // ^^^ This should be reachable\x0A    _ -> 3\x0A  }\x0A}\x0A
+\x0Afn wibble(label1 a, label2 b, lots c, of d, labels e) {\x0A  a + b * c - d / e\x0A}\x0A\x0Apub fn main() {\x0A  1 |> wibble(label1: _, label2: 2, lots: 3, of: 4, labels: 5)\x0A}\x0A
+\x0Afn wibble(descriptive_label value) {\x0A  value\x0A}\x0A\x0Apub fn main() {\x0A  42 |> wibble(descriptive_label: _)\x0A}\x0A
+fn greet(name name: String, title _title: String) { name }\x0A           pub fn main() { greet(name: "Sam", title: "Mr") }
+\x0Apub fn wibble() { Ok(5) }\x0Apub fn main() { let _ = wibble() 5 }
+\x0A        pub type Person {\x0A            Person(name: String, age: Int)\x0A        }\x0A        pub fn update_person() {\x0A            let past = Person("Quinn", 27)\x0A            let present = Person(..past, name: "Santi")\x0A            present\x0A        }
+pub type Y
+pub type Y = Int
+type Y = Int pub fn run(x: Y) { x }
+pub type X { X }
+\x0Atype X { X }\x0A\x0Apub fn a() {\x0A  let b = X\x0A  case b {\x0A    X -> 1\x0A  }\x0A}
+pub fn a() { 1 }
+fn a() { 1 } pub fn b() { a }
+pub const a = 1
+const a = 1 pub fn b() { a }
+pub fn a(b) { b }
+pub fn a() { let b = 1 b }
+pub fn a() { let b = 1 let b = b + 1 b }
+pub fn a(b) { case b { #(c, _) -> c } }
+\x0Apub fn main(x) {\x0A  let assert <<name_size:8, name:bytes-size(name_size)>> = x\x0A  name\x0A}
+\x0Apub fn main(s) {\x0A  case s {\x0A    [a] | [a, _] -> a\x0A    _ -> 0\x0A  }\x0A}
+\x0A@external(erlang, "go", "go")\x0Apub fn go(a: item_a) -> Nil\x0A
+pub const x = <<<<>>:bits>>
+pub fn main() {\x0A        let wibble = #(1, 2)\x0A        // This doesn't raise a warning since `wibble` is not a literal tuple.\x0A        case wibble {\x0A            _ -> Nil\x0A        }\x0A      }
+\x0Apub type Wibble(a) { Wibble(a) }\x0Apub fn wibble(a) { echo a }\x0A\x0Apub fn main() {\x0A  1 |> wibble |> wibble\x0A  1\x0A}\x0A
+pub fn main() {\x0A          let n = 1\x0A          case n {\x0A            0 -> panic\x0A            _ -> 1\x0A          }\x0A          1\x0A        }
+\x0A        pub fn wibble() { panic }\x0A        pub fn main() { panic }
+\x0A        pub fn main() {\x0A            let _ = fn() {\x0A              panic\x0A            }\x0A            "no warning here!"\x0A        }\x0A        
+\x0A    pub fn main() {\x0A        case True {\x0A          _ if True -> 1\x0A          _ -> 2\x0A        }\x0A    }\x0A        
+\x0A    pub fn main() {\x0A        case 1 {\x0A          _ if True -> 1\x0A          _ -> 2\x0A        }\x0A    }\x0A        
+\x0A  pub fn wibble(_, _) { 1 }\x0A\x0A  pub fn main() {\x0A    1 |> wibble(2, _)\x0A  }\x0A
+\x0Apub type Wibble {\x0A  Wibble(one: Int, two: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(one: 1, two: 2)\x0A  case wibble {\x0A    Wibble(..) -> 1\x0A  }\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(one: Int, two: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let wibble = Wibble(one: 1, two: 2)\x0A  case wibble {\x0A    Wibble(one: one, ..) -> one\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  {\x0A    wibble()\x0A    1\x0A  }\x0A  Nil\x0A}\x0A\x0Afn wibble() { panic }\x0A
+\x0Apub fn main() {\x0A    let a = 1\x0A    case a {\x0A        1 -> wibble()\x0A        _ -> 12\x0A    }\x0A    Nil\x0A}\x0A\x0Afn wibble() { panic }\x0A
+\x0Apub fn main() {\x0A    let a = 1\x0A    case wibble() {\x0A        1 -> a\x0A        _ -> 12\x0A    }\x0A    Nil\x0A}\x0A\x0Afn wibble() { panic }\x0A
+\x0Apub fn main() {\x0A    fn(_) { panic }(1)\x0A    Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    1\x0A    |> fn(_) { panic }\x0A\x0A    Nil\x0A}\x0A
+\x0Apub fn main() {\x0A    1 |> wibble\x0A\x0A    Nil\x0A}\x0A\x0Afn wibble(n) { echo n }\x0A
+\x0Apub fn main() {\x0A    {\x0A        use _ <- each([1, 2, 3])\x0A        1\x0A    }\x0A\x0A    Nil\x0A}\x0A\x0Afn each(list, _fun) { echo list }\x0A
+\x0Apub fn main() {\x0A  <<255>>\x0A}\x0A
+\x0A@external(erlang, "maths", "add")\x0Afn add(a: Int, b: Int) -> Int\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  <<0>>\x0A}\x0A
+\x0Afn add(a: Int, b: Int) -> Int {\x0A  echo a + b\x0A}\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  <<-128>>\x0A}\x0A
+\x0Afn add(a: Int, b: Int) -> Int {\x0A  case a + b {\x0A    0 -> panic as "Cannot add to zero"\x0A    x -> x\x0A  }\x0A}\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Afn assert_ok(x: Result(a, b)) -> a {\x0A  let assert Ok(x) = x\x0A  x\x0A}\x0A\x0Apub fn main() {\x0A  assert_ok(Ok(10))\x0A  Nil\x0A}\x0A
+\x0Afn assert_equal(a, b) {\x0A  assert a == b\x0A}\x0A\x0Apub fn main() {\x0A  assert_equal(1, 2)\x0A  Nil\x0A}\x0A
+\x0A@external(erlang, "erlang", "something")\x0Afn impure() -> Nil\x0A\x0Afn add(a: Int, b: Int) -> Int {\x0A  impure()\x0A  a + b\x0A}\x0A\x0Apub fn main() {\x0A  add(1, 2)\x0A  Nil\x0A}\x0A
+\x0Afn add(a, b) { a + b }\x0A\x0Apub fn main() {\x0A  1 |> add(2) |> echo |> add(3)\x0A  Nil\x0A}\x0A
+\x0Afn add(a, b) { echo a + b }\x0A\x0Apub fn main() {\x0A  1 |> add(2)\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  let side_effects = fn() { panic }\x0A\x0A  side_effects()\x0A  Nil\x0A}\x0A
+\x0Afn impure(_x) {\x0A  panic\x0A}\x0A\x0Afn also_impure(x) {\x0A  x |> impure\x0A}\x0A\x0Apub fn main() {\x0A  also_impure(10)\x0A  Nil\x0A}\x0A
+\x0Afn impure(_x, _y) {\x0A  panic\x0A}\x0A\x0Afn also_impure(x) {\x0A  x |> impure(1)\x0A}\x0A\x0Apub fn main() {\x0A  also_impure(10)\x0A  Nil\x0A}\x0A
+\x0A\x0Afn impure(x) {\x0A  x |> fn(_x) { panic }\x0A}\x0A\x0Apub fn main() {\x0A  impure(10)\x0A  Nil\x0A}\x0A
+\x0A\x0Afn impure(x) {\x0A  x |> echo\x0A}\x0A\x0Apub fn main() {\x0A  impure(10)\x0A  Nil\x0A}\x0A
+\x0Afn make_panic() {\x0A  fn(_x) { panic }\x0A}\x0A\x0Afn impure(x) {\x0A  x |> make_panic()()\x0A}\x0A\x0Apub fn main() {\x0A  impure(10)\x0A  Nil\x0A}\x0A
+\x0A@external(erlang, "gleam@function", "identity")\x0Afn codepoint(value: Int) -> UtfCodepoint\x0A\x0Apub fn main() {\x0A  let codepoint = codepoint(32)\x0A  assert <<codepoint:utf8_codepoint>> == <<" ">>\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0x7f800000:32>> -> "+Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 3\x0A  assert #(1, 2, x) == #(1, 2, 3)\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0x7f80:16, 0x0000:16>> -> "+Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 3\x0A  assert [1, 2, x] == [1, 2, 3]\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0xff800000:32>> -> "-Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Atype Box(t) {\x0A  Box(t)\x0A}\x0A\x0Apub fn main() {\x0A  let x = 42\x0A  assert Box(x) == Box(42)\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0xff80:16, 0x0000:16>> -> "-Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0x7fc00000:32>> -> "NaN"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:32-float>> -> "Float"\x0A    <<0x7fc0:16, 0x0000:16>> -> "NaN"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0x7ff0000000000000:64>> -> "+Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0x7ff00000:32, 0x00000000:32>> -> "+Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0xfff0000000000000:64>> -> "-Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0xfff00000:32, 0x00000000:32>> -> "-Infinity"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0x7ff8000000000000:64>> -> "NaN"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<0x7ff80000:32, 0x00000000:32>> -> "NaN"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+\x0Apub fn go(x) {\x0A  case x {\x0A    <<_:64-float>> -> "Float"\x0A    <<_:64-int>> -> "Int"\x0A    _ -> "Other"\x0A  }\x0A}\x0A
+pub fn main() { 0.0 == -0.0 }
+pub fn main(a) { [a(1)] == [a(1)] }
+pub fn main(a, b) { a != b }
+\x0Atype Comparison {\x0A  Wobble(String)\x0A}\x0A\x0Apub fn main() {\x0A  Wobble == Wobble\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A}\x0A\x0Apub fn main(wibble: Wibble, wobble: Wibble) { wibble.field == wobble.field }\x0A
+\x0Apub type Wibble {\x0A  Wibble(field: Int)\x0A}\x0A\x0Afn new() -> Wibble { Wibble(1) }\x0A\x0Apub fn main() {\x0A  new().field == new().field\x0A  // ^^ functions might have side effects so we can't\x0A  //    tell if this is redundant or not!\x0A}\x0A
+\x0Apub fn main(_x) { 1 }\x0Apub fn wibble() { x }\x0A
+\x0Apub fn main(x: Int) {\x0A  let x = x * 2\x0A  main(x)\x0A}\x0A
+\x0Apub fn main(x: Int, y) {\x0A  case y {\x0A    0 -> main(1, x)\x0A    _ -> main(0, 0)\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  let main = fn(x) { x }\x0A  main(x)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn main() {\x0A  let original = Wibble(a: 1, b: True)\x0A  Wibble(..original, c: 2)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Bool)\x0A}\x0A\x0Apub fn main() {\x0A  let original = Wibble(a: 1, b: True)\x0A  Wibble(..original, a: True)\x0A}\x0A
+\x0Aconst some_size = 2\x0A\x0Apub fn run(data) {\x0A  case data {\x0A    <<x:bytes-size(some_size), _:bits>> -> x\x0A    _ -> data\x0A  }\x0A}\x0A        
+\x0Aconst wibble = 1\x0Apub const wobble = todo as wibble\x0A
+\x0Apub fn main() {\x0A  1 |> wibble(2)()\x0A}\x0A\x0Afn wibble(a) {\x0A  fn(b) { #(a, b) }\x0A}\x0A

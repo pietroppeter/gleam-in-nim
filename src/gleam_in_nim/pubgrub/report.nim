@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/report.rs (the pubgrub-rs contributors, MPL-2.0). This file keeps
-# the crate's licence (decision 0014).
+# the crate's licence (decision 0017).
 #
 # Only the derivation tree is here: its types, `packages`,
 # `collapse_no_versions` and how an external incompatibility is written. The

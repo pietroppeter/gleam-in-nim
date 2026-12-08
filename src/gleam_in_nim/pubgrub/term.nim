@@ -8,7 +8,7 @@
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/term.rs (the pubgrub-rs contributors, MPL-2.0), which the
 # reference compiler uses to resolve dependencies. This file keeps the crate's
-# licence (decision 0014). The version set is always `Ranges[V]`, the only one
+# licence (decision 0017). The version set is always `Ranges[V]`, the only one
 # the compiler uses, where the crate is generic over a `VersionSet` trait.
 
 ## A term is the fundamental unit of operation of the PubGrub algorithm.

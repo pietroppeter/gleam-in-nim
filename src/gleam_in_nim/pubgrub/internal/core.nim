@@ -7,7 +7,7 @@
 #
 # Not a port of a Gleam file. Translated to Nim from the Rust crate pubgrub
 # 0.3.0, src/internal/core.rs (the pubgrub-rs contributors, MPL-2.0). This
-# file keeps the crate's licence (decision 0014).
+# file keeps the crate's licence (decision 0017).
 #
 # One change from the crate, the one the oracle makes too (decision 0012):
 # `add_incompatibility_from_dependencies` takes the dependencies in the order

@@ -12,7 +12,7 @@
 # https://github.com/pubgrub-rs/pubgrub/tree/main/version-ranges
 #
 # This file is a translation of that file and keeps its licence, the MPL-2.0,
-# unlike the rest of this repository, which is Apache-2.0 (decision 0014; the
+# unlike the rest of this repository, which is Apache-2.0 (decision 0017; the
 # text of the licence is in LICENSES/MPL-2.0.txt).
 #
 # What differs from the crate: no serde and no proptest parts; `from_iter` is
