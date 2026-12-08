@@ -65,7 +65,7 @@ nbText: """
   """ corpus packages the output is the reference's, byte for byte (""" &
   thousands(warningCount) & """ warnings and the errors of the packages that do not compile);
   """ & $skippedBuilds.len & """ never reached the compiler in the reference run, and """ &
-  $differentBuilds.len & """ differ, for reasons told below. On the way it found two bugs in the
+  $differentBuilds.len & (if differentBuilds.len == 1: " differs, for a reason" else: " differ, for reasons") & """ told below. On the way it found two bugs in the
   port: a sort that put error messages in the wrong order, and a warning that was never given.
 
 ## What a package offers
@@ -262,9 +262,10 @@ nbText: """
   corpus and its goldens, like `tools/wildtypes.nim`).
 - Fixed: the order of the errors of failed modules (`cmpUtf8Path` in `error.nim`), and the
   `gleam` version range that `build/package_compiler.nim` did not pass to the analyser.
-- The roadmap step *Package interface and milestone M2* says where M2 stands: the package
-  interface has no difference left; the diagnostics' differences are listed above, each with
-  its cause.
+- The roadmap step *Package interface and milestone M2* is **done**, and with it milestone
+  **M2, check parity**: the type checker's errors and warnings matched upstream's tests in the
+  earlier steps, and the package interface now matches on the standard library and the whole
+  corpus. Whole builds agree too, but for one answer the reference gives at random.
 
 ## Sources
 
