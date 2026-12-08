@@ -1,5 +1,4 @@
-## port-part-of: compiler-core/src/analyse/name.rs
-## (the checks of names; `correct_name_case`, which needs `strings.rs`, is not ported yet)
+## port-of: compiler-core/src/analyse/name.rs
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2024 The Gleam contributors
@@ -9,7 +8,7 @@
 ## three regular expressions; they are short enough to be written as loops
 ## here, so the compiler keeps to Nim's standard library.
 
-import ../[ast, src_span]
+import ../[ast, src_span, strings]
 import ../typ/error
 
 func isLowerOrDigitOrUnderscore(c: char): bool =
@@ -61,6 +60,14 @@ proc checkNameCase*(location: SrcSpan, name: string, kind: Named) =
     return
 
   fail variant(Error, er, BadName, location = location, kind = kind, name = name)
+
+func correctNameCase*(name: string, kind: Named): string =
+  ## The name written in the case Gleam asks for.
+  case kind
+  of nmType, nmTypeAlias, nmCustomTypeVariant: toUpperCamelCase(name)
+  of nmVariable, nmTypeVariable, nmArgument, nmLabel, nmConstant, nmFunction:
+    toSnakeCase(name)
+  of nmDiscard: "_" & toSnakeCase(name)
 
 proc checkAndReport(problems: var Problems, location: SrcSpan, name: string, kind: Named) =
   ## `if let Err(error) = check_name_case(..) { problems.error(error) }`

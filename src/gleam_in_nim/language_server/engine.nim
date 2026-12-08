@@ -646,6 +646,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   var actions: seq[CodeAction]
 
   actions.add removeUnusedImports(module, lines, params)
+  codeActionFixNames(module, lines, params, self.errors.getOrDefault(module.name), actions)
+  codeActionImportModule(module, lines, params, self.errors.getOrDefault(module.name), actions)
   codeActionGenerateType(module, lines, params,
                          self.errors.getOrDefault(module.name), actions)
   codeActionAddMissingPatterns(module, lines, params,
@@ -658,6 +660,9 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   actions.add removePrivateOpaque(module, lines, params)
   actions.add addMissingTypeParameter(module, lines, params)
   codeActionUnusedValues(module, lines, params, actions)
+  codeActionConvertQualifiedConstructorToUnqualified(module, self.importableModules, lines,
+                                                     params, actions)
+  codeActionConvertUnqualifiedConstructorToQualified(module, lines, params, actions)
   codeActionInexhaustiveLetToCase(module, lines, params,
                                   self.errors.getOrDefault(module.name), actions)
   actions.add mergeCaseBranches(module, lines, params)
@@ -691,6 +696,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   addAnnotations(module, lines, params, actions)
   actions.add annotateTopLevelDefinitions(module, lines, params)
   actions.add replaceUnderscoreWithType(module, lines, params)
+  actions.add createUnknownModule(module, self.importableModules, lines, params,
+                                  self.errors.getOrDefault(module.name))
   actions.add discardUnusedVariable(module, lines, params)
   codeActionFixDeprecatedPipe(module, lines, params, actions)
   actions.add convertBetweenDocAndRegularComment(module, lines, params)
