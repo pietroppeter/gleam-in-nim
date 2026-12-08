@@ -386,7 +386,7 @@ proc newEnvironment*(arguments: EnvironmentArguments): Environment =
   ## Upstream `Environment::new` (and `EnvironmentArguments::build`).
   if PRELUDE_MODULE_NAME notin arguments.importableModules:
     raiseAssert "Unable to find prelude in importable modules"
-  let prelude = arguments.importableModules[PRELUDE_MODULE_NAME]
+  template prelude: untyped = arguments.importableModules[PRELUDE_MODULE_NAME]  # no copy
   let names = buildNames(prelude, arguments.importableModules)
   Environment(
     currentPackage: arguments.currentPackage,
