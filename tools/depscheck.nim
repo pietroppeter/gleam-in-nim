@@ -129,6 +129,30 @@ proc scenarios(): seq[Scenario] =
     steps: @[step(download, write = {
       "gleam.toml": toml("app", {"escape": gitDep("libs/escape")}),
       "src/app.gleam": mainSource})])
+  let commented = "name = \"app\"\nversion = \"1.0.0\"\ntarget = \"javascript\"\n\n" &
+    "[dependencies]\n# the stdlib\ngleam_stdlib = " & stdlib & " # trailing\n\n" &
+    "# comment after\n\n[dev-dependencies]\ngleeunit = " & gleeunit & "\n"
+  let bare = "name = \"app\"\nversion = \"1.0.0\"\ntarget = \"javascript\"\n"
+  result.add Scenario(name: "add", about: "gleam add into a gleam.toml with comments, " &
+    "a version given, then a dev dependency", steps: @[
+      step(["add", "gleam_json", "gleam_stdlib@0.60"],
+           write = {"gleam.toml": commented, "src/app.gleam": mainSource}),
+      step(["add", "--dev", "birdie"])])
+  result.add Scenario(name: "add-new-tables", about: "gleam add into a gleam.toml with " &
+    "no dependency tables", steps: @[
+      step(["add", "gleam_stdlib"], write = {"gleam.toml": bare, "src/app.gleam": mainSource}),
+      step(["add", "--dev", "gleeunit@1.0"])])
+  result.add Scenario(name: "add-errors", about: "gleam add of the project itself, of a " &
+    "bad version, of a dev dependency", steps: @[
+      step(["add", "app"], write = {"gleam.toml": commented, "src/app.gleam": mainSource}),
+      step(["add", "gleam_json@one"]),
+      step(["add", "gleeunit"])])
+  result.add Scenario(name: "remove", about: "gleam remove, its comments with it, then " &
+    "packages that are not there", steps: @[
+      step(download, write = {"gleam.toml": commented, "src/app.gleam": mainSource}),
+      step(["remove", "gleam_stdlib"]),
+      step(["remove", "nope", "gleeunit", "wibble"]),
+      step(["remove", "gleeunit"])])
   result.add Scenario(name: "path-wrong-name", about: "a path dependency with another name",
     steps: @[step(download, write = {
       "gleam.toml": toml("app", {"wibble": "{ path = \"vendor/local_lib\" }"}),
@@ -193,7 +217,8 @@ proc sortedSections(toml: string): string =
 
 proc snapshot(dir: string): Table[string, string] =
   ## The files the step is judged on.
-  if fileExists(dir / "manifest.toml"): result["manifest.toml"] = readFile(dir / "manifest.toml")
+  for name in ["gleam.toml", "manifest.toml"]:
+    if fileExists(dir / name): result[name] = readFile(dir / name)
   let packagesToml = "build/packages/packages.toml"
   if fileExists(dir / packagesToml):
     result[packagesToml] = sortedSections(readFile(dir / packagesToml))
