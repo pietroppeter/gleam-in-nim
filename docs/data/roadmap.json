@@ -433,7 +433,7 @@
             "analyse"
           ],
           "post": "typing-a-module",
-          "pr": "",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -476,7 +476,7 @@
             "analyse"
           ],
           "post": "typing-a-module",
-          "pr": "",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
