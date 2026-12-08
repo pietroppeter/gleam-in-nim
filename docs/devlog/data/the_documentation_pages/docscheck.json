@@ -1,0 +1,11 @@
+{
+  "packages": 261,
+  "identical": 261,
+  "different": 0,
+  "failedInBoth": 0,
+  "files": 7696,
+  "pages": 1432,
+  "matchedOnRetry": 4,
+  "referenceSeconds": 66.55907678604126,
+  "portSeconds": 60.79202103614807
+}

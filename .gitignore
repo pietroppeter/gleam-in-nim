@@ -3,6 +3,8 @@ deps/
 nimcache/
 # every page is generated (docs/all.nim) and built by CI (.github/workflows/pages.yml)
 *.html
+# the templates of the documentation pages, copied from Gleam
+!src/gleam_in_nim/templates/*.html
 docs/assets/site.css
 # the compiler built for the browser by the post that runs it
 docs/devlog/compiler-in-the-browser/app.js

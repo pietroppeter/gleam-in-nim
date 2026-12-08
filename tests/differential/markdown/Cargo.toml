@@ -1,0 +1,15 @@
+# The Rust half of the differential test of the Markdown renderer: the crate
+# pulldown-cmark at the version the pinned Gleam locks (0.13.4), with the
+# features Gleam asks for. See run.sh.
+[package]
+name = "markdown-driver"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+pulldown-cmark = { version = "=0.13.4", default-features = false, features = ["html"] }
+pulldown-cmark-escape = "=0.11.0"
+unicase = "=2.9.0"
+
+[workspace]
