@@ -363,7 +363,7 @@ proc hardlinkDirRecursive(base, current, destBase: string) =
       hardlinkDirRecursive(base, path, destBase)
     of pcFile: withFileIo(fs.hardlink(path, dest))
 
-proc hardlinkDir(source, dest: string) =
+proc hardlinkDir*(source, dest: string) =
   ## fs.rs `hardlink_dir`.
   hardlinkDirRecursive(source, source, dest)
 
