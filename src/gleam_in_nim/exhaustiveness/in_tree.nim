@@ -251,7 +251,12 @@ type
   IntBits* = object
     ## `Result<BitVec<u8, Msb0>, IntToBitsError>`.
     case ok*: bool
-    of true: bits*: seq[bool]
+    of true:
+      bits*: seq[bool]
+      head*: int
+        ## The index of the first bit in the first byte of the `BitVec`, which
+        ## its `Debug` prints: not zero only when the bits were sliced from
+        ## the end of a byte.
     of false: error*: IntToBitsError
 
   BitArrayMatchedValueLiteralInt* = object of StructVariant
