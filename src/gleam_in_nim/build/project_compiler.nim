@@ -15,7 +15,7 @@
 ## Ported here: `Options`, `Built`, `ProjectCompiler`, `usable_build_tools`,
 ## `order_packages`, the build configuration fingerprint.
 ##
-## Not yet: `Built::get_main_function` (with `gleam run`).
+## `Built::get_main_function` came with `gleam run` (step everyday-commands).
 ##
 ## Errors: upstream returns `Result` from `compile` and `Outcome` from
 ## `compile_root_package`. Inside, a `CompileFailure` is raised for
@@ -29,7 +29,7 @@ import ../analyse/inferred
 import ../error as crateerror
 import ../hexpm/version
 import ../javascript
-import ../typ/module_interface
+import ../typ/[main_function, module_interface]
 import ./[elixir_libraries, module, package_compiler, package_loader, telemetry]
 import ./package_compiler/inputs
 import ./package_loader/gleam_file
@@ -575,3 +575,10 @@ proc compile*(self: ProjectCompiler): BuildResult =
 
 proc getImportableModules*(self: ProjectCompiler): TableRef[string, ModuleInterface] =
   self.importableModules
+
+proc getMainFunction*(self: Built, module: string, target: Target): ModuleFunction =
+  ## `Built::get_main_function`. Raises `CompileFailure` for upstream's `Err`.
+  if module notin self.moduleInterfaces:
+    raise compileFailure(crateerror.Error(kind: ekModuleDoesNotExist,
+      vModuleDoesNotExist: crateerror.ErrorModuleDoesNotExist(module: module)))
+  self.moduleInterfaces[module].getMainFunction(target)

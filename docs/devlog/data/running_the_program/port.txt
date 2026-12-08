@@ -1,0 +1,10 @@
+  Resolving versions
+  Compiling panic_stack_trace
+   Compiled in 0.37s
+error: Module does not exist
+
+Module `panic_stack_trace` was not found.
+
+Hint: Try creating the file `src/panic_stack_trace.gleam`.
+
+exit 1

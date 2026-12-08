@@ -4,31 +4,34 @@
 ##   gleamc compile-package --target erlang|javascript --package DIR --out DIR --lib DIR
 ##          [--no-beam] [--no-dev] [--javascript-prelude PATH] [--otp-app-names a=b,c=d]
 ##   gleamc build [--target erlang|javascript] [--warnings-as-errors] [--no-print-progress]
+##   gleamc run [--target T] [--runtime nodejs|deno|bun] [--module M] [--no-print-progress] [ARGS...]
+##   gleamc test [--target T] [--runtime R] [ARGS...]
+##   gleamc dev [--target T] [--runtime R] [--no-print-progress] [ARGS...]
 ##
 ## `build` runs in the current directory, which must be the root of the
-## project (upstream also looks in the parent directories), and takes the
-## dependencies as they are: it reads `manifest.toml` and expects the packages
-## in `build/packages`, where an earlier `gleam build` put them. Resolving and
-## downloading them is the step hex-client.
+## project; `run`, `test` and `dev` look for it in the parent directories too,
+## as upstream does. All take the dependencies as they are
+## (`downloadDependencies` in `cli/build.nim`): they read `manifest.toml` and
+## expect the packages in `build/packages`, where an earlier `gleam build` put
+## them. Resolving and downloading them is the step hex-client.
 ##
 ## Build it with `nim c -d:release -o:build/gleamc tools/gleamc.nim`. An error
 ## is printed to stderr as the reference prints it, and the exit code is 1.
 ## The rest of the command line is the step everyday-commands.
 import std/[options, os, strutils, tables]
-import gleam_in_nim/[build, error, manifest, paths]
+import gleam_in_nim/[build, error, paths]
 import gleam_in_nim/analyse/inferred
-import gleam_in_nim/build/[module, project_compiler]
-import gleam_in_nim/cli/[build as clibuild, compile_package]
-import gleam_in_nim/error/file_io
+import gleam_in_nim/build/[module, project_compiler, telemetry]
+import gleam_in_nim/cli/[build as clibuild, compile_package, fs, run]
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
+  stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
 
 proc commandBuild(args: seq[string]) =
-  ## `command_build` of compiler-cli/src/lib.rs, with the manifest read from
-  ## disk in place of `download_dependencies`.
+  ## `command_build` of compiler-cli/src/lib.rs.
   var target = none(Target)
   var warningsAsErrors, noPrintProgress = false
   var i = 1
@@ -53,15 +56,7 @@ proc commandBuild(args: seq[string]) =
     else: usage()
     inc i
   let paths = newProjectPaths(getCurrentDir())
-  let manifestPath = paths.manifest
-  if not fileExists(manifestPath):
-    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-      action: action(fiaRead), path: manifestPath,
-      cause: other("gleamc build does not download dependencies: run gleam build first"))))
-  let parsed = parseManifest(readFile(manifestPath))
-  if not parsed.isOk:
-    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-      action: action(fiaParse), path: manifestPath, cause: other($parsed.error))))
+  let manifest = downloadDependencies(paths, nullTelemetry())
   discard clibuild.main(paths, Options(
     rootTargetSupport: tsEnforced,
     warningsAsErrors: warningsAsErrors,
@@ -70,10 +65,70 @@ proc commandBuild(args: seq[string]) =
     mode: mdDev,
     target: target,
     noPrintProgress: noPrintProgress,
-    erlangOutput: eoBinary), parsed.value)
+    erlangOutput: eoBinary), manifest)
+
+proc commandRun(args: seq[string]) =
+  ## `run`, `test` and `dev` of compiler-cli/src/lib.rs: options first, then
+  ## the program's own arguments (clap's `trailing_var_arg`).
+  let which = case args[0]
+    of "test": whTest
+    of "dev": whDev
+    else: whSrc
+  var target = none(Target)
+  var runtime = none(Runtime)
+  var module = none(string)
+  var noPrintProgress = false
+  var arguments: seq[string]
+  var i = 1
+  while i < args.len:
+    var arg = args[i]
+    if arguments.len > 0 or not arg.startsWith("-"):
+      arguments.add arg
+      inc i
+      continue
+    if arg == "--":
+      arguments.add args[i + 1 .. ^1]
+      break
+    var value = ""
+    if arg.startsWith("--") and '=' in arg:
+      value = arg.split('=', 1)[1]
+      arg = arg.split('=', 1)[0]
+    proc next(): string =
+      if value.len > 0: return value
+      inc i
+      if i >= args.len: usage()
+      args[i]
+    case arg
+    of "--target", "-t":
+      case next().toLowerAscii
+      of "erlang", "erl": target = some(tgErlang)
+      of "javascript", "js": target = some(tgJavaScript)
+      else: usage()
+    of "--runtime":
+      case next().toLowerAscii
+      of "nodejs", "node": runtime = some(rtNodeJs)
+      of "deno": runtime = some(rtDeno)
+      of "bun": runtime = some(rtBun)
+      else: usage()
+    of "--module", "-m":
+      if which != whSrc: usage()
+      module = some(next())
+    of "--no-print-progress":
+      if which == whTest: usage()
+      noPrintProgress = true
+    else: usage()
+    inc i
+  let paths = newProjectPaths(getProjectRoot(getCurrentDir()))
+  run.command(paths, arguments, target, runtime, module, which, noPrintProgress)
 
 proc main() =
   let args = commandLineParams()
+  if args.len > 0 and args[0] in ["run", "test", "dev"]:
+    try:
+      commandRun(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
