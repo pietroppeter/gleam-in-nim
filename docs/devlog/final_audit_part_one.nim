@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZY | The audit, part one | Upstream has 6,198 Rust tests. A new ledger finds 5,885 of them replayed by the port, every comparison tool says identical, thirteen differences are written down, and the port is about twice as slow and two thirds the size. What is left is a list, file by file.
+## devlog: 8 Dec 2026 ZY | The audit, part one | Upstream has 6,198 Rust tests. A new ledger finds 5,885 of them replayed by the port, every comparison tool says identical, thirteen differences are written down, and the port is two to two and a half times slower and two thirds the size. What is left is a list, file by file.
 ## kind: research
 import std/[algorithm, json, os, sequtils, strutils, tables]
 import nimib
@@ -87,7 +87,7 @@ nbText: """
 - **""" & $divergences.len & """ differences** from the reference are written down, and most of
   them are places where the reference itself changes its answer from run to run.
 - The port compiles the standard library **""" & ratio(stdPort, stdRef) & """ times slower**
-  than the reference, and its binary is **""" & mb(sizes[1][1]) & """ against """ &
+  than the reference (""" & ratio(corpusPort, corpusRef) & """ times on """ & $corpusCount & """ corpus packages), and its binary is **""" & mb(sizes[1][1]) & """ against """ &
   mb(sizes[0][1]) & """**.
 - No Gleam release newer than 1.19.2 exists today, so following one is a question for later
   (the last section).
@@ -142,9 +142,13 @@ block:
     optCssTheme()
   nbTable t
 
+var whole = 0
+for crate, c in ledger["crates"]:
+  if c["tests"].getInt == c["replayed"].getInt: inc whole
+
 nbText: """
 The crate `format` is the formatter's; `compiler-cli` holds the commands; `hexpm` the Hex
-client. Five crates are replayed whole.
+client. """ & $whole & """ crates are replayed whole.
 
 ## What is not replayed yet
 """
@@ -163,7 +167,7 @@ block:
   nbTable t
 
 nbText: """
-The biggest group is the Hex API (the `hexpm` crate's requests and answers for publishing,
+Of the tests that wait, most are the Hex API (the `hexpm` crate's requests and answers for publishing,
 retiring, owners and keys) and `gleam publish`: the thread porting the remaining commands is on
 them now. `compiler-core/src/tests.rs` checks upstream's licence files and copyright headers,
 not the compiler.
