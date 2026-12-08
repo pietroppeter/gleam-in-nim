@@ -1,6 +1,6 @@
-## devlog: 8 Dec 2026 ZZC | Where the time goes, part four | Part three filed two things: the language server's view, which copied every typed module after each compile, and the parser, the largest part left after the type checker. The view now shares the compiler's modules, and the parser hands its tokens and trees on instead of copying them. Every output on the corpus is the same.
+## devlog: 8 Dec 2026 ZZD | Where the time goes, part four | Part three filed two things: the language server's view, which copied every typed module after each compile, and the parser, the largest part left after the type checker. The view now shares the compiler's modules, and the parser hands its tokens and trees on instead of copying them. Every output on the corpus is the same.
 ## kind: side
-import std/[json, strutils]
+import std/[json, math, strutils]
 import nimib
 import tabelline, tabelline/nimib
 import ../blocks
@@ -21,7 +21,7 @@ let stdlib = parseJson(readFile(data / "stdlib.json"))
 
 proc ir(build, part: string): float = profile[build][part].getFloat
 proc billions(x: float): string = formatFloat(x / 1e9, ffDecimal, 2)
-proc percent(x: float): string = formatFloat(100 * x, ffDecimal, 0) & "%"
+proc percent(x: float): string = $int(round(100 * x)) & "%"
 proc secs(x: float): string = formatFloat(x, ffDecimal, 1)
 proc secs2(x: float): string = formatFloat(x, ffDecimal, 2)
 proc times1(x: float): string = formatFloat(x, ffDecimal, 1)

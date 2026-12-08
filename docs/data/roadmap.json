@@ -1222,7 +1222,8 @@
       {
         "id": "side-speed-part-four",
         "kind": "side",
-        "status": "planned",
+        "owner": "Port the Gleam lexer and parser to Nim",
+        "status": "done",
         "title": "Where the time goes, part four",
         "what": "Found by the side quest where-the-time-goes-part-three: the language server's buildView still copies every typed module into its view once per compile (a ref, as LspModule is, would share it), and the parser is now the largest part after the type checker. Profile the same alii__arc session, remove what the Rust moves or borrows (decision 0021), measure.",
         "done_when": "The post measures alii__arc before and after against profile.json of part three, every test and the corpus outputs are unchanged, and its lessons are carried out or filed.",
@@ -1230,7 +1231,7 @@
           "lsp",
           "parser"
         ],
-        "post": "",
+        "post": "where-the-time-goes-part-four",
         "pr": ""
       }
     ]
