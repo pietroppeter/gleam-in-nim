@@ -1,6 +1,6 @@
 ## porttests: Gleam's own test suites, compiled by the port and run.
 ##
-##   nim r -d:release tools/porttests.nim [language|stdlib|all] [--compare]
+##   nim r -d:release tools/porttests.nim [language|stdlib|all] [--target erlang|javascript] [--compare]
 ##
 ## `language` is upstream's `test/language` (from reference/gleam, or
 ## $GLEAM_REF), with its dependencies from Hex at the versions of its
@@ -8,23 +8,35 @@
 ## `stdlib` is gleam_stdlib at the corpus commit (`nim r tools/corpus.nim fetch
 ## stdlib` first), with the gleeunit copy in its own test/ folder.
 ##
-## For each suite it does what `gleam test --target javascript --runtime
-## nodejs` does, with the port: compiles every dependency, then the package
-## with its tests, into build/porttests/<suite>/build/dev/javascript (through
-## `compile-package`, as the build tool calls it for each package), writes the
-## prelude and the entry module, and runs it with Node from the package folder.
-## A suite passes when Node exits with 0.
+## For each suite it does what `gleam test` does, with the port.
+##
+## - JavaScript (the default): compiles every dependency, then the package
+##   with its tests, into build/porttests/<suite>/build/dev/javascript
+##   (through `compile-package`, as the build tool calls it for each
+##   package), writes the prelude and the entry module, and runs it with Node
+##   from the package folder.
+## - Erlang: builds the project with the port's `gleam build --target erlang`
+##   (the project compiler, which hands the Erlang to an escript that writes
+##   the .beam files: it needs Erlang/OTP 27 or newer on the PATH), then runs
+##   `erl -pa .../ebin -eval "<package>@@main:run(<package>_test)" -noshell`.
+##
+## A suite passes when Node or the BEAM exits with 0.
 ##
 ## With --compare it also runs the reference (`$GLEAM_BIN`, or reference/bin/gleam,
 ## or gleam on the PATH) on a second copy and checks that every generated file
 ## outside `_gleam_artefacts` (whose caches hold times) is byte for byte the
-## reference's, and that the tests print the same summary.
+## reference's, and that the tests print the same summary. The reference
+## builds in the same folder (the port's build is moved aside first), because
+## a .beam file keeps the folder it was built in; so the .beam files are
+## compared byte for byte too.
 ##
 ## Prints one `ERROR ...` line per problem and a summary line per suite; the
 ## compiler's warnings go to build/porttests/warnings.txt.
 import std/[options, os, osproc, sequtils, strutils, tables]
-import gleam_in_nim/[build, error, javascript]
-import gleam_in_nim/cli/compile_package
+import gleam_in_nim/[build, error, javascript, manifest, paths]
+import gleam_in_nim/analyse/inferred
+import gleam_in_nim/build/project_compiler
+import gleam_in_nim/cli/[build as clibuild, compile_package]
 
 const root = currentSourcePath().parentDir.parentDir
 const compilerVersion = "1.19.2"
@@ -103,6 +115,33 @@ proc compileWithPort(dir: string): bool =
   # `write_prelude` writes prelude.d.mts only when TypeScript declarations are on
   true
 
+proc buildWithPort(dir: string): bool =
+  ## `gleam build --target erlang`: the port's project compiler, from the
+  ## folder of the project, with the dependencies already in build/packages.
+  let previous = getCurrentDir()
+  setCurrentDir dir
+  defer: setCurrentDir previous
+  let parsed = parseManifest(readFile(dir / "manifest.toml"))
+  if not parsed.isOk:
+    problem "manifest.toml of " & dir
+    return false
+  try:
+    discard clibuild.main(newProjectPaths(dir), Options(rootTargetSupport: tsEnforced,
+      codegen: cgAll, compile: cpAll, mode: mdDev, target: some(tgErlang),
+      noPrintProgress: true, erlangOutput: eoBinary), parsed.value)
+  except CompileFailure as failure:
+    problem "the port did not build " & dir.lastPathPart & ":\n" & failure.error.prettyString
+    return false
+  true
+
+proc runOnBeam(dir, testModule: string): (string, int) =
+  ## `run_erlang_command` of compiler-cli/src/run.rs.
+  var args = ""
+  for path in walkDirs(dir / "build" / "dev" / "erlang" / "*"):
+    args.add " -pa " & quoteShell(path / "ebin")
+  run("erl" & args & " -eval " & quoteShell(packageName(dir) & "@@main:run(" &
+    testModule.replace('/', '@') & ")") & " -noshell -extra", dir)
+
 proc runOnNode(dir, testModule: string): (string, int) =
   ## `write_javascript_entrypoint` and `run_javascript_node_command` of
   ## compiler-cli/src/run.rs.
@@ -120,24 +159,30 @@ proc summary(output: string): string =
     let b = result.find('m', a)
     result = result[0 ..< a] & result[b + 1 .. ^1]
 
-proc compare(port, reference: string): int =
-  ## Generated files that differ, outside `_gleam_artefacts`.
-  let portLib = port / "build" / "dev" / "javascript"
-  let refLib = reference / "build" / "dev" / "javascript"
+proc isCache(path: string): bool =
+  path.splitFile.ext in [".cache", ".cache_meta", ".cache_inline", ".cache_warnings"]
+
+proc compare(port, reference, target: string): (int, int) =
+  ## Generated files compared and those that differ. Caches hold times and
+  ## are not compared.
+  let portLib = port / "build" / "dev" / target
+  let refLib = reference / "build" / "dev" / target
   for path in walkDirRec(refLib, relative = true):
-    if "_gleam_artefacts" in path or path == "fingerprint": continue
-    if path.startsWith("gleam@@") or "/gleam@@private_main" in path: continue
+    if path.isCache or path == "fingerprint" or "gleam@@private_main" in path: continue
+    if target == "javascript" and "_gleam_artefacts" in path: continue
+    inc result[0]
     if not fileExists(portLib / path):
       problem "missing in the port's build: " & path
-      inc result
+      inc result[1]
     elif readFile(portLib / path) != readFile(refLib / path):
       problem "different from the reference: " & path
-      inc result
+      inc result[1]
   for path in walkDirRec(portLib, relative = true):
-    if "_gleam_artefacts" in path or "/gleam@@private_main" in path: continue
+    if path.isCache or "gleam@@private_main" in path: continue
+    if target == "javascript" and "_gleam_artefacts" in path: continue
     if not fileExists(refLib / path):
       problem "only in the port's build: " & path
-      inc result
+      inc result[1]
 
 proc prepare(suite, dest: string) =
   removeDir dest
@@ -154,32 +199,47 @@ proc prepare(suite, dest: string) =
     if not dirExists(source): quit "ERROR no gleam_stdlib: run nim r tools/corpus.nim fetch stdlib", 1
     let (output, code) = run("git clone --quiet " & quoteShell(source) & " " & quoteShell(dest))
     if code != 0: quit "ERROR copying gleam_stdlib: " & output, 1
+    # The standard library depends on nothing and commits no manifest; the
+    # reference writes this one, the port's build (which does not resolve
+    # dependencies) needs it written.
+    if not fileExists(dest / "manifest.toml"):
+      writeFile(dest / "manifest.toml", "packages = []\n\n[requirements]\n")
   else: quit "unknown suite " & suite, 2
 
-proc testSuite(suite: string, withReference: bool) =
-  let dest = root / "build" / "porttests" / suite
+proc testSuite(suite, target: string, withReference: bool) =
+  let dest = root / "build" / "porttests" / target / suite
   prepare(suite, dest)
   let testModule = packageName(dest) & "_test"
-  if not compileWithPort(dest):
-    echo suite, ": does not compile"
+  let runtime = if target == "erlang": "erl" else: "node"
+  let built = if target == "erlang": buildWithPort(dest) else: compileWithPort(dest)
+  if not built:
+    echo suite, " on ", runtime, ": does not compile"
     return
-  let (output, code) = runOnNode(dest, testModule)
+  let (output, code) =
+    if target == "erlang": runOnBeam(dest, testModule) else: runOnNode(dest, testModule)
   let portSummary = output.summary
   if code != 0:
-    problem suite & ": Node exited with " & $code & "\n" & output.strip.splitLines[^min(20, output.strip.splitLines.len) .. ^1].join("\n")
-  var line = suite & ": " & portSummary & " (node exit " & $code & ")"
+    let lines = output.strip.splitLines
+    problem suite & ": " & runtime & " exited with " & $code & "\n" &
+      lines[^min(20, lines.len) .. ^1].join("\n")
+  var line = suite & " on " & runtime & ": " & portSummary & " (exit " & $code & ")"
   if withReference:
     let bin = referenceBinary()
     if bin.len == 0: quit "ERROR --compare needs the reference binary", 1
-    let refDir = root / "build" / "porttests" / suite & "-reference"
+    # The reference builds in the same folder as the port did, which is moved
+    # aside first: compiled Erlang keeps the paths it was built at.
+    let portDir = dest & "-port"
+    removeDir portDir
+    moveDir(dest, portDir)
+    let refDir = dest
     prepare(suite, refDir)
-    let (refOutput, refCode) = run(quoteShell(bin) & " test --target javascript --runtime nodejs", refDir)
+    let command = quoteShell(bin) & " test --target " & target &
+      (if target == "javascript": " --runtime nodejs" else: "")
+    let (refOutput, refCode) = run(command, refDir)
     if refCode != 0: problem suite & ": the reference's tests fail\n" & refOutput
     if refOutput.summary != portSummary:
       problem suite & ": the reference reports " & refOutput.summary
-    let files = toSeq(walkDirRec(dest / "build" / "dev" / "javascript", relative = true)).countIt(
-      "_gleam_artefacts" notin it and "gleam@@private_main" notin it)
-    let different = compare(dest, refDir)
+    let (files, different) = compare(portDir, refDir, target)
     line.add ", " & $(files - different) & " generated files identical to the reference's, " &
       $different & " different"
   echo line
@@ -191,12 +251,26 @@ proc main() =
   discard stderr.reopen(root / "build" / "porttests" / "warnings.txt", fmWrite)
   var suites: seq[string]
   var withReference = false
-  for arg in commandLineParams():
+  var target = "javascript"
+  let args = commandLineParams()
+  var i = 0
+  while i < args.len:
+    let arg = args[i]
     if arg == "--compare": withReference = true
+    elif arg == "--target" and i + 1 < args.len:
+      inc i
+      target = args[i]
+    elif arg.startsWith("--target="): target = arg.split('=', 1)[1]
     elif arg == "all": suites.add @["language", "stdlib"]
     else: suites.add arg
+    inc i
+  if target notin ["erlang", "javascript"]: quit "unknown target " & target, 2
   if suites.len == 0: suites = @["language", "stdlib"]
-  for suite in suites: testSuite(suite, withReference)
+  for suite in suites:
+    try:
+      testSuite(suite, target, withReference)
+    except CatchableError as e:
+      problem suite & ": " & e.msg
   if problems > 0:
     echo problems, " problems"
     quit 1
