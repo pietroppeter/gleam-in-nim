@@ -123,9 +123,9 @@
       "rust_code": 5394,
       "rust_tests": 2247,
       "status": "started",
-      "nim": "src/gleam_in_nim/build.nim, build/module_loader.nim, build/package_loader/gleam_file.nim, build/package_compiler/inputs.nim, bitcode.nim, xxh3.nim",
-      "post": "loading-a-module",
-      "notes": "So far: the module loader (upstream tests pass), the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). Next: metadata.rs and the package loader, then the package compiler."
+      "nim": "src/gleam_in_nim/build.nim, build/module_loader.nim, build/package_loader.nim, build/package_loader/gleam_file.nim, build/package_loader/erlang_modules.nim, build/package_compiler/inputs.nim, bitcode.nim, xxh3.nim",
+      "post": "the-cache-of-a-module",
+      "notes": "So far: the module loader and the package loader (all upstream tests of both pass), the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). Next: the package compiler."
     },
     {
       "module": "compiler-core/call_graph",
@@ -292,10 +292,10 @@
       "stage": "build",
       "rust_code": 673,
       "rust_tests": 2031,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": "Moved to the package-compiler step (the corpus thread handed it over): next."
+      "status": "done",
+      "nim": "src/gleam_in_nim/metadata.nim, metadata/serde_shapes.json, bitcode.nim",
+      "post": "the-cache-of-a-module",
+      "notes": "The .cache files: a ModuleInterface in bitcode's serde format, walked next to the serde shapes traced from gleam-core, which every Nim type is checked against. All 56 upstream tests replayed from the bytes upstream writes, and every .cache file the reference writes for the corpus read, rewritten and read back equal by the reference (tools/metadatacheck.nim)."
     },
     {
       "module": "compiler-core/package_interface",

@@ -1,0 +1,2781 @@
+{
+  "AccessorsMap": {
+    "STRUCT": [
+      {
+        "publicity": {
+          "TYPENAME": "Publicity"
+        }
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      },
+      {
+        "shared_accessors": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "RecordAccessor"
+            }
+          }
+        }
+      },
+      {
+        "variant_specific_accessors": {
+          "SEQ": {
+            "MAP": {
+              "KEY": "STR",
+              "VALUE": {
+                "TYPENAME": "RecordAccessor"
+              }
+            }
+          }
+        }
+      },
+      {
+        "variant_positional_accessors": {
+          "SEQ": {
+            "SEQ": {
+              "TYPENAME": "Type"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "AssertImpossiblePattern": {
+    "ENUM": {
+      "0": {
+        "InferredVariant": "UNIT"
+      },
+      "1": {
+        "ImpossibleSegments": {
+          "STRUCT": [
+            {
+              "segments": {
+                "SEQ": {
+                  "TYPENAME": "ImpossibleBitArraySegmentPattern"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "BinOp": {
+    "ENUM": {
+      "0": {
+        "And": "UNIT"
+      },
+      "1": {
+        "Or": "UNIT"
+      },
+      "2": {
+        "Eq": "UNIT"
+      },
+      "3": {
+        "NotEq": "UNIT"
+      },
+      "4": {
+        "LtInt": "UNIT"
+      },
+      "5": {
+        "LtEqInt": "UNIT"
+      },
+      "6": {
+        "LtFloat": "UNIT"
+      },
+      "7": {
+        "LtEqFloat": "UNIT"
+      },
+      "8": {
+        "GtEqInt": "UNIT"
+      },
+      "9": {
+        "GtInt": "UNIT"
+      },
+      "10": {
+        "GtEqFloat": "UNIT"
+      },
+      "11": {
+        "GtFloat": "UNIT"
+      },
+      "12": {
+        "AddInt": "UNIT"
+      },
+      "13": {
+        "AddFloat": "UNIT"
+      },
+      "14": {
+        "SubInt": "UNIT"
+      },
+      "15": {
+        "SubFloat": "UNIT"
+      },
+      "16": {
+        "MultInt": "UNIT"
+      },
+      "17": {
+        "MultFloat": "UNIT"
+      },
+      "18": {
+        "DivInt": "UNIT"
+      },
+      "19": {
+        "DivFloat": "UNIT"
+      },
+      "20": {
+        "RemainderInt": "UNIT"
+      },
+      "21": {
+        "Concatenate": "UNIT"
+      }
+    }
+  },
+  "BitArrayOption": {
+    "ENUM": {
+      "0": {
+        "Bytes": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "Int": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "Float": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "Bits": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "4": {
+        "Utf8": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "5": {
+        "Utf16": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "6": {
+        "Utf32": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "7": {
+        "Utf8Codepoint": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "8": {
+        "Utf16Codepoint": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "9": {
+        "Utf32Codepoint": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "10": {
+        "Signed": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "11": {
+        "Unsigned": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "12": {
+        "Big": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "13": {
+        "Little": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "14": {
+        "Native": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "15": {
+        "Size": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "value": {
+                "TYPENAME": "Constant"
+              }
+            },
+            {
+              "short_form": "BOOL"
+            }
+          ]
+        }
+      },
+      "16": {
+        "Unit": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "value": "U8"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "BitArraySegment": {
+    "STRUCT": [
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "value": {
+          "TYPENAME": "Constant"
+        }
+      },
+      {
+        "options": {
+          "SEQ": {
+            "TYPENAME": "BitArrayOption"
+          }
+        }
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      }
+    ]
+  },
+  "BitArraySegmentTruncation": {
+    "STRUCT": [
+      {
+        "truncated_value": {
+          "TUPLE": [
+            "I8",
+            {
+              "SEQ": "U32"
+            }
+          ]
+        }
+      },
+      {
+        "truncated_into": {
+          "TUPLE": [
+            "I8",
+            {
+              "SEQ": "U32"
+            }
+          ]
+        }
+      },
+      {
+        "value_location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "segment_bits": "I64"
+      }
+    ]
+  },
+  "CallArg": {
+    "STRUCT": [
+      {
+        "label": {
+          "OPTION": "STR"
+        }
+      },
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "value": {
+          "TYPENAME": "Constant"
+        }
+      },
+      {
+        "implicit": {
+          "OPTION": {
+            "TYPENAME": "ImplicitCallArgOrigin"
+          }
+        }
+      }
+    ]
+  },
+  "Character": {
+    "STRUCT": [
+      {
+        "length_utf8": "U8"
+      },
+      {
+        "length_utf16": "U8"
+      }
+    ]
+  },
+  "ComparisonOutcome": {
+    "ENUM": {
+      "0": {
+        "AlwaysFails": "UNIT"
+      },
+      "1": {
+        "AlwaysSucceeds": "UNIT"
+      }
+    }
+  },
+  "Constant": {
+    "ENUM": {
+      "0": {
+        "Int": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "value": "STR"
+            },
+            {
+              "int_value": {
+                "TUPLE": [
+                  "I8",
+                  {
+                    "SEQ": "U32"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "Float": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "value": "STR"
+            },
+            {
+              "float_value": "F64"
+            }
+          ]
+        }
+      },
+      "2": {
+        "String": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "value": "STR"
+            }
+          ]
+        }
+      },
+      "3": {
+        "Tuple": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "elements": {
+                "SEQ": {
+                  "TYPENAME": "Constant"
+                }
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            }
+          ]
+        }
+      },
+      "4": {
+        "List": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "elements": {
+                "SEQ": {
+                  "TYPENAME": "Constant"
+                }
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "tail": {
+                "OPTION": {
+                  "TYPENAME": "Constant"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5": {
+        "Record": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "arguments_start_position": "U32"
+            },
+            {
+              "module": {
+                "OPTION": {
+                  "TUPLE": [
+                    "STR",
+                    {
+                      "TYPENAME": "SrcSpan"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "STR"
+            },
+            {
+              "arguments": {
+                "OPTION": {
+                  "SEQ": {
+                    "TYPENAME": "CallArg"
+                  }
+                }
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "field_map": {
+                "TYPENAME": "Inferred"
+              }
+            },
+            {
+              "record_constructor": {
+                "OPTION": {
+                  "TYPENAME": "ValueConstructor"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6": {
+        "RecordUpdate": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "constructor_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "module": {
+                "OPTION": {
+                  "TUPLE": [
+                    "STR",
+                    {
+                      "TYPENAME": "SrcSpan"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "STR"
+            },
+            {
+              "record": {
+                "TYPENAME": "RecordBeingUpdated"
+              }
+            },
+            {
+              "arguments": {
+                "SEQ": {
+                  "TYPENAME": "RecordUpdateArg"
+                }
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "field_map": {
+                "TYPENAME": "Inferred"
+              }
+            }
+          ]
+        }
+      },
+      "7": {
+        "BitArray": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "segments": {
+                "SEQ": {
+                  "TYPENAME": "BitArraySegment"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "8": {
+        "Var": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "module": {
+                "OPTION": {
+                  "TUPLE": [
+                    "STR",
+                    {
+                      "TYPENAME": "SrcSpan"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "STR"
+            },
+            {
+              "constructor": {
+                "OPTION": {
+                  "TYPENAME": "ValueConstructor"
+                }
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            }
+          ]
+        }
+      },
+      "9": {
+        "BinaryOperator": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "operator_start": "U32"
+            },
+            {
+              "operator": {
+                "TYPENAME": "BinOp"
+              }
+            },
+            {
+              "left": {
+                "TYPENAME": "Constant"
+              }
+            },
+            {
+              "right": {
+                "TYPENAME": "Constant"
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            }
+          ]
+        }
+      },
+      "10": {
+        "Invalid": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "extra_information": {
+                "OPTION": {
+                  "TYPENAME": "InvalidExpression"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "11": {
+        "Todo": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "message": {
+                "OPTION": {
+                  "TYPENAME": "Constant"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Deprecation": {
+    "ENUM": {
+      "0": {
+        "NotDeprecated": "UNIT"
+      },
+      "1": {
+        "Deprecated": {
+          "STRUCT": [
+            {
+              "message": "STR"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "EmptyListCheckKind": {
+    "ENUM": {
+      "0": {
+        "Empty": "UNIT"
+      },
+      "1": {
+        "NonEmpty": "UNIT"
+      }
+    }
+  },
+  "FeatureKind": {
+    "ENUM": {
+      "0": {
+        "LabelShorthandSyntax": "UNIT"
+      },
+      "1": {
+        "ConstantStringConcatenation": "UNIT"
+      },
+      "2": {
+        "ArithmeticInGuards": "UNIT"
+      },
+      "3": {
+        "ConcatenateInGuards": "UNIT"
+      },
+      "4": {
+        "UnannotatedUtf8StringSegment": "UNIT"
+      },
+      "5": {
+        "UnannotatedFloatSegment": "UNIT"
+      },
+      "6": {
+        "NestedTupleAccess": "UNIT"
+      },
+      "7": {
+        "InternalAnnotation": "UNIT"
+      },
+      "8": {
+        "AtInJavascriptModules": "UNIT"
+      },
+      "9": {
+        "RecordUpdateVariantInference": "UNIT"
+      },
+      "10": {
+        "RecordAccessVariantInference": "UNIT"
+      },
+      "11": {
+        "LetAssertWithMessage": "UNIT"
+      },
+      "12": {
+        "VariantWithDeprecatedAnnotation": "UNIT"
+      },
+      "13": {
+        "JavaScriptUnalignedBitArray": "UNIT"
+      },
+      "14": {
+        "BoolAssert": "UNIT"
+      },
+      "15": {
+        "ExternalCustomType": "UNIT"
+      },
+      "16": {
+        "ConstantRecordUpdate": "UNIT"
+      },
+      "17": {
+        "ExpressionInSegmentSize": "UNIT"
+      },
+      "18": {
+        "ConstantListWithTail": "UNIT"
+      }
+    }
+  },
+  "FieldMap": {
+    "STRUCT": [
+      {
+        "arity": "U32"
+      },
+      {
+        "fields": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": "U32"
+          }
+        }
+      }
+    ]
+  },
+  "Implementations": {
+    "STRUCT": [
+      {
+        "gleam": "BOOL"
+      },
+      {
+        "can_run_on_erlang": "BOOL"
+      },
+      {
+        "can_run_on_javascript": "BOOL"
+      },
+      {
+        "uses_erlang_externals": "BOOL"
+      },
+      {
+        "uses_javascript_externals": "BOOL"
+      }
+    ]
+  },
+  "ImplicitCallArgOrigin": {
+    "ENUM": {
+      "0": {
+        "Use": "UNIT"
+      },
+      "1": {
+        "Pipe": "UNIT"
+      },
+      "2": {
+        "PatternFieldSpread": "UNIT"
+      },
+      "3": {
+        "IncorrectArityUse": "UNIT"
+      },
+      "4": {
+        "RecordUpdate": "UNIT"
+      }
+    }
+  },
+  "ImpossibleBitArraySegmentPattern": {
+    "ENUM": {
+      "0": {
+        "UnrepresentableInteger": {
+          "STRUCT": [
+            {
+              "value": {
+                "TUPLE": [
+                  "I8",
+                  {
+                    "SEQ": "U32"
+                  }
+                ]
+              }
+            },
+            {
+              "size": "U32"
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "signed": "BOOL"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Inferred": {
+    "ENUM": {
+      "0": {
+        "Known": {
+          "NEWTYPE": {
+            "TYPENAME": "FieldMap"
+          }
+        }
+      },
+      "1": {
+        "Unknown": "UNIT"
+      }
+    }
+  },
+  "InvalidExpression": {
+    "ENUM": {
+      "0": {
+        "ModuleSelect": {
+          "STRUCT": [
+            {
+              "module_name": "STR"
+            },
+            {
+              "label": "STR"
+            }
+          ]
+        }
+      },
+      "1": {
+        "UnknownVariable": {
+          "STRUCT": [
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "LabelDefinition": {
+    "STRUCT": [
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "variant": {
+          "OPTION": "STR"
+        }
+      }
+    ]
+  },
+  "LabelKey": {
+    "STRUCT": [
+      {
+        "owner": {
+          "TYPENAME": "LabelOwner"
+        }
+      },
+      {
+        "label": "STR"
+      }
+    ]
+  },
+  "LabelOwner": {
+    "ENUM": {
+      "0": {
+        "Record": {
+          "STRUCT": [
+            {
+              "module": "STR"
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "1": {
+        "Function": {
+          "STRUCT": [
+            {
+              "module": "STR"
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "LabelReference": {
+    "STRUCT": [
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "syntax": {
+          "TYPENAME": "LabelSyntax"
+        }
+      }
+    ]
+  },
+  "LabelSyntax": {
+    "ENUM": {
+      "0": {
+        "Longhand": "UNIT"
+      },
+      "1": {
+        "Shorthand": "UNIT"
+      }
+    }
+  },
+  "Layer": {
+    "ENUM": {
+      "0": {
+        "Value": "UNIT"
+      },
+      "1": {
+        "Type": "UNIT"
+      }
+    }
+  },
+  "LineNumbers": {
+    "STRUCT": [
+      {
+        "line_starts": {
+          "SEQ": "U32"
+        }
+      },
+      {
+        "length": "U32"
+      },
+      {
+        "mapping": {
+          "MAP": {
+            "KEY": "U64",
+            "VALUE": {
+              "TYPENAME": "Character"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "LiteralCollectionKind": {
+    "ENUM": {
+      "0": {
+        "List": "UNIT"
+      },
+      "1": {
+        "Tuple": "UNIT"
+      },
+      "2": {
+        "Record": "UNIT"
+      }
+    }
+  },
+  "ModuleInterface": {
+    "STRUCT": [
+      {
+        "name": "STR"
+      },
+      {
+        "origin": {
+          "TYPENAME": "Origin"
+        }
+      },
+      {
+        "package": "STR"
+      },
+      {
+        "types": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "TypeConstructor"
+            }
+          }
+        }
+      },
+      {
+        "types_value_constructors": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "TypeVariantConstructors"
+            }
+          }
+        }
+      },
+      {
+        "values": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "ValueConstructor"
+            }
+          }
+        }
+      },
+      {
+        "accessors": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "AccessorsMap"
+            }
+          }
+        }
+      },
+      {
+        "line_numbers": {
+          "TYPENAME": "LineNumbers"
+        }
+      },
+      {
+        "src_path": "STR"
+      },
+      {
+        "is_internal": "BOOL"
+      },
+      {
+        "warnings": {
+          "SEQ": {
+            "TYPENAME": "Warning"
+          }
+        }
+      },
+      {
+        "minimum_required_version": "STR"
+      },
+      {
+        "type_aliases": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TYPENAME": "TypeAliasConstructor"
+            }
+          }
+        }
+      },
+      {
+        "documentation": {
+          "SEQ": "STR"
+        }
+      },
+      {
+        "contains_echo": "BOOL"
+      },
+      {
+        "references": {
+          "TYPENAME": "References"
+        }
+      }
+    ]
+  },
+  "ModuleNameReference": {
+    "ENUM": {
+      "0": {
+        "ModuleSelect": {
+          "NEWTYPE": {
+            "TYPENAME": "SrcSpan"
+          }
+        }
+      },
+      "1": {
+        "AliasedModuleSelect": {
+          "NEWTYPE": {
+            "TYPENAME": "SrcSpan"
+          }
+        }
+      },
+      "2": {
+        "Import": {
+          "STRUCT": [
+            {
+              "module_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "import_end": "U32"
+            }
+          ]
+        }
+      },
+      "3": {
+        "AliasedImport": {
+          "STRUCT": [
+            {
+              "module_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "alias_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "alias": "STR"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Names": {
+    "STRUCT": [
+      {
+        "local_types": {
+          "MAP": {
+            "KEY": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            },
+            "VALUE": "STR"
+          }
+        }
+      },
+      {
+        "imported_modules": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "TUPLE": [
+                "STR",
+                {
+                  "TYPENAME": "SrcSpan"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type_variables": {
+          "MAP": {
+            "KEY": "U64",
+            "VALUE": "STR"
+          }
+        }
+      },
+      {
+        "local_value_constructors": {
+          "MAP": {
+            "KEY": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            },
+            "VALUE": "STR"
+          }
+        }
+      },
+      {
+        "reexport_aliases": {
+          "MAP": {
+            "KEY": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            },
+            "VALUE": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "Opaque": {
+    "ENUM": {
+      "0": {
+        "Opaque": "UNIT"
+      },
+      "1": {
+        "NotOpaque": "UNIT"
+      }
+    }
+  },
+  "Origin": {
+    "ENUM": {
+      "0": {
+        "Src": "UNIT"
+      },
+      "1": {
+        "Test": "UNIT"
+      },
+      "2": {
+        "Dev": "UNIT"
+      }
+    }
+  },
+  "PanicPosition": {
+    "ENUM": {
+      "0": {
+        "PreviousFunctionArgument": "UNIT"
+      },
+      "1": {
+        "LastFunctionArgument": "UNIT"
+      },
+      "2": {
+        "EchoExpression": "UNIT"
+      },
+      "3": {
+        "PreviousExpression": "UNIT"
+      }
+    }
+  },
+  "Publicity": {
+    "ENUM": {
+      "0": {
+        "Public": "UNIT"
+      },
+      "1": {
+        "Private": "UNIT"
+      },
+      "2": {
+        "Internal": {
+          "STRUCT": [
+            {
+              "attribute_location": {
+                "OPTION": {
+                  "TYPENAME": "SrcSpan"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Purity": {
+    "ENUM": {
+      "0": {
+        "Pure": "UNIT"
+      },
+      "1": {
+        "TrustedPure": "UNIT"
+      },
+      "2": {
+        "Impure": "UNIT"
+      },
+      "3": {
+        "Unknown": "UNIT"
+      }
+    }
+  },
+  "RecordAccessor": {
+    "STRUCT": [
+      {
+        "index": "U64"
+      },
+      {
+        "label": "STR"
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      },
+      {
+        "documentation": {
+          "OPTION": "STR"
+        }
+      }
+    ]
+  },
+  "RecordBeingUpdated": {
+    "STRUCT": [
+      {
+        "base": {
+          "TYPENAME": "Constant"
+        }
+      },
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      }
+    ]
+  },
+  "RecordUpdateArg": {
+    "STRUCT": [
+      {
+        "label": "STR"
+      },
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "value": {
+          "TYPENAME": "Constant"
+        }
+      }
+    ]
+  },
+  "Reference": {
+    "STRUCT": [
+      {
+        "location": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "kind": {
+          "TYPENAME": "ReferenceKind"
+        }
+      }
+    ]
+  },
+  "ReferenceKind": {
+    "ENUM": {
+      "0": {
+        "Qualified": {
+          "STRUCT": [
+            {
+              "module_alias": "STR"
+            },
+            {
+              "module_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "Unqualified": "UNIT"
+      },
+      "2": {
+        "Import": {
+          "NEWTYPE": {
+            "TYPENAME": "SrcSpan"
+          }
+        }
+      },
+      "3": {
+        "Definition": "UNIT"
+      },
+      "4": {
+        "Alias": "UNIT"
+      }
+    }
+  },
+  "References": {
+    "STRUCT": [
+      {
+        "imported_modules": {
+          "SEQ": "STR"
+        }
+      },
+      {
+        "value_references": {
+          "MAP": {
+            "KEY": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            },
+            "VALUE": {
+              "SEQ": {
+                "TYPENAME": "Reference"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type_references": {
+          "MAP": {
+            "KEY": {
+              "TUPLEARRAY": {
+                "CONTENT": "STR",
+                "SIZE": 2
+              }
+            },
+            "VALUE": {
+              "SEQ": {
+                "TYPENAME": "Reference"
+              }
+            }
+          }
+        }
+      },
+      {
+        "module_references": {
+          "MAP": {
+            "KEY": "STR",
+            "VALUE": {
+              "SEQ": {
+                "TYPENAME": "ModuleNameReference"
+              }
+            }
+          }
+        }
+      },
+      {
+        "label_references": {
+          "MAP": {
+            "KEY": {
+              "TYPENAME": "LabelKey"
+            },
+            "VALUE": {
+              "SEQ": {
+                "TYPENAME": "LabelReference"
+              }
+            }
+          }
+        }
+      },
+      {
+        "label_definitions": {
+          "MAP": {
+            "KEY": {
+              "TYPENAME": "LabelKey"
+            },
+            "VALUE": {
+              "SEQ": {
+                "TYPENAME": "LabelDefinition"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "SrcSpan": {
+    "STRUCT": [
+      {
+        "start": "U32"
+      },
+      {
+        "end": "U32"
+      }
+    ]
+  },
+  "TodoKind": {
+    "ENUM": {
+      "0": {
+        "Keyword": "UNIT"
+      },
+      "1": {
+        "EmptyFunction": {
+          "STRUCT": [
+            {
+              "function_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "IncompleteUse": "UNIT"
+      },
+      "3": {
+        "EmptyBlock": "UNIT"
+      }
+    }
+  },
+  "TodoOrPanic": {
+    "ENUM": {
+      "0": {
+        "Todo": "UNIT"
+      },
+      "1": {
+        "Panic": "UNIT"
+      }
+    }
+  },
+  "Type": {
+    "ENUM": {
+      "0": {
+        "Named": {
+          "STRUCT": [
+            {
+              "publicity": {
+                "TYPENAME": "Publicity"
+              }
+            },
+            {
+              "package": "STR"
+            },
+            {
+              "module": "STR"
+            },
+            {
+              "name": "STR"
+            },
+            {
+              "arguments": {
+                "SEQ": {
+                  "TYPENAME": "Type"
+                }
+              }
+            },
+            {
+              "inferred_variant": {
+                "OPTION": "U16"
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "Fn": {
+          "STRUCT": [
+            {
+              "arguments": {
+                "SEQ": {
+                  "TYPENAME": "Type"
+                }
+              }
+            },
+            {
+              "return_": {
+                "TYPENAME": "Type"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "Var": {
+          "STRUCT": [
+            {
+              "type_": {
+                "TYPENAME": "TypeVar"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "Tuple": {
+          "STRUCT": [
+            {
+              "elements": {
+                "SEQ": {
+                  "TYPENAME": "Type"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "TypeAliasConstructor": {
+    "STRUCT": [
+      {
+        "publicity": {
+          "TYPENAME": "Publicity"
+        }
+      },
+      {
+        "module": "STR"
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      },
+      {
+        "arity": "U64"
+      },
+      {
+        "deprecation": {
+          "TYPENAME": "Deprecation"
+        }
+      },
+      {
+        "documentation": {
+          "OPTION": "STR"
+        }
+      },
+      {
+        "origin": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "parameters": {
+          "SEQ": {
+            "TYPENAME": "Type"
+          }
+        }
+      }
+    ]
+  },
+  "TypeConstructor": {
+    "STRUCT": [
+      {
+        "publicity": {
+          "TYPENAME": "Publicity"
+        }
+      },
+      {
+        "origin": {
+          "TYPENAME": "SrcSpan"
+        }
+      },
+      {
+        "module": "STR"
+      },
+      {
+        "parameters": {
+          "SEQ": {
+            "TYPENAME": "Type"
+          }
+        }
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      },
+      {
+        "deprecation": {
+          "TYPENAME": "Deprecation"
+        }
+      },
+      {
+        "documentation": {
+          "OPTION": "STR"
+        }
+      }
+    ]
+  },
+  "TypeValueConstructor": {
+    "STRUCT": [
+      {
+        "name": "STR"
+      },
+      {
+        "parameters": {
+          "SEQ": {
+            "TYPENAME": "TypeValueConstructorField"
+          }
+        }
+      },
+      {
+        "documentation": {
+          "OPTION": "STR"
+        }
+      },
+      {
+        "deprecation": {
+          "TYPENAME": "Deprecation"
+        }
+      }
+    ]
+  },
+  "TypeValueConstructorField": {
+    "STRUCT": [
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      },
+      {
+        "label": {
+          "OPTION": "STR"
+        }
+      },
+      {
+        "documentation": {
+          "OPTION": "STR"
+        }
+      }
+    ]
+  },
+  "TypeVar": {
+    "ENUM": {
+      "0": {
+        "Unbound": {
+          "STRUCT": [
+            {
+              "id": "U64"
+            }
+          ]
+        }
+      },
+      "1": {
+        "Link": {
+          "STRUCT": [
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "Generic": {
+          "STRUCT": [
+            {
+              "id": "U64"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "TypeVariantConstructors": {
+    "STRUCT": [
+      {
+        "type_parameters_ids": {
+          "SEQ": "U64"
+        }
+      },
+      {
+        "opaque": {
+          "TYPENAME": "Opaque"
+        }
+      },
+      {
+        "variants": {
+          "SEQ": {
+            "TYPENAME": "TypeValueConstructor"
+          }
+        }
+      }
+    ]
+  },
+  "UnreachablePatternReason": {
+    "ENUM": {
+      "0": {
+        "DuplicatePattern": "UNIT"
+      },
+      "1": {
+        "ImpossibleVariant": "UNIT"
+      },
+      "2": {
+        "ImpossibleSegments": {
+          "NEWTYPE": {
+            "SEQ": {
+              "TYPENAME": "ImpossibleBitArraySegmentPattern"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ValueConstructor": {
+    "STRUCT": [
+      {
+        "publicity": {
+          "TYPENAME": "Publicity"
+        }
+      },
+      {
+        "deprecation": {
+          "TYPENAME": "Deprecation"
+        }
+      },
+      {
+        "variant": {
+          "TYPENAME": "ValueConstructorVariant"
+        }
+      },
+      {
+        "type_": {
+          "TYPENAME": "Type"
+        }
+      }
+    ]
+  },
+  "ValueConstructorVariant": {
+    "ENUM": {
+      "0": {
+        "LocalVariable": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "origin": {
+                "TYPENAME": "VariableOrigin"
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "ModuleConstant": {
+          "STRUCT": [
+            {
+              "documentation": {
+                "OPTION": "STR"
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "module": "STR"
+            },
+            {
+              "name": "STR"
+            },
+            {
+              "literal": {
+                "TYPENAME": "Constant"
+              }
+            },
+            {
+              "implementations": {
+                "TYPENAME": "Implementations"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "ModuleFn": {
+          "STRUCT": [
+            {
+              "name": "STR"
+            },
+            {
+              "field_map": {
+                "OPTION": {
+                  "TYPENAME": "FieldMap"
+                }
+              }
+            },
+            {
+              "module": "STR"
+            },
+            {
+              "arity": "U64"
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "documentation": {
+                "OPTION": "STR"
+              }
+            },
+            {
+              "implementations": {
+                "TYPENAME": "Implementations"
+              }
+            },
+            {
+              "external_erlang": {
+                "OPTION": {
+                  "TUPLEARRAY": {
+                    "CONTENT": "STR",
+                    "SIZE": 2
+                  }
+                }
+              }
+            },
+            {
+              "external_javascript": {
+                "OPTION": {
+                  "TUPLEARRAY": {
+                    "CONTENT": "STR",
+                    "SIZE": 2
+                  }
+                }
+              }
+            },
+            {
+              "purity": {
+                "TYPENAME": "Purity"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "Record": {
+          "STRUCT": [
+            {
+              "name": "STR"
+            },
+            {
+              "arity": "U16"
+            },
+            {
+              "field_map": {
+                "OPTION": {
+                  "TYPENAME": "FieldMap"
+                }
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "module": "STR"
+            },
+            {
+              "variants_count": "U16"
+            },
+            {
+              "variant_index": "U16"
+            },
+            {
+              "documentation": {
+                "OPTION": "STR"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "VariableDeclaration": {
+    "ENUM": {
+      "0": {
+        "LetPattern": "UNIT"
+      },
+      "1": {
+        "UsePattern": "UNIT"
+      },
+      "2": {
+        "ClausePattern": "UNIT"
+      },
+      "3": {
+        "FunctionParameter": {
+          "STRUCT": [
+            {
+              "function_name": {
+                "OPTION": "STR"
+              }
+            },
+            {
+              "index": "U64"
+            }
+          ]
+        }
+      },
+      "4": {
+        "Generated": "UNIT"
+      }
+    }
+  },
+  "VariableOrigin": {
+    "STRUCT": [
+      {
+        "syntax": {
+          "TYPENAME": "VariableSyntax"
+        }
+      },
+      {
+        "declaration": {
+          "TYPENAME": "VariableDeclaration"
+        }
+      }
+    ]
+  },
+  "VariableSyntax": {
+    "ENUM": {
+      "0": {
+        "Variable": {
+          "NEWTYPE": "STR"
+        }
+      },
+      "1": {
+        "LabelShorthand": {
+          "NEWTYPE": "STR"
+        }
+      },
+      "2": {
+        "AssignmentPattern": {
+          "STRUCT": [
+            {
+              "name": "STR"
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "Generated": "UNIT"
+      }
+    }
+  },
+  "Warning": {
+    "ENUM": {
+      "0": {
+        "Todo": {
+          "STRUCT": [
+            {
+              "kind": {
+                "TYPENAME": "TodoKind"
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "type_": {
+                "TYPENAME": "Type"
+              }
+            },
+            {
+              "names": {
+                "TYPENAME": "Names"
+              }
+            }
+          ]
+        }
+      },
+      "1": {
+        "ImplicitlyDiscardedResult": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "2": {
+        "UnusedLiteral": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "3": {
+        "UnusedValue": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "4": {
+        "NoFieldsRecordUpdate": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "5": {
+        "AllFieldsRecordUpdate": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "record_location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "6": {
+        "UnusedType": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "imported": "BOOL"
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "7": {
+        "UnusedConstructor": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "imported": "BOOL"
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "8": {
+        "UnusedImportedValue": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "9": {
+        "UnusedImportedModule": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "10": {
+        "UnusedImportedModuleAlias": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "alias": "STR"
+            },
+            {
+              "module_name": "STR"
+            }
+          ]
+        }
+      },
+      "11": {
+        "UnusedPrivateModuleConstant": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "12": {
+        "UnusedPrivateFunction": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "13": {
+        "UnusedVariable": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "origin": {
+                "TYPENAME": "VariableOrigin"
+              }
+            }
+          ]
+        }
+      },
+      "14": {
+        "UnnecessaryDoubleIntNegation": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "15": {
+        "UnnecessaryDoubleBoolNegation": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "16": {
+        "InefficientEmptyListCheck": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "kind": {
+                "TYPENAME": "EmptyListCheckKind"
+              }
+            }
+          ]
+        }
+      },
+      "17": {
+        "TransitiveDependencyImported": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "module": "STR"
+            },
+            {
+              "package": "STR"
+            }
+          ]
+        }
+      },
+      "18": {
+        "DeprecatedItem": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "message": "STR"
+            },
+            {
+              "layer": {
+                "TYPENAME": "Layer"
+              }
+            }
+          ]
+        }
+      },
+      "19": {
+        "UnreachableCasePattern": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "reason": {
+                "TYPENAME": "UnreachablePatternReason"
+              }
+            }
+          ]
+        }
+      },
+      "20": {
+        "UnusedDiscardPattern": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "21": {
+        "CaseMatchOnLiteralCollection": {
+          "STRUCT": [
+            {
+              "kind": {
+                "TYPENAME": "LiteralCollectionKind"
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "22": {
+        "CaseMatchOnLiteralValue": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "23": {
+        "OpaqueExternalType": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "24": {
+        "RedundantAssertAssignment": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "25": {
+        "AssertAssignmentOnImpossiblePattern": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "reason": {
+                "TYPENAME": "AssertImpossiblePattern"
+              }
+            }
+          ]
+        }
+      },
+      "26": {
+        "TodoOrPanicUsedAsFunction": {
+          "STRUCT": [
+            {
+              "kind": {
+                "TYPENAME": "TodoOrPanic"
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "arguments_location": {
+                "OPTION": {
+                  "TYPENAME": "SrcSpan"
+                }
+              }
+            },
+            {
+              "arguments": "U64"
+            }
+          ]
+        }
+      },
+      "27": {
+        "UnreachableCodeAfterPanic": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "panic_position": {
+                "TYPENAME": "PanicPosition"
+              }
+            }
+          ]
+        }
+      },
+      "28": {
+        "RedundantPipeFunctionCapture": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "29": {
+        "FeatureRequiresHigherGleamVersion": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "minimum_required_version": "STR"
+            },
+            {
+              "wrongfully_allowed_version": "STR"
+            },
+            {
+              "feature_kind": {
+                "TYPENAME": "FeatureKind"
+              }
+            }
+          ]
+        }
+      },
+      "30": {
+        "JavaScriptIntUnsafe": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "31": {
+        "AssertLiteralBool": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "32": {
+        "BitArraySegmentTruncatedValue": {
+          "STRUCT": [
+            {
+              "truncation": {
+                "TYPENAME": "BitArraySegmentTruncation"
+              }
+            },
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "33": {
+        "ModuleImportedTwice": {
+          "STRUCT": [
+            {
+              "name": "STR"
+            },
+            {
+              "first": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "second": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "34": {
+        "TopLevelDefinitionShadowsImport": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "name": "STR"
+            }
+          ]
+        }
+      },
+      "35": {
+        "RedundantComparison": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "outcome": {
+                "TYPENAME": "ComparisonOutcome"
+              }
+            }
+          ]
+        }
+      },
+      "36": {
+        "UnusedRecursiveArgument": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "37": {
+        "JavaScriptBitArrayUnsafeInt": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            },
+            {
+              "size": {
+                "TUPLE": [
+                  "I8",
+                  {
+                    "SEQ": "U32"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "38": {
+        "PipeIntoCallWhichReturnsFunction": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      },
+      "39": {
+        "EmptyStringBitArraySegment": {
+          "STRUCT": [
+            {
+              "location": {
+                "TYPENAME": "SrcSpan"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
