@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 A | Pipes and use | The two bits of Gleam syntax that are only sugar: how the type checker turns a pipe into calls and a `use` into a callback, ported from the Rust and checked against it on thousands of sources.
+## devlog: 8 Dec 2026 B | Pipes and use | The two bits of Gleam syntax that are only sugar: how the type checker turns a pipe into calls and a `use` into a callback, ported from the Rust and checked against it on thousands of sources.
 ## kind: port
 import std/[json, os, strutils, tables]
 import nimib
