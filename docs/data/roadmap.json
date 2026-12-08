@@ -933,12 +933,12 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: engine, hover, go to definition, references",
-          "what": "The server loop, the compiler in the loop, and the read only features.",
+          "what": "The server loop, the compiler in the loop, and the read only features. The read only features are in (hover, go to definition and type definition, find references, document highlight: posts under-the-cursor, what-hover-knows, every-place-it-is-used); the loop waits for package-compiler.",
           "done_when": "The matching language server snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
+          "post": "every-place-it-is-used",
           "pr": "",
           "owner": "Port the Gleam lexer and parser to Nim"
         },

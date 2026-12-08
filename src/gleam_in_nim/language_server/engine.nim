@@ -19,7 +19,8 @@
 import std/[options, sequtils, sets, strutils, tables]
 import ../[ast, located, rust_enum, src_span, typ]
 
-import ../typ/[module_interface, type_printer]
+import ../typ/[error, module_interface, type_printer]
+import ./reference
 
 type
   Range* = object
@@ -357,3 +358,87 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
     some(hoverForModule(self.importableModules[m.moduleName], m.location, lines, self.hexDeps))
   of loClauseGuard: some(hoverForClauseGuard(node.vClauseGuard, lines, module))
   of loTypeVariable: none(Hover)
+
+# -- References and document highlight ----------------------------------------------
+
+type FindReferencesSearchScope* = enum
+  fsAllModules
+  fsCurrentModule
+
+func sources(self: LspProject): Table[string, ModuleSourceInformation] =
+  ## Upstream `LspProjectCompiler::sources`.
+  for name, module in self.modules:
+    result[name] = ModuleSourceInformation(path: module.path, lineNumbers: module.lineNumbers)
+
+func toLocation(location: SpanLocation): Location =
+  Location(path: location.path, range: srcSpanToLspRange(location.span, location.lineNumbers))
+
+proc findReferencesInScope*(self: LspProject, moduleName: string, position: Position,
+                            searchScope: FindReferencesSearchScope): Option[seq[Location]] =
+  let found = self.nodeAtPosition(moduleName, position)
+  if found.isNone: return
+  let (lines, node, sourceModule) = found.get
+  let byteIndex = lines.byteIndex(position)
+  let referenced = referenceForAstNode(node, sourceModule.name)
+  if referenced.isNone: return
+  let r = referenced.get
+
+  proc inModule(locations: proc (module: ModuleInterface,
+                                 source: ModuleSourceInformation): seq[SpanLocation]):
+      Option[seq[Location]] =
+    if sourceModule.name notin self.importableModules: return
+    let source = ModuleSourceInformation(path: sourceModule.path, lineNumbers: lines)
+    some(locations(self.importableModules[sourceModule.name], source).map(toLocation))
+
+  case r.kind
+  of rfLocalVariable:
+    let v = r.vLocalVariable
+    if not v.location.contains(byteIndex): return
+    if v.origin.isSome and v.origin.get.syntax.kind == vsGenerated: return
+    let variableReferences = newFindVariableReferences(v.definitionLocation, v.name)
+      .findInModule(sourceModule.ast)
+    var referenceLocations = @[Location(path: sourceModule.path,
+                                        range: srcSpanToLspRange(v.definitionLocation, lines))]
+    for reference in variableReferences.sortedReferences:
+      referenceLocations.add Location(path: sourceModule.path,
+                                      range: srcSpanToLspRange(reference.location, lines))
+    some(referenceLocations)
+  of rfModuleValue:
+    let v = r.vModuleValue
+    if not v.location.contains(byteIndex): return
+    case searchScope
+    of fsAllModules:
+      some(findModuleReferences(v.module, v.name, self.importableModules, self.sources,
+                                laValue).map(toLocation))
+    of fsCurrentModule:
+      inModule(proc (m: ModuleInterface, s: ModuleSourceInformation): seq[SpanLocation] =
+        findModuleReferencesInModule(v.module, v.name, m, s, laValue))
+  of rfModuleType:
+    let t = r.vModuleType
+    case searchScope
+    of fsAllModules:
+      some(findModuleReferences(t.module, t.name, self.importableModules, self.sources,
+                                laType).map(toLocation))
+    of fsCurrentModule:
+      inModule(proc (m: ModuleInterface, s: ModuleSourceInformation): seq[SpanLocation] =
+        findModuleReferencesInModule(t.module, t.name, m, s, laType))
+  of rfLabel:
+    let l = r.vLabel
+    case searchScope
+    of fsAllModules:
+      some(findLabelReferences(l.owner, l.label, self.importableModules, self.sources)
+        .map(toLocation))
+    of fsCurrentModule:
+      inModule(proc (m: ModuleInterface, s: ModuleSourceInformation): seq[SpanLocation] =
+        findLabelReferencesInModule(l.owner, l.label, m, s))
+  of rfModuleName, rfTypeVariable: none(seq[Location])
+
+proc findReferences*(self: LspProject, moduleName: string,
+                     position: Position): Option[seq[Location]] =
+  self.findReferencesInScope(moduleName, position, fsAllModules)
+
+proc documentHighlight*(self: LspProject, moduleName: string,
+                        position: Position): Option[seq[Range]] =
+  let references = self.findReferencesInScope(moduleName, position, fsCurrentModule)
+  if references.isNone: return
+  some(references.get.mapIt(it.range))

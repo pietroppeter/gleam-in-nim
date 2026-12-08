@@ -484,8 +484,8 @@
       "rust_tests": 31969,
       "status": "started",
       "nim": "src/gleam_in_nim/language_server/engine.nim",
-      "post": "what-hover-knows",
-      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Next: find references and document highlight."
+      "post": "every-place-it-is-used",
+      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Part 3 (every-place-it-is-used): find references and document highlight (reference.rs, whole), identical in all 137 recorded tests. Left: the server loop (needs the package compiler), completion, rename, signature help, code actions."
     },
     {
       "module": "pretty-arena",
