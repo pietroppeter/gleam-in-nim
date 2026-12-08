@@ -62,8 +62,9 @@ proc readEnvReadonlyApiKey*(): Option[Credentials] =
 proc fail(error: Error) {.noreturn.} = raise compileFailure(error)
 
 func join(base, path: string): string =
-  ## `Utf8Path::join`: an absolute `path` replaces `base`.
-  if path.isAbsolute: path else: base / path
+  ## `Utf8Path::join`: an absolute `path` replaces `base`, and a `..` stays
+  ## (std/os's `/` would fold it away).
+  io.joinPath(base, path)
 
 proc fileIoFailure(kind: FileKind, act: FileIoActionKind, path, cause: string) {.noreturn.} =
   fail Error(kind: ekFileIo, vFileIo: FileIoError(kind: kind, action: action(act), path: path,

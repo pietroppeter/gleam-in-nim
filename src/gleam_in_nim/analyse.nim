@@ -230,7 +230,7 @@ proc checkForTypeLeaks(self: var ModuleAnalyzer, value: ValueConstructor) =
     self.problems[].error variant(Error, er, PrivateTypeLeak,
       location = value.variant.definitionLocation, leaked = leaked.get)
 
-proc validateModuleName(name: string) =
+proc validateModuleName*(name: string) =
   ## Raises `TypeFailure`.
   if isPreludeModule(name):
     fail variant(Error, er, ReservedModuleName, name = name)
