@@ -8,6 +8,11 @@
 ## source that reaches a part of the type checker a later step ports prints
 ## `unported`: the test counts those, and fails if the count grows, so a
 ## step that ports more lowers `stillUnported` here.
+##
+## The modules of upstream's module tests (tests/golden/infer/modules.*) are
+## analysed whole by the module analyser and printed as the oracle's
+## `--only:values,types,errors,warnings`, under the same rule
+## (`stillUnportedModules`).
 
 import std/[unittest, strutils, os, tables]
 import ../tools/[lexdump, inferdump, debugsort]
@@ -17,10 +22,13 @@ const stillUnported = 162
   ## The sources that reach case expressions, bit arrays, `use`, pipelines,
   ## constructor patterns or field access (steps infer-patterns,
   ## infer-custom-types, infer-rest).
+const stillUnportedModules = 429
+  ## The modules that reach case expressions, constants, pipelines, `use`,
+  ## bit arrays or constructor patterns (steps infer-patterns, infer-rest).
 
-proc expectedBlocks(): Table[int, string] =
+proc expectedBlocks(name = "statements"): Table[int, string] =
   var current = -1
-  for line in readFile(golden / "statements.expected").splitLines:
+  for line in readFile(golden / (name & ".expected")).splitLines:
     if line.startsWith("== "):
       current = parseInt(line[3 .. ^1])
       result[current] = ""
@@ -44,4 +52,23 @@ suite "type checker: statements, against the reference":
       if normalised == expected[index]:
         inc identical
     check unported <= stillUnported
+    check identical + unported == expected.len
+
+suite "type checker: modules, against the reference":
+  test "every module is analysed as the reference analyses it, or is unported":
+    let expected = expectedBlocks("modules")
+    var identical, unported = 0
+    var index = 0
+    for line in readFile(golden / "modules.txt").splitLines:
+      if line.len == 0: continue
+      inc index
+      let got = dumpModule(unescapeBytes(line))
+      if got.startsWith("unported\n"):
+        inc unported
+        continue
+      let normalised = normalise(got.strip(leading = false).splitLines).join("\n") & "\n"
+      check normalised == expected[index]
+      if normalised == expected[index]:
+        inc identical
+    check unported <= stillUnportedModules
     check identical + unported == expected.len
