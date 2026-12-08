@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZT | gleam new and gleam fix | Two small commands are ported: the one that starts every Gleam project, and the one that raises the Gleam version a project asks for when its code needs a newer one. Both are checked against the reference on cases recorded from it, files and output byte for byte.
+## devlog: 8 Dec 2026 ZU | gleam new and gleam fix | Two small commands are ported: the one that starts every Gleam project, and the one that raises the Gleam version a project asks for when its code needs a newer one. Both are checked against the reference on cases recorded from it, files and output byte for byte.
 ## kind: port
 import std/[algorithm, json, os, options, strutils]
 import nimib
@@ -90,7 +90,7 @@ nbNote("""
 Every case gives the same files with the same bytes, the same output and the same error, and
 so does the compiled `gleamc new` when the script runs it instead of the reference. One case
 is a name of dashes only: clap reads `-------` as an option, so the script passes `--` first,
-as the port's own reading of the command line does too.
+and the port's own reading of the command line accepts it as clap does.
 """, nkDone, "Identical")
 
 nbNote("""
