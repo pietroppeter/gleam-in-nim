@@ -13,7 +13,7 @@ import std/[unittest, strutils, os, tables]
 import ../tools/[lexdump, inferdump, debugsort]
 
 const golden = currentSourcePath().parentDir / "golden" / "infer"
-const stillUnported = 165
+const stillUnported = 162
   ## The sources that reach case expressions, bit arrays, `use`, pipelines,
   ## constructor patterns or field access (steps infer-patterns,
   ## infer-custom-types, infer-rest).

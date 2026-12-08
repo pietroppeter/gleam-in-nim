@@ -98,6 +98,7 @@ nbText: """
 | `#[derive(Debug, Clone, PartialEq, Eq, Hash)]` | nothing for values; `==` and `hash` by hand for refs. *See the traps* |
 | `impl Display` | `proc `$`` |
 | `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
+| `#[derive(Deserialize)]`, `impl Deserialize` (reading TOML) | a proc `read<Type>(v: Value): Type` over the procs of `toml_de`; a struct is a `StructSpec`. *[Decision 0016](../decisions/#0016-what-serde-does-for-gleam-s-config-types-is-a-few-shared-procs); the words and spans of the errors are serde's and toml's* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
 | a string literal with `\` at the end of a line | `"..." & "..."`. *The backslash joins the next line and drops its leading spaces; a line break without one stays in the text, so write it as `\n`* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |

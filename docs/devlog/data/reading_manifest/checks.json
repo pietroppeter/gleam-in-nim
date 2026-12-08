@@ -1,0 +1,28 @@
+{
+  "corpus": {
+    "documents": 695,
+    "different": 0
+  },
+  "fuzz": [
+    {
+      "from": "mutations of the corpus's manifest.toml files",
+      "seed": 1,
+      "documents": 20000,
+      "different": 0
+    },
+    {
+      "from": "mutations of the corpus's manifest.toml files",
+      "seed": 2,
+      "documents": 300000,
+      "different": 0,
+      "errors": 267442,
+      "error_kinds": 128
+    },
+    {
+      "from": "run.sh fuzz manifest: mutations of Gleam's own manifest.toml files",
+      "seed": 5,
+      "documents": 30040,
+      "different": 0
+    }
+  ]
+}

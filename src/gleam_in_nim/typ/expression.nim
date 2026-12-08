@@ -22,7 +22,7 @@
 ## upstream raises `TypeFailure` (in `typ/error.nim`) here, and the procs that
 ## look at the result upstream catch it.
 
-import std/[math, options, sets, strutils, tables]
+import std/[algorithm, math, options, sets, strutils, tables]
 import pkg/bigints
 import ../[ast, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
 import ../hexpm/version
@@ -340,6 +340,21 @@ proc doInferCall*(
   location: SrcSpan,
   kind: CallKind,
 ): (TypedExpr, seq[TypedCallArg], Type)
+proc inferModuleAccess*(
+  self: var ExprTyper, moduleAlias: string, label: string, moduleLocation: SrcSpan,
+  selectLocation: SrcSpan): TypedExpr
+proc inferKnownRecordExpressionAccess(
+  self: var ExprTyper, record: TypedExpr, label: string, location: SrcSpan,
+  labelLocation: SrcSpan, fieldStart: int, usage: FieldAccessUsage): TypedExpr
+proc inferKnownRecordAccess*(
+  self: var ExprTyper, recordType: Type, recordLocation: SrcSpan, usage: FieldAccessUsage,
+  location: SrcSpan, label: string): RecordAccessor
+proc unknownFieldError*(
+  self: ExprTyper, fields: seq[string], recordType: Type, location: SrcSpan, label: string,
+  usage: FieldAccessUsage): Error
+proc registerValueConstructorReference(
+  self: var ExprTyper, referencedName: string, valueVariant: ValueConstructorVariant,
+  location: SrcSpan, kind: ReferenceKind)
 proc trackFeatureUsage*(self: var ExprTyper, featureKind: FeatureKind, location: SrcSpan)
 proc warnForUnreachableCode*(
   self: var ExprTyper, location: SrcSpan, panicPosition: PanicPosition
@@ -952,7 +967,320 @@ proc inferFieldAccess(
 ): TypedExpr =
   ## Attempts to infer a record access. If the attempt fails, then will fallback to attempting to infer a module access.
   ## If both fail, then the error from the record access will be used.
-  raiseAssert "field access is typed in step infer-custom-types"
+  ##
+  ## `location` is the span of the entire field access (`wibble.wobble`),
+  ## `labelLocation` the span of the selection label (`.wobble`).
+  let containerLocation = container.location
+
+  # Computes a potential module access. This will be used if a record access can't be used.
+  # Computes both the inferred access and if it shadows a variable.
+  # Upstream a `Result`: here `moduleAccess` or `moduleAccessError`.
+  var hasModuleAccess = false
+  var moduleAccess: TypedExpr
+  var moduleAccessError: Option[Error]
+  var moduleShadowed = false
+  if container.kind == ueVar:
+    let name = container.vVar.name
+    hasModuleAccess = true
+    try:
+      moduleAccess = self.inferModuleAccess(name, label, containerLocation, labelLocation)
+    except TypeFailure as failure:
+      moduleAccessError = some(failure.error)
+    # Returns the result and if it shadows an existing variable in scope
+    moduleShadowed = name in self.environment.scope
+
+  var record: TypedExpr
+  var recordError: Option[Error]
+  try:
+    record =
+      if container.kind == ueVar:
+        # If the left-hand-side of the record access is a variable, this might actually be
+        # module access. In that case, we only want to register a reference to the variable
+        # if we actually referencing it in the record access.
+        let v = container.vVar
+        self.inferVar(v.name, v.location, variant(ValueUsage, vu, Other),
+          ReferenceRegistration(kind: rrDoNotRegister))
+      else:
+        self.inferOrError(container)
+  except TypeFailure as failure:
+    recordError = some(failure.error)
+
+  var recordAccess: TypedExpr
+  var recordAccessError = recordError
+  if recordError.isNone:
+    try:
+      recordAccess = self.inferKnownRecordExpressionAccess(
+        record, label, location, labelLocation, containerLocation.start, usage)
+    except TypeFailure as failure:
+      recordAccessError = some(failure.error)
+
+  if recordAccessError.isNone:
+    # Record access is valid
+    if recordAccess.kind == teRecordAccess:
+      let access = recordAccess.vRecordAccess
+      # The programmer wrote `record.label`, so register a
+      # reference to the field for the language server.
+      let named = access.record[].typ.namedTypeName
+      if named.isSome:
+        let (typeModule, typeName) = named.get
+        self.environment.references.registerLabelReference(
+          variant(LabelOwner, lo, Record, module = typeModule, name = typeName),
+          access.label, labelLocation, lsLonghand)
+      # If this is actually record access and not module access,
+      # and we didn't register the variable reference earlier, we
+      # register it now.
+      if access.record[].kind == teVar:
+        let v = access.record[].vVar
+        self.registerValueConstructorReference(
+          v.name, v.constructor.variant, v.location, variant(ReferenceKind, rk, Unqualified))
+    return recordAccess
+
+  if hasModuleAccess and moduleAccessError.isNone and moduleAccess.kind == teModuleSelect:
+    # Record access is invalid but module access is valid
+    let m = moduleAccess.vModuleSelect
+    # We only register the reference here, if we know that this is a module access.
+    # Otherwise we would register module access even if we are actually accessing
+    # the field on a record
+    let moduleLocation =
+      SrcSpan(start: m.location.start, stop: m.location.start + m.moduleAlias.len)
+    self.environment.references.registerValueReference(
+      m.moduleName, m.label, m.label, SrcSpan(start: m.fieldStart, stop: m.location.stop),
+      variant(ReferenceKind, rk, Qualified,
+        moduleAlias = m.moduleAlias, moduleLocation = moduleLocation))
+    return moduleAccess
+
+  if hasModuleAccess and moduleAccessError.isSome and not moduleShadowed:
+    let error = moduleAccessError.get
+    if error.kind == erUnknownModuleValue:
+      # If module access failed because the module exists but that module does not export
+      # the referenced value, we return extra information about the invalid module select,
+      # so that we have information about the attempted module select and can use it, for
+      # example, in the "Generate function" code action to support other modules.
+      let e = error.vUnknownModuleValue
+      self.problems[].error(error)
+      return variant(TypedExpr, te, Invalid,
+        location = e.location,
+        typ = self.newUnboundVar(),
+        extraInformation = some(variant(InvalidExpression, ie, ModuleSelect,
+          moduleName = e.moduleName, label = e.name)))
+    # If module access failed for some other reason, and no local variable shadows the
+    # module, we just return an invalid expression.
+    self.problems[].error(error)
+    return variant(TypedExpr, te, Invalid,
+      location = location, typ = self.newUnboundVar(), extraInformation = none(InvalidExpression))
+
+  # In any other case use the record access for the error
+  self.problems[].error(recordAccessError.get)
+  if recordError.isNone:
+    # If the record is valid then use a placeholder access
+    # This allows autocomplete to know a record access is being attempted
+    # Even if the access is not valid
+    variant(TypedExpr, te, RecordAccess,
+      location = location,
+      fieldStart = containerLocation.start,
+      typ = self.newUnboundVar(),
+      label = "",
+      index = high(uint64),
+      record = box(record),
+      documentation = none(string))
+  else:
+    variant(TypedExpr, te, Invalid,
+      location = location, typ = self.newUnboundVar(), extraInformation = none(InvalidExpression))
+
+proc inferModuleAccess*(
+    self: var ExprTyper,
+    moduleAlias: string,
+    label: string,
+    moduleLocation: SrcSpan,
+    selectLocation: SrcSpan,
+): TypedExpr =
+  ## `moduleAlias` is the name of the module coming before the `.`: for
+  ## example in `result.try` it's `result`. Raises `TypeFailure`.
+  let location = moduleLocation.merge(selectLocation)
+
+  if moduleAlias notin self.environment.importedModules:
+    fail variant(Error, er, UnknownModule,
+      name = moduleAlias,
+      location = moduleLocation,
+      suggestions = self.environment.suggestModules(
+        moduleAlias, variant(Imported, im, Value, label)))
+  let module = self.environment.importedModules[moduleAlias][1]
+
+  var constructor: ValueConstructor
+  if label in module.values and module.values[label].publicity.isImportable:
+    constructor = module.values[label]
+  elif label in module.values and self.environment.currentPackage == module.package:
+    # If the value belongs to current package, but isn't importable,
+    # then we produce error message about usage of private value.
+    fail variant(Error, er, PrivateValueUse,
+      location = selectLocation, name = label, moduleName = module.name)
+  else:
+    # Otherwise, the value either doesn't exist or is from another
+    # module, where we do not want to expose information, we produce
+    # error message about usage of unknown value.
+    fail variant(Error, er, UnknownModuleValue,
+      location = selectLocation,
+      name = label,
+      moduleName = module.name,
+      valueConstructors = module.publicValueNames(),
+      typeWithSameName = module.getImportableType(label).isSome,
+      context = mvuUnqualifiedImport)
+
+  # Emit a warning if the value being used is deprecated.
+  if constructor.deprecation.kind == dpDeprecated:
+    self.problems[].warning variant(Warning, wa, DeprecatedItem,
+      location = selectLocation,
+      message = constructor.deprecation.vDeprecated.message,
+      layer = laValue)
+
+  self.environment.references.registerModuleReferenceByAlias(moduleAlias)
+
+  let moduleName = module.name
+  let typ = self.instantiate(constructor.typ)
+
+  self.narrowImplementations(selectLocation, constructor.variant)
+
+  let moduleConstructor =
+    case constructor.variant.kind
+    of vcModuleFn:
+      let f = constructor.variant.vModuleFn
+      constructor.variant.toModuleValueConstructor(typ, f.module, f.name)
+    of vcLocalVariable, vcModuleConstant, vcRecord:
+      constructor.variant.toModuleValueConstructor(typ, moduleName, label)
+
+  variant(TypedExpr, te, ModuleSelect,
+    location = location,
+    fieldStart = selectLocation.start,
+    label = label,
+    typ = typ,
+    moduleName = moduleName,
+    moduleAlias = moduleAlias,
+    constructor = moduleConstructor)
+
+proc inferKnownRecordExpressionAccess(
+    self: var ExprTyper,
+    record: TypedExpr,
+    label: string,
+    location: SrcSpan,
+    labelLocation: SrcSpan,
+    fieldStart: int,
+    usage: FieldAccessUsage,
+): TypedExpr =
+  ## Raises `TypeFailure`.
+  let accessor = self.inferKnownRecordAccess(
+    record.typ, record.location, usage, labelLocation, label)
+  variant(TypedExpr, te, RecordAccess,
+    record = box(record),
+    label = accessor.label,
+    fieldStart = fieldStart,
+    index = accessor.index,
+    location = location,
+    typ = accessor.typ,
+    documentation = accessor.documentation)
+
+proc inferKnownRecordAccess*(
+    self: var ExprTyper,
+    recordType: Type,
+    recordLocation: SrcSpan,
+    usage: FieldAccessUsage,
+    location: SrcSpan,
+    label: string,
+): RecordAccessor =
+  ## Raises `TypeFailure`.
+  if recordType.isUnbound:
+    fail variant(Error, er, RecordAccessUnknownType, location = recordLocation)
+
+  template unknownField(fields: seq[string]): Error =
+    self.unknownFieldError(fields, recordType, location, label, usage)
+
+  var accessorsMap: Option[AccessorsMap]
+  let collapsed = collapseLinks(recordType)
+  case collapsed.kind
+  of tpNamed:
+    let n = collapsed.vNamed
+    if n.module == self.environment.currentModule:
+      # A type in the current module which may have fields
+      if n.name in self.environment.accessors:
+        accessorsMap = some(self.environment.accessors[n.name])
+    else:
+      # A type in another module which may have fields
+      if n.module in self.environment.importableModules:
+        let module = self.environment.importableModules[n.module]
+        if n.name in module.accessors:
+          let a = module.accessors[n.name]
+          if a.publicity.isImportable or n.module == self.environment.currentModule:
+            accessorsMap = some(a)
+  of tpFn, tpVar, tpTuple:
+    # Non-named types do not have fields
+    fail unknownField(newSeq[string]())
+
+  if accessorsMap.isNone:
+    fail unknownField(newSeq[string]())
+  let variantAccessors = accessorsMap.get.accessorsForVariant(collapsed.vNamed.inferredVariant)
+
+  if label notin variantAccessors:
+    var fields: seq[string]
+    for key in variantAccessors.keys: fields.add key
+    fail unknownField(fields)
+  let found = variantAccessors[label]
+
+  let accessorRecordType = accessorsMap.get.typ
+
+  # If the accessor isn't shared across variants, this requires variant inference
+  if label notin accessorsMap.get.sharedAccessors:
+    case usage
+    of fauMethodCall, fauOther:
+      self.trackFeatureUsage(fkRecordAccessVariantInference, location)
+    of fauRecordUpdate:
+      # This feature for record updates should be tracked in
+      # `infer_record_update`, so we don't track it here as it would lead
+      # to a duplicate warning with a confusing message.
+      discard
+
+  var typeVars: Table[uint64, Type]
+  let instantiatedRecordType = self.instantiate(accessorRecordType, typeVars)
+  let typ = self.instantiate(found.typ, typeVars)
+  let error = unify(instantiatedRecordType, recordType)
+  if error.isSome:
+    fail convertUnifyError(error.get, recordLocation)
+  RecordAccessor(index: found.index, label: found.label, typ: typ,
+    documentation: found.documentation)
+
+proc unknownFieldError*(
+    self: ExprTyper,
+    fields: seq[string],
+    recordType: Type,
+    location: SrcSpan,
+    label: string,
+    usage: FieldAccessUsage,
+): Error =
+  template error(which: UnknownField): Error =
+    variant(Error, er, UnknownRecordField,
+      usage = usage,
+      typ = recordType,
+      location = location,
+      label = label,
+      fields = fields,
+      unknownField = which)
+
+  if recordType.kind != tpNamed:
+    return error(ufNoFields)
+  let n = recordType.vNamed
+
+  let allFields = self.environment.getTypeVariantsFields(n.module, n.name)
+
+  if allFields.len == 0:
+    return error(ufNoFields)
+
+  if label notin allFields:
+    return error(ufTrulyUnknown)
+
+  # If we know the variant, the field must exist on a different
+  # variant from the one we have inferred.
+  if n.inferredVariant.isSome:
+    error(ufAppearsInAnImpossibleVariant)
+  else:
+    error(ufAppearsInAVariant)
 
 proc inferTupleIndex(
     self: var ExprTyper, tupl: UntypedExpr, index: uint64, location: SrcSpan
@@ -1485,6 +1813,39 @@ proc inferCase(
     subjects = typedSubjects,
     clauses = typedClauses)
 
+type RecordUpdateVariant = object
+  ## Upstream borrows the field map (`&'a FieldMap`); a copy here.
+  arguments: seq[Type]
+  returnType: Type
+  fieldMap: FieldMap
+
+func argType(self: RecordUpdateVariant, index: int): Type =
+  doAssert index < self.arguments.len,
+    "Failed to get record argument type after successfully inferring that field"
+  self.arguments[index]
+
+func hasField(self: RecordUpdateVariant, label: string): bool =
+  label in self.fieldMap.fields
+
+func fieldNames(self: RecordUpdateVariant): seq[string] =
+  for key in self.fieldMap.fields.keys: result.add key
+
+proc inferRecordUpdateVariant(
+    self: var ExprTyper,
+    constructor: TypedExpr,
+    valueConstructor: ValueConstructor,
+    record: TypedExpr,
+): RecordUpdateVariant
+
+proc inferRecordUpdateArguments(
+    self: var ExprTyper,
+    updateVariant: RecordUpdateVariant,
+    record: TypedExpr,
+    arguments: seq[UntypedRecordUpdateArg],
+    location: SrcSpan,
+    spreadLocation: SrcSpan,
+): seq[TypedCallArg]
+
 proc inferRecordUpdate(
     self: var ExprTyper,
     constructor: UntypedExpr,
@@ -1493,7 +1854,326 @@ proc inferRecordUpdate(
     location: SrcSpan,
     spreadStart: int,
 ): TypedExpr =
-  raiseAssert "record updates are typed in step infer-custom-types"
+  ## Raises `TypeFailure`.
+  # infer the constructor being used
+  let typedConstructor = self.inferOrError(constructor)
+  var module: Option[(string, SrcSpan)]
+  var name: string
+  case typedConstructor.kind
+  of teModuleSelect:
+    let m = typedConstructor.vModuleSelect
+    module = some((m.moduleAlias, m.location))
+    name = m.label
+  of teVar:
+    name = typedConstructor.vVar.name
+  of teInt, teFloat, teString, teBlock, tePipeline, teFn, teList, teCall, teBinOp,
+      teCase, teRecordAccess, tePositionalAccess, teTuple, teTupleIndex, teTodo, tePanic,
+      teEcho, teBitArray, teRecordUpdate, teNegateBool, teNegateInt, teInvalid:
+    fail variant(Error, er, RecordUpdateInvalidConstructor,
+      location = typedConstructor.location)
+
+  let valueConstructor =
+    try:
+      self.environment.getValueConstructor(
+        if module.isSome: some(module.get[0]) else: none(string), name)
+    except UnknownValueConstructorFailure as failure:
+      fail convertGetValueConstructorError(failure.error, location,
+        if module.isSome: some(module.get[1]) else: none(SrcSpan))
+
+  # infer the record being updated
+  let spreadLocation = record.location
+  let record = self.infer(record.base[])
+  let recordLocation = record.location
+  let recordType = record.typ
+
+  # infer the fields of the variant we want to update
+  let updateVariant = self.inferRecordUpdateVariant(typedConstructor, valueConstructor, record)
+
+  # The `infer_record_update_arguments` function wants as an argument the
+  # expression representing the variable that the fields will refer to
+  # when built.
+  var updatedRecordAssignedName: Option[string]
+  var recordVar: TypedExpr
+  if record.isVar:
+    # If the record is a var we can reference it directly!
+    recordVar = record
+  else:
+    # Otherwise we'll have to assign the record to a generated variable
+    # and then reference it multiple times.
+    # So we create a new variable from scratch to assign the record to.
+    updatedRecordAssignedName = some(RECORD_UPDATE_VARIABLE)
+    recordVar = variant(TypedExpr, te, Var,
+      location = recordLocation,
+      constructor = ValueConstructor(
+        publicity: Publicity(kind: pbPrivate),
+        deprecation: Deprecation(kind: dpNotDeprecated),
+        typ: recordType,
+        variant: variant(ValueConstructorVariant, vc, LocalVariable,
+          location = recordLocation, origin = VariableOrigin.generated)),
+      name = RECORD_UPDATE_VARIABLE)
+
+  let typedArguments = self.inferRecordUpdateArguments(
+    updateVariant, recordVar, arguments, location, spreadLocation)
+
+  variant(TypedExpr, te, RecordUpdate,
+    location = location,
+    spreadStart = spreadStart,
+    typ = updateVariant.returnType,
+    updatedRecord = box(record),
+    updatedRecordAssignedName = updatedRecordAssignedName,
+    constructor = box(typedConstructor),
+    arguments = typedArguments)
+
+proc inferRecordUpdateArguments(
+    self: var ExprTyper,
+    updateVariant: RecordUpdateVariant,
+    record: TypedExpr,
+    arguments: seq[UntypedRecordUpdateArg],
+    location: SrcSpan,
+    spreadLocation: SrcSpan,
+): seq[TypedCallArg] =
+  ## Raises `TypeFailure`.
+  let recordLocation = record.location
+  let recordType = record.typ
+  let returnType = updateVariant.returnType
+
+  # We clone the fields to remove all explicitly mentioned fields in the
+  # record update.
+  var fields = updateVariant.fieldMap.fields
+
+  # We go over all arguments used in the record update and infer those.
+  var explicitArguments: seq[(int, TypedCallArg)]
+  for argument in arguments:
+    let label = argument.label
+    let argLocation = argument.location
+    let value = self.infer(argument.value)
+    if argument.usesLabelShorthand:
+      self.trackFeatureUsage(fkLabelShorthandSyntax, argLocation)
+
+    var index: int
+    if fields.pop(label, index):
+      # If the variant has the given field, we need to check it's
+      # inferred type is correct.
+      # If an error happens we record it, but don't early return.
+      # We still want to accumulate errors for all field to come!
+      let error = unify(updateVariant.argType(index), value.typ)
+      if error.isSome:
+        self.problems[].error(convertUnifyError(error.get, argLocation))
+
+      let named = returnType.namedTypeName
+      if named.isSome:
+        let (typeModule, typeName) = named.get
+        self.environment.references.registerLabelReference(
+          variant(LabelOwner, lo, Record, module = typeModule, name = typeName),
+          label, argument.labelLocation, argument.labelSyntax)
+
+      explicitArguments.add (index, TypedCallArg(
+        label: some(label), location: argLocation, value: value,
+        implicit: none(ImplicitCallArgOrigin)))
+    elif updateVariant.hasField(label):
+      # The variant has this field but it was already removed in a
+      # previous iteration. This means we've found a duplicate field!
+      self.problems[].error variant(Error, er, DuplicateArgument,
+        location = argLocation, label = label)
+    else:
+      # Otherwise, it's just an unknown field!
+      self.problems[].error self.unknownFieldError(
+        updateVariant.fieldNames, recordType, argLocation, label, fauRecordUpdate)
+
+  # Generate the remaining copied arguments, making sure they unify with
+  # our return type.
+  proc convertIncompatibleFieldsError(error: UnifyError, field: RecordField): Error =
+    case error.kind
+    of uniCouldNotUnify:
+      let e = error.vCouldNotUnify
+      variant(Error, er, UnsafeRecordUpdate,
+        location = recordLocation,
+        reason = variant(UnsafeRecordUpdateReason, uru, IncompatibleFieldTypes,
+          constructedVariant = returnType,
+          recordVariant = recordType,
+          expectedFieldType = e.expected,
+          recordFieldType = e.given,
+          field = field))
+    of uniExtraVarInAlternativePattern, uniMissingVarInAlternativePattern,
+        uniDuplicateVarInPattern, uniRecursiveType:
+      convertUnifyError(error, recordLocation)
+
+  let indicesToLabels = updateVariant.fieldMap.indicesToLabels
+  var implicitArguments: seq[(int, TypedCallArg)]
+
+  for index in 0 ..< updateVariant.fieldMap.arity:
+    if index in indicesToLabels:
+      let label = indicesToLabels[index]
+      if label notin fields:
+        continue
+
+      let recordAccess = self.inferKnownRecordExpressionAccess(
+        record, label, recordLocation, recordLocation, recordLocation.start,
+        fauRecordUpdate)
+
+      let error = unify(updateVariant.argType(index), recordAccess.typ)
+      if error.isSome:
+        fail convertIncompatibleFieldsError(error.get, RecordField(kind: rfLabelled, vLabelled: label))
+
+      implicitArguments.add (index, TypedCallArg(
+        location: recordLocation, label: some(label), value: recordAccess,
+        implicit: some(icRecordUpdate)))
+    else:
+      var found: Option[(Type, seq[Type])]
+      let collapsed = collapseLinks(record.typ)
+      case collapsed.kind
+      of tpNamed:
+        let n = collapsed.vNamed
+        # For record updates we must know the variant of the record, so if the
+        # variant has not been inferred, that means there must only be one.
+        let inferredVariant = n.inferredVariant.get(0)
+        if n.module == self.environment.currentModule:
+          # A type in the current module
+          if n.name in self.environment.accessors:
+            let accessorsMap = self.environment.accessors[n.name]
+            let positional = accessorsMap.positionalAccessors(inferredVariant)
+            if positional.isSome:
+              found = some((accessorsMap.typ, positional.get))
+        else:
+          # A type in another module
+          if n.module in self.environment.importableModules:
+            let module = self.environment.importableModules[n.module]
+            if n.name in module.accessors:
+              let accessorsMap = module.accessors[n.name]
+              if accessorsMap.publicity.isImportable or n.module == self.environment.currentModule:
+                let positional = accessorsMap.positionalAccessors(inferredVariant)
+                if positional.isSome:
+                  found = some((accessorsMap.typ, positional.get))
+      of tpFn, tpVar, tpTuple:
+        raiseAssert "Type has already checked to be valid"
+      doAssert found.isSome, "Variant has already checked to be valid"
+      let (accessorType, positionalFields) = found.get
+
+      # Positional fields must always be defined before any labelled fields.
+      # As such, we expect that field indices 0..(positional_fields.length)
+      # all correspond to positional fields. If this is not the case, then the
+      # user currently has a mistake in the definition of their custom type.
+      #
+      # However, we do not want to show an error here, because it would be
+      # confusing for the programmer. They can already see the error at the type
+      # definition site.
+      if index >= positionalFields.len:
+        continue
+      var typ = positionalFields[index]
+
+      var typeVars: Table[uint64, Type]
+      let instantiatedAccessor = self.instantiate(accessorType, typeVars)
+      typ = self.instantiate(typ, typeVars)
+      var error = unify(instantiatedAccessor, recordType)
+      if error.isSome:
+        fail convertIncompatibleFieldsError(error.get, RecordField(kind: rfUnlabelled, vUnlabelled: index))
+
+      let recordAccess = variant(TypedExpr, te, PositionalAccess,
+        record = box(record),
+        index = index.uint64,
+        location = recordLocation,
+        typ = typ)
+
+      error = unify(updateVariant.argType(index), typ)
+      if error.isSome:
+        fail convertIncompatibleFieldsError(error.get, RecordField(kind: rfUnlabelled, vUnlabelled: index))
+
+      implicitArguments.add (index, TypedCallArg(
+        location: recordLocation, label: none(string), value: recordAccess,
+        implicit: some(icRecordUpdate)))
+
+  if arguments.len == 0:
+    self.problems[].warning variant(Warning, wa, NoFieldsRecordUpdate, location = location)
+
+  if implicitArguments.len == 0:
+    self.problems[].warning variant(Warning, wa, AllFieldsRecordUpdate,
+      location = location,
+      recordLocation = SrcSpan(
+        start: spreadLocation.start,
+        stop: if arguments.len > 0: arguments[0].location.start else: spreadLocation.stop))
+
+  var all = explicitArguments & implicitArguments
+  # `sorted_by_key` is stable, and so is Nim's `sort`.
+  all.sort(proc (a, b: (int, TypedCallArg)): int = cmp(a[0], b[0]))
+  for (_, value) in all:
+    result.add value
+
+proc inferRecordUpdateVariant(
+    self: var ExprTyper,
+    constructor: TypedExpr,
+    valueConstructor: ValueConstructor,
+    record: TypedExpr,
+): RecordUpdateVariant =
+  ## Raises `TypeFailure`.
+  let recordType = record.typ
+  # The record constructor needs to be a function.
+  let constructorType = constructor.typ
+  if constructorType.kind != tpFn:
+    fail variant(Error, er, RecordUpdateInvalidConstructor, location = constructor.location)
+  let argumentsTypes = constructorType.vFn.arguments
+  let returnType = constructorType.vFn.returns
+
+  # It must be a record with a field map for us to be able to update it
+  var fieldMap: FieldMap
+  var variantsCount, variantIndex: int
+  var name: string
+  case valueConstructor.variant.kind
+  of vcRecord:
+    let r = valueConstructor.variant.vRecord
+    if r.fieldMap.isNone:
+      fail variant(Error, er, RecordUpdateVariantWithNoFields, location = constructor.location)
+    fieldMap = r.fieldMap.get
+    variantsCount = r.variantsCount
+    variantIndex = r.variantIndex
+    name = r.name
+  of vcLocalVariable, vcModuleConstant, vcModuleFn:
+    fail variant(Error, er, RecordUpdateInvalidConstructor, location = constructor.location)
+
+  # Check that the record type unifies with the return type of the
+  # constructor, and is not some unrelated other type.
+  # This should not affect our returned type, so we instantiate a new
+  # copy of the generic return type for our value constructor.
+  if valueConstructor.typ.kind != tpFn:
+    fail variant(Error, er, RecordUpdateInvalidConstructor, location = constructor.location)
+  let returnTypeCopy = self.instantiate(valueConstructor.typ.vFn.returns)
+
+  let error = unify(returnTypeCopy, recordType)
+  if error.isSome:
+    fail convertUnifyError(error.get, record.location)
+
+  let recordIndex = recordType.customTypeInferredVariant
+  # Updating a record with only one variant is always safe
+  if variantsCount == 1:
+    return RecordUpdateVariant(arguments: argumentsTypes, returnType: returnType, fieldMap: fieldMap)
+
+  # if we know the record that is being spread, and it does match the one
+  # being constructed, we can safely perform this record update due to
+  # variant inference.
+  if recordIndex.isSome and recordIndex.get == variantIndex:
+    self.trackFeatureUsage(fkRecordUpdateVariantInference, record.location)
+    return RecordUpdateVariant(arguments: argumentsTypes, returnType: returnType, fieldMap: fieldMap)
+
+  # We definitely know that we can't do this record update safely.
+  #
+  # If we know the variant of the value being spread, and it doesn't
+  # match the one being constructed, we can tell the user that it's
+  # always wrong.
+  if recordIndex.isSome:
+    doAssert recordType.kind == tpNamed and recordType.vNamed.inferredVariant.isSome,
+      "Spread type must be named and with an index"
+    let n = recordType.vNamed
+    let spreadVariant = self.environment.typeVariantName(n.module, n.name, n.inferredVariant.get)
+    doAssert spreadVariant.isSome, "Spread type must exist and variant must be valid"
+    fail variant(Error, er, UnsafeRecordUpdate,
+      location = record.location,
+      reason = variant(UnsafeRecordUpdateReason, uru, WrongVariant,
+        constructedVariant = name, spreadVariant = spreadVariant.get))
+
+  # If we don't have information about the variant being spread, we tell
+  # the user that it's not safe to update it as it could be any variant.
+  fail variant(Error, er, UnsafeRecordUpdate,
+    location = record.location,
+    reason = variant(UnsafeRecordUpdateReason, uru, UnknownVariant, constructedVariant = name))
 
 proc inferUse(
     self: var ExprTyper,
