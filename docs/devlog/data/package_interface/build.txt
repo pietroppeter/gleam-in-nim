@@ -1,0 +1,311 @@
+0 skipped: the reference stopped before compiling (Incompatible locked version) CrowdHailer__eyg-lang/examples/my_counters_erlang
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/cloud
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/gleam_analysis
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/gleam_cli
+0 identical: 21 warnings, 37381 bytes CrowdHailer__eyg-lang/packages/gleam_compiler
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/gleam_hub
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/gleam_interpreter
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/gleam_ir
+1 different: 0 warnings, 1 bytes, reference 295 bytes CrowdHailer__eyg-lang/packages/gleam_parser
+0 identical: 2 warnings, 4317 bytes CrowdHailer__eyg-lang/packages/gleam_x
+0 identical: 13 warnings, 4043 bytes CrowdHailer__eyg-lang/packages/hub
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/intelligence
+0 identical: 3 warnings, 4493 bytes CrowdHailer__eyg-lang/packages/loam
+0 identical: 1 warnings, 426 bytes CrowdHailer__eyg-lang/packages/morph
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/overlay
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/overlay_llm
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/overlay_public
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/overlay_web
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/pal
+0 identical: 0 warnings, 656 bytes CrowdHailer__eyg-lang/packages/plinthx
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/topological
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/touch_grass
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/unixfs
+0 identical: 0 warnings, 1 bytes CrowdHailer__eyg-lang/packages/untethered
+0 skipped: the reference stopped before compiling (Hex API failure) CrowdHailer__eyg-lang/packages/website
+0 identical: 18 warnings, 53539 bytes CrowdHailer__plinth/_root
+0 identical: 0 warnings, 1 bytes DanielleMaywood__glexer/_root
+0 identical: 6 warnings, 1627 bytes JonasGruenwald__spectator/example
+0 skipped: the reference stopped before compiling (File IO failure) JonasGruenwald__spectator/spectator
+0 skipped: the reference stopped before compiling (File IO failure) JonasGruenwald__spectator/spectator_app
+0 identical: 2 warnings, 836 bytes MystPi__pprint/_root
+0 identical: 4 warnings, 2042 bytes TanklesXL__glint/_root
+0 identical: 0 warnings, 1 bytes alii__arc/_root
+0 skipped: the reference stopped before compiling (Hex API failure) alii__arc/aot
+0 identical: 0 warnings, 1 bytes alii__arc/spark
+0 identical: 0 warnings, 1 bytes alii__arc/spark/cli
+0 identical: 0 warnings, 1 bytes alii__arc/testkit
+0 identical: 0 warnings, 1 bytes bcpeinhardt__simplifile/_root
+0 identical: 2 warnings, 568 bytes bgwdotdev__shore/_root
+0 identical: 28 warnings, 7020 bytes bgwdotdev__shore/examples
+0 skipped: the reference stopped before compiling (Hex API failure) dinkelspiel__kirakira/client
+0 skipped: the reference stopped before compiling (Hex API failure) dinkelspiel__kirakira/server
+0 identical: 0 warnings, 1 bytes dinkelspiel__kirakira/shared
+0 identical: 0 warnings, 1 bytes dusty-phillips__glimpse/_root
+0 identical: 4 warnings, 2317 bytes exercism__gleam/exercise_generator
+0 identical: 42 warnings, 20947 bytes exercism__gleam/exercises/concept/bandwagoner
+0 identical: 29 warnings, 15280 bytes exercism__gleam/exercises/concept/bettys-bike-shop
+0 identical: 34 warnings, 16015 bytes exercism__gleam/exercises/concept/bird-count
+0 identical: 32 warnings, 15671 bytes exercism__gleam/exercises/concept/boutique-inventory
+0 identical: 32 warnings, 15680 bytes exercism__gleam/exercises/concept/dna-encoding
+0 identical: 32 warnings, 16870 bytes exercism__gleam/exercises/concept/erlang-extraction
+0 identical: 37 warnings, 17195 bytes exercism__gleam/exercises/concept/expert-experiments
+0 identical: 30 warnings, 14886 bytes exercism__gleam/exercises/concept/go
+0 identical: 39 warnings, 17520 bytes exercism__gleam/exercises/concept/gotta-snatch-em-all
+0 identical: 26 warnings, 14081 bytes exercism__gleam/exercises/concept/guessing-game
+0 identical: 33 warnings, 15746 bytes exercism__gleam/exercises/concept/high-school-sweetheart
+0 identical: 38 warnings, 17082 bytes exercism__gleam/exercises/concept/high-score-board
+0 identical: 26 warnings, 15512 bytes exercism__gleam/exercises/concept/lasagna
+0 identical: 30 warnings, 15058 bytes exercism__gleam/exercises/concept/log-levels
+0 identical: 30 warnings, 15064 bytes exercism__gleam/exercises/concept/log-parser
+0 identical: 37 warnings, 17143 bytes exercism__gleam/exercises/concept/magician-in-training
+0 identical: 35 warnings, 16349 bytes exercism__gleam/exercises/concept/newsletter
+0 identical: 37 warnings, 17088 bytes exercism__gleam/exercises/concept/pacman-rules
+0 identical: 28 warnings, 15007 bytes exercism__gleam/exercises/concept/pizza-pricing
+0 identical: 31 warnings, 15428 bytes exercism__gleam/exercises/concept/role-playing-game
+0 identical: 35 warnings, 16315 bytes exercism__gleam/exercises/concept/secrets
+0 identical: 30 warnings, 15434 bytes exercism__gleam/exercises/concept/secure-treasure-chest
+0 identical: 30 warnings, 15114 bytes exercism__gleam/exercises/concept/spring-cleaning
+0 identical: 32 warnings, 16581 bytes exercism__gleam/exercises/concept/sticker-shop
+0 identical: 36 warnings, 16573 bytes exercism__gleam/exercises/concept/tisbury-treasure-hunt
+0 identical: 35 warnings, 16643 bytes exercism__gleam/exercises/concept/tracks-on-tracks-on-tracks
+0 identical: 27 warnings, 14679 bytes exercism__gleam/exercises/concept/treasure-chest
+0 identical: 26 warnings, 14570 bytes exercism__gleam/exercises/concept/valentines-day
+0 identical: 31 warnings, 15500 bytes exercism__gleam/exercises/concept/weather-ranking
+0 identical: 32 warnings, 16807 bytes exercism__gleam/exercises/concept/wine-cellar
+0 identical: 27 warnings, 14432 bytes exercism__gleam/exercises/practice/accumulate
+0 identical: 26 warnings, 14099 bytes exercism__gleam/exercises/practice/acronym
+0 identical: 32 warnings, 15359 bytes exercism__gleam/exercises/practice/affine-cipher
+0 identical: 28 warnings, 14564 bytes exercism__gleam/exercises/practice/all-your-base
+0 identical: 29 warnings, 14882 bytes exercism__gleam/exercises/practice/allergies
+0 identical: 26 warnings, 14327 bytes exercism__gleam/exercises/practice/alphametics
+0 identical: 27 warnings, 14421 bytes exercism__gleam/exercises/practice/anagram
+0 identical: 26 warnings, 14116 bytes exercism__gleam/exercises/practice/armstrong-numbers
+0 identical: 28 warnings, 14565 bytes exercism__gleam/exercises/practice/atbash-cipher
+0 identical: 28 warnings, 14603 bytes exercism__gleam/exercises/practice/binary-search-tree
+0 identical: 26 warnings, 14121 bytes exercism__gleam/exercises/practice/bob
+0 identical: 26 warnings, 14093 bytes exercism__gleam/exercises/practice/book-store
+0 identical: 27 warnings, 14321 bytes exercism__gleam/exercises/practice/bottle-song
+0 identical: 30 warnings, 15139 bytes exercism__gleam/exercises/practice/bowling
+0 identical: 27 warnings, 14247 bytes exercism__gleam/exercises/practice/change
+0 identical: 37 warnings, 16913 bytes exercism__gleam/exercises/practice/circular-buffer
+0 identical: 35 warnings, 16346 bytes exercism__gleam/exercises/practice/clock
+0 identical: 26 warnings, 14118 bytes exercism__gleam/exercises/practice/collatz-conjecture
+0 identical: 26 warnings, 14100 bytes exercism__gleam/exercises/practice/connect
+0 identical: 26 warnings, 14106 bytes exercism__gleam/exercises/practice/crypto-square
+0 identical: 54 warnings, 21190 bytes exercism__gleam/exercises/practice/custom-set
+0 identical: 27 warnings, 14288 bytes exercism__gleam/exercises/practice/darts
+0 identical: 26 warnings, 14075 bytes exercism__gleam/exercises/practice/diamond
+0 identical: 30 warnings, 15234 bytes exercism__gleam/exercises/practice/difference-of-squares
+0 identical: 28 warnings, 14577 bytes exercism__gleam/exercises/practice/dnd-character
+0 identical: 26 warnings, 14089 bytes exercism__gleam/exercises/practice/dominoes
+0 identical: 26 warnings, 14082 bytes exercism__gleam/exercises/practice/eliuds-eggs
+0 identical: 26 warnings, 14114 bytes exercism__gleam/exercises/practice/etl
+0 identical: 26 warnings, 14115 bytes exercism__gleam/exercises/practice/flatten-array
+0 identical: 26 warnings, 14091 bytes exercism__gleam/exercises/practice/flower-field
+0 identical: 30 warnings, 15253 bytes exercism__gleam/exercises/practice/forth
+0 identical: 36 warnings, 17182 bytes exercism__gleam/exercises/practice/freelancer-rates
+0 identical: 34 warnings, 16053 bytes exercism__gleam/exercises/practice/grade-school
+0 identical: 27 warnings, 14329 bytes exercism__gleam/exercises/practice/grains
+0 identical: 27 warnings, 14404 bytes exercism__gleam/exercises/practice/hamming
+0 identical: 24 warnings, 13614 bytes exercism__gleam/exercises/practice/hello-world
+0 identical: 32 warnings, 15678 bytes exercism__gleam/exercises/practice/high-scores
+0 identical: 27 warnings, 14451 bytes exercism__gleam/exercises/practice/house
+0 identical: 26 warnings, 14083 bytes exercism__gleam/exercises/practice/isbn-verifier
+0 identical: 26 warnings, 14095 bytes exercism__gleam/exercises/practice/isogram
+0 identical: 28 warnings, 14511 bytes exercism__gleam/exercises/practice/killer-sudoku-helper
+0 identical: 27 warnings, 14434 bytes exercism__gleam/exercises/practice/kindergarten-garden
+0 identical: 27 warnings, 14412 bytes exercism__gleam/exercises/practice/knapsack
+0 identical: 27 warnings, 14454 bytes exercism__gleam/exercises/practice/largest-series-product
+0 identical: 25 warnings, 13844 bytes exercism__gleam/exercises/practice/leap
+0 identical: 47 warnings, 19030 bytes exercism__gleam/exercises/practice/list-ops
+0 identical: 26 warnings, 14062 bytes exercism__gleam/exercises/practice/luhn
+0 identical: 26 warnings, 14096 bytes exercism__gleam/exercises/practice/matching-brackets
+0 identical: 30 warnings, 15151 bytes exercism__gleam/exercises/practice/matrix
+0 identical: 26 warnings, 14098 bytes exercism__gleam/exercises/practice/minesweeper
+0 identical: 26 warnings, 14096 bytes exercism__gleam/exercises/practice/nth-prime
+0 identical: 26 warnings, 14154 bytes exercism__gleam/exercises/practice/nucleotide-count
+0 identical: 26 warnings, 14124 bytes exercism__gleam/exercises/practice/ocr-numbers
+0 identical: 26 warnings, 14145 bytes exercism__gleam/exercises/practice/pangram
+0 identical: 26 warnings, 14149 bytes exercism__gleam/exercises/practice/pascals-triangle
+0 identical: 26 warnings, 14150 bytes exercism__gleam/exercises/practice/perfect-numbers
+0 identical: 26 warnings, 14114 bytes exercism__gleam/exercises/practice/phone-number
+0 identical: 26 warnings, 14087 bytes exercism__gleam/exercises/practice/pig-latin
+0 identical: 31 warnings, 15198 bytes exercism__gleam/exercises/practice/pov
+0 identical: 26 warnings, 14091 bytes exercism__gleam/exercises/practice/prime-factors
+0 identical: 26 warnings, 14134 bytes exercism__gleam/exercises/practice/protein-translation
+0 identical: 26 warnings, 14083 bytes exercism__gleam/exercises/practice/proverb
+0 identical: 26 warnings, 14125 bytes exercism__gleam/exercises/practice/pythagorean-triplet
+0 identical: 29 warnings, 14854 bytes exercism__gleam/exercises/practice/queen-attack
+0 identical: 26 warnings, 14080 bytes exercism__gleam/exercises/practice/raindrops
+0 identical: 26 warnings, 14082 bytes exercism__gleam/exercises/practice/rectangles
+0 identical: 25 warnings, 13847 bytes exercism__gleam/exercises/practice/resistor-color
+0 identical: 26 warnings, 14132 bytes exercism__gleam/exercises/practice/resistor-color-duo
+0 identical: 26 warnings, 14139 bytes exercism__gleam/exercises/practice/resistor-color-trio
+0 identical: 26 warnings, 14090 bytes exercism__gleam/exercises/practice/reverse-string
+0 identical: 26 warnings, 14114 bytes exercism__gleam/exercises/practice/rna-transcription
+0 identical: 33 warnings, 15727 bytes exercism__gleam/exercises/practice/robot-simulator
+0 identical: 26 warnings, 14090 bytes exercism__gleam/exercises/practice/roman-numerals
+0 identical: 27 warnings, 14385 bytes exercism__gleam/exercises/practice/rotational-cipher
+0 identical: 28 warnings, 14610 bytes exercism__gleam/exercises/practice/run-length-encoding
+0 identical: 26 warnings, 14128 bytes exercism__gleam/exercises/practice/saddle-points
+0 identical: 27 warnings, 14319 bytes exercism__gleam/exercises/practice/satellite
+0 identical: 26 warnings, 14090 bytes exercism__gleam/exercises/practice/say
+0 identical: 26 warnings, 14077 bytes exercism__gleam/exercises/practice/scrabble-score
+0 identical: 26 warnings, 14137 bytes exercism__gleam/exercises/practice/secret-handshake
+0 identical: 27 warnings, 15658 bytes exercism__gleam/exercises/practice/series
+0 identical: 26 warnings, 14103 bytes exercism__gleam/exercises/practice/sieve
+0 identical: 31 warnings, 15499 bytes exercism__gleam/exercises/practice/simple-cipher
+0 identical: 27 warnings, 14365 bytes exercism__gleam/exercises/practice/space-age
+0 identical: 26 warnings, 14092 bytes exercism__gleam/exercises/practice/square-root
+0 identical: 30 warnings, 15135 bytes exercism__gleam/exercises/practice/strain
+0 identical: 27 warnings, 14419 bytes exercism__gleam/exercises/practice/sublist
+0 identical: 27 warnings, 14417 bytes exercism__gleam/exercises/practice/sum-of-multiples
+0 identical: 26 warnings, 14078 bytes exercism__gleam/exercises/practice/tournament
+0 identical: 36 warnings, 16570 bytes exercism__gleam/exercises/practice/triangle
+0 identical: 29 warnings, 14914 bytes exercism__gleam/exercises/practice/twelve-days
+0 identical: 26 warnings, 14081 bytes exercism__gleam/exercises/practice/two-fer
+0 identical: 28 warnings, 14665 bytes exercism__gleam/exercises/practice/variable-length-quantity
+0 identical: 26 warnings, 14112 bytes exercism__gleam/exercises/practice/word-count
+0 identical: 26 warnings, 14103 bytes exercism__gleam/exercises/practice/wordy
+0 identical: 27 warnings, 14367 bytes exercism__gleam/exercises/practice/yacht
+0 identical: 46 warnings, 19144 bytes exercism__gleam/exercises/practice/zipper
+0 identical: 29 warnings, 13920 bytes facundoolano__news.olano.dev/_root
+0 skipped: the reference stopped before compiling (File IO failure) gertvv__gl_wasm/_root
+0 skipped: the reference stopped before compiling (Hex API failure) ghivert__gloogle/apps/jupiter
+0 skipped: the reference stopped before compiling (Hex API failure) ghivert__gloogle/apps/venus
+0 identical: 0 warnings, 1 bytes ghivert__gloogle/packages/chomp
+0 skipped: the reference stopped before compiling (Dependency resolution failed) ghivert__gloogle/packages/chomp/examples/calculator
+0 skipped: the reference stopped before compiling (Hex API failure) ghivert__gloogle/packages/galaxy
+0 identical: 0 warnings, 1 bytes ghivert__gloogle/packages/plasma
+0 identical: 1 warnings, 1427 bytes ghivert__gloogle/packages/vitools
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/redraw_example
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/server_components
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/shared_styles
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/shared_view
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/ssr
+0 skipped: the reference stopped before compiling (Incompatible locked version) ghivert__sketch/e2e/web_application
+0 identical: 10 warnings, 28330 bytes ghivert__sketch/landing_page
+0 identical: 0 warnings, 1 bytes ghivert__sketch/sketch
+0 identical: 0 warnings, 1 bytes ghivert__sketch/sketch_css
+0 identical: 0 warnings, 1 bytes ghivert__sketch/sketch_lustre
+0 identical: 2 warnings, 4348 bytes ghivert__sketch/sketch_redraw
+0 identical: 0 warnings, 1 bytes giacomocavalieri__birdie/_root
+0 identical: 1 warnings, 124 bytes giacomocavalieri__edit_distance/_root
+0 identical: 0 warnings, 1 bytes giacomocavalieri__glam/_root
+0 identical: 0 warnings, 1 bytes giacomocavalieri__prng/_root
+0 identical: 0 warnings, 1 bytes giacomocavalieri__squirrel/_root
+0 identical: 0 warnings, 1 bytes gleam-community__ansi/_root
+0 identical: 0 warnings, 1 bytes gleam-community__colour/_root
+0 identical: 0 warnings, 1 bytes gleam-community__maths/_root
+0 identical: 5 warnings, 2881 bytes gleam-lang__awesome-gleam/_root
+0 identical: 202 warnings, 65902 bytes gleam-lang__cookbook/erlang
+0 identical: 202 warnings, 65902 bytes gleam-lang__cookbook/javascript
+0 identical: 212 warnings, 70281 bytes gleam-lang__cookbook/universal
+0 identical: 0 warnings, 1 bytes gleam-lang__crypto/_root
+0 identical: 5 warnings, 1341 bytes gleam-lang__developer-survey/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__erlang/_root
+0 identical: 18 warnings, 6150 bytes gleam-lang__example-echo-server/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__example-lisp-interpreter/_root
+0 identical: 29 warnings, 14693 bytes gleam-lang__example-todomvc/_root
+0 identical: 0 warnings, 3851 bytes gleam-lang__fetch/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__hexpm/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__http/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__httpc/_root
+0 identical: 0 warnings, 4031 bytes gleam-lang__javascript/_root
+0 identical: 1 warnings, 129 bytes gleam-lang__json/_root
+0 identical: 3 warnings, 1481 bytes gleam-lang__language-tour/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__otp/_root
+0 identical: 1 warnings, 133 bytes gleam-lang__packages/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__playground/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__stdlib/_root
+0 identical: 6 warnings, 1769 bytes gleam-lang__time/_root
+0 identical: 11 warnings, 3215 bytes gleam-lang__website/_root
+0 identical: 0 warnings, 1 bytes gleam-lang__website/guides_code
+0 identical: 1 warnings, 133 bytes gleam-wisp__wisp/_root
+0 identical: 0 warnings, 1 bytes gleam-wisp__wisp/examples
+0 skipped: the reference stopped before compiling (Incompatible locked version) gleam-wisp__wisp/examples/utilities/tiny_database
+0 identical: 1 warnings, 133 bytes gleam-wisp__wisp/wisp_ewe
+0 identical: 1 warnings, 133 bytes gleam-wisp__wisp/wisp_mist
+0 identical: 0 warnings, 1 bytes hayleigh-dot-dev__nibble/_root
+0 identical: 0 warnings, 1 bytes inoas__gleam-cake/_root
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/01_select_and_decode
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/02_union_and_decode
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/03_insert
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/04_delete
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/05_update
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/06_insert_on_conflict_update
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/07_select_join
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/08_prepared_fragment
+0 skipped: the reference stopped before compiling (Incompatible locked version) inoas__gleam-cake/examples/examples_helper
+0 identical: 0 warnings, 1 bytes lpil__argv/_root
+0 identical: 0 warnings, 1 bytes lpil__envoy/_root
+0 identical: 11 warnings, 6435 bytes lpil__filepath/_root
+0 identical: 10 warnings, 5557 bytes lpil__glance/_root
+0 identical: 2 warnings, 506 bytes lpil__gleeunit/_root
+0 identical: 2 warnings, 484 bytes lpil__gleeunit/testhelper
+0 identical: 7 warnings, 2086 bytes lpil__houdini/_root
+0 identical: 0 warnings, 1 bytes lpil__jot/_root
+0 identical: 0 warnings, 1 bytes lpil__justin/_root
+0 identical: 0 warnings, 1 bytes lpil__paddlefish/_root
+0 identical: 4 warnings, 1596 bytes lpil__pog/_root
+0 identical: 11 warnings, 6435 bytes lpil__snag/_root
+0 identical: 0 warnings, 1 bytes lpil__splitter/_root
+0 identical: 0 warnings, 1 bytes lpil__sqlight/_root
+0 identical: 0 warnings, 1 bytes lpil__tom/_root
+0 identical: 5 warnings, 1001 bytes lustre-labs__lustre/_root
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/01-hello-world
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/02-attributes
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/03-view-functions
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/04-keyed-elements
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/05-fragments
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/01-basics/06-flags
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/02-inputs/01-controlled-inputs
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/02-inputs/02-decoding-events
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/02-inputs/03-debouncing
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/02-inputs/04-forms
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/03-effects/01-http-requests
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/03-effects/02-random
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/03-effects/03-timers
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/03-effects/04-local-storage
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/03-effects/05-dom-effects
+0 identical: 13 warnings, 4030 bytes lustre-labs__lustre/examples/03-effects/06-optimistic-requests
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/04-applications/01-routing
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/04-applications/02-nested-updates-wip
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/04-applications/03-element-map-wip
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/04-applications/04-hydration
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/04-applications/05-shared-state-wip
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/05-components/01-basic-setup
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/05-components/02-attributes-and-events
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/05-components/03-slots
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/01-basic-setup-erlang
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/01-basic-setup-javascript
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/02-attributes-and-events
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/03-event-include
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/04-multiple-clients
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/05-publish-subscribe
+0 skipped: the reference stopped before compiling (Hex API failure) lustre-labs__lustre/examples/06-server-components/06-csrf-protection
+0 identical: 203 warnings, 66450 bytes massivefermion__birl/_root
+0 identical: 0 warnings, 1 bytes mooreryan__gleam_qcheck/_root
+0 skipped: the reference stopped before compiling (Incompatible locked version) mooreryan__gleam_qcheck/qcheck_viewer
+0 identical: 13 warnings, 9320 bytes mooreryan__gleam_qcheck/qcheck_viewer/domino
+0 identical: 0 warnings, 1 bytes rawhat__glisten/_root
+0 identical: 0 warnings, 1 bytes rawhat__glisten/examples/echo_server
+0 identical: 0 warnings, 1 bytes rawhat__glisten/examples/echo_ssl
+0 identical: 0 warnings, 1 bytes rawhat__glisten/examples/echo_unix
+0 identical: 0 warnings, 1 bytes rawhat__glisten/examples/low_level
+0 identical: 0 warnings, 1 bytes rawhat__mist/_root
+0 skipped: the reference stopped before compiling (Incompatible locked version) rawhat__mist/examples/complete
+0 skipped: the reference stopped before compiling (Incompatible locked version) rawhat__mist/examples/eventz
+0 skipped: the reference stopped before compiling (Incompatible locked version) rawhat__mist/examples/over_http2
+0 identical: 10 warnings, 2289 bytes schurhammer__gig/_root
+0 identical: 0 warnings, 1 bytes schurhammer__gleamy_structures/_root
+0 skipped: the reference stopped before compiling (Hex API failure) vshakitskiy__armadillo/client
+0 skipped: the reference stopped before compiling (Hex API failure) vshakitskiy__armadillo/server
+0 identical: 0 warnings, 1 bytes vshakitskiy__armadillo/shared
+0 identical: 0 warnings, 1 bytes vshakitskiy__ewe/_root
+0 identical: 0 warnings, 1 bytes vshakitskiy__ewe/benchmark/ewe@8
+0 identical: 0 warnings, 1 bytes vshakitskiy__ewe/benchmark/ewe@9
+0 identical: 1 warnings, 405 bytes vshakitskiy__ewe/benchmark/mist
+0 skipped: the reference stopped before compiling (Incompatible locked version) vshakitskiy__ewe/examples
+0 identical: 74 warnings, 31716 bytes zwubs__betamine/_root
