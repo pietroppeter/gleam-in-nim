@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 M | The cache of a module | The second part of the package compiler: the `.cache` file that keeps what a module offers to the others, written in a format whose shape Rust derives from the types, ported with one walker that checks every Nim type against the Rust one; and the package loader, which decides which modules to compile again.
+## devlog: 8 Dec 2026 N | The cache of a module | The second part of the package compiler: the `.cache` file that keeps what a module offers to the others, written in a format whose shape Rust derives from the types, ported with one walker that checks every Nim type against the Rust one; and the package loader, which decides which modules to compile again.
 ## kind: port
 import std/[json, os, sequtils, sets, strutils, tables, times]
 import nimib
