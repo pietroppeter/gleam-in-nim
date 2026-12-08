@@ -54,8 +54,8 @@ nbText: """
   the type checker's macros. The errors oracle now reads those files too, and the reference
   agrees with the port on every one.
 - **""" & $(before["tests"].getInt - after["tests"].getInt) & """ upstream tests never run**:
-  they sit inside block comments (`/* TODO: ... */`), waiting for a feature upstream took
-  out. The language server thread spotted the first four; the ledger now leaves out a `#[test]`
+  they sit inside block comments (`/* TODO: ... */`), waiting for work upstream has not
+  done yet. The language server thread spotted the first four; the ledger now leaves out a `#[test]`
   inside a comment that starts a line, so the total is """ & thousands(after["tests"].getInt) & """.
 - Two small functions came out of the code where upstream has them as functions:
   `extract_distro_id` and `pretty_print_version_updates`.
