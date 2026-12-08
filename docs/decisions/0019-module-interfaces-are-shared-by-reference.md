@@ -11,9 +11,9 @@ an `imbl::HashMap`, a persistent map: the package compiler clones it into each a
 the analysis clones it again into its environment, at the cost of a pointer each time. The
 port first used a Nim `Table[string, ModuleInterface]`, a table of values, so each of those
 clones copied every interface typed so far. On a project, where the table holds the
-interfaces of all the dependencies, that copy made the port about twenty times slower than
-the reference (post *gleam build, by the port*); the side quest *Where the time goes* measured
-it as the largest cost left in `compile-package`.
+interfaces of all the dependencies, that copy was most of the work: the port took about six
+times the reference's time on the projects of the corpus (post *gleam build, by the port*), and
+the side quest *Where the time goes* measured it as the largest cost left in `compile-package`.
 
 ## Decision
 

@@ -842,15 +842,15 @@
         {
           "id": "project-compiler",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the project compiler",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package). Ported and checked (post building-a-project: every build of the corpus identical to the reference); the sharing of interfaces is the PR that remains.",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package). Ported and checked (post building-a-project: every build of the corpus identical to the reference); the interfaces are shared by reference (decision 0019, post sharing-interfaces).",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"
           ],
-          "post": "building-a-project",
+          "post": "sharing-interfaces",
           "pr": ""
         },
         {
