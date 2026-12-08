@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZM | Running the program | The first of the everyday commands: the port now does `gleam run`, `gleam test` and `gleam dev`, and upstream's own output tests, twenty small programs that print with `echo` or crash, give the snapshot's output byte for byte on the BEAM and on Node.
+## devlog: 8 Dec 2026 ZN | Running the program | The first of the everyday commands: the port now does `gleam run`, `gleam test` and `gleam dev`, and upstream's own output tests, twenty small programs that print with `echo` or crash, give the snapshot's output byte for byte on the BEAM and on Node.
 ## kind: port
 import std/[os, strutils]
 import nimib
