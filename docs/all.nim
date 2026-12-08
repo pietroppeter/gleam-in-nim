@@ -43,6 +43,8 @@ import devlog/syntax_errors
 import devlog/how_tidy_is_gleam
 import devlog/reading_toml
 import devlog/reading_toml_tables
+import devlog/reading_manifest
 import devlog/exhaustiveness
+import devlog/inferring_expressions
 import devlog/type_error_messages
 import devlog/pubgrub_in_nim

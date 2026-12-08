@@ -175,13 +175,6 @@ func defaultErrorMessage(self: RuntimeErrorKind): string =
   of reLetAssert: "Pattern match failed, no pattern matched the value."
   of reTodo: "`todo` expression evaluated. This code has not yet been implemented."
 
-func supports(self: Implementations, target: Target): bool =
-  ## Upstream `Implementations::supports`.
-  self.gleam or (
-    case target
-    of tgErlang: self.canRunOnErlang
-    of tgJavaScript: self.canRunOnJavascript)
-
 type
   AssertedExpressionKind = enum
     ## This describes the kind of expression we're asserting against.
