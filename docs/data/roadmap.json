@@ -697,7 +697,7 @@
         {
           "id": "m3-stdlib-erlang",
           "kind": "tooling",
-          "status": "started",
+          "status": "done",
           "title": "Milestone M3: the standard library compiles",
           "what": "Differential run of compile-package --target erlang --no-beam over gleam_stdlib and the corpus.",
           "done_when": "Byte identical .erl and .hrl output.",
@@ -705,7 +705,7 @@
             "erlang",
             "build"
           ],
-          "post": "",
+          "post": "compiling-the-corpus",
           "pr": "",
           "owner": "Port the package compiler"
         },
@@ -821,7 +821,7 @@
           "kind": "tooling",
           "status": "planned",
           "title": "Milestone M5: JavaScript parity",
-          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node.",
+          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus).",
           "done_when": "Byte identical output; tests pass.",
           "components": [
             "javascript"
@@ -839,7 +839,8 @@
         {
           "id": "project-compiler",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Port the project compiler",
           "title": "Project compiler",
           "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module).",
           "done_when": "test-project-compiler cases reproduce.",

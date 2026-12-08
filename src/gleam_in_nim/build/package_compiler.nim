@@ -17,9 +17,8 @@
 ##   `Loaded`, `UncompiledModule`, `CachedWarnings`) are in
 ##   `package_compiler/inputs.nim`, a leaf module (decision 0014).
 ##
-## Not yet: copying the native files of a package (`native_file_copier.rs`)
-## and making Elixir available (`elixir_libraries.rs`), which belong to the
-## step project-compiler; a package with `copy_native_files` set raises.
+## Not yet: making Elixir available (`elixir_libraries.rs`); a package with
+## Elixir files raises.
 ##
 ## Errors: upstream returns `Outcome`; inside, a `CompileFailure` is raised for
 ## `Err(error)` and caught at the edge (porting guide).
@@ -30,7 +29,7 @@ import ../analyse/inferred
 import ../error as crateerror
 import ../typ/[error as typerror, module_interface, prelude, printer]
 import ../javascript
-import ./[module, package_loader, telemetry]
+import ./[module, native_file_copier, package_loader, telemetry]
 import ../config
 import ./package_compiler/inputs
 import ./package_loader/gleam_file
@@ -322,10 +321,24 @@ proc compileErlangToBeam(self: PackageCompiler, modules: HashSet[string]) =
 proc copyProjectNativeFiles(self: PackageCompiler, destinationDir: string,
                             precompiledErlangFileNames: HashSet[string],
                             toCompileModules: var HashSet[string]) =
-  # Upstream: links `priv` into the build directory, runs the
-  # `NativeFileCopier`, and makes Elixir available when it copied Elixir
-  # files. Not ported yet (step project-compiler).
-  raiseAssert "unported: NativeFileCopier (copy_native_files)"
+  # TODO: unit test
+  let privSource = self.root.joinPath("priv")
+  let privBuild = self.output.joinPath("priv")
+  if withFileIo(self.io.isDirectory(privSource)) and not withFileIo(self.io.isDirectory(privBuild)):
+    withFileIo(self.io.symlinkDir(privSource, privBuild))
+
+  var copier = newNativeFileCopier(self.io, self.root, destinationDir,
+    self.checkModuleConflicts.shouldCheck, precompiledErlangFileNames)
+  let copied = copier.run()
+
+  for path in copied.toCompile: toCompileModules.incl path
+
+  # If there are any Elixir files then we need to locate Elixir
+  # installed on this system for use in compilation.
+  if copied.anyElixir:
+    # Upstream `ElixirLibraries::make_available` (elixir_libraries.rs), not
+    # ported yet: it asks the `elixir` executable where its libraries are.
+    raiseAssert "unported: ElixirLibraries::make_available"
 
 const erlangEntrypointTemplate = staticRead("../templates/gleam@@main.erl")
 
