@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "seed": 1,
+      "universes": 20000,
+      "identical": true
+    },
+    {
+      "seed": 2,
+      "universes": 20000,
+      "identical": true
+    },
+    {
+      "seed": 3,
+      "universes": 20000,
+      "identical": true
+    },
+    {
+      "seed": 4,
+      "universes": 20000,
+      "identical": true
+    },
+    {
+      "seed": 5,
+      "universes": 20000,
+      "identical": true
+    }
+  ],
+  "answers": {
+    "solved": 57553,
+    "no_versions_in_range": 20314,
+    "fallback": 5467,
+    "paths": 4528,
+    "missing_version": 5047,
+    "locked": 3518,
+    "fetch": 3573
+  },
+  "mutants": {
+    "total": 20,
+    "caught": 20,
+    "universes": 3000
+  }
+}

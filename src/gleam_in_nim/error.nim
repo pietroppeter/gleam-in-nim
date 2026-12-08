@@ -8,7 +8,9 @@
 ## The compiler's error module. Ported so far: the text wrapping helpers (in
 ## error/wrap.nim, see there why), syntax errors (the `Error::Parse` arm of
 ## `Error::to_diagnostics`, with `Error::pretty`) and type errors (the
-## `Error::Type` arm, whose messages are in error/type_errors.nim). The
+## `Error::Type` arm, whose messages are in error/type_errors.nim) and the
+## errors of dependency resolution (`IncompatibleLockedVersion`,
+## `DependencyResolutionError`, `DependencyResolutionNoSolution`). The
 ## `Error` enum itself, with its hundred other variants, comes with the
 ## stages that raise them.
 
@@ -17,6 +19,7 @@ import ./[diagnostic, src_span, termcolor]
 import std/algorithm
 import ./error/[type_errors, wrap]
 import ./parse/error as parse_error
+import ./[dependency, derivation_tree]
 
 export type_errors, wrap
 
@@ -64,6 +67,33 @@ proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =
   ## then an empty line.
   let buffer = Buffer.noColor
   for diagnostic in typeErrorDiagnostics(failedModules):
+    diagnostic.write(buffer)
+    buffer.write "\n"
+  buffer.asString
+
+proc dependencyErrorDiagnostics*(error: DependencyError): seq[Diagnostic] =
+  ## Upstream: the arms `Error::IncompatibleLockedVersion`,
+  ## `Error::DependencyResolutionError` and
+  ## `Error::DependencyResolutionNoSolution` of `Error::to_diagnostics`.
+  case error.kind
+  of deIncompatibleLockedVersion:
+    let text = "There is an incompatiblity between a version specified in\n" &
+      "manifest.toml and a version range specified in gleam.toml:\n\n    " &
+      error.vIncompatibleLockedVersion.error
+    @[Diagnostic(title: "Incompatible locked version", text: text, level: Level.Error)]
+  of deDependencyResolutionError:
+    @[Diagnostic(title: "Dependency resolution failed",
+      text: wrap(error.vDependencyResolutionError), level: Level.Error)]
+  of deDependencyResolutionNoSolution:
+    let failure = error.vDependencyResolutionNoSolution
+    let text = wrap(newDerivationTreePrinter(failure.rootPackageName, failure.derivationTree).print())
+    @[Diagnostic(title: "Dependency resolution failed", text: text, level: Level.Error)]
+
+proc prettyDependencyErrorString*(error: DependencyError): string =
+  ## Upstream: `Error::pretty_string`, for the errors of dependency
+  ## resolution. Each diagnostic, then an empty line.
+  let buffer = Buffer.noColor
+  for diagnostic in dependencyErrorDiagnostics(error):
     diagnostic.write(buffer)
     buffer.write "\n"
   buffer.asString
