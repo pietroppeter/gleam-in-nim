@@ -25,11 +25,14 @@ import gleam_in_nim/[build, error, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
 import gleam_in_nim/cli/[build as clibuild, compile_package, docs as clidocs, fs, lsp, run]
+import gleam_in_nim/cli/new as clinew
+import gleam_in_nim/config as gleamconfig
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
   stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
   stderr.writeLine "usage: gleamc lsp"
+  stderr.writeLine "usage: gleamc new PROJECT_ROOT [--name NAME] [--template erlang|javascript] [--skip-git] [--skip-github]"
   stderr.writeLine "usage: gleamc docs build [--target T]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
@@ -150,6 +153,47 @@ proc commandRun(args: seq[string]) =
   let paths = newProjectPaths(getProjectRoot(getCurrentDir()))
   run.command(paths, arguments, target, runtime, module, which, noPrintProgress)
 
+proc commandNew(args: seq[string]): clinew.NewOptions =
+  ## The options of `gleam new` (`NewOptions` of compiler-cli/src/lib.rs).
+  result = clinew.NewOptions(temp: clinew.tErlang)
+  var root = none(string)
+  var positionalOnly = false
+  var i = 1
+  while i < args.len:
+    var arg = args[i]
+    if positionalOnly or arg == "--":
+      if arg == "--" and not positionalOnly: positionalOnly = true
+      else:
+        if root.isSome: usage()
+        root = some(arg)
+      inc i
+      continue
+    var value = none(string)
+    if arg.startsWith("--") and '=' in arg:
+      value = some(arg.split('=', 1)[1])
+      arg = arg.split('=', 1)[0]
+    template v(): string =
+      if value.isNone:
+        inc i
+        if i >= args.len: usage()
+        value = some(args[i])
+      value.get
+    case arg
+    of "--name": result.name = some(v())
+    of "--template":
+      case v().toLowerAscii
+      of "erlang": result.temp = clinew.tErlang
+      of "javascript": result.temp = clinew.tJavaScript
+      else: usage()
+    of "--skip-git": result.skipGit = true
+    of "--skip-github": result.skipGithub = true
+    else:
+      if arg.startsWith("-") or root.isSome: usage()
+      root = some(arg)
+    inc i
+  if root.isNone: usage()
+  result.projectRoot = root.get
+
 proc main() =
   let args = commandLineParams()
   if args.len > 0 and args[0] in ["run", "test", "dev"]:
@@ -168,6 +212,13 @@ proc main() =
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
+  if args.len > 0 and args[0] == "new":
+    try:
+      clinew.create(commandNew(args), gleamconfig.CompilerVersion)
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1

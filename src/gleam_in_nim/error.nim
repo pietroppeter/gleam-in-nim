@@ -20,7 +20,7 @@
 
 import std/[options, strformat, strutils, tables]
 import ./[build, diagnostic, rust_debug, rust_enum, src_span, termcolor]
-import std/algorithm
+import std/[algorithm, sequtils]
 when defined(posix):
   import std/posix
 import ./error/[file_io, type_errors, wrap]
@@ -169,6 +169,22 @@ type
     ekUnableToFindProjectRoot
     ekInvalidRuntime
     ekDocumentationPageOutsidePackage
+    ekInvalidProjectName
+    ekOutputFilesAlreadyExist
+    ekGitInitialization
+
+  InvalidProjectNameReason* = enum
+    ipnFormat
+    ipnFormatNotLowercase
+    ipnGleamPrefix
+    ipnErlangReservedWord
+    ipnErlangStandardLibraryModule
+    ipnGleamReservedWord
+    ipnGleamReservedModule
+
+  ErrorInvalidProjectName* = object of StructVariant
+    name*: string
+    reason*: InvalidProjectNameReason
 
   ErrorDownloadPackageError* = object of StructVariant
     packageName*: string
@@ -315,6 +331,9 @@ type
     of ekInvalidRuntime: vInvalidRuntime*: ErrorInvalidRuntime
     of ekDocumentationPageOutsidePackage:
       vDocumentationPageOutsidePackage*: string ## its `path`
+    of ekInvalidProjectName: vInvalidProjectName*: ErrorInvalidProjectName
+    of ekOutputFilesAlreadyExist: vOutputFilesAlreadyExist*: seq[string] ## its `file_names`
+    of ekGitInitialization: vGitInitialization*: string ## its `error`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -335,6 +354,28 @@ func erroringModule*(self: SkipReason): string =
   case self.kind
   of srDependencyHasError: self.vDependencyHasError
   of srDependencyWasSkipped: self.vDependencyWasSkipped.erroringModule
+
+func formatInvalidProjectNameError*(name: string, reason: InvalidProjectNameReason,
+                                   withSuggestion: Option[string]): string =
+  let reasonMessage = case reason
+    of ipnErlangReservedWord: "is a reserved word in Erlang."
+    of ipnErlangStandardLibraryModule: "is a standard library module in Erlang."
+    of ipnGleamReservedWord: "is a reserved word in Gleam."
+    of ipnGleamReservedModule: "is a reserved module name in Gleam."
+    of ipnFormatNotLowercase:
+      "does not have the correct format. Project names may only contain lowercase letters."
+    of ipnFormat:
+      "does not have the correct format. Project names must start with a lowercase letter " &
+        "and may only contain lowercase letters, numbers and underscores."
+    of ipnGleamPrefix:
+      "has the reserved prefix `gleam_`. This prefix is intended for official Gleam " &
+        "packages only."
+  if withSuggestion.isSome:
+    wrap("We were not able to create your project as `" & name & "` " & reasonMessage &
+      "\n\nWould you like to name your project '" & withSuggestion.get & "' instead?")
+  else:
+    wrap("We were not able to create your project as `" & name & "` " & reasonMessage &
+      "\n\nPlease try again with a different project name.")
 
 proc toDiagnostics*(self: Error): seq[Diagnostic] =
   ## `Error::to_diagnostics`, for the variants ported so far.
@@ -635,6 +676,28 @@ forward slash and must not end with a slash.""",
       text: "Invalid runtime for " & e.target.asPresentableStr & " target: " &
         e.invalidRuntime.asPresentableStr,
       level: Level.Error, hint: some(hint))]
+
+  of ekInvalidProjectName:
+    let e = self.vInvalidProjectName
+    @[Diagnostic(title: "Invalid project name",
+      text: formatInvalidProjectNameError(e.name, e.reason, none(string)), level: Level.Error)]
+
+  of ekOutputFilesAlreadyExist:
+    let names = self.vOutputFilesAlreadyExist
+    let (plural, conjugation, textFiles, textPronoun) =
+      if names.len == 1: ("", "s", "this file", "it")
+      else: ("s", "", "these files", "them")
+    let fileList = names.mapIt("  - " & it).join("\n")
+    @[Diagnostic(title: "File" & plural & " already exist" & conjugation & " in target directory",
+      text: fileList & "\n\nIf you want to overwrite " & textFiles & ", delete " & textPronoun &
+        " and run the command again.\n",
+      level: Level.Error)]
+
+  of ekGitInitialization:
+    @[Diagnostic(title: "Failed to initialize git repository",
+      text: "An error occurred while trying make a git repository for this project:\n\n    " &
+        self.vGitInitialization,
+      level: Level.Error)]
 
   of ekDocumentationPageOutsidePackage:
     @[Diagnostic(title: "Documentation page outside package directory",
