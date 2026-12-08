@@ -715,3 +715,196 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
     (preferred, kind)
   actions.sort(proc (a, b: CodeAction): int = cmp(key(a), key(b)))
   if actions.len > 0: some(actions) else: none(seq[CodeAction])
+
+# -- Document symbols and folding ranges -------------------------------------------
+
+type
+  SymbolKind* = enum
+    ## `lsp_types::SymbolKind`, the ones the engine uses (named as Rust debugs them).
+    skClass = "Class", skField = "Field", skConstructor = "Constructor",
+    skFunction = "Function", skConstant = "Constant", skEnumMember = "EnumMember"
+
+  DocumentSymbol* = object
+    ## `lsp_types::DocumentSymbol`.
+    name*: string
+    detail*: Option[string]
+    kind*: SymbolKind
+    deprecatedTag*: bool ## `tags`: `Some([Deprecated])` or `None`.
+    range*: Range
+    selectionRange*: Range
+    children*: Option[seq[DocumentSymbol]]
+
+  FoldingRangeKind* = enum
+    frNone = "none", frImports = "imports", frComment = "comment"
+
+  FoldingRange* = object
+    ## `lsp_types::FoldingRange`, the fields the engine sets.
+    startLine*: int
+    endLine*: int
+    kind*: FoldingRangeKind
+
+func getDocMarkerPosition(contentPos: int): int =
+  ## A doc comment's content starts after its `///`.
+  max(contentPos - 3, 0)
+
+func startWithDoc(documentation: Option[(int, string)], start: int): int =
+  if documentation.isSome: getDocMarkerPosition(documentation.get[0]) else: start
+
+proc customTypeSymbol(customType: TypedCustomType, lines: LineNumbers,
+                      module: LspModule): DocumentSymbol =
+  var constructors: seq[DocumentSymbol]
+  for constructor in customType.constructors:
+    # Labelled arguments are fields.
+    var arguments: seq[DocumentSymbol]
+    for argument in constructor.arguments:
+      if argument.label.isNone: continue
+      let span = initSrcSpan(startWithDoc(argument.doc, argument.location.start),
+                             argument.location.stop)
+      var printer = newPrinter(module.ast.names)
+      arguments.add DocumentSymbol(name: argument.label.get[1],
+        detail: some(printer.printType(argument.typ)), kind: skField,
+        range: srcSpanToLspRange(span, lines),
+        selectionRange: srcSpanToLspRange(argument.label.get[0], lines))
+    let span = initSrcSpan(startWithDoc(constructor.documentation, constructor.location.start),
+                           constructor.location.stop)
+    constructors.add DocumentSymbol(name: constructor.name,
+      kind: (if constructor.arguments.len == 0: skEnumMember else: skConstructor),
+      deprecatedTag: constructor.deprecation.isDeprecated,
+      range: srcSpanToLspRange(span, lines),
+      selectionRange: srcSpanToLspRange(constructor.nameLocation, lines),
+      children: (if arguments.len == 0: none(seq[DocumentSymbol]) else: some(arguments)))
+  # From the documentation to the end of the constructors.
+  let span = initSrcSpan(startWithDoc(customType.documentation, customType.location.start),
+                         customType.endPosition)
+  DocumentSymbol(name: customType.name, kind: skClass,
+    deprecatedTag: customType.deprecation.isDeprecated,
+    range: srcSpanToLspRange(span, lines),
+    selectionRange: srcSpanToLspRange(customType.nameLocation, lines),
+    children: (if constructors.len == 0: none(seq[DocumentSymbol]) else: some(constructors)))
+
+proc documentSymbol*(self: LspProject, moduleName: string): seq[DocumentSymbol] =
+  ## Upstream `LanguageServerEngine::document_symbol`: functions, type aliases,
+  ## custom types and constants, each spanning its documentation too.
+  if moduleName notin self.modules: return
+  let module = self.modules[moduleName]
+  let lines = initLineNumbers(module.code)
+  for function in module.ast.definitions.functions:
+    let span = initSrcSpan(startWithDoc(function.documentation, function.location.start),
+                           function.endPosition)
+    var printer = newPrinter(module.ast.names)
+    result.add DocumentSymbol(name: function.name.get[1],
+      detail: some(printer.printType(getFunctionType(function))), kind: skFunction,
+      deprecatedTag: function.deprecation.isDeprecated,
+      range: srcSpanToLspRange(span, lines),
+      selectionRange: srcSpanToLspRange(function.name.get[0], lines))
+  for alias in module.ast.definitions.typeAliases:
+    let span = initSrcSpan(startWithDoc(alias.documentation, alias.location.start),
+                           alias.location.stop)
+    # The type the alias stands for, not the alias itself.
+    var printer = newPrinter(module.ast.names)
+    result.add DocumentSymbol(name: alias.alias,
+      detail: some(printer.printTypeWithoutAliases(alias.typ)), kind: skClass,
+      deprecatedTag: alias.deprecation.isDeprecated,
+      range: srcSpanToLspRange(span, lines),
+      selectionRange: srcSpanToLspRange(alias.nameLocation, lines))
+  for customType in module.ast.definitions.customTypes:
+    result.add customTypeSymbol(customType, lines, module)
+  for constant in module.ast.definitions.constants:
+    let span = initSrcSpan(startWithDoc(constant.documentation, constant.location.start),
+                           constant.value[].location.stop)
+    var printer = newPrinter(module.ast.names)
+    result.add DocumentSymbol(name: constant.name,
+      detail: some(printer.printType(constant.typ)), kind: skConstant,
+      deprecatedTag: constant.deprecation.isDeprecated,
+      range: srcSpanToLspRange(span, lines),
+      selectionRange: srcSpanToLspRange(constant.nameLocation, lines))
+
+func lineOf(at: int, lines: LineNumbers): int =
+  srcSpanToLspRange(initSrcSpan(at, at), lines).start.line
+
+func importFoldingSpans(imports: seq[TypedImport], code: string,
+                        lines: LineNumbers): seq[SrcSpan] =
+  ## Runs of two or more imports with nothing but single newlines between.
+  if imports.len == 0: return
+  var previousLine = lineOf(imports[0].location.start, lines)
+  var currentStart = imports[0].location.start
+  var currentEnd = imports[0].location.stop
+  var currentLen = 1
+  for i in 1 ..< imports.len:
+    let location = imports[i].location
+    let nextLine = lineOf(location.start, lines)
+    let separated = nextLine > previousLine + 1
+    var codeBetween = false
+    for c in code[currentEnd ..< location.start]:
+      if c notin Whitespace: codeBetween = true
+    if separated or codeBetween:
+      if currentLen > 1: result.add initSrcSpan(currentStart, currentEnd)
+      currentStart = location.start
+      currentEnd = location.stop
+      currentLen = 1
+    else:
+      currentEnd = location.stop
+      inc currentLen
+    previousLine = nextLine
+  if currentLen > 1: result.add initSrcSpan(currentStart, currentEnd)
+
+func commentFoldingSpans(comments: seq[SrcSpan], code: string, lines: LineNumbers,
+                         prefix: string): seq[SrcSpan] =
+  ## Runs of comment lines, from the comment marker to the end of the line.
+  if comments.len == 0: return
+  var parts: seq[(int, int, int)]
+  for span in comments:
+    let line = srcSpanToLspRange(span, lines).start.line
+    let start = if line < lines.lineStarts.len: lines.lineStarts[line] else: 0
+    let stop = if line + 1 < lines.lineStarts.len: max(lines.lineStarts[line + 1] - 1, 0)
+               else: lines.length
+    # From the marker, so that code before it on the line is not folded.
+    let found = code[start ..< stop].find(prefix)
+    parts.add (start + max(found, 0), line, stop)
+  var (currentStart, currentLine, currentEnd) = parts[0]
+  var currentLen = 1
+  for i in 1 ..< parts.len:
+    let (start, line, stop) = parts[i]
+    let separated = line > currentLine + 1
+    var codeBetween = false
+    if currentEnd < start:
+      for c in code[currentEnd ..< start]:
+        if c notin Whitespace: codeBetween = true
+    if separated or codeBetween:
+      if currentLen > 1: result.add initSrcSpan(currentStart, currentEnd)
+      currentStart = start
+      currentEnd = stop
+      currentLen = 1
+    else:
+      currentEnd = stop
+      inc currentLen
+    currentLine = line
+  if currentLen > 1: result.add initSrcSpan(currentStart, currentEnd)
+
+proc foldingRange*(self: LspProject, moduleName: string): seq[FoldingRange] =
+  ## Upstream `LanguageServerEngine::folding_range`.
+  if moduleName notin self.modules: return
+  let module = self.modules[moduleName]
+  let lines = initLineNumbers(module.code)
+  proc add(ranges: var seq[FoldingRange], span: SrcSpan, kind: FoldingRangeKind) =
+    let range = srcSpanToLspRange(span, lines)
+    # Only what spans more than one line folds.
+    if range.start.line < range.stop.line:
+      ranges.add FoldingRange(startLine: range.start.line, endLine: range.stop.line, kind: kind)
+  let definitions = module.ast.definitions
+  for span in importFoldingSpans(definitions.imports, module.code, lines):
+    result.add(span, frImports)
+  for t in definitions.customTypes: result.add(t.fullLocation, frNone)
+  for c in definitions.constants:
+    result.add(initSrcSpan(c.location.start, c.value[].location.stop), frNone)
+  for a in definitions.typeAliases: result.add(a.location, frNone)
+  for f in definitions.functions:
+    if f.bodyStart.isSome: result.add(initSrcSpan(f.bodyStart.get, f.endPosition), frNone)
+  for span in commentFoldingSpans(module.extra.docComments, module.code, lines, "///"):
+    result.add(span, frComment)
+  for span in commentFoldingSpans(module.extra.moduleComments, module.code, lines, "////"):
+    result.add(span, frComment)
+  for span in commentFoldingSpans(module.extra.comments, module.code, lines, "//"):
+    result.add(span, frComment)
+  # Rust's `sort_by_key` is stable.
+  result.sort(proc (a, b: FoldingRange): int = cmp(a.startLine, b.startLine))

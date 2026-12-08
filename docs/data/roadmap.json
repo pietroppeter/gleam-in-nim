@@ -686,7 +686,7 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: the server loop",
-          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Also the 24 snapshots the test capture does not record yet: folding ranges, document symbols and one completion test.",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Part 1 (post folding-and-symbols): folding ranges and document symbols, now captured; 1,720 of 1,720 recorded language server tests identical. Left: one completion test that needs the engine to keep the last good compile, then compiler.rs, feedback.rs, files.rs, messages, router and server.",
           "done_when": "The language server's compilation and router tests reproduce.",
           "components": [
             "lsp"
