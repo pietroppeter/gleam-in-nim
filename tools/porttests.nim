@@ -37,6 +37,7 @@ import gleam_in_nim/[build, error, javascript, manifest, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/project_compiler
 import gleam_in_nim/cli/[build as clibuild, compile_package]
+import ./hexfetch
 
 const root = currentSourcePath().parentDir.parentDir
 const compilerVersion = "1.19.2"
@@ -58,32 +59,6 @@ proc referenceBinary(): string =
   if env.len > 0: return env
   if fileExists(root / "reference" / "bin" / "gleam"): return root / "reference" / "bin" / "gleam"
   findExe("gleam")
-
-proc hexDependencies(dir: string) =
-  ## Every package of manifest.toml into build/packages/<name>, from Hex.
-  let manifest = readFile(dir / "manifest.toml")
-  for line in manifest.splitLines:
-    if not line.strip.startsWith("{ name = "): continue
-    proc field(name: string): string =
-      let start = line.find(name & " = \"")
-      if start < 0: return ""
-      let from0 = start + name.len + 4
-      line[from0 ..< line.find('"', from0)]
-    let (name, version, checksum) = (field("name"), field("version"), field("outer_checksum"))
-    let tarball = root / ".corpus-cache" / "hex" / name & "-" & version & ".tar"
-    if not fileExists(tarball):
-      createDir tarball.parentDir
-      let (output, code) = run("curl -sSfL -o " & quoteShell(tarball) &
-        " https://repo.hex.pm/tarballs/" & name & "-" & version & ".tar")
-      if code != 0: quit "ERROR downloading " & name & ": " & output, 1
-    let (sum, _) = run("sha256sum " & quoteShell(tarball))
-    if sum.splitWhitespace[0].toUpperAscii != checksum.toUpperAscii:
-      quit "ERROR checksum of " & tarball & " is not the manifest's", 1
-    let target = dir / "build" / "packages" / name
-    createDir target
-    let (output, code) = run("tar -xOf " & quoteShell(tarball) & " contents.tar.gz | tar -xz -C " &
-      quoteShell(target))
-    if code != 0: quit "ERROR unpacking " & name & ": " & output, 1
 
 proc packageName(dir: string): string =
   for line in readFile(dir / "gleam.toml").splitLines:
@@ -193,7 +168,8 @@ proc prepare(suite, dest: string) =
     if not dirExists(source): quit "ERROR no reference checkout: run reference/fetch.sh source", 1
     copyDir(source, dest)
     removeDir dest / "build"
-    hexDependencies(dest)
+    try: hexDependencies(dest)
+    except IOError as e: quit "ERROR " & e.msg, 1
   of "stdlib":
     let source = root / ".corpus-cache" / "gleam-lang__stdlib"
     if not dirExists(source): quit "ERROR no gleam_stdlib: run nim r tools/corpus.nim fetch stdlib", 1
