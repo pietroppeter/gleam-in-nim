@@ -609,7 +609,7 @@ func typeAccessorsFromModules(self: Completer, importableModules: Table[string, 
   of tpNamed:
     let named = typ.vNamed
     if named.module notin importableModules: return
-    let interf = importableModules[named.module]
+    template interf: untyped = importableModules[named.module]  # no copy
     if named.name notin interf.accessors: return
     let accessor = interf.accessors[named.name]
     if not (accessor.publicity.isImportable or named.module == self.module.name): return
@@ -636,7 +636,7 @@ func callableFieldMap(self: Completer, expr: TypedExpr,
   of teModuleSelect:
     let s = expr.vModuleSelect
     if s.moduleName notin importableModules: return
-    let interf = importableModules[s.moduleName]
+    template interf: untyped = importableModules[s.moduleName]  # no copy
     if s.label notin interf.values: return
     interf.values[s.label].fieldMap
   else: none(FieldMap)

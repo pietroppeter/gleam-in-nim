@@ -60,3 +60,4 @@ import test_crypto
 import test_hexpm_registry
 import test_hex_downloader
 import test_wasm
+import test_no_copies

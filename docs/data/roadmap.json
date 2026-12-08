@@ -1133,16 +1133,29 @@
       {
         "id": "side-hover-corpus",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Hover over the corpus",
         "what": "Proposed by the side quest types-in-the-wild, possible since the language server is whole (the-server-whole): start the reference gleam lsp and the port's on real corpus projects, hover (and jump to the definition of) every name in every module, and compare the answers. A test of the typed tree's locations and of the server on code nobody wrote for a test.",
         "done_when": "The post compares both servers on corpus projects from a committed data file, and its lessons are carried out or filed.",
         "components": [
           "lsp"
         ],
-        "post": "",
-        "pr": "",
+        "post": "hover-over-the-corpus",
+        "pr": "126",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-exhaustiveness-speed",
+        "kind": "side",
+        "status": "planned",
+        "title": "Where the time goes, part two",
+        "what": "Found by the side quest hover-over-the-corpus: on alii__arc (over 100,000 lines) the port's first compile takes about four times the reference's, and almost three quarters of it is the exhaustiveness check, copying the branches it splits. Profile it there, find the copies the Rust shares, and bring the first compile closer to the reference's.",
+        "done_when": "The post measures the first compile of alii__arc before and after from a committed data file, every exhaustiveness test still passes, and its lessons are carried out or filed.",
+        "components": [
+          "exhaustiveness"
+        ],
+        "post": "",
+        "pr": ""
       }
     ]
   }

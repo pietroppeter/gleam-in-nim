@@ -236,7 +236,12 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   in place: `template m: untyped = table[key]`, or loop over `keys`. Measure before and after
   with `tools/speed.nim`. Found by the side quest
   [Where the time goes](../devlog/where-the-time-goes/), where such copies were more than half
-  of the type checker's time.
+  of the type checker's time. Where the value is handed on (an answer of the language server
+  takes the module it was asked about), make the type a `ref object`, which is what the borrow
+  meant: `LspModule` is one, from [Hover over the corpus](../devlog/hover-over-the-corpus/).
+  `tests/test_no_copies.nim` fails on a `let` or `var` taken out of a table of module interfaces.
+  A `let x = option.get.vVariant` copies as well: `move` it out of a `var` when it is not read
+  again (the parser's anonymous functions, from the same quest).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and
