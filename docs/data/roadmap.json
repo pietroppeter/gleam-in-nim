@@ -668,7 +668,7 @@
         {
           "id": "package-compiler",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Package compiler and compile-package",
           "what": "Load a package, order its modules, analyse, generate, write; the compile-package command.",
           "done_when": "test-package-compiler cases reproduce.",
@@ -677,7 +677,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the package compiler"
         },
         {
           "id": "m3-stdlib-erlang",
