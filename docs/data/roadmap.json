@@ -671,7 +671,7 @@
           "kind": "port",
           "status": "started",
           "title": "Package compiler and compile-package",
-          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command.",
+          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild, which spent half an hour copying).",
           "done_when": "test-package-compiler cases reproduce.",
           "components": [
             "build",
@@ -1052,14 +1052,14 @@
       {
         "id": "side-types-in-the-wild",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "What the type checker finds in real Gleam",
         "what": "Type every module of the corpus with the port and look at what comes out: the most polymorphic public function, the longest inferred type, the most used types, and how many annotations the checker could have worked out alone.",
         "done_when": "The post runs the port's type checker on its page, its numbers come from that run, and its lessons are carried out or filed.",
         "components": [
           "typer"
         ],
-        "post": "",
+        "post": "types-in-the-wild",
         "pr": "",
         "owner": "Port the Gleam lexer and parser to Nim"
       }
