@@ -1,0 +1,301 @@
+## Replays upstream's language server tests for hover, go to definition and go
+## to type definition against the port, and compares the answers with
+## upstream's snapshots.
+##
+##   nim r tools/lspcheck.nim join CASES.jsonl   # add each case's snapshot (needs reference/gleam)
+##   nim r tools/lspcheck.nim check [FILTER]     # replay tests/golden/lsp/cases.jsonl
+##
+## The cases come from upstream's own tests: `tests/differential/lsp/capture.sh`
+## runs them with a recorder that writes, for every test, the modules of its
+## project and the cursor. Here the project is compiled by a stand-in for the
+## package compiler (one package after the other, modules in import order), the
+## engine answers, and the answer is printed the way upstream's tests print it.
+
+import std/[algorithm, json, options, os, sequtils, sets, strutils, tables, unicode]
+import gleam_in_nim/[analyse, ast, build, parse, src_span, uid]
+import gleam_in_nim/parse/extra
+import gleam_in_nim/typ
+import gleam_in_nim/typ/[environment, error, prelude, module_interface]
+import gleam_in_nim/language_server/engine
+
+const
+  root = currentSourcePath().parentDir.parentDir
+  casesFile* = root / "tests" / "golden" / "lsp" / "cases.jsonl"
+  rootPackage = "app"
+
+type
+  Source = object
+    name, code, path, package: string
+    origin: Origin
+    module: UntypedModule
+    extra: ModuleExtra
+
+  Case* = object
+    test*: string
+    kind*: string ## hover, definition, type_definition, or another test file
+    position*: Position
+    src*: string
+    data*: JsonNode
+    expected*: Option[string]
+
+const inlineExpected = {
+  # Tests that assert their answer in Rust instead of a snapshot
+  # (tests/definition.rs): the location of `my_fn`, line 0, characters 0 to 14.
+  "tests::definition::goto_definition_external_module_function_calls_with_multiple_compiles":
+    "build/packages/hex/src/example_module.gleam 0:0-0:14",
+  "tests::definition::goto_definition_path_module_function_calls_with_multiple_compiles":
+    "dep/src/example_module.gleam 0:0-0:14",
+}.toTable
+
+proc locationText(l: Location): string =
+  l.path & " " & $l.range.start.line & ":" & $l.range.start.character & "-" &
+    $l.range.stop.line & ":" & $l.range.stop.character
+
+# -- The stand-in project --------------------------------------------------------
+
+proc modulePairs(node: JsonNode): seq[(string, string)] =
+  for p in node: result.add (p[0].getStr, p[1].getStr)
+
+proc sources(c: Case): seq[Source] =
+  ## Every module of the test's project, dependencies first, as upstream's
+  ## `TestProject::build_engine` writes them.
+  proc add(list: var seq[Source], modules: seq[(string, string)], package, dir: string,
+           origin = orSrc) =
+    for (name, code) in modules:
+      list.add Source(name: name, code: code, package: package, origin: origin,
+                      path: dir & "/" & name & ".gleam")
+  let d = c.data
+  result.add d["hex"].modulePairs, "hex", "build/packages/hex/src"
+  result.add d["dev_hex"].modulePairs, "dev_hex", "build/packages/dev_hex/src"
+  result.add d["indirect_hex"].modulePairs, "indirect_hex", "build/packages/indirect_hex/src"
+  for p in d["packages"]:
+    let package = p[0].getStr
+    result.add p[1].modulePairs, package, "build/packages/" & package & "/src"
+  result.add d["dep"].modulePairs, "dep", "dep/src"
+  result.add d["modules"].modulePairs, rootPackage, "src"
+  result.add @[(rootPackage, c.src)], rootPackage, "src"
+  result.add d["test_modules"].modulePairs, rootPackage, "test", orTest
+  result.add d["dev"].modulePairs, rootPackage, "dev", orDev
+
+proc hexDeps(c: Case): HashSet[string] =
+  ## Upstream reads them from the manifest: `hex`, and every package added
+  ## with `add_package_module`.
+  result.incl "hex"
+  for p in c.data["packages"]: result.incl p[0].getStr
+
+proc compileProject*(c: Case, errors: var seq[string]): LspProject =
+  var sources = c.sources
+  var kept: seq[Source]
+  for s in sources.mitems:
+    var warnings: ParserWarnings
+    let parsed = parseModule(s.code, warnings)
+    if not parsed.isOk:
+      errors.add s.name & ": syntax error"
+      continue
+    s.module = parsed.value.module
+    s.module.name = s.name
+    s.extra = parsed.value.extra
+    kept.add s
+  sources = kept
+
+  # Packages in the order above, modules of a package in import order.
+  var byName = initTable[string, int]()
+  for i, s in sources: byName[s.name] = i
+  var state = newSeq[int](sources.len)
+  var order: seq[int]
+  proc visit(i: int) =
+    if state[i] != 0: return
+    state[i] = 1
+    for (dep, _) in sources[i].module.dependencies(tgErlang):
+      if dep in byName: visit(byName[dep])
+    state[i] = 2
+    order.add i
+  for i in 0 ..< sources.len: visit(i)
+
+  let ids = newUniqueIdGenerator()
+  result.importableModules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
+  result.hexDeps = c.hexDeps
+  let sink: WarningSink = proc (warning: Warning) = discard
+  for i in order:
+    let s = sources[i]
+    let lineNumbers = initLineNumbers(s.code)
+    try:
+      let outcome = ModuleAnalyzerConstructor(
+        target: tgErlang, ids: ids, origin: s.origin,
+        importableModules: result.importableModules,
+        warnings: sink, targetSupport: tsEnforced,
+        packageConfig: AnalysedPackage(name: s.package),
+      ).inferModule(s.module, lineNumbers, s.path)
+      var typed: Option[TypedModule]
+      case outcome.kind
+      of ocOk: typed = some(outcome.vOk)
+      of ocPartialFailure:
+        errors.add s.name & ": " & $outcome.errors[0].kind
+        typed = some(outcome.partial)
+      of ocTotalFailure:
+        errors.add s.name & ": " & $outcome.vTotalFailure[0].kind
+      if typed.isSome:
+        # Upstream `Module::attach_doc_and_module_comments` (build.rs, with the
+        # package compiler): the module comments become the documentation.
+        # Doc comments of definitions are already in place from the parser.
+        var ast = typed.get
+        ast.documentation = s.extra.moduleComments.mapIt(initComment(it, s.code).content)
+        ast.typeInfo.documentation = ast.documentation
+        typed = some(ast)
+        result.importableModules[s.name] = typed.get.typeInfo
+        result.modules[s.name] = LspModule(name: s.name, code: s.code, path: s.path,
+          origin: s.origin, ast: typed.get, lineNumbers: lineNumbers)
+    except AssertionDefect as defect:
+      errors.add s.name & ": unported: " & defect.msg.splitLines[0]
+
+# -- Printing the answers as upstream's tests do ----------------------------------
+
+func `<=`(a, b: Position): bool = (a.line, a.character) <= (b.line, b.character)
+func `<`(a, b: Position): bool = (a.line, a.character) < (b.line, b.character)
+
+proc rustLines(code: string): seq[string] =
+  ## Rust's `str::lines`: no last empty line, and a `\r` before `\n` dropped.
+  result = code.split('\n')
+  if result.len > 0 and result[^1] == "": discard result.pop
+  for line in result.mitems:
+    if line.endsWith('\r'): line.setLen(line.len - 1)
+
+proc showHover*(code: string, range: Range, position: Position): string =
+  ## Upstream `tests::hover::show_hover`. Columns count characters here, as
+  ## upstream's does.
+  for lineNumber, line in code.rustLines:
+    var underline = ""
+    var underlineEmpty = true
+    var column = 0
+    for _ in line.runes:
+      let current = Position(line: lineNumber, character: column)
+      if current == position:
+        underlineEmpty = false
+        underline.add "↑"
+      elif range.start <= current and current < range.stop:
+        underlineEmpty = false
+        underline.add "▔"
+      else:
+        underline.add ' '
+      inc column
+    result.add line
+    if not underlineEmpty:
+      result.add '\n'
+      result.add underline
+    result.add '\n'
+
+proc srcFromPath(c: Case, path: string): Option[string] =
+  ## Upstream `TestProject::src_from_module_url`: the module named by the part
+  ## of the path after `src`.
+  let parts = path.split('/')
+  let at = parts.find("src")
+  if at < 0: return
+  let name = parts[at + 1 .. ^1].join("/").replace(".gleam", "")
+  if name == rootPackage: return some(c.src)
+  for key in ["modules", "dep", "test_modules", "hex", "dev_hex", "indirect_hex"]:
+    for (n, code) in c.data[key].modulePairs:
+      if n == name: return some(code)
+
+proc jumpLocationsToString(c: Case, locations: seq[Location]): string =
+  let src = showHover(c.src, Range(start: c.position, stop: c.position), c.position)
+  var destinations: seq[string]
+  for location in locations:
+    let code = c.srcFromPath(location.path)
+    if code.isNone: return "a module to jump to: " & location.path
+    destinations.add "----- Jumped to `" & location.path & "`\n" &
+      showHover(code.get, location.range, location.range.start)
+  "----- Jumping from `src/app.gleam`\n" & src & "\n" & destinations.join("\n\n")
+
+proc answer*(c: Case, project: LspProject): Option[string] =
+  ## What upstream's test would put in its snapshot, or none when it finds
+  ## nothing (a test that asserts there is no answer).
+  case c.kind
+  of "hover":
+    let hover = project.hover(rootPackage, c.position)
+    if hover.isNone or hover.get.range.isNone: return
+    some(showHover(c.src, hover.get.range.get, c.position) & "\n\n" &
+         "----- Hover content (markdown) -----\n" & hover.get.contents)
+  of "definition":
+    let location = project.gotoDefinition(rootPackage, c.position)
+    if location.isNone: return
+    if c.test in inlineExpected: return some(locationText(location.get))
+    some(jumpLocationsToString(c, @[location.get]))
+  of "type_definition":
+    let locations = project.gotoTypeDefinition(rootPackage, c.position)
+    some("Jumping to type definition\n\n" & jumpLocationsToString(c, locations))
+  else: none(string)
+
+# -- Cases ---------------------------------------------------------------------------
+
+proc normal(text: string): string =
+  ## insta trims the ends of a snapshot.
+  text.strip(leading = false)
+
+proc readCase*(line: string): Case =
+  let d = parseJson(line)
+  result.test = d["test"].getStr
+  result.position = Position(line: d["line"].getInt, character: d["character"].getInt)
+  result.src = d["src"].getStr
+  result.data = d
+  result.kind = result.test.split("::")[1]
+  if d.hasKey("expected") and d["expected"].kind == JString:
+    result.expected = some(d["expected"].getStr)
+    if result.kind == "definition" and result.expected.get.startsWith("Jumping to type"):
+      result.kind = "type_definition"
+  elif result.test in inlineExpected:
+    result.expected = some(inlineExpected[result.test])
+
+proc readCases*(path = casesFile): seq[Case] =
+  for line in lines(path):
+    if line.len > 0: result.add readCase(line)
+
+proc snapshotBody(path: string): Option[string] =
+  if not fileExists(path): return
+  let text = readFile(path)
+  # The front matter is between the first two `---` lines.
+  let first = text.find("---\n")
+  let second = text.find("\n---\n", first + 3)
+  some(text[second + 5 .. ^1].normal)
+
+const checkedKinds* = ["hover", "definition", "type_definition"]
+
+proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
+  ## The port's answer for one case, and upstream's.
+  let project = compileProject(c, result.errors)
+  let got = answer(c, project)
+  result.got = if got.isSome: got.get.normal else: "(none)"
+  result.want = if c.expected.isSome: c.expected.get else: "(none)"
+
+when isMainModule:
+  let args = commandLineParams()
+  if args.len >= 2 and args[0] == "join":
+    let refDir = getEnv("GLEAM_REF", root / "reference" / "gleam")
+    let snaps = refDir / "language-server" / "src" / "tests" / "snapshots"
+    var output = ""
+    for line in lines(args[1]):
+      if line.len == 0: continue
+      let d = parseJson(line)
+      let parts = d["test"].getStr.split("::")
+      let body = snapshotBody(snaps / ("gleam_language_server__" & parts.join("__") & ".snap"))
+      d["expected"] = if body.isSome: %body.get else: newJNull()
+      output.add $d & "\n"
+    writeFile(casesFile, output)
+    echo "wrote ", casesFile
+  elif args.len >= 1 and args[0] == "check":
+    let filter = if args.len > 1: args[1] else: ""
+    var identical, different, skipped = 0
+    for c in readCases():
+      if c.kind notin checkedKinds or filter notin c.test:
+        inc skipped
+        continue
+      let (gotText, wantText, errors) = run(c)
+      if gotText == wantText:
+        inc identical
+      else:
+        inc different
+        echo "ERROR ", c.test, if errors.len > 0: " [" & errors.join("; ") & "]" else: ""
+        if filter.len > 0:
+          echo "--- want\n", wantText, "\n--- got\n", gotText
+    echo "identical ", identical, ", different ", different, " (", skipped, " other tests)"
+  else:
+    quit "usage: lspcheck join CASES.jsonl | check [FILTER]"

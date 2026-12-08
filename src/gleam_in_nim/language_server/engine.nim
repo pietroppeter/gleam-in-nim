@@ -1,0 +1,359 @@
+## port-part-of: language-server/src/engine.rs
+## port-part-of: language-server/src/lib.rs
+## (hover, go to definition and go to type definition, with the functions they use)
+#
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2021 The Gleam contributors
+# Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace),
+# language-server/src/engine.rs and `src_span_to_lsp_range` of
+# language-server/src/lib.rs.
+
+## The answers of the language server that start from the node under the
+## cursor (`located.nim`): hover, go to definition, go to type definition.
+##
+## Upstream's `LanguageServerEngine` owns a whole project compiler. Until the
+## package compiler is ported, `LspProject` stands in for the part these
+## answers read: the typed modules by name, their interfaces, and the set of
+## packages that come from Hex.
+
+import std/[options, sequtils, sets, strutils, tables]
+import ../[ast, located, rust_enum, src_span, typ]
+
+import ../typ/[module_interface, type_printer]
+
+type
+  Range* = object
+    ## `lsp_types::Range`.
+    start*: Position
+    stop*: Position
+
+  Hover* = object
+    ## `lsp_types::Hover`. Every hover of the engine is Markdown, written as one
+    ## string (a `MarkedString::String` or a `MarkupContent`).
+    contents*: string
+    range*: Option[Range]
+
+  Location* = object
+    ## `lsp_types::Location`. `path` is the module's path in the project, the
+    ## part of the URI after `file:///`.
+    path*: string
+    range*: Range
+
+  LspModule* = object
+    ## The parts of upstream `build::Module` the engine reads.
+    name*: string
+    code*: string
+    path*: string ## Relative to the root of the project, as in a URI.
+    origin*: Origin
+    ast*: TypedModule
+    lineNumbers*: LineNumbers
+
+  LspProject* = object
+    modules*: Table[string, LspModule] ## Every compiled module with source.
+    importableModules*: Table[string, ModuleInterface]
+    hexDeps*: HashSet[string]
+
+func srcSpanToLspRange*(location: SrcSpan, lineNumbers: LineNumbers): Range =
+  let start = lineNumbers.lineAndUtf16ColumnNumber(location.start)
+  let stop = lineNumbers.lineAndUtf16ColumnNumber(location.stop)
+  Range(start: Position(line: start.line - 1, character: start.column - 1),
+        stop: Position(line: stop.line - 1, character: stop.column - 1))
+
+func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
+  Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
+
+func docOf(documentation: Option[(int, string)]): string =
+  if documentation.isSome: documentation.get[1] else: ""
+
+# -- The engine's answers ---------------------------------------------------------
+
+func nodeAtPosition(self: LspProject, module: string, position: Position):
+    Option[(LineNumbers, Located, LspModule)] =
+  if module notin self.modules: return
+  let m = self.modules[module]
+  let lineNumbers = initLineNumbers(m.code)
+  let byteIndex = lineNumbers.byteIndex(position)
+  let node = m.ast.findNode(byteIndex)
+  if node.isNone: return
+  some((lineNumbers, node.get, m))
+
+func definitionLocationToLspLocation(self: LspProject, lineNumbers: LineNumbers,
+                                     current: LspModule,
+                                     location: DefinitionLocation): Option[Location] =
+  if location.module.isNone:
+    return some(Location(path: current.path,
+                         range: srcSpanToLspRange(location.span, lineNumbers)))
+  let name = location.module.get
+  if name notin self.modules: return
+  let module = self.modules[name]
+  some(Location(path: module.path, range: srcSpanToLspRange(location.span, module.lineNumbers)))
+
+func gotoDefinition*(self: LspProject, module: string, position: Position): Option[Location] =
+  let found = self.nodeAtPosition(module, position)
+  if found.isNone: return
+  let (lineNumbers, node, m) = found.get
+  let location = node.definitionLocation(self.importableModules)
+  if location.isNone: return
+  self.definitionLocationToLspLocation(lineNumbers, m, location.get)
+
+func gotoTypeDefinition*(self: LspProject, module: string, position: Position): seq[Location] =
+  let found = self.nodeAtPosition(module, position)
+  if found.isNone: return
+  let (lineNumbers, node, m) = found.get
+  let locations = node.typeDefinitionLocations(self.importableModules)
+  if locations.isNone: return
+  for location in locations.get:
+    let lsp = self.definitionLocationToLspLocation(lineNumbers, m, location)
+    if lsp.isSome: result.add lsp.get
+
+# -- Hover ----------------------------------------------------------------------
+
+proc hoverForPattern(pattern: TypedPattern, lineNumbers: LineNumbers, module: LspModule): Hover =
+  let documentation = pattern.getDocumentation.get("")
+  var printer = newPrinter(module.ast.names)
+  let typ = printer.printType(pattern.typ)
+  markdown("```gleam\n" & typ & "\n```\n" & documentation, pattern.location, lineNumbers)
+
+func getFunctionType(fun: TypedFunction): Type =
+  fnType(fun.arguments.mapIt(it.typ), fun.returnType)
+
+proc hoverForFunctionHead(fun: TypedFunction, lineNumbers: LineNumbers, module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  let formattedType = printer.printType(getFunctionType(fun))
+  markdown("```gleam\n" & formattedType & "\n```\n" & docOf(fun.documentation),
+           fun.location, lineNumbers)
+
+proc hoverForFunctionArgument(argument: TypedArg, lineNumbers: LineNumbers,
+                              module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  markdown("```gleam\n" & printer.printType(argument.typ) & "\n```", argument.location, lineNumbers)
+
+proc hoverForAnnotation(location: SrcSpan, annotationType: Type,
+                        typeConstructor: Option[TypeConstructor], lineNumbers: LineNumbers,
+                        module: LspModule): Hover =
+  let documentation =
+    if typeConstructor.isSome: typeConstructor.get.documentation.get("") else: ""
+  # If a user is hovering an annotation, it's not very useful to show the
+  # local representation of that type, since that's probably what they see
+  # in the source code anyway. So here, we print the raw type,
+  # which is probably more helpful.
+  var printer = newPrinter(module.ast.names)
+  let typ = printer.printTypeWithoutAliases(annotationType)
+  markdown("```gleam\n" & typ & "\n```\n" & documentation, location, lineNumbers)
+
+proc hoverForLabel(location: SrcSpan, typ: Type, documentation: Option[string],
+                   lineNumbers: LineNumbers, module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  let printed = printer.printType(typ)
+  let contents =
+    if documentation.isSome: "```gleam\n" & printed & "\n```\n" & documentation.get
+    else: "```gleam\n" & printed & "\n```"
+  markdown(contents, location, lineNumbers)
+
+proc hoverForModuleConstant(constant: TypedModuleConstant, lineNumbers: LineNumbers,
+                            module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  let typ = printer.printType(constant.typ)
+  markdown("```gleam\n" & typ & "\n```\n" & docOf(constant.documentation),
+           constant.location, lineNumbers)
+
+proc hoverForConstant(constant: TypedConstant, lineNumbers: LineNumbers, module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  markdown("```gleam\n" & printer.printType(constant.typ) & "\n```", constant.location, lineNumbers)
+
+proc hoverForClauseGuard(guard: TypedClauseGuard, lineNumbers: LineNumbers,
+                         module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  markdown("```gleam\n" & printer.printType(guard.typ) & "\n```", guard.location, lineNumbers)
+
+proc hoverForStringPrefixPatternVariable(location: SrcSpan, lineNumbers: LineNumbers,
+                                         module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  markdown("```gleam\n" & printer.printType(stringType()) & "\n```", location, lineNumbers)
+
+func formatHexdocsLinkSection(packageName, moduleName: string, name: Option[string]): string =
+  let packageName = packageName.replace('_', '-')
+  let link =
+    if name.isSome: "https://" & packageName & ".hexdocs.pm/" & moduleName & ".html#" & name.get
+    else: "https://" & packageName & ".hexdocs.pm/" & moduleName & ".html"
+  "\nView on [HexDocs](" & link & ")"
+
+func getHexdocsLinkSection(moduleName, name: string, ast: TypedModule,
+                           hexDeps: HashSet[string]): Option[string] =
+  for i in ast.definitions.imports:
+    if i.module == moduleName and i.package in hexDeps:
+      return some(formatHexdocsLinkSection(i.package, moduleName, some(name)))
+
+func getExprQualifiedName(expression: TypedExpr): Option[(string, string)] =
+  case expression.kind
+  of teVar:
+    let v = expression.vVar
+    if not v.constructor.publicity.isImportable: return
+    case v.constructor.variant.kind
+    of vcModuleFn: some((v.constructor.variant.vModuleFn.module, v.name))
+    of vcModuleConstant: some((v.constructor.variant.vModuleConstant.module, v.name))
+    else: none((string, string))
+  of teModuleSelect:
+    some((expression.vModuleSelect.moduleName, expression.vModuleSelect.label))
+  else: none((string, string))
+
+proc hoverForExpression(expression: TypedExpr, position: ExpressionPosition,
+                        lineNumbers: LineNumbers, module: LspModule,
+                        hexDeps: HashSet[string]): Hover =
+  let documentation = expression.getDocumentation.get("")
+  var linkSection = ""
+  let qualified = getExprQualifiedName(expression)
+  if qualified.isSome:
+    linkSection = getHexdocsLinkSection(qualified.get[0], qualified.get[1], module.ast,
+                                        hexDeps).get("")
+
+  # Show the type of the hovered node to the user
+  var printer = newPrinter(module.ast.names)
+  let typ = printer.printType(expression.typ)
+
+  # If the expression is a record update and there's record fields that are
+  # begin implicitly updated, then we want to list them in the hover.
+  var unchangedRecordUpdateFields = ""
+  if position.kind == epUpdatedRecord and
+      position.vUpdatedRecord.unchangedRecordFields.len > 0:
+    var lines: seq[string]
+    for (label, t) in position.vUpdatedRecord.unchangedRecordFields:
+      lines.add "- `" & label & ": " & printer.printType(t) & "`"
+    unchangedRecordUpdateFields = "Unchanged record fields:\n" & lines.join("\n")
+
+  let description = [documentation, unchangedRecordUpdateFields, linkSection]
+    .filterIt(it.len > 0).join("\n\n")
+  markdown("```gleam\n" & typ & "\n```\n" & description, expression.location, lineNumbers)
+
+proc hoverForImportedValue(value: ValueConstructor, location: SrcSpan,
+                           lineNumbers: LineNumbers,
+                           hexModuleImportedFrom: Option[ModuleInterface], name: string,
+                           module: LspModule): Hover =
+  let documentation = value.getDocumentation.get("")
+  let linkSection =
+    if hexModuleImportedFrom.isSome:
+      formatHexdocsLinkSection(hexModuleImportedFrom.get.package,
+                               hexModuleImportedFrom.get.name, some(name))
+    else: ""
+  # Show the type of the hovered node to the user
+  var printer = newPrinter(module.ast.names)
+  let typ = printer.printType(value.typ)
+  markdown("```gleam\n" & typ & "\n```\n" & documentation & linkSection, location, lineNumbers)
+
+func hoverForModule(module: ModuleInterface, location: SrcSpan, lineNumbers: LineNumbers,
+                    hexDeps: HashSet[string]): Hover =
+  let documentation = module.documentation.join("\n")
+  let linkSection =
+    if module.package in hexDeps: formatHexdocsLinkSection(module.package, module.name,
+                                                           none(string))
+    else: ""
+  markdown("```gleam\n" & module.name & "\n```\n" & documentation & "\n" & linkSection,
+           location, lineNumbers)
+
+func hoverForCustomType(typ: TypedCustomType, lineNumbers: LineNumbers): Hover =
+  markdown("```gleam\n" & typ.name & "\n```\n" & docOf(typ.documentation),
+           typ.fullLocation, lineNumbers)
+
+proc hoverForConstructor(constructor: TypedRecordConstructor, lineNumbers: LineNumbers,
+                         module: LspModule): Hover =
+  var printer = newPrinter(module.ast.names)
+  var arguments: seq[string]
+  for argument in constructor.arguments:
+    if argument.label.isSome:
+      arguments.add argument.label.get[1] & ": " & printer.printType(argument.typ)
+    else:
+      arguments.add printer.printType(argument.typ)
+  let constructorDoc =
+    if arguments.len == 0: constructor.name
+    else: constructor.name & "(" & arguments.join(", ") & ")"
+  markdown("```gleam\n" & constructorDoc & "\n```\n" & docOf(constructor.documentation),
+           constructor.location, lineNumbers)
+
+proc hover*(self: LspProject, moduleName: string, position: Position): Option[Hover] =
+  let found = self.nodeAtPosition(moduleName, position)
+  if found.isNone: return
+  let (lines, node, module) = found.get
+
+  case node.kind
+  of loStatement: none(Hover) # TODO: hover for statement
+  of loModuleFunction: some(hoverForFunctionHead(node.vModuleFunction, lines, module))
+  of loModuleConstant: some(hoverForModuleConstant(node.vModuleConstant, lines, module))
+  of loConstant: some(hoverForConstant(node.vConstant, lines, module))
+  of loModuleImport:
+    let i = node.vModuleImport
+    if i.module notin self.importableModules: return
+    some(hoverForModule(self.importableModules[i.module], i.location, lines, self.hexDeps))
+  of loModuleCustomType: some(hoverForCustomType(node.vModuleCustomType, lines))
+  of loModuleTypeAlias: none(Hover)
+  of loVariantConstructorDefinition:
+    some(hoverForConstructor(node.vVariantConstructorDefinition, lines, module))
+  of loUnqualifiedImport:
+    let i = node.vUnqualifiedImport
+    if i.module notin self.importableModules: return
+    let moduleInterface = self.importableModules[i.module]
+    if i.isType:
+      if i.name notin moduleInterface.types: return
+      let constructor = moduleInterface.types[i.name]
+      some(hoverForAnnotation(i.location, constructor.typ, some(constructor), lines, module))
+    else:
+      if i.name notin moduleInterface.values: return
+      let m =
+        if moduleInterface.package in self.hexDeps: some(moduleInterface)
+        else: none(ModuleInterface)
+      some(hoverForImportedValue(moduleInterface.values[i.name], i.location, lines, m,
+                                 i.name, module))
+  of loPattern: some(hoverForPattern(node.vPattern, lines, module))
+  of loPatternSpread:
+    let spread = node.vPatternSpread
+    var printer = newPrinter(module.ast.names)
+    let unused = spread.pattern.unusedArguments.get(PatternUnusedArguments())
+    let positional = unused.positional.mapIt("- `" & printer.printType(it) & "`").join("\n")
+    let labelled = unused.labelled.mapIt("- `" & it[0] & ": " & printer.printType(it[1]) & "`")
+      .join("\n")
+    let content =
+      if positional.len == 0 and labelled.len > 0:
+        "Unused labelled fields:\n" & labelled
+      elif positional.len > 0 and labelled.len == 0:
+        "Unused positional fields:\n" & positional
+      else:
+        "Unused positional fields:\n" & positional & "\n\nUnused labelled fields:\n" & labelled
+    some(markdown(content, spread.spreadLocation, lines))
+  of loStringPrefixPatternPrefixAlias:
+    let alias = node.vStringPrefixPatternPrefixAlias
+    let nameLocation = initSrcSpan(alias.nameStartPosition, alias.location.stop)
+    some(hoverForStringPrefixPatternVariable(nameLocation, lines, module))
+  of loStringPrefixPatternSuffix:
+    some(hoverForStringPrefixPatternVariable(node.vStringPrefixPatternSuffix.location, lines,
+                                             module))
+  of loExpression:
+    some(hoverForExpression(node.vExpression.expression, node.vExpression.position, lines,
+                            module, self.hexDeps))
+  of loArg: some(hoverForFunctionArgument(node.vArg, lines, module))
+  of loFunctionBody: none(Hover)
+  of loAnnotation:
+    let a = node.vAnnotation
+    let typeConstructor = typeConstructorFromModules(self.importableModules, a.typ)
+    some(hoverForAnnotation(a.ast.location, a.typ, typeConstructor, lines, module))
+  of loLabel:
+    some(hoverForLabel(node.vLabel.location, node.vLabel.fieldType, none(string), lines, module))
+  of loRecordLabelDefinition:
+    let l = node.vRecordLabelDefinition
+    some(hoverForLabel(l.location, l.fieldType, none(string), lines, module))
+  of loRecordLabelUsage:
+    let l = node.vRecordLabelUsage
+    some(hoverForLabel(l.location, l.fieldType, none(string), lines, module))
+  of loFunctionLabelDefinition:
+    let l = node.vFunctionLabelDefinition
+    some(hoverForLabel(l.location, l.fieldType, none(string), lines, module))
+  of loFunctionLabelUsage:
+    let l = node.vFunctionLabelUsage
+    some(hoverForLabel(l.location, l.fieldType, none(string), lines, module))
+  of loRecordAccessLabel:
+    let l = node.vRecordAccessLabel
+    some(hoverForLabel(l.location, l.fieldType, l.documentation, lines, module))
+  of loModuleName:
+    let m = node.vModuleName
+    if m.moduleName notin self.importableModules: return
+    some(hoverForModule(self.importableModules[m.moduleName], m.location, lines, self.hexDeps))
+  of loClauseGuard: some(hoverForClauseGuard(node.vClauseGuard, lines, module))
+  of loTypeVariable: none(Hover)
