@@ -712,7 +712,7 @@
         {
           "id": "m4-run-on-beam",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M4: run it on the BEAM",
           "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP.",
           "done_when": "Both test suites pass.",
@@ -721,7 +721,8 @@
             "build"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
