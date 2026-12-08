@@ -19,6 +19,7 @@ proc numbers(line: string): seq[float] =
 let output = readFile(data / "projectcheck.txt").strip.splitLines
 let summary = numbers(output[^1])
 let (identical, total, different) = (int(summary[0]), int(summary[1]), int(summary[2]))
+let differences = readFile(data / "differences.txt").strip.splitLines
 let (refSeconds, portSeconds) = (summary[3], summary[4])
 let slower = int(portSeconds / refSeconds + 0.5)
 var slowest: seq[string]
@@ -43,7 +44,9 @@ nbText: """
   `gleamc build` is the port's command.
 - Checked on the corpus, **""" & $identical & " of " & $total & """ builds** (every project,
   once for Erlang and once for JavaScript) leave a build directory identical to the
-  reference's: the same files, the same bytes, the same symlinks, and the same lines printed.
+  reference's and print the same lines. Every build directory is identical; the """ &
+  $different & """ other builds printed one warning less than the reference, which prints
+  that warning only on some runs.
 - The port is about **""" & $slower & """ times slower** than the reference on these builds.
   That is the next step.
 """
@@ -109,6 +112,18 @@ nbText: """
 | builds | identical | different |
 |---|---|---|
 | """ & $total & " | " & $identical & " | " & $different & """ |
+
+The """ & $different & """ differences of that run, as `tools/projectcheck.nim` prints them:
+"""
+
+nbCode:
+  for line in differences: echo line
+
+nbText: """
+Both are a warning *Unreachable pattern* that the reference printed and the port did not,
+just before `Compiling gbor`: the place where, in the first run, the reference warned about
+`Finite(0.0), ... | Finite(-0.0), ...` in the package `ieee_float`, which these projects
+depend on. The reference decides that warning at random, see the note below.
 """
 
 nbNote("""
@@ -121,7 +136,8 @@ modules, printed in another order: the order of paths is component by component 
 (`crypto/subtle.gleam` before `crypto.gleam`), which that fix also brought. The last three
 were the reference's own randomness, already met in the exhaustiveness post: whether a
 pattern that matches `0.0` makes a later `-0.0` unreachable changes from run to run, so the
-reference sometimes warns and sometimes does not. With main merged, every build matched.
+reference sometimes warns and sometimes does not. With main merged, a rerun of those
+builds matched, every one; the final run below met the same coin twice more.
 """, nkGleam, "What the first run found")
 
 nbText: """
@@ -147,7 +163,8 @@ nbText: """
 
 On the builds that matched, the reference took """ & formatFloat(refSeconds, ffDecimal, 1) &
 """ seconds in all and the port """ & formatFloat(portSeconds, ffDecimal, 1) & """: about
-""" & $slower & """ times slower, much worse than the 7 times of a single package. The
+""" & $slower & """ times slower, worse than on a single package. These numbers
+include the speed-ups of the side quest [Where the time goes](../where-the-time-goes/). The
 slowest builds:
 """
 
@@ -157,9 +174,9 @@ nbCode:
 nbText: """
 The reason is the one the last post named, grown: each module's analysis copies the table
 of every interface typed so far, and in a project that table holds the interfaces of all
-the dependencies, not just of one package. Upstream shares one persistent map. The plan
-thread's side quest *Where the time goes* has measured where the rest goes; sharing the
-table is this step's next pull request.
+the dependencies, not just of one package. Upstream shares one persistent map. The side
+quest measured that copy as the largest cost left; sharing the table is this step's next
+pull request.
 """
 
 nbText: """
