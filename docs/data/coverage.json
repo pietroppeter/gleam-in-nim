@@ -82,10 +82,10 @@
       "stage": "analyse",
       "rust_code": 2778,
       "rust_tests": 24,
-      "status": "started",
-      "nim": "src/gleam_in_nim/analyse/name.nim",
-      "post": "inferring-expressions",
-      "notes": "name.rs only (the name checks), for the type checker."
+      "status": "done",
+      "nim": "src/gleam_in_nim/analyse.nim, analyse/inferred.nim, analyse/imports.nim, analyse/name.nim",
+      "post": "typing-a-module",
+      "notes": "The module analyser, its importer and the name checks. Module constants wait for infer_const (type_/constant.rs); PackageConfig is a stand in (AnalysedPackage) until config.rs. Upstream module tests: identical to the oracle where ported."
     },
     {
       "module": "compiler-core/ast",
@@ -132,10 +132,10 @@
       "stage": "analyse",
       "rust_code": 589,
       "rust_tests": 752,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/call_graph.nim",
+      "post": "typing-a-module",
+      "notes": "With petgraph's tarjan_scc. Upstream's 52 tests replayed (tests/test_call_graph.nim)."
     },
     {
       "module": "compiler-core/codegen",
@@ -162,10 +162,10 @@
       "stage": "analyse",
       "rust_code": 175,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/dep_tree.nim",
+      "post": "typing-a-module",
+      "notes": "With petgraph's toposort. Upstream's tests in tests/test_dep_tree.nim."
     },
     {
       "module": "compiler-core/dependency",

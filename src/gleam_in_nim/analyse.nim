@@ -1015,7 +1015,26 @@ proc inferModuleConstant(
 
   environment.references.beginConstant()
 
-  # `ExprTyper::infer_const` comes with type_/constant.rs.
+  # `ExprTyper::infer_const` comes with type_/constant.rs. What follows it
+  # upstream, for the step that wires it in:
+  #
+  #   let definition = FunctionDefinition { has_body: true, has_erlang_external: false,
+  #                                         has_javascript_external: false };
+  #   let mut expr_typer = ExprTyper::new(environment, definition, &mut self.problems);
+  #   let typed_expr = expr_typer.infer_const(&annotation, *value);
+  #   let type_ = typed_expr.type_();
+  #   let implementations = expr_typer.implementations;
+  #   (raise self.minimum_required_version to expr_typer.minimum_required_version)
+  #   (track_feature_usage(InternalAnnotation, ..) for `@internal`: trackInternalAnnotation)
+  #   let variant = ValueConstructor { publicity, deprecation,
+  #     variant: ModuleConstant { documentation, location, literal: typed_expr, module,
+  #                               name, implementations }, type_ };
+  #   environment.insert_variable(name, variant.variant, type_, publicity, NotDeprecated);
+  #   environment.insert_module_value(name, variant);
+  #   environment.references.register_constant(name, location, publicity);
+  #   environment.references.register_value_reference(current_module, name, name,
+  #                                                   name_location, Definition);
+  #   ModuleConstant { .., value: Box::new(typed_expr), type_, implementations }
   raiseAssert "module constants are typed in step infer-patterns (type_/constant.rs)"
 
 proc inferFunction(
