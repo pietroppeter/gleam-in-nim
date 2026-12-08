@@ -819,7 +819,7 @@
         {
           "id": "m5-js-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M5: JavaScript parity",
           "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus).",
           "done_when": "Byte identical output; tests pass.",
@@ -827,7 +827,8 @@
             "javascript"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
