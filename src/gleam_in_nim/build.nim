@@ -79,3 +79,10 @@ func newSourceFingerprint*(source: string): SourceFingerprint =
   SourceFingerprint(value: xxh3x64(source))
 
 func toNumericalString*(self: SourceFingerprint): string = $self.value
+
+func `$`*(self: Mode): string =
+  ## Upstream derives `Display` with strum, all lowercase.
+  case self
+  of mdDev: "dev"
+  of mdProd: "prod"
+  of mdLsp: "lsp"

@@ -1,19 +1,82 @@
 ## port-part-of: compiler-core/src/build/package_compiler.rs
-## (`CacheMetadata`: the rest of that file is build/package_compiler.nim)
+## (what the loaders share with the compiler: `CacheMetadata`, `Input`, `UncompiledModule`, `CachedModule`, `Loaded`, `CachedWarnings`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace),
 # compiler-core/src/build/package_compiler.rs.
 
-## The `.cache_meta` file of a module: what the package loader needs to decide,
-## without reading the module's interface, whether the cache can be used. It is
-## written with bitcode's serde serializer (`bitcode.nim`); this module walks
-## the struct in the order serde does, so the buffers come out in bitcode's
-## order.
+## What the package loader hands to the package compiler: each module either
+## new (its source parsed) or cached, and the `.cache_meta` file that decides
+## which.
+##
+## A leaf module (decision 0014, module cycles): upstream the loaders use these
+## types of package_compiler.rs and package_compiler.rs uses the loaders.
+##
+## The `.cache_meta` file of a module is what the package loader needs to
+## decide, without reading the module's interface, whether the cache can be
+## used. It is written with bitcode's serde serializer (`bitcode.nim`); this
+## module walks the struct in the order serde does, so the buffers come out in
+## bitcode's order.
 
 import std/[algorithm, tables, times]
-import ../[bitcode, build, src_span]
+import ../../[ast, bitcode, build, src_span]
+import ../../parse/extra
+import ../../typ/module_interface
+
+type
+  UncompiledModule* = object
+    path*: string
+    name*: string
+    code*: string
+    mtime*: Time
+    origin*: Origin
+    package*: string
+    dependencies*: seq[(string, SrcSpan)]
+    ast*: UntypedModule
+    extra*: ModuleExtra
+
+  CachedModule* = object
+    name*: string
+    origin*: Origin
+    dependencies*: seq[(string, SrcSpan)]
+    sourcePath*: string
+
+  InputKind* = enum
+    inNew
+    inCached
+
+  Input* = object
+    case kind*: InputKind
+    of inNew: vNew*: ref UncompiledModule ## its `module`
+    of inCached: vCached*: CachedModule ## its `module`
+
+  Loaded* = object
+    toCompile*: seq[UncompiledModule]
+    cached*: seq[ModuleInterface]
+
+  CachedWarnings* = enum
+    cwUse
+    cwIgnore
+
+func name*(self: Input): string =
+  case self.kind
+  of inNew: self.vNew.name
+  of inCached: self.vCached.name
+
+func sourcePath*(self: Input): string =
+  case self.kind
+  of inNew: self.vNew.path
+  of inCached: self.vCached.sourcePath
+
+func dependencies*(self: Input): seq[string] =
+  case self.kind
+  of inNew:
+    for (name, _) in self.vNew.dependencies: result.add name
+  of inCached:
+    for (name, _) in self.vCached.dependencies: result.add name
+
+func shouldUse*(self: CachedWarnings): bool = self == cwUse
 
 type CacheMetadata* = object
   mtime*: Time

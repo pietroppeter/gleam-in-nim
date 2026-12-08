@@ -6,7 +6,7 @@
 ## of tests/differential/cachemeta; tools/cachemetacheck.nim runs thousands).
 import std/[strutils, tables, times, unittest]
 import ../src/gleam_in_nim/[bitcode, build, src_span, xxh3]
-import ../src/gleam_in_nim/build/cache_metadata
+import ../src/gleam_in_nim/build/package_compiler/inputs
 
 proc toHex(bytes: openArray[uint8]): string =
   for b in bytes: result.add b.toHex(2).toLowerAscii

@@ -97,7 +97,8 @@ func withExtension*(path, extension: string): string =
   let dir = path[0 ..< path.len - name.get.len]
   if extension.len == 0: dir & stem else: dir & stem & "." & extension
 
-func components(path: string): seq[string] =
+func components*(path: string): seq[string] =
+  ## `Utf8Path::components`, as strings: the root first when there is one.
   if path.startsWith('/'): result.add "/"
   for part in path.split('/'):
     if part.len > 0 and part != ".": result.add part
@@ -120,6 +121,13 @@ func startsWithPath*(path, base: string): bool =
   for i in 0 ..< b.len:
     if a[i] != b[i]: return false
   true
+
+func stripPrefix*(path, base: string): Option[string] =
+  ## `Utf8Path::strip_prefix`: the path relative to `base`, none when `base`
+  ## is not a prefix of it (by whole components).
+  if not path.startsWithPath(base): return none(string)
+  let a = path.components
+  some(a[base.components.len .. ^1].join("/"))
 
 func validateSafeRelativePath*(path: string): Option[string] =
   ## The error, if `path` is not a relative path that stays inside the
