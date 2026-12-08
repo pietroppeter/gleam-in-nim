@@ -713,16 +713,16 @@
         {
           "id": "m4-run-on-beam",
           "kind": "tooling",
-          "status": "started",
+          "status": "done",
           "title": "Milestone M4: run it on the BEAM",
-          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP.",
+          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP. Done: built by the port's project compiler (beam_compiler.rs escript), test/language 491 and gleam_stdlib 1551 tests pass on OTP 28, every generated file (.beam included) byte for byte the reference's; tools/porttests.nim --target erlang, in the Smoke workflow.",
           "done_when": "Both test suites pass.",
           "components": [
             "erlang",
             "build"
           ],
-          "post": "",
-          "pr": "",
+          "post": "gleam-tests-on-the-beam",
+          "pr": "109",
           "owner": "Set dev practices, port the parser"
         }
       ]
@@ -1099,6 +1099,21 @@
         "post": "where-the-time-goes",
         "pr": "",
         "owner": "Plan the compiler port"
+      },
+      {
+        "id": "side-beam-share",
+        "kind": "side",
+        "status": "started",
+        "title": "How much of a build is Erlang's?",
+        "what": "After M4 the port runs the whole gleam build to .beam files. Time each stage of a real build (parsing and typing, code generation, writing files, and the Erlang compiler the escript runs) for the reference and the port, on gleam_stdlib, test/language and the corpus: how much of `gleam build` is erlc rather than Gleam?",
+        "done_when": "The post measures both compilers' stages from a committed data file, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "erlang"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Set dev practices, port the parser"
       }
     ]
   }

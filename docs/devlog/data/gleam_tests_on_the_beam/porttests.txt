@@ -1,0 +1,4 @@
+language on erl: 491 passed, no failures (exit 0), 176 generated files identical to the reference's, 0 different
+stdlib on erl: 1551 tests, no failures (exit 0), 120 generated files identical to the reference's, 0 different
+language on node: 489 passed, no failures (exit 0), 106 generated files identical to the reference's, 0 different
+stdlib on node: 1540 tests, no failures (exit 0), 54 generated files identical to the reference's, 0 different
