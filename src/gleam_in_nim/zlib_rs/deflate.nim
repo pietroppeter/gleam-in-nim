@@ -9,7 +9,7 @@
 # src/deflate/slide_hash.rs, src/deflate/sym_buf.rs, src/deflate/pending.rs,
 # src/deflate/compare256.rs and src/deflate/trees_tbl.rs. It is the version of
 # the reference compiler's Cargo.lock, and the backend its flate2 compresses
-# with. Not a port of a Gleam file (decision 0021).
+# with. Not a port of a Gleam file (decision 0022).
 # https://github.com/trifectatechfoundation/zlib-rs/tree/v0.6.7
 
 ## DEFLATE as the reference compiler compresses: the same bytes, so that a

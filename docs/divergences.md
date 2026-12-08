@@ -82,8 +82,15 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   these lists no meaning in their order; the recorded sessions are compared with them sorted.
   (`tests/test_lsp_sessions.nim`; the post *The server, whole*.)
 
-- **The archive of an escript is stored.** Upstream's `gleam export escript` writes its zip with
-  the crate zip, whose files are deflated. The port has no DEFLATE compressor yet, so its zip
-  stores them (`zip_writer.nim`): the escript runs the same and is larger (about 20% for a small
-  program, 40% with Elixir's libraries). The roadmap step *deflate* ports the compressor.
-  (`cli/exports.nim`; the post *Shipping a program*.)
+- **The order of requirements in a Hex package.** `gleam publish` and `gleam export
+  hex-tarball` write the requirements of `metadata.config` from the project's dependencies, a
+  `HashMap` upstream: their order, and so the package's checksum, changes from one run of the
+  reference to the next (five runs on one package, five checksums). When a dependency is not
+  from Hex, the error names the first one in that order. The port goes in the order of
+  `gleam.toml`. `tools/hextarballcheck.nim` compares these with the requirements sorted.
+  (`cli/publish.nim`, `metadataConfig`; the post *Publishing a package*.)
+
+- **Sparse and special files in a Hex package.** The crate tar writes a sparse file, a FIFO or
+  a device file found in `src` or `priv` with its own kind of entry. The port's tar writer has
+  only regular files and directories, and fails with an error naming the file. A package
+  carries none of these. (`tar_builder.nim`.)

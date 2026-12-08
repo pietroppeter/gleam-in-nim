@@ -172,6 +172,7 @@ type
     ekCannotAddSelfAsDependency
     ekAddTar
     ekTarFinish
+    ekZipAdd
     ekMissingHexPublishFields
     ekPublishNonHexDependencies
     ekCannotPublishTodo
@@ -230,6 +231,9 @@ type
 
   ErrorAddTar* = object of StructVariant
     path*, err*: string
+
+  ErrorZipAdd* = object of StructVariant
+    path*, error*: string
 
   ErrorMissingHexPublishFields* = object of StructVariant
     descriptionMissing*, licenceMissing*: bool
@@ -407,6 +411,7 @@ type
     of ekCannotAddSelfAsDependency: vCannotAddSelfAsDependency*: string ## the name
     of ekAddTar: vAddTar*: ErrorAddTar
     of ekTarFinish: vTarFinish*: string
+    of ekZipAdd: vZipAdd*: ErrorZipAdd
     of ekMissingHexPublishFields: vMissingHexPublishFields*: ErrorMissingHexPublishFields
     of ekPublishNonHexDependencies: vPublishNonHexDependencies*: string ## the package
     of ekCannotPublishTodo: vCannotPublishTodo*: seq[string] ## the unfinished modules
@@ -791,6 +796,12 @@ via the Hex website: https://hex.pm/dashboard/security
     @[Diagnostic(title: "Failure creating tar archive",
       text: wrap("There was a problem when attempting to add the file " & self.vAddTar.path &
         " to a tar archive.\n\nThis was error from the tar library:\n\n    " & self.vAddTar.err),
+      level: Level.Error)]
+
+  of ekZipAdd:
+    @[Diagnostic(title: "Failure creating zip archive",
+      text: wrap("There was a problem when attempting to add the file " & self.vZipAdd.path &
+        " to a zip archive.\n\nThis was error from the zip library:\n\n    " & self.vZipAdd.error),
       level: Level.Error)]
 
   of ekTarFinish:

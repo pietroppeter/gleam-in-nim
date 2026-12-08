@@ -436,7 +436,7 @@ proc notPorted(name: string) {.noreturn.} =
   quit 1
 
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
-                         "clean", "lsp", "export escript", "export erlang-shipment",
+                         "clean", "lsp", "export escript", "export erlang-shipment", "export hex-tarball",
                          "export javascript-prelude", "export typescript-prelude",
                          "export package-interface", "export package-information", "new", "fix",
                          "deps download", "deps update", "update", "add", "remove",
@@ -485,6 +485,8 @@ proc run*(m: Matches, directory: string) =
     exports.escript(findProjectPaths(directory))
   of "export erlang-shipment":
     exports.erlangShipment(findProjectPaths(directory))
+  of "export hex-tarball":
+    exports.hexTarball(findProjectPaths(directory))
   of "deps download":
     discard resolveAndDownload(findProjectPaths(directory), newReporter(),
       none((seq[(string, Requirement)], bool)), @[],
