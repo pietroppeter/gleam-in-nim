@@ -908,3 +908,111 @@ proc foldingRange*(self: LspProject, moduleName: string): seq[FoldingRange] =
     result.add(span, frComment)
   # Rust's `sort_by_key` is stable.
   result.sort(proc (a, b: FoldingRange): int = cmp(a.startLine, b.startLine))
+
+# -- The engine with its compiler (`LanguageServerEngine`) ---------------------------
+
+from ../error as crateerror import nil
+import ../[build, config, manifest, paths, warning]
+import ./[compiler, feedback, files, progress]
+export compiler, feedback
+
+type
+  Response*[T] = object
+    ## `Response<T>`: the result of a request, the warnings the compile it
+    ## caused emitted, and which modules it compiled.
+    isOk*: bool
+    value*: T
+    error*: crateerror.Error ## when not `isOk`
+    warnings*: seq[warning.Warning]
+    compilation*: Compilation
+
+  LanguageServerEngine* = ref object
+    paths*: ProjectPaths
+    compiler*: LspProjectCompiler
+      ## A compiler for the project that supports repeat compilation of the root
+      ## package.
+      ## In the event the project config changes this will need to be
+      ## discarded and reloaded to handle any changes to dependencies.
+    modulesCompiledSinceLastFeedback: seq[string]
+    compiledSinceLastFeedback: bool
+    error*: Option[crateerror.Error]
+    progressReporter: ProgressReporter
+      ## Used to publish progress notifications to the client without waiting for
+      ## the usual request-response loop.
+    hexDeps*: HashSet[string]
+      ## Used to know if to show the "View on HexDocs" link
+      ## when hovering on an imported value
+
+proc newLanguageServerEngine*(config: PackageConfig, progressReporter: ProgressReporter,
+                              io: FileSystemProxy, paths: ProjectPaths): LanguageServerEngine =
+  ## Raises `CompileFailure`.
+  let inner = LanguageServerIO(io.inner)
+  let locker = inner.makeLocker(paths, config.target)
+
+  # Download dependencies to ensure they are up-to-date for this new
+  # configuration and new instance of the compiler
+  progressReporter.dependencyDownloadingStarted()
+  var manifest: Manifest
+  var failure: ref crateerror.CompileFailure
+  try: manifest = inner.downloadDependencies(paths)
+  except crateerror.CompileFailure as e: failure = e
+  progressReporter.dependencyDownloadingFinished()
+
+  # NOTE: This must come after the progress reporter has finished!
+  if failure != nil: raise failure
+
+  let compiler = newLspProjectCompiler(manifest, config, paths, io, locker)
+
+  var hexDeps: HashSet[string]
+  for name, package in compiler.projectCompiler.packages:
+    if package.source.kind == mpsHex:
+      hexDeps.incl name
+
+  LanguageServerEngine(modulesCompiledSinceLastFeedback: @[], compiledSinceLastFeedback: false,
+    progressReporter: progressReporter, compiler: compiler, paths: paths,
+    error: none(crateerror.Error), hexDeps: hexDeps)
+
+proc compile(self: LanguageServerEngine): Option[crateerror.Error] =
+  ## Compile the project if we are in one. Otherwise do nothing. Returns the
+  ## error, if any.
+  self.compiledSinceLastFeedback = true
+
+  self.progressReporter.compilationStarted()
+  let outcome = self.compiler.compile()
+  self.progressReporter.compilationFinished()
+
+  # Register which modules have changed, and return the error, if present.
+  result = case outcome.kind
+    of ocOk:
+      self.modulesCompiledSinceLastFeedback.add outcome.vOk
+      none(crateerror.Error)
+    of ocPartialFailure:
+      self.modulesCompiledSinceLastFeedback.add outcome.partial
+      some(outcome.errors)
+    of ocTotalFailure: some(outcome.vTotalFailure)
+
+  self.error = result
+
+proc takeWarnings(self: LanguageServerEngine): seq[warning.Warning] = self.compiler.takeWarnings()
+
+proc respond[T](self: LanguageServerEngine, error: Option[crateerror.Error], value: T): Response[T] =
+  ## `respond`, after its handler ran: the handler's result, then the
+  ## warnings and what was compiled since the last response.
+  let warnings = self.takeWarnings()
+  # TODO: test. Ensure hover doesn't report as compiled
+  let compilation =
+    if self.compiledSinceLastFeedback:
+      let modules = move self.modulesCompiledSinceLastFeedback
+      self.modulesCompiledSinceLastFeedback = @[]
+      self.compiledSinceLastFeedback = false
+      compiled(modules)
+    else:
+      notCompiled()
+  if error.isSome:
+    Response[T](isOk: false, error: error.get, warnings: warnings, compilation: compilation)
+  else:
+    Response[T](isOk: true, value: value, warnings: warnings, compilation: compilation)
+
+proc compilePlease*(self: LanguageServerEngine): Response[Unit] =
+  let error = self.compile()
+  self.respond(error, Unit())
