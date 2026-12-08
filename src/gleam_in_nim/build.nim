@@ -33,6 +33,18 @@ func moduleErlangName*(gleamName: string): string =
   for c in gleamName:
     result.add (if c == '/': '@' else: c)
 
+type Runtime* = enum
+  ## Which JavaScript runtime runs the code. Upstream `#[default] NodeJs`.
+  rtNodeJs
+  rtDeno
+  rtBun
+
+func asPresentableStr*(self: Runtime): string =
+  case self
+  of rtNodeJs: "NodeJS"
+  of rtDeno: "Deno"
+  of rtBun: "Bun"
+
 type Origin* = enum
   orSrc
   orTest
