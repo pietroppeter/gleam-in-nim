@@ -1,0 +1,1753 @@
+{
+  "totals": {
+    "packages": 224,
+    "modules": 956,
+    "modules_typed": 956,
+    "functions": 7136,
+    "constants": 1557,
+    "identical": 8693,
+    "different": 0,
+    "distinct_packages": 208,
+    "public_functions_counted": 7047,
+    "failures": 0
+  },
+  "most_generic": [
+    {
+      "package": "arc",
+      "module": "arc/interp/guard",
+      "name": "guarded7",
+      "type": "fn(arc/interp/state.State, fn(arc/rt/types.Agent, a, b, c, d, e, f) -> #(g, arc/rt/types.Agent), a, b, c, d, e, f) -> gleam.Result(#(g, arc/interp/state.State), arc/interp/state.StepExit)",
+      "vars": 7,
+      "length": 187
+    },
+    {
+      "package": "qcheck",
+      "module": "qcheck",
+      "name": "map6",
+      "type": "fn(qcheck.Generator(a), qcheck.Generator(b), qcheck.Generator(c), qcheck.Generator(d), qcheck.Generator(e), qcheck.Generator(f), fn(a, b, c, d, e, f) -> g) -> qcheck.Generator(g)",
+      "vars": 7,
+      "length": 178
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_binary_compare",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_binary_concat",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_binary_from_integers",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_binary_size",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_never",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(f, eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 101
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_ends_with",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_from_binary",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_length",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_lowercase",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_replace",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 211
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_split",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_split_once",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_starts_with",
+      "type": "fn(eyg/interpreter/value.Value(a, b), eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 176
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_to_binary",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_string_uppercase",
+      "type": "fn(eyg/interpreter/value.Value(a, b), c, d, e) -> gleam.Result(#(eyg/interpreter/state.Control(f), d, e), eyg/interpreter/break.Reason(a, b))",
+      "vars": 6,
+      "length": 141
+    },
+    {
+      "package": "qcheck",
+      "module": "qcheck",
+      "name": "map5",
+      "type": "fn(qcheck.Generator(a), qcheck.Generator(b), qcheck.Generator(c), qcheck.Generator(d), qcheck.Generator(e), fn(a, b, c, d, e) -> f) -> qcheck.Generator(f)",
+      "vars": 6,
+      "length": 154
+    },
+    {
+      "package": "qcheck",
+      "module": "qcheck",
+      "name": "tuple6",
+      "type": "fn(qcheck.Generator(a), qcheck.Generator(b), qcheck.Generator(c), qcheck.Generator(d), qcheck.Generator(e), qcheck.Generator(f)) -> qcheck.Generator(#(a, b, c, d, e, f))",
+      "vars": 6,
+      "length": 169
+    },
+    {
+      "package": "arc",
+      "module": "arc/interp/guard",
+      "name": "guarded5",
+      "type": "fn(arc/interp/state.State, fn(arc/rt/types.Agent, a, b, c, d) -> #(e, arc/rt/types.Agent), a, b, c, d) -> gleam.Result(#(e, arc/interp/state.State), arc/interp/state.StepExit)",
+      "vars": 5,
+      "length": 175
+    },
+    {
+      "package": "arc",
+      "module": "arc/interp/guard",
+      "name": "guarded_unit6",
+      "type": "fn(arc/interp/state.State, fn(arc/rt/types.Agent, a, b, c, d, e) -> arc/rt/types.Agent, a, b, c, d, e) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+      "vars": 5,
+      "length": 169
+    },
+    {
+      "package": "chomp",
+      "module": "chomp",
+      "name": "do",
+      "type": "fn(chomp.Parser(a, b, c, d), fn(a) -> chomp.Parser(e, b, c, d)) -> chomp.Parser(e, b, c, d)",
+      "vars": 5,
+      "length": 91
+    },
+    {
+      "package": "chomp",
+      "module": "chomp",
+      "name": "do_in",
+      "type": "fn(a, chomp.Parser(b, c, d, a), fn(b) -> chomp.Parser(e, c, d, a)) -> chomp.Parser(e, c, d, a)",
+      "vars": 5,
+      "length": 94
+    },
+    {
+      "package": "chomp",
+      "module": "chomp",
+      "name": "loop",
+      "type": "fn(a, fn(a) -> chomp.Parser(chomp.Loop(b, a), c, d, e)) -> chomp.Parser(b, c, d, e)",
+      "vars": 5,
+      "length": 83
+    },
+    {
+      "package": "chomp",
+      "module": "chomp",
+      "name": "map",
+      "type": "fn(chomp.Parser(a, b, c, d), fn(a) -> e) -> chomp.Parser(e, b, c, d)",
+      "vars": 5,
+      "length": 68
+    }
+  ],
+  "longest": [
+    {
+      "package": "eyg_analysis",
+      "module": "eyg/analysis/inference/levels_j/contextual",
+      "name": "do_infer",
+      "type": "fn(#(eyg/ir/tree.Expression(a), a), gleam.List(#(gleam.String, eyg/analysis/type_/isomorphic.Type(#(gleam.Bool, gleam.Int)))), eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Int, gleam/dict.Dict(gleam.Int, eyg/analysis/type_/binding.Binding)) -> eyg/analysis/inference/levels_j/contextual.Step(#(gleam/dict.Dict(gleam.Int, eyg/analysis/type_/binding.Binding), eyg/analysis/type_/isomorphic.Type(gleam.Int), eyg/analysis/type_/isomorphic.Type(gleam.Int), #(eyg/ir/tree.Expression(#(gleam.Result(gleam.Nil, eyg/analysis/type_/binding/error.Reason), eyg/analysis/type_/isomorphic.Type(gleam.Int), eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.List(#(gleam.String, eyg/analysis/type_/isomorphic.Type(#(gleam.Bool, gleam.Int)))))), #(gleam.Result(gleam.Nil, eyg/analysis/type_/binding/error.Reason), eyg/analysis/type_/isomorphic.Type(gleam.Int), eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.List(#(gleam.String, eyg/analysis/type_/isomorphic.Type(#(gleam.Bool, gleam.Int))))))))",
+      "vars": 1,
+      "length": 995
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/block",
+      "name": "call",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), gleam.List(#(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a)), eyg/interpreter/state.Env(a)) -> gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 778
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/block",
+      "name": "execute",
+      "type": "fn(#(eyg/ir/tree.Expression(a), a), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))) -> gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 674
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/block",
+      "name": "resume",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 674
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/expression",
+      "name": "call_field",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), gleam.String, a, gleam.List(#(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a))) -> gleam.Result(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 594
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/expression",
+      "name": "call",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), gleam.List(#(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a))) -> gleam.Result(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 577
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/state",
+      "name": "deep",
+      "type": "fn(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))",
+      "vars": 1,
+      "length": 551
+    },
+    {
+      "package": "arc",
+      "module": "arc/interp/call",
+      "name": "call_function_then",
+      "type": "fn(arc/interp/state.State, arc/rt/types.Handle, arc/rt/bytecode.FuncTemplate, gleam.Int, arc/rt/bytecode.EnvTuple, gleam/option.Option(arc/rt/types.Handle), arc/rt/bytecode.FnFlags, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal, gleam/option.Option(arc/rt/wire.JsVal), arc/rt/wire.JsVal, arc/interp/call.Drive, gleam/option.Option(fn(arc/rt/wire.JsVal, arc/interp/state.State) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit))) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+      "vars": 0,
+      "length": 546
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/builtin",
+      "name": "do_fixed",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))",
+      "vars": 1,
+      "length": 537
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/state",
+      "name": "call",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))",
+      "vars": 1,
+      "length": 537
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/expression",
+      "name": "execute",
+      "type": "fn(#(eyg/ir/tree.Expression(a), a), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))) -> gleam.Result(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 503
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/expression",
+      "name": "resume",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))",
+      "vars": 1,
+      "length": 503
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/state",
+      "name": "apply",
+      "type": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), b, eyg/interpreter/state.Kontinue(a), a, eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, b, eyg/interpreter/state.Stack(a)))",
+      "vars": 2,
+      "length": 468
+    },
+    {
+      "package": "arc",
+      "module": "arc/rt/builtins/temporal_diff",
+      "name": "diff_date_time_core",
+      "type": "fn(arc/internal/temporal_calendar.Calendar, #(arc/rt/builtins/temporal_iso.IsoDate, arc/rt/builtins/temporal_iso.IsoTime), #(arc/rt/builtins/temporal_iso.IsoDate, arc/rt/builtins/temporal_iso.IsoTime), arc/rt/builtins/temporal_rounding.Unit, arc/rt/builtins/temporal_rounding.Unit, gleam.Int, arc/rt/builtins/temporal_rounding.RoundingMode, gleam.Bool) -> gleam.Result(arc/rt/builtins/temporal_iso.Duration, arc/bytecode/error_kind.JsError)",
+      "vars": 0,
+      "length": 440
+    },
+    {
+      "package": "eyg_interpreter",
+      "module": "eyg/interpreter/state",
+      "name": "perform",
+      "type": "fn(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))",
+      "vars": 1,
+      "length": 430
+    },
+    {
+      "package": "arc",
+      "module": "arc/engine",
+      "name": "eval_module_with",
+      "type": "fn(arc/engine.Engine(a), gleam.String, gleam.String, fn(gleam.String, gleam.String) -> gleam.Result(gleam.String, arc/module/loader.ResolveError), fn(gleam.String, gleam.List(arc/parser/ast.ImportAttribute)) -> gleam.Result(arc/module/loader.ModuleSource, arc/module/loader.LoadError), fn(arc/rt/types.Agent) -> arc/rt/types.Agent) -> gleam.Result(#(arc/engine.EvaluatedModule, arc/engine.Engine(a)), arc/engine.EvalError(a))",
+      "vars": 1,
+      "length": 425
+    },
+    {
+      "package": "eyg_ir",
+      "module": "eyg/ir/tree",
+      "name": "locate",
+      "type": "fn(#(eyg/ir/tree.Expression(a), a), gleam.String, fn(gleam.String) -> fn(fn(gleam.Result(#(eyg/ir/tree.Expression(a), a), b)) -> c) -> c, fn(eyg/ir/tree.DependencyError(b)) -> fn(fn(#(gleam.List(#(gleam.String, #(eyg/ir/tree.Expression(a), a))), #(eyg/ir/tree.Expression(a), a))) -> c) -> c) -> fn(fn(#(gleam.List(#(gleam.String, #(eyg/ir/tree.Expression(a), a))), #(eyg/ir/tree.Expression(a), a))) -> c) -> c",
+      "vars": 3,
+      "length": 409
+    },
+    {
+      "package": "overlay",
+      "module": "overlay/policy",
+      "name": "decode_policy",
+      "type": "fn(gleam.List(#(touch_grass/interface.Interface(a, b), overlay/policy.Rule)), eyg/interpreter/value.Value(b, #(gleam.List(#(eyg/interpreter/state.Kontinue(b), b)), eyg/interpreter/state.Env(b)))) -> gleam.Result(gleam/dict.Dict(gleam.String, overlay/policy.Interface(a, b)), eyg/interpreter/break.Reason(b, #(gleam.List(#(eyg/interpreter/state.Kontinue(b), b)), eyg/interpreter/state.Env(b))))",
+      "vars": 2,
+      "length": 393
+    },
+    {
+      "package": "arc",
+      "module": "arc/module",
+      "name": "compile_bundle_with_hosts",
+      "type": "fn(gleam.String, gleam.String, fn(gleam.String, gleam.String) -> gleam.Result(gleam.String, arc/module/loader.ResolveError), fn(gleam.String, gleam.List(arc/parser/ast.ImportAttribute)) -> gleam.Result(arc/module/loader.ModuleSource, arc/module/loader.LoadError), gleam/dict.Dict(gleam.String, arc/module.HostModule)) -> gleam.Result(arc/module.ModuleBundle, arc/module.CompileBundleError)",
+      "vars": 0,
+      "length": 389
+    },
+    {
+      "package": "hub",
+      "module": "hub/server",
+      "name": "start",
+      "type": "fn(hub/config.Config, pog.Connection, fn(fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> gleam.Result(gleam/otp/actor.Started(gleam/otp/static_supervisor.Supervisor), gleam/otp/actor.StartError)",
+      "vars": 0,
+      "length": 380
+    },
+    {
+      "package": "arc",
+      "module": "arc/engine",
+      "name": "eval_module",
+      "type": "fn(arc/engine.Engine(a), gleam.String, gleam.String, fn(gleam.String, gleam.String) -> gleam.Result(gleam.String, arc/module/loader.ResolveError), fn(gleam.String, gleam.List(arc/parser/ast.ImportAttribute)) -> gleam.Result(arc/module/loader.ModuleSource, arc/module/loader.LoadError)) -> gleam.Result(#(arc/engine.EvaluatedModule, arc/engine.Engine(a)), arc/engine.EvalError(a))",
+      "vars": 1,
+      "length": 379
+    },
+    {
+      "package": "jupiter",
+      "module": "jupiter/postgres/queries",
+      "name": "upsert_package_type_fun_signature",
+      "type": "fn(pog.Connection, jupiter/postgres/queries.SignatureKind, gleam.String, gleam/option.Option(gleam.String), gleam/json.Json, gleam.String, gleam/json.Json, gleam.List(gleam.String), gleam.String, gleam/option.Option(gleam/package_interface.Deprecation), gleam/option.Option(gleam/package_interface.Implementations)) -> gleam.Result(gleam.List(gleam.String), jupiter/loss.Error)",
+      "vars": 0,
+      "length": 377
+    },
+    {
+      "package": "overlay_llm",
+      "module": "overlay/llm/provider",
+      "name": "completion",
+      "type": "fn(overlay/llm/provider.Llm, overlay/llm/provider.Context, gleam.List(overlay/llm/chat.Message(overlay/llm/tool.Call)), fn(gleam/http/request.Request(gleam.BitArray)) -> fn(fn(gleam.Result(gleam/http/response.Response(gleam.BitArray), midas/effect.FetchError)) -> a) -> a) -> fn(fn(gleam.Result(overlay/llm/chat.Completion(overlay/llm/tool.Call), gleam.String)) -> a) -> a",
+      "vars": 1,
+      "length": 372
+    },
+    {
+      "package": "arc",
+      "module": "arc/module",
+      "name": "compile_loaded_bundle",
+      "type": "fn(arc/module/specifier.Resolved, arc/module/loader.ModuleSource, fn(gleam.String, gleam.String) -> gleam.Result(gleam.String, arc/module/loader.ResolveError), fn(gleam.String, gleam.List(arc/parser/ast.ImportAttribute)) -> gleam.Result(arc/module/loader.ModuleSource, arc/module/loader.LoadError)) -> gleam.Result(arc/module.ModuleBundle, arc/module.CompileBundleError)",
+      "vars": 0,
+      "length": 370
+    },
+    {
+      "package": "hub",
+      "module": "hub/app",
+      "name": "start",
+      "type": "fn(hub/config.Config, fn(fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> gleam.Result(gleam/otp/actor.Started(gleam/otp/static_supervisor.Supervisor), gleam/otp/actor.StartError)",
+      "vars": 0,
+      "length": 364
+    }
+  ],
+  "type_variables": {
+    "0": 4762,
+    "1": 1652,
+    "2": 439,
+    "3": 114,
+    "4": 44,
+    "5": 17,
+    "6": 17,
+    "7": 2
+  },
+  "named_types": [
+    {
+      "type": "gleam.String",
+      "functions": 2304,
+      "packages": 139
+    },
+    {
+      "type": "gleam.Int",
+      "functions": 1254,
+      "packages": 117
+    },
+    {
+      "type": "gleam.List",
+      "functions": 1685,
+      "packages": 100
+    },
+    {
+      "type": "gleam.Result",
+      "functions": 1111,
+      "packages": 97
+    },
+    {
+      "type": "gleam.Nil",
+      "functions": 723,
+      "packages": 86
+    },
+    {
+      "type": "gleam.Bool",
+      "functions": 484,
+      "packages": 65
+    },
+    {
+      "type": "gleam/option.Option",
+      "functions": 284,
+      "packages": 31
+    },
+    {
+      "type": "gleam.BitArray",
+      "functions": 249,
+      "packages": 30
+    },
+    {
+      "type": "gleam.Float",
+      "functions": 262,
+      "packages": 27
+    },
+    {
+      "type": "gleam/dict.Dict",
+      "functions": 91,
+      "packages": 22
+    },
+    {
+      "type": "gleam/dynamic/decode.Decoder",
+      "functions": 89,
+      "packages": 21
+    },
+    {
+      "type": "gleam/http/request.Request",
+      "functions": 131,
+      "packages": 18
+    },
+    {
+      "type": "gleam/http/response.Response",
+      "functions": 130,
+      "packages": 18
+    },
+    {
+      "type": "gleam/json.Json",
+      "functions": 44,
+      "packages": 13
+    },
+    {
+      "type": "gleam/otp/actor.StartError",
+      "functions": 30,
+      "packages": 13
+    },
+    {
+      "type": "gleam/dynamic.Dynamic",
+      "functions": 33,
+      "packages": 12
+    },
+    {
+      "type": "gleam/erlang/process.Subject",
+      "functions": 56,
+      "packages": 11
+    },
+    {
+      "type": "gleam/otp/actor.Started",
+      "functions": 25,
+      "packages": 11
+    },
+    {
+      "type": "wisp.Body",
+      "functions": 84,
+      "packages": 10
+    },
+    {
+      "type": "gleam/set.Set",
+      "functions": 47,
+      "packages": 10
+    },
+    {
+      "type": "wisp/internal.Connection",
+      "functions": 66,
+      "packages": 9
+    },
+    {
+      "type": "gleam/otp/supervision.ChildSpecification",
+      "functions": 29,
+      "packages": 9
+    },
+    {
+      "type": "gleam/erlang/process.Name",
+      "functions": 24,
+      "packages": 9
+    },
+    {
+      "type": "gleam/time/timestamp.Timestamp",
+      "functions": 39,
+      "packages": 8
+    },
+    {
+      "type": "eyg/ir/tree.Expression",
+      "functions": 93,
+      "packages": 7
+    },
+    {
+      "type": "gleam/erlang/process.Selector",
+      "functions": 26,
+      "packages": 7
+    },
+    {
+      "type": "gleam/time/calendar.Date",
+      "functions": 23,
+      "packages": 7
+    },
+    {
+      "type": "gleam/order.Order",
+      "functions": 36,
+      "packages": 6
+    },
+    {
+      "type": "gleam/string_tree.StringTree",
+      "functions": 26,
+      "packages": 6
+    },
+    {
+      "type": "gleam/erlang/process.Pid",
+      "functions": 22,
+      "packages": 6
+    }
+  ],
+  "annotations": {
+    "same": 9130,
+    "more_general": 1282,
+    "errors": 2231,
+    "error_kinds": {
+      "erRecordAccessUnknownType": 2172,
+      "erNotATupleUnbound": 59
+    },
+    "more_general_examples": [
+      {
+        "function": "cloud/cloud/slack/channel.handle_message",
+        "annotated": "fn(cloud/slack/channel.State, cloud/slack/channel.Message) -> gleam/otp/actor.Next(cloud/slack/channel.State, cloud/slack/channel.Message)",
+        "inferred": "fn(cloud/slack/channel.State, cloud/slack/channel.Message) -> gleam/otp/actor.Next(cloud/slack/channel.State, a)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.auth_test_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray)) -> gleam/http/request.Request(gleam.BitArray)",
+        "inferred": "fn(gleam/http/request.Request(a)) -> gleam/http/request.Request(gleam.BitArray)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.chat_post_message_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray), gleam.String, gleam.String, gleam.String, gleam/option.Option(gleam.String)) -> gleam/http/request.Request(gleam.BitArray)",
+        "inferred": "fn(gleam/http/request.Request(a), gleam.String, gleam.String, gleam.String, gleam/option.Option(gleam.String)) -> gleam/http/request.Request(gleam.BitArray)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.conversations_list_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray), gleam/option.Option(gleam.String)) -> gleam/http/request.Request(gleam.BitArray)",
+        "inferred": "fn(gleam/http/request.Request(a), gleam/option.Option(gleam.String)) -> gleam/http/request.Request(a)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.conversations_history_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray), gleam.String, gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.Int), gleam/option.Option(gleam.Bool)) -> gleam/http/request.Request(gleam.BitArray)",
+        "inferred": "fn(gleam/http/request.Request(a), gleam.String, gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.Int), gleam/option.Option(gleam.Bool)) -> gleam/http/request.Request(a)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.conversations_replies_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray), gleam.String, gleam.String, gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.Int)) -> gleam/http/request.Request(gleam.BitArray)",
+        "inferred": "fn(gleam/http/request.Request(a), gleam.String, gleam.String, gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), gleam/option.Option(gleam.Int)) -> gleam/http/request.Request(a)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.conversations_list",
+        "annotated": "fn(cloud/slack/api/client.Context(a)) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Channel), cloud/slack/api/client.Failure)) -> a) -> a",
+        "inferred": "fn(a) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Channel), cloud/slack/api/client.Failure)) -> b) -> b"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.conversations_history",
+        "annotated": "fn(cloud/slack/api/client.Context(a), gleam.String) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Message), cloud/slack/api/client.Failure)) -> a) -> a",
+        "inferred": "fn(a, gleam.String) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Message), cloud/slack/api/client.Failure)) -> b) -> b"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.conversations_history_since",
+        "annotated": "fn(cloud/slack/api/client.Context(a), gleam.String, gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Message), cloud/slack/api/client.Failure)) -> a) -> a",
+        "inferred": "fn(a, gleam.String, gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(gleam.List(cloud/slack/api/schema.Message), cloud/slack/api/client.Failure)) -> b) -> b"
+      },
+      {
+        "function": "cloud/cloud/slack/api/pagination.fetch_all",
+        "annotated": "fn(fn(gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(cloud/slack/api/pagination.Page(a), b)) -> c) -> c) -> fn(fn(gleam.Result(gleam.List(a), b)) -> c) -> c",
+        "inferred": "fn(fn(gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(a, b)) -> c) -> c) -> fn(fn(gleam.Result(gleam.List(d), b)) -> c) -> c"
+      },
+      {
+        "function": "cloud/cloud/beam/execute.block",
+        "annotated": "fn(gleam.String, cloud/beam/execute.State, fn(cloud/beam/execute.Output) -> gleam.Nil) -> #(gleam.Result(gleam.String, gleam.String), cloud/beam/execute.State)",
+        "inferred": "fn(gleam.String, cloud/beam/execute.State, fn(cloud/beam/execute.Output) -> a) -> #(gleam.Result(gleam.String, gleam.String), cloud/beam/execute.State)"
+      },
+      {
+        "function": "cloud/cloud/beam/execute.loop",
+        "annotated": "fn(gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int))))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int))))))), #(eyg/interpreter/break.Reason(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int)))), #(gleam.Int, gleam.Int), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int)), eyg/interpreter/state.Stack(#(gleam.Int, gleam.Int)))), cloud/beam/execute.State, fn(cloud/beam/execute.Output) -> gleam.Nil) -> #(gleam.Result(gleam.String, gleam.String), cloud/beam/execute.State)",
+        "inferred": "fn(gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int))))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int))))))), #(eyg/interpreter/break.Reason(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int)))), #(gleam.Int, gleam.Int), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int)), eyg/interpreter/state.Stack(#(gleam.Int, gleam.Int)))), cloud/beam/execute.State, fn(cloud/beam/execute.Output) -> a) -> #(gleam.Result(gleam.String, gleam.String), cloud/beam/execute.State)"
+      },
+      {
+        "function": "eyg_ir/eyg/ir/cid.from_block",
+        "annotated": "fn(gleam.BitArray, fn(gleam.BitArray) -> fn(fn(gleam.BitArray) -> a) -> a) -> fn(fn(multiformats/cid/v1.Cid) -> a) -> a",
+        "inferred": "fn(a, fn(a) -> fn(fn(gleam.BitArray) -> b) -> b) -> fn(fn(multiformats/cid/v1.Cid) -> b) -> b"
+      },
+      {
+        "function": "eyg_ir/eyg/ir/tree.children",
+        "annotated": "fn(#(eyg/ir/tree.Expression(a), a)) -> gleam.List(#(eyg/ir/tree.Expression(a), a))",
+        "inferred": "fn(#(eyg/ir/tree.Expression(a), b)) -> gleam.List(#(eyg/ir/tree.Expression(a), a))"
+      },
+      {
+        "function": "eyg_ir/eyg/ir/dag_json.label_decoder",
+        "annotated": "fn(fn(gleam.String) -> eyg/ir/tree.Expression(a), a) -> gleam/dynamic/decode.Decoder(#(eyg/ir/tree.Expression(a), a))",
+        "inferred": "fn(fn(gleam.String) -> a, b) -> gleam/dynamic/decode.Decoder(#(a, b))"
+      },
+      {
+        "function": "hub/hub/web/utils.content_type",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection)) -> gleam.Result(gleam.String, gleam.Nil)",
+        "inferred": "fn(gleam/http/request.Request(a)) -> gleam.Result(gleam.String, gleam.Nil)"
+      },
+      {
+        "function": "hub/hub/modules/data.insert",
+        "annotated": "fn(multiformats/cid/v1.Cid, #(eyg/ir/tree.Expression(a), a), gleam.String) -> pog.Query(gleam.Nil)",
+        "inferred": "fn(a, b, gleam.String) -> pog.Query(gleam.Nil)"
+      },
+      {
+        "function": "hub/hub/modules/controller.share",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)",
+        "inferred": "fn(gleam/http/request.Request(wisp/internal.Connection), a) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/modules/controller.share_module",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)",
+        "inferred": "fn(gleam/http/request.Request(wisp/internal.Connection), a) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/modules/controller.share_bundle",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)",
+        "inferred": "fn(gleam/http/request.Request(wisp/internal.Connection), a) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/modules/controller.uploaded_by",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection)) -> gleam.String",
+        "inferred": "fn(gleam/http/request.Request(a)) -> gleam.String"
+      },
+      {
+        "function": "intelligence/intelligence/jev.and",
+        "annotated": "fn(#(intelligence/jev.Question, gleam/dynamic/decode.Decoder(a), a), fn(a) -> #(gleam.List(#(gleam.String, intelligence/jev.Question)), gleam/dynamic/decode.Decoder(b))) -> #(gleam.List(#(gleam.String, intelligence/jev.Question)), gleam/dynamic/decode.Decoder(b))",
+        "inferred": "fn(#(a, gleam/dynamic/decode.Decoder(b), b), fn(b) -> #(gleam.List(#(gleam.String, a)), gleam/dynamic/decode.Decoder(c))) -> #(gleam.List(#(gleam.String, a)), gleam/dynamic/decode.Decoder(c))"
+      },
+      {
+        "function": "intelligence/intelligence/jev.return",
+        "annotated": "fn(a) -> #(gleam.List(#(gleam.String, intelligence/jev.Question)), gleam/dynamic/decode.Decoder(a))",
+        "inferred": "fn(a) -> #(gleam.List(b), gleam/dynamic/decode.Decoder(a))"
+      },
+      {
+        "function": "intelligence/intelligence/jev.option",
+        "annotated": "fn(gleam.String, a, gleam.String) -> #(gleam.String, #(a, gleam/json.Json))",
+        "inferred": "fn(a, b, gleam.String) -> #(a, #(b, gleam/json.Json))"
+      },
+      {
+        "function": "morph/morph/buffer.pattern_type",
+        "annotated": "fn(morph/projection.AssignFocus, eyg/analysis/type_/isomorphic.Type(gleam.Int)) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Nil)",
+        "inferred": "fn(morph/projection.AssignFocus, eyg/analysis/type_/isomorphic.Type(a)) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(a), gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.argument_type",
+        "annotated": "fn(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Int) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Nil)",
+        "inferred": "fn(eyg/analysis/type_/isomorphic.Type(a), gleam.Int) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(a), gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.row_type",
+        "annotated": "fn(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.String) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Nil)",
+        "inferred": "fn(eyg/analysis/type_/isomorphic.Type(a), gleam.String) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(a), gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.block_errors",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.List(#(gleam.List(gleam.Int), eyg/analysis/type_/binding/error.Reason))",
+        "inferred": "fn(a) -> gleam.List(#(gleam.List(b), eyg/analysis/type_/binding/error.Reason))"
+      },
+      {
+        "function": "overlay/overlay/config.cast_context",
+        "annotated": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))) -> gleam.Result(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), eyg/interpreter/break.Reason(b, #(gleam.List(#(eyg/interpreter/state.Kontinue(b), b)), eyg/interpreter/state.Env(b))))",
+        "inferred": "fn(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))) -> gleam.Result(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))"
+      },
+      {
+        "function": "overlay/overlay/policy.match_rules",
+        "annotated": "fn(gleam.List(touch_grass/interface.Interface(a, b)), gleam.List(#(gleam.String, overlay/policy.Rule))) -> gleam.List(#(touch_grass/interface.Interface(a, b), overlay/policy.Rule))",
+        "inferred": "fn(gleam.List(touch_grass/interface.Interface(a, b)), gleam.List(#(gleam.String, c))) -> gleam.List(#(touch_grass/interface.Interface(a, b), c))"
+      },
+      {
+        "function": "touch_grass/touch_grass/sleep.encode",
+        "annotated": "fn(gleam.Nil) -> eyg/interpreter/value.Value(a, b)",
+        "inferred": "fn(a) -> eyg/interpreter/value.Value(b, c)"
+      },
+      {
+        "function": "touch_grass/touch_grass/standard_error.encode",
+        "annotated": "fn(gleam.Nil) -> eyg/interpreter/value.Value(a, b)",
+        "inferred": "fn(a) -> eyg/interpreter/value.Value(b, c)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.method",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.scheme",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.headers",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.request",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.response",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.operation",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/http.origin",
+        "annotated": "fn() -> eyg/analysis/type_/isomorphic.Type(gleam.Int)",
+        "inferred": "fn() -> eyg/analysis/type_/isomorphic.Type(a)"
+      },
+      {
+        "function": "touch_grass/touch_grass/print.encode",
+        "annotated": "fn(gleam.Nil) -> eyg/interpreter/value.Value(a, b)",
+        "inferred": "fn(a) -> eyg/interpreter/value.Value(b, c)"
+      },
+      {
+        "function": "touch_grass/touch_grass/standard_out.encode",
+        "annotated": "fn(gleam.Nil) -> eyg/interpreter/value.Value(a, b)",
+        "inferred": "fn(a) -> eyg/interpreter/value.Value(b, c)"
+      },
+      {
+        "function": "glexer/glexer.some_token",
+        "annotated": "fn(#(glexer.Lexer, #(glexer/token.Token, glexer.Position))) -> #(glexer.Lexer, gleam/option.Option(#(glexer/token.Token, glexer.Position)))",
+        "inferred": "fn(#(a, b)) -> #(a, gleam/option.Option(b))"
+      },
+      {
+        "function": "glexer/glexer.to_source",
+        "annotated": "fn(gleam.List(#(glexer/token.Token, glexer.Position))) -> gleam.String",
+        "inferred": "fn(gleam.List(#(glexer/token.Token, a))) -> gleam.String"
+      },
+      {
+        "function": "glexer/glexer.advanced",
+        "annotated": "fn(#(glexer/token.Token, glexer.Position), glexer.Lexer, gleam.String, gleam.Int) -> #(glexer.Lexer, #(glexer/token.Token, glexer.Position))",
+        "inferred": "fn(a, glexer.Lexer, gleam.String, gleam.Int) -> #(glexer.Lexer, a)"
+      },
+      {
+        "function": "example/example.init_whiteboard_socket",
+        "annotated": "fn(mist/internal/websocket.WebsocketConnection, group_registry.GroupRegistry(whiteboard.SharedMsg)) -> #(example.WhiteboardSocket, gleam/option.Option(gleam/erlang/process.Selector(lustre/runtime/transport.ClientMessage(whiteboard.Msg))))",
+        "inferred": "fn(a, group_registry.GroupRegistry(whiteboard.SharedMsg)) -> #(example.WhiteboardSocket, gleam/option.Option(gleam/erlang/process.Selector(lustre/runtime/transport.ClientMessage(whiteboard.Msg))))"
+      },
+      {
+        "function": "pprint/pprint.with_config",
+        "annotated": "fn(a, pprint.Config) -> gleam.String",
+        "inferred": "fn(a, b) -> gleam.String"
+      },
+      {
+        "function": "pprint/pprint.pretty_dynamic",
+        "annotated": "fn(gleam/dynamic.Dynamic, pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(gleam/dynamic.Dynamic, a) -> glam/doc.Document"
+      },
+      {
+        "function": "pprint/pprint.pretty_string",
+        "annotated": "fn(gleam.String, pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(gleam.String, a) -> glam/doc.Document"
+      },
+      {
+        "function": "pprint/pprint.pretty_bit_array",
+        "annotated": "fn(gleam.BitArray, pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(a, b) -> glam/doc.Document"
+      },
+      {
+        "function": "pprint/pprint.pretty_list",
+        "annotated": "fn(gleam.List(gleam/dynamic.Dynamic), pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(gleam.List(gleam/dynamic.Dynamic), a) -> glam/doc.Document"
+      },
+      {
+        "function": "pprint/pprint.pretty_dict",
+        "annotated": "fn(gleam/dict.Dict(pprint/decoder.Type, pprint/decoder.Type), pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(gleam/dict.Dict(pprint/decoder.Type, pprint/decoder.Type), a) -> glam/doc.Document"
+      },
+      {
+        "function": "pprint/pprint.pretty_tuple",
+        "annotated": "fn(gleam.List(gleam/dynamic.Dynamic), pprint.Config) -> glam/doc.Document",
+        "inferred": "fn(gleam.List(gleam/dynamic.Dynamic), a) -> glam/doc.Document"
+      },
+      {
+        "function": "glint/glint.run",
+        "annotated": "fn(glint.Glint(a), gleam.List(gleam.String)) -> gleam.Nil",
+        "inferred": "fn(a, gleam.List(gleam.String)) -> gleam.Nil"
+      },
+      {
+        "function": "glint/glint.cmd_help",
+        "annotated": "fn(gleam.List(gleam.String), glint.CommandNode(a), glint.Config) -> gleam.String",
+        "inferred": "fn(gleam.List(gleam.String), a, b) -> gleam.String"
+      },
+      {
+        "function": "glint/glint.flag_constraint",
+        "annotated": "fn(glint.Flag(a), fn(a) -> gleam.Result(a, snag.Snag)) -> glint.Flag(a)",
+        "inferred": "fn(glint.Flag(a), fn(a) -> gleam.Result(b, snag.Snag)) -> glint.Flag(a)"
+      },
+      {
+        "function": "glint/glint.wrap_with_constraint",
+        "annotated": "fn(fn(gleam.String) -> gleam.Result(a, snag.Snag), fn(a) -> gleam.Result(a, snag.Snag)) -> fn(gleam.String) -> gleam.Result(a, snag.Snag)",
+        "inferred": "fn(fn(gleam.String) -> gleam.Result(a, snag.Snag), fn(a) -> gleam.Result(b, snag.Snag)) -> fn(gleam.String) -> gleam.Result(a, snag.Snag)"
+      },
+      {
+        "function": "glint/glint.update_flags",
+        "annotated": "fn(glint.Flags, gleam.String) -> gleam.Result(glint.Flags, snag.Snag)",
+        "inferred": "fn(a, gleam.String) -> gleam.Result(glint.Flags, snag.Snag)"
+      },
+      {
+        "function": "glint/glint.compute_flag",
+        "annotated": "fn(gleam.String, glint.Value) -> gleam.Result(glint.Value, snag.Snag)",
+        "inferred": "fn(a, glint.Value) -> gleam.Result(glint.Value, snag.Snag)"
+      },
+      {
+        "function": "glint/glint.get_value",
+        "annotated": "fn(glint.Flags, gleam.String, fn(glint.FlagEntry) -> gleam.Result(a, snag.Snag)) -> gleam.Result(a, snag.Snag)",
+        "inferred": "fn(a, gleam.String, fn(b) -> gleam.Result(c, snag.Snag)) -> gleam.Result(c, snag.Snag)"
+      },
+      {
+        "function": "glint/glint/constraint.each",
+        "annotated": "fn(fn(a) -> gleam.Result(a, snag.Snag)) -> fn(gleam.List(a)) -> gleam.Result(gleam.List(a), snag.Snag)",
+        "inferred": "fn(fn(a) -> gleam.Result(b, c)) -> fn(gleam.List(a)) -> gleam.Result(gleam.List(b), c)"
+      },
+      {
+        "function": "glint/glint/internal/help.flags_help_to_usage_strings",
+        "annotated": "fn(gleam.List(glint/internal/help.Flag), glint/internal/help.Config) -> gleam.List(gleam.String)",
+        "inferred": "fn(gleam.List(a), b) -> gleam.List(gleam.String)"
+      },
+      {
+        "function": "glint/glint/internal/help.flags_help_to_usage_string",
+        "annotated": "fn(glint/internal/help.Config, gleam.List(glint/internal/help.Flag)) -> gleam.String",
+        "inferred": "fn(a, gleam.List(b)) -> gleam.String"
+      },
+      {
+        "function": "arc/arc/host.with_context",
+        "annotated": "fn(arc/rt/types.Agent, arc/host.Brand(a), fn(arc/host.Context(a)) -> #(b, arc/host.Context(a))) -> #(b, arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, arc/host.Brand(a), fn(arc/host.Context(a)) -> #(b, arc/host.Context(c))) -> #(b, arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/host.type_error",
+        "annotated": "fn(arc/host.Context(a), gleam.String) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), gleam.String) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.range_error",
+        "annotated": "fn(arc/host.Context(a), gleam.String) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), gleam.String) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.validate_string",
+        "annotated": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, fn(gleam.String, arc/host.Context(a)) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, fn(gleam.String, arc/host.Context(a)) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.validate_integer",
+        "annotated": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, gleam.Int, gleam.Int, fn(gleam.Int, arc/host.Context(a)) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, gleam.Int, gleam.Int, fn(gleam.Int, arc/host.Context(a)) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.check_range",
+        "annotated": "fn(arc/host.Context(a), gleam.String, gleam.Int, gleam.Int, gleam.Int, fn(gleam.Int, arc/host.Context(a)) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), gleam.String, gleam.Int, gleam.Int, gleam.Int, fn(gleam.Int, arc/host.Context(a)) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.validate_boolean",
+        "annotated": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, fn(gleam.Bool, arc/host.Context(a)) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), arc/rt/wire.JsVal, gleam.String, fn(gleam.Bool, arc/host.Context(a)) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/host.ticket_brand",
+        "annotated": "fn() -> arc/host.Brand(arc/host.TicketRoot)",
+        "inferred": "fn() -> arc/host.Brand(a)"
+      },
+      {
+        "function": "arc/arc/host.erase",
+        "annotated": "fn(arc/host.Tagged(a)) -> arc/rt/types.HostTerm",
+        "inferred": "fn(a) -> b"
+      },
+      {
+        "function": "arc/arc/host.unerase",
+        "annotated": "fn(arc/rt/types.HostTerm) -> arc/host.Tagged(a)",
+        "inferred": "fn(a) -> b"
+      },
+      {
+        "function": "arc/arc/host.define_fn",
+        "annotated": "fn(arc/host.Context(a), gleam.String, gleam.Int, fn(arc/host.Context(a), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> arc/host.Context(a)",
+        "inferred": "fn(arc/host.Context(a), gleam.String, gleam.Int, fn(arc/host.Context(b), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(c))) -> arc/host.Context(a)"
+      },
+      {
+        "function": "arc/arc/host.not_an_integer",
+        "annotated": "fn(arc/host.Context(a), gleam.String, gleam.String) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))",
+        "inferred": "fn(arc/host.Context(a), gleam.String, gleam.String) -> #(gleam.Result(b, arc/rt/wire.JsVal), arc/host.Context(a))"
+      },
+      {
+        "function": "arc/arc/dis.format_op",
+        "annotated": "fn(gleam.Int, gleam.Int, arc/bytecode/opcode.Op, arc/rt/bytecode.FuncTemplate) -> gleam.String",
+        "inferred": "fn(gleam.Int, gleam.Int, arc/bytecode/opcode.Op, a) -> gleam.String"
+      },
+      {
+        "function": "arc/arc/compiler.indexed_names",
+        "annotated": "fn(gleam.List(gleam.String)) -> gleam/dict.Dict(gleam.String, gleam.Int)",
+        "inferred": "fn(gleam.List(a)) -> gleam/dict.Dict(a, gleam.Int)"
+      },
+      {
+        "function": "arc/arc/compiler.compile_children",
+        "annotated": "fn(gleam.List(arc/compiler/emit.CompiledChild), arc/compiler/scope.ScopeTree, gleam.Int) -> gleam.List(arc/rt/bytecode.FuncTemplate)",
+        "inferred": "fn(gleam.List(a), arc/compiler/scope.ScopeTree, gleam.Int) -> gleam.List(arc/rt/bytecode.FuncTemplate)"
+      },
+      {
+        "function": "arc/arc/engine.define_fn",
+        "annotated": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(a), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> arc/engine.Engine(a)",
+        "inferred": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(b), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(b))) -> arc/engine.Engine(a)"
+      },
+      {
+        "function": "arc/arc/engine.define_namespace",
+        "annotated": "fn(arc/engine.Engine(a), gleam.String, gleam.List(arc/host.HostMethod(a))) -> arc/engine.Engine(a)",
+        "inferred": "fn(arc/engine.Engine(a), gleam.String, gleam.List(arc/host.HostMethod(b))) -> arc/engine.Engine(a)"
+      },
+      {
+        "function": "arc/arc/engine.host_fn",
+        "annotated": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(a), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a))) -> #(arc/rt/wire.JsVal, arc/engine.Engine(a))",
+        "inferred": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(b), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(b))) -> #(arc/rt/wire.JsVal, arc/engine.Engine(a))"
+      },
+      {
+        "function": "arc/arc/engine.host_class",
+        "annotated": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(a), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(a)), gleam.List(arc/host.HostMethod(a)), gleam.List(arc/host.HostMethod(a))) -> #(arc/rt/wire.JsVal, arc/engine.Engine(a))",
+        "inferred": "fn(arc/engine.Engine(a), gleam.String, gleam.Int, fn(arc/host.Context(b), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/host.Context(b)), gleam.List(arc/host.HostMethod(b)), gleam.List(arc/host.HostMethod(b))) -> #(arc/rt/wire.JsVal, arc/engine.Engine(a))"
+      },
+      {
+        "function": "arc/arc/engine.with_context",
+        "annotated": "fn(arc/engine.Engine(a), fn(arc/host.Context(a)) -> #(b, arc/host.Context(a))) -> #(b, arc/engine.Engine(a))",
+        "inferred": "fn(arc/engine.Engine(a), fn(arc/host.Context(b)) -> #(c, d)) -> #(c, arc/engine.Engine(a))"
+      },
+      {
+        "function": "arc/arc/engine.eval",
+        "annotated": "fn(arc/engine.Engine(a), gleam.String) -> gleam.Result(#(arc/engine.Outcome, arc/engine.Engine(a)), arc/engine.EvalError(a))",
+        "inferred": "fn(arc/engine.Engine(a), gleam.String) -> gleam.Result(#(arc/engine.Outcome, arc/engine.Engine(a)), arc/engine.EvalError(b))"
+      },
+      {
+        "function": "arc/arc/module.link_invariant_message",
+        "annotated": "fn(arc/module.LinkInvariantBroken) -> gleam.String",
+        "inferred": "fn(a) -> gleam.String"
+      },
+      {
+        "function": "arc/arc/module.assert_link_invariant",
+        "annotated": "fn(gleam.Result(a, arc/module.LinkInvariantBroken)) -> a",
+        "inferred": "fn(gleam.Result(a, b)) -> a"
+      },
+      {
+        "function": "arc/arc/module.evaluate_linked_tracking",
+        "annotated": "fn(arc/rt/types.Agent, arc/module.LinkedBundle, fn(arc/rt/types.Agent) -> arc/rt/types.Agent, gleam/set.Set(gleam.String)) -> #(gleam/set.Set(gleam.String), gleam.Result(arc/module.EvaluatedBundle, arc/module.ModuleError), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, arc/module.LinkedBundle, fn(arc/rt/types.Agent) -> arc/rt/types.Agent, gleam/set.Set(gleam.String)) -> #(gleam/set.Set(a), gleam.Result(arc/module.EvaluatedBundle, arc/module.ModuleError), arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/module.module_activation",
+        "annotated": "fn(arc/rt/types.Agent, arc/rt/bytecode.FuncTemplate, gleam.Int, gleam.List(#(gleam.Int, arc/rt/wire.JsVal))) -> arc/interp/state.State",
+        "inferred": "fn(arc/rt/types.Agent, arc/rt/bytecode.FuncTemplate, gleam.Int, gleam.List(a)) -> arc/interp/state.State"
+      },
+      {
+        "function": "arc/arc/module.reserve_ns_boxes",
+        "annotated": "fn(arc/rt/types.Agent, gleam.List(gleam.String), fn(gleam.String) -> gleam.Result(arc/rt/types.Handle, gleam.Nil)) -> #(gleam/dict.Dict(gleam.String, arc/rt/types.Handle), gleam.List(#(gleam.String, arc/rt/types.Handle)), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, gleam.List(a), fn(a) -> gleam.Result(arc/rt/types.Handle, gleam.Nil)) -> #(gleam/dict.Dict(a, arc/rt/types.Handle), gleam.List(#(a, arc/rt/types.Handle)), arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/module.reuse_or_alloc_box",
+        "annotated": "fn(arc/rt/types.Agent, gleam/dict.Dict(gleam.String, arc/rt/types.Handle), gleam/option.Option(gleam/dict.Dict(gleam.String, arc/rt/types.Handle)), gleam.String, fn(arc/rt/types.Agent) -> #(arc/rt/wire.JsVal, arc/rt/types.Agent)) -> #(gleam/dict.Dict(gleam.String, arc/rt/types.Handle), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, gleam/dict.Dict(a, arc/rt/types.Handle), gleam/option.Option(gleam/dict.Dict(a, arc/rt/types.Handle)), a, fn(arc/rt/types.Agent) -> #(arc/rt/wire.JsVal, arc/rt/types.Agent)) -> #(gleam/dict.Dict(a, arc/rt/types.Handle), arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/module.alloc_deferred_trap",
+        "annotated": "fn(arc/rt/types.Agent, arc/module.DeferredTrap, arc/module.ModuleBundle, arc/module.Linked, gleam.String) -> #(arc/rt/types.Handle, arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, arc/module.DeferredTrap, a, b, gleam.String) -> #(arc/rt/types.Handle, arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/module.ensure_deferred_evaluated",
+        "annotated": "fn(arc/rt/types.Agent, arc/module.ModuleBundle, arc/module.Linked, gleam.String) -> arc/rt/types.Agent",
+        "inferred": "fn(arc/rt/types.Agent, a, b, gleam.String) -> arc/rt/types.Agent"
+      },
+      {
+        "function": "arc/arc/module.evaluate_deferred_subgraph",
+        "annotated": "fn(arc/rt/types.Agent, arc/module.ModuleBundle, arc/module.Linked, gleam.String) -> arc/rt/types.Agent",
+        "inferred": "fn(arc/rt/types.Agent, a, b, gleam.String) -> arc/rt/types.Agent"
+      },
+      {
+        "function": "arc/arc/parser.allowing_in",
+        "annotated": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), arc/parser/error.ParseError)) -> gleam.Result(#(arc/parser.Parser, a), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), b)) -> gleam.Result(#(arc/parser.Parser, a), b)"
+      },
+      {
+        "function": "arc/arc/parser.disallowing_in",
+        "annotated": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), arc/parser/error.ParseError)) -> gleam.Result(#(arc/parser.Parser, a), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), b)) -> gleam.Result(#(arc/parser.Parser, a), b)"
+      },
+      {
+        "function": "arc/arc/parser.set_not_assignable",
+        "annotated": "fn(gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError)) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError)",
+        "inferred": "fn(gleam.Result(#(arc/parser.Parser, a), b)) -> gleam.Result(#(arc/parser.Parser, a), b)"
+      },
+      {
+        "function": "arc/arc/parser.accept_literal",
+        "annotated": "fn(arc/parser.Parser, arc/parser/ast.Expression) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, a) -> gleam.Result(#(arc/parser.Parser, a), b)"
+      },
+      {
+        "function": "arc/arc/parser.init_parser",
+        "annotated": "fn(gleam.String, arc/parser.ParseMode, fn(arc/parser.Parser) -> gleam.Result(a, arc/parser/error.ParseError)) -> gleam.Result(a, arc/parser/error.ParseError)",
+        "inferred": "fn(gleam.String, arc/parser.ParseMode, fn(arc/parser.Parser) -> a) -> a"
+      },
+      {
+        "function": "arc/arc/parser.let_starts_declaration",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.let_declaration_forbidden_here",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.is_using_decl_start",
+        "annotated": "fn(arc/parser.Parser, gleam.Int) -> gleam.Bool",
+        "inferred": "fn(a, gleam.Int) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.register_binding_named_at",
+        "annotated": "fn(arc/parser.Parser, arc/parser.Parser, gleam.String) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Pattern), arc/parser/error.ParseError)",
+        "inferred": "fn(a, arc/parser.Parser, gleam.String) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Pattern), arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.check_not_escaped_reserved_word",
+        "annotated": "fn(arc/parser.Parser, gleam.String) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)",
+        "inferred": "fn(a, gleam.String) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.check_import_binding_name",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)",
+        "inferred": "fn(a) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.numeric_literal",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(arc/parser/ast.Expression, arc/parser/error.ParseError)",
+        "inferred": "fn(a) -> gleam.Result(arc/parser/ast.Expression, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.module_specifier_value",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(gleam.String, arc/parser/error.ParseError)",
+        "inferred": "fn(a) -> gleam.Result(gleam.String, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.specifier_name_value",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(gleam.String, arc/parser/error.ParseError)",
+        "inferred": "fn(a) -> gleam.Result(gleam.String, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.string_token_value",
+        "annotated": "fn(arc/parser.Parser, gleam.Bool) -> gleam.Result(gleam.String, arc/parser/error.ParseError)",
+        "inferred": "fn(a, gleam.Bool) -> gleam.Result(gleam.String, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.numeric_property_key",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(arc/parser/ast.PropertyName, arc/parser/error.ParseError)",
+        "inferred": "fn(a) -> gleam.Result(arc/parser/ast.PropertyName, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.in_for_head_scope",
+        "annotated": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Statement), arc/parser/error.ParseError)) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Statement), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), b)) -> gleam.Result(#(arc/parser.Parser, a), b)"
+      },
+      {
+        "function": "arc/arc/parser.first_duplicate",
+        "annotated": "fn(gleam.List(gleam.String)) -> gleam/option.Option(gleam.String)",
+        "inferred": "fn(gleam.List(a)) -> gleam/option.Option(a)"
+      },
+      {
+        "function": "arc/arc/parser.first_duplicate_loop",
+        "annotated": "fn(gleam.List(gleam.String), gleam/set.Set(gleam.String)) -> gleam/option.Option(gleam.String)",
+        "inferred": "fn(gleam.List(a), gleam/set.Set(a)) -> gleam/option.Option(a)"
+      },
+      {
+        "function": "arc/arc/parser.simple_binding_name",
+        "annotated": "fn(arc/parser.Parser) -> gleam/option.Option(gleam.String)",
+        "inferred": "fn(a) -> gleam/option.Option(gleam.String)"
+      },
+      {
+        "function": "arc/arc/parser.register_private_name",
+        "annotated": "fn(arc/parser.Parser, gleam/dict.Dict(gleam.String, arc/parser.DeclaredPrivateName), arc/parser/ast.ClassElement) -> gleam.Result(gleam/dict.Dict(gleam.String, arc/parser.DeclaredPrivateName), arc/parser/error.ParseError)",
+        "inferred": "fn(a, gleam/dict.Dict(gleam.String, arc/parser.DeclaredPrivateName), arc/parser/ast.ClassElement) -> gleam.Result(gleam/dict.Dict(gleam.String, arc/parser.DeclaredPrivateName), arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.async_function_start",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.at_label_start",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.yield_with_arg",
+        "annotated": "fn(gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError), gleam.Int, gleam.Bool) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError)",
+        "inferred": "fn(gleam.Result(#(a, arc/parser/ast.Expression), b), gleam.Int, gleam.Bool) -> gleam.Result(#(a, arc/parser/ast.Expression), b)"
+      },
+      {
+        "function": "arc/arc/parser.check_super_private",
+        "annotated": "fn(arc/parser.Parser, arc/parser/ast.Expression, gleam.String) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)",
+        "inferred": "fn(a, arc/parser/ast.Expression, gleam.String) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.reject_private_property_key",
+        "annotated": "fn(arc/parser.Parser, arc/parser/ast.PropertyName) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)",
+        "inferred": "fn(a, arc/parser/ast.PropertyName) -> gleam.Result(gleam.Nil, arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.at_suffix_start",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/parser.identifier_reference",
+        "annotated": "fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.Expression), a)"
+      },
+      {
+        "function": "arc/arc/parser.parse_comma_list",
+        "annotated": "fn(arc/parser.Parser, gleam.List(a), arc/parser/token.TokenKind, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), arc/parser/error.ParseError), fn(gleam.Int) -> arc/parser/error.ParseError) -> gleam.Result(#(arc/parser.Parser, gleam.List(a)), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, gleam.List(a), arc/parser/token.TokenKind, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, a), b), fn(gleam.Int) -> b) -> gleam.Result(#(arc/parser.Parser, gleam.List(a)), b)"
+      },
+      {
+        "function": "arc/arc/parser.finish_import_named_specifier",
+        "annotated": "fn(arc/parser.Parser, arc/parser.Parser, gleam.String) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ImportSpecifier), arc/parser/error.ParseError)",
+        "inferred": "fn(a, arc/parser.Parser, gleam.String) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ImportSpecifier), arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.export_named_decl",
+        "annotated": "fn(arc/parser.Parser, #(arc/parser.Parser, arc/parser/ast.Declaration)) -> #(arc/parser.Parser, arc/parser/ast.ModuleItem)",
+        "inferred": "fn(a, #(b, arc/parser/ast.Declaration)) -> #(b, arc/parser/ast.ModuleItem)"
+      },
+      {
+        "function": "arc/arc/parser.finish_export_default_decl",
+        "annotated": "fn(arc/parser.Parser, arc/parser.Parser, fn(arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser.DefaultExportDecl), arc/parser/error.ParseError)) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), arc/parser/error.ParseError)",
+        "inferred": "fn(a, b, fn(b) -> gleam.Result(#(arc/parser.Parser, arc/parser.DefaultExportDecl), c)) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), c)"
+      },
+      {
+        "function": "arc/arc/parser.finish_export_default_expr",
+        "annotated": "fn(arc/parser.Parser, arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), arc/parser/error.ParseError)",
+        "inferred": "fn(a, arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.parse_export_list",
+        "annotated": "fn(arc/parser.Parser, arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), arc/parser/error.ParseError)",
+        "inferred": "fn(arc/parser.Parser, a) -> gleam.Result(#(arc/parser.Parser, arc/parser/ast.ModuleItem), arc/parser/error.ParseError)"
+      },
+      {
+        "function": "arc/arc/parser.restore_context_fn",
+        "annotated": "fn(gleam.Result(#(arc/parser.Parser, gleam.List(arc/parser/ast.Pattern), gleam.List(arc/parser/ast.StmtWithLine)), arc/parser/error.ParseError), arc/parser.Parser) -> gleam.Result(#(arc/parser.Parser, gleam.List(arc/parser/ast.Pattern), gleam.List(arc/parser/ast.StmtWithLine)), arc/parser/error.ParseError)",
+        "inferred": "fn(gleam.Result(#(arc/parser.Parser, a, b), c), d) -> gleam.Result(#(arc/parser.Parser, a, b), c)"
+      },
+      {
+        "function": "arc/arc/parser.peek_token_at",
+        "annotated": "fn(arc/parser.Parser, gleam.Int) -> arc/parser/token.Token",
+        "inferred": "fn(a, gleam.Int) -> arc/parser/token.Token"
+      },
+      {
+        "function": "arc/arc/parser.peek_value_at",
+        "annotated": "fn(arc/parser.Parser, gleam.Int) -> gleam.String",
+        "inferred": "fn(a, gleam.Int) -> gleam.String"
+      },
+      {
+        "function": "arc/arc/parser.illegal_token_error",
+        "annotated": "fn(arc/parser.Parser) -> arc/parser/error.ParseError",
+        "inferred": "fn(a) -> arc/parser/error.ParseError"
+      },
+      {
+        "function": "arc/arc/parser.error_at_current",
+        "annotated": "fn(arc/parser.Parser, arc/parser/error.ParseError) -> arc/parser/error.ParseError",
+        "inferred": "fn(a, arc/parser/error.ParseError) -> arc/parser/error.ParseError"
+      },
+      {
+        "function": "arc/arc/parser.token_line_at",
+        "annotated": "fn(arc/parser.Parser, gleam.Int) -> gleam.Int",
+        "inferred": "fn(a, gleam.Int) -> gleam.Int"
+      },
+      {
+        "function": "arc/arc/internal/temporal_calendar.lunisolar_year",
+        "annotated": "fn(fn(gleam.Int) -> gleam/option.Option(gleam.Int), gleam.Int) -> arc/internal/temporal_calendar.LunisolarYear",
+        "inferred": "fn(fn(a) -> gleam/option.Option(gleam.Int), a) -> arc/internal/temporal_calendar.LunisolarYear"
+      },
+      {
+        "function": "arc/arc/internal/temporal_calendar.scan_months",
+        "annotated": "fn(gleam.Int, gleam.Int, gleam.Int, gleam.Int, fn(gleam.Int, gleam.Int) -> gleam.Int) -> #(gleam.Int, gleam.Int)",
+        "inferred": "fn(gleam.Int, a, gleam.Int, gleam.Int, fn(a, gleam.Int) -> gleam.Int) -> #(gleam.Int, gleam.Int)"
+      },
+      {
+        "function": "arc/arc/internal/temporal_calendar.era_by_sign",
+        "annotated": "fn(gleam.Int, arc/internal/temporal_calendar.EraCode, arc/internal/temporal_calendar.EraCode) -> arc/internal/temporal_calendar.EraCode",
+        "inferred": "fn(gleam.Int, a, a) -> a"
+      },
+      {
+        "function": "arc/arc/compiler/scope.lookup",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, gleam.Int, gleam.String) -> arc/compiler/scope.Resolution",
+        "inferred": "fn(a, b, gleam.String) -> arc/compiler/scope.Resolution"
+      },
+      {
+        "function": "arc/arc/compiler/scope.child_function_scopes",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, gleam.Int) -> gleam.List(gleam.Int)",
+        "inferred": "fn(a, b) -> gleam.List(b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_using_try_merge",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/compiler/emit.UsingSlots, fn(arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter",
+        "inferred": "fn(arc/compiler/emit.Emitter, a, fn(arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_using_try_wrap",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/compiler/emit.UsingSlots, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, a, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, b)) -> gleam.Result(arc/compiler/emit.Emitter, b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.fn_fallthrough",
+        "annotated": "fn(arc/compiler/emit.Emitter) -> arc/compiler/scope.GlobalFallthrough",
+        "inferred": "fn(a) -> arc/compiler/scope.GlobalFallthrough"
+      },
+      {
+        "function": "arc/arc/compiler/emit.in_child_scope",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.Bool, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.Bool, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.leave_for_scope",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam/option.Option(arc/compiler/emit.ScopeSave)) -> arc/compiler/emit.Emitter",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam/option.Option(a)) -> arc/compiler/emit.Emitter"
+      },
+      {
+        "function": "arc/arc/compiler/emit.with_identifier_write",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.String, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.String, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.with_identifier_read_write",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.String, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.String, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_checked_put",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/compiler/scope.SlotRef) -> arc/compiler/emit.Emitter",
+        "inferred": "fn(arc/compiler/emit.Emitter, a) -> arc/compiler/emit.Emitter"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_with_chain",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.List(arc/compiler/scope.SlotRef), fn(arc/bytecode/opcode.LabelId) -> arc/bytecode/opcode.IrOp, fn(arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.List(a), fn(arc/bytecode/opcode.LabelId) -> arc/bytecode/opcode.IrOp, fn(arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter) -> arc/compiler/emit.Emitter"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_finally_subroutine",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId, arc/bytecode/opcode.LabelId, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId, arc/bytecode/opcode.LabelId, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_try_catch_finally",
+        "annotated": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError), fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError), fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId, arc/bytecode/opcode.LabelId) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a), fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a), fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId, arc/bytecode/opcode.LabelId) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.label_matches",
+        "annotated": "fn(gleam/option.Option(gleam.String), gleam/option.Option(gleam.String), arc/bytecode/opcode.LabelId) -> gleam/option.Option(arc/bytecode/opcode.LabelId)",
+        "inferred": "fn(gleam/option.Option(a), gleam/option.Option(a), b) -> gleam/option.Option(b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.resolve_lexical",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/bytecode/lexical.LexicalRef) -> gleam/option.Option(arc/compiler/scope.SlotRef)",
+        "inferred": "fn(a, arc/bytecode/lexical.LexicalRef) -> gleam/option.Option(arc/compiler/scope.SlotRef)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.register_closure",
+        "annotated": "fn(gleam.Result(#(arc/compiler/emit.CompiledChild, arc/compiler/emit.Emitter), arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(gleam.Result(#(arc/compiler/emit.CompiledChild, arc/compiler/emit.Emitter), a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_object_pattern",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.List(a), gleam.Bool, fn(arc/compiler/emit.Emitter, a, gleam.Int) -> gleam.Result(#(gleam.Int, arc/compiler/emit.Emitter), arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.List(a), gleam.Bool, fn(arc/compiler/emit.Emitter, a, gleam.Int) -> gleam.Result(#(gleam.Int, arc/compiler/emit.Emitter), b)) -> gleam.Result(arc/compiler/emit.Emitter, b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.binds_silently",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/parser/ast.Pattern, arc/compiler/scope.BindingKind) -> gleam.Bool",
+        "inferred": "fn(a, arc/parser/ast.Pattern, arc/compiler/scope.BindingKind) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/compiler/emit.assigns_silently",
+        "annotated": "fn(arc/compiler/emit.Emitter, arc/parser/ast.Expression) -> gleam.Bool",
+        "inferred": "fn(a, arc/parser/ast.Expression) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/compiler/emit.is_plain_local",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.String) -> gleam.Bool",
+        "inferred": "fn(a, gleam.String) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/compiler/emit.unpacking_plain_array",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.List(gleam/option.Option(a)), fn(a) -> gleam.Bool, fn(arc/compiler/emit.Emitter, a) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError), fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.List(gleam/option.Option(a)), fn(a) -> gleam.Bool, fn(arc/compiler/emit.Emitter, a) -> gleam.Result(arc/compiler/emit.Emitter, b), fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, b)) -> gleam.Result(arc/compiler/emit.Emitter, b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.with_iterator_scaffold",
+        "annotated": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter, arc/bytecode/opcode.LabelId) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.emit_array_pattern_elements",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.List(gleam/option.Option(a)), fn(arc/compiler/emit.Emitter, a) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), arc/compiler/emit.EmitError)) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.List(gleam/option.Option(a)), fn(arc/compiler/emit.Emitter, a) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), b)) -> gleam.Result(#(gleam.Bool, arc/compiler/emit.Emitter), b)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.with_method_target",
+        "annotated": "fn(arc/compiler/emit.Emitter, gleam.Bool, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, gleam.Bool, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/emit.with_this_pushed",
+        "annotated": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)) -> gleam.Result(arc/compiler/emit.Emitter, arc/compiler/emit.EmitError)",
+        "inferred": "fn(arc/compiler/emit.Emitter, fn(arc/compiler/emit.Emitter) -> gleam.Result(arc/compiler/emit.Emitter, a)) -> gleam.Result(arc/compiler/emit.Emitter, a)"
+      },
+      {
+        "function": "arc/arc/compiler/assemble.label_pc",
+        "annotated": "fn(gleam/dict.Dict(arc/bytecode/opcode.LabelId, arc/bytecode/opcode.Pc), arc/bytecode/opcode.LabelId) -> arc/bytecode/opcode.Pc",
+        "inferred": "fn(gleam/dict.Dict(a, b), a) -> b"
+      },
+      {
+        "function": "arc/arc/compiler/assemble.assemble_try_kind",
+        "annotated": "fn(gleam/dict.Dict(arc/bytecode/opcode.LabelId, arc/bytecode/opcode.Pc), arc/bytecode/opcode.TryKind(arc/bytecode/opcode.LabelId)) -> arc/bytecode/opcode.TryKind(arc/bytecode/opcode.Pc)",
+        "inferred": "fn(gleam/dict.Dict(a, b), arc/bytecode/opcode.TryKind(a)) -> arc/bytecode/opcode.TryKind(b)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.lone_free_names",
+        "annotated": "fn(arc/compiler/scope_builder.ScopeBuilder, arc/compiler/scope.AnalyzeOpts) -> gleam.List(gleam.String)",
+        "inferred": "fn(arc/compiler/scope_builder.ScopeBuilder, a) -> gleam.List(gleam.String)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.writes_by_function",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, arc/compiler/scope_builder.ScopeBuilder, gleam.List(a), fn(a) -> gleam.Int) -> gleam/dict.Dict(gleam.Int, gleam.List(arc/compiler/scope_analysis.OwnWrite(a)))",
+        "inferred": "fn(arc/compiler/scope.ScopeTree, a, gleam.List(b), fn(b) -> gleam.Int) -> gleam/dict.Dict(gleam.Int, gleam.List(arc/compiler/scope_analysis.OwnWrite(b)))"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.file_try_write",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, arc/compiler/scope_builder.ScopeBuilder, gleam.Int, gleam.Int, gleam.String, arc/compiler/scope_analysis.TrySide, #(gleam/set.Set(gleam.String), gleam.List(#(gleam.String, arc/compiler/scope_analysis.TrySide)))) -> #(gleam/set.Set(gleam.String), gleam.List(#(gleam.String, arc/compiler/scope_analysis.TrySide)))",
+        "inferred": "fn(arc/compiler/scope.ScopeTree, a, gleam.Int, gleam.Int, gleam.String, arc/compiler/scope_analysis.TrySide, #(gleam/set.Set(gleam.String), gleam.List(#(gleam.String, arc/compiler/scope_analysis.TrySide)))) -> #(gleam/set.Set(gleam.String), gleam.List(#(gleam.String, arc/compiler/scope_analysis.TrySide)))"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.fn_member_scopes",
+        "annotated": "fn(gleam/dict.Dict(gleam.Int, gleam.List(gleam.Int)), gleam.Int) -> gleam.List(gleam.Int)",
+        "inferred": "fn(gleam/dict.Dict(a, gleam.List(b)), a) -> gleam.List(b)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.assign_captures",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, arc/compiler/scope_analysis.CaptureAnalysis, gleam.Int, arc/compiler/scope_analysis.ParentView) -> arc/compiler/scope.ScopeTree",
+        "inferred": "fn(arc/compiler/scope.ScopeTree, a, gleam.Int, arc/compiler/scope_analysis.ParentView) -> arc/compiler/scope.ScopeTree"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.visible_binding",
+        "annotated": "fn(gleam.List(gleam/dict.Dict(gleam.String, arc/compiler/scope.Binding)), gleam.String) -> gleam/option.Option(arc/compiler/scope.Binding)",
+        "inferred": "fn(gleam.List(gleam/dict.Dict(a, b)), a) -> gleam/option.Option(b)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.scopes_get_or_panic",
+        "annotated": "fn(gleam/dict.Dict(gleam.Int, arc/compiler/scope.Scope), gleam.Int) -> arc/compiler/scope.Scope",
+        "inferred": "fn(gleam/dict.Dict(a, b), a) -> b"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.own_facts",
+        "annotated": "fn(gleam/dict.Dict(gleam.Int, arc/compiler/scope_analysis.OwnFacts), gleam.Int) -> arc/compiler/scope_analysis.OwnFacts",
+        "inferred": "fn(gleam/dict.Dict(a, b), a) -> b"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.subtree_facts",
+        "annotated": "fn(gleam/dict.Dict(gleam.Int, arc/compiler/scope_analysis.SubtreeFacts), gleam.Int) -> arc/compiler/scope_analysis.SubtreeFacts",
+        "inferred": "fn(gleam/dict.Dict(a, b), a) -> b"
+      },
+      {
+        "function": "arc/arc/compiler/scope_analysis.fn_with_stack_free",
+        "annotated": "fn(arc/compiler/scope.ScopeTree, gleam.Int, gleam.List(arc/compiler/scope.Scope)) -> gleam/set.Set(gleam.String)",
+        "inferred": "fn(arc/compiler/scope.ScopeTree, gleam.Int, gleam.List(a)) -> gleam/set.Set(gleam.String)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_builder.children_since",
+        "annotated": "fn(arc/compiler/scope_builder.ScopeBuilder, gleam.Int, gleam.List(gleam.Int)) -> gleam.List(gleam.Int)",
+        "inferred": "fn(a, b, gleam.List(c)) -> gleam.List(d)"
+      },
+      {
+        "function": "arc/arc/compiler/scope_builder.tag_children_since",
+        "annotated": "fn(arc/compiler/scope_builder.ScopeBuilder, gleam.Int, gleam.List(gleam.Int), arc/compiler/scope_builder.SourceTag) -> arc/compiler/scope_builder.ScopeBuilder",
+        "inferred": "fn(arc/compiler/scope_builder.ScopeBuilder, a, gleam.List(b), arc/compiler/scope_builder.SourceTag) -> arc/compiler/scope_builder.ScopeBuilder"
+      },
+      {
+        "function": "arc/arc/compiler/scope_builder.update_current_fn",
+        "annotated": "fn(arc/compiler/scope_builder.ScopeBuilder, fn(arc/compiler/scope_builder.RawFunctionInfo) -> arc/compiler/scope_builder.RawFunctionInfo) -> arc/compiler/scope_builder.ScopeBuilder",
+        "inferred": "fn(arc/compiler/scope_builder.ScopeBuilder, fn(a) -> arc/compiler/scope_builder.RawFunctionInfo) -> arc/compiler/scope_builder.ScopeBuilder"
+      },
+      {
+        "function": "arc/arc/interp/interpreter.is_undef",
+        "annotated": "fn(arc/rt/wire.JsVal) -> gleam.Bool",
+        "inferred": "fn(a) -> gleam.Bool"
+      },
+      {
+        "function": "arc/arc/interp/interpreter.tdz_reference_error",
+        "annotated": "fn(arc/interp/state.State) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State) -> gleam.Result(a, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/interpreter.binop_value",
+        "annotated": "fn(arc/interp/state.State, arc/bytecode/binop.ClassifiedBinOp, arc/rt/wire.JsVal, arc/rt/wire.JsVal, fn(arc/rt/wire.JsVal, arc/rt/types.Agent) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, arc/bytecode/binop.ClassifiedBinOp, arc/rt/wire.JsVal, arc/rt/wire.JsVal, fn(arc/rt/wire.JsVal, arc/rt/types.Agent) -> gleam.Result(a, arc/interp/state.StepExit)) -> gleam.Result(a, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/interpreter.pop_n",
+        "annotated": "fn(gleam.List(arc/rt/wire.JsVal), gleam.Int) -> gleam/option.Option(#(gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal)))",
+        "inferred": "fn(gleam.List(a), gleam.Int) -> gleam/option.Option(#(gleam.List(a), gleam.List(a)))"
+      },
+      {
+        "function": "arc/arc/interp/interpreter.pop_n_loop",
+        "annotated": "fn(gleam.List(arc/rt/wire.JsVal), gleam.Int, gleam.List(arc/rt/wire.JsVal)) -> gleam/option.Option(#(gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal)))",
+        "inferred": "fn(gleam.List(a), gleam.Int, gleam.List(a)) -> gleam/option.Option(#(gleam.List(a), gleam.List(a)))"
+      },
+      {
+        "function": "arc/arc/interp/call.call_function",
+        "annotated": "fn(arc/interp/state.State, arc/rt/types.Handle, arc/rt/bytecode.FuncTemplate, gleam.Int, arc/rt/bytecode.EnvTuple, gleam/option.Option(arc/rt/types.Handle), arc/rt/bytecode.FnFlags, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal, gleam/option.Option(arc/rt/wire.JsVal), arc/rt/wire.JsVal, arc/interp/call.Drive) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, arc/rt/types.Handle, arc/rt/bytecode.FuncTemplate, gleam.Int, arc/rt/bytecode.EnvTuple, gleam/option.Option(arc/rt/types.Handle), arc/rt/bytecode.FnFlags, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal, gleam/option.Option(arc/rt/wire.JsVal), arc/rt/wire.JsVal, a) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/call.call",
+        "annotated": "fn(arc/interp/state.State, arc/rt/wire.JsVal, arc/rt/wire.JsVal, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/interp/call.Drive) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, arc/rt/wire.JsVal, arc/rt/wire.JsVal, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), a) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/call.not_a_function",
+        "annotated": "fn(arc/interp/state.State, arc/rt/wire.JsVal) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, arc/rt/wire.JsVal) -> gleam.Result(a, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/call.construct",
+        "annotated": "fn(arc/interp/state.State, arc/rt/wire.JsVal, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal, arc/interp/call.Drive) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, arc/rt/wire.JsVal, gleam.List(arc/rt/wire.JsVal), gleam.List(arc/rt/wire.JsVal), arc/rt/wire.JsVal, a) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/call.read_this_local",
+        "annotated": "fn(arc/interp/state.State) -> arc/rt/wire.JsVal",
+        "inferred": "fn(a) -> arc/rt/wire.JsVal"
+      },
+      {
+        "function": "arc/arc/interp/guard.then2",
+        "annotated": "fn(arc/interp/state.State, arc/rt/types.Agent, fn(arc/rt/types.Agent, a) -> #(b, arc/rt/types.Agent), a, fn(b, arc/rt/types.Agent) -> gleam.Result(c, arc/interp/state.StepExit)) -> gleam.Result(c, arc/interp/state.StepExit)",
+        "inferred": "fn(arc/interp/state.State, a, fn(a, b) -> #(c, arc/rt/types.Agent), b, fn(c, arc/rt/types.Agent) -> gleam.Result(d, arc/interp/state.StepExit)) -> gleam.Result(d, arc/interp/state.StepExit)"
+      },
+      {
+        "function": "arc/arc/interp/guard.drop_nil",
+        "annotated": "fn(gleam.Result(#(gleam.Nil, arc/interp/state.State), arc/interp/state.StepExit)) -> gleam.Result(arc/interp/state.State, arc/interp/state.StepExit)",
+        "inferred": "fn(gleam.Result(#(a, b), c)) -> gleam.Result(b, c)"
+      },
+      {
+        "function": "arc/arc/interp/resume.backstopped",
+        "annotated": "fn(arc/rt/types.Agent, arc/interp/frames.EntryMark, fn(arc/rt/types.Agent) -> #(a, arc/rt/types.Agent), fn(arc/rt/wire.JsVal) -> a) -> #(a, arc/rt/types.Agent)",
+        "inferred": "fn(a, arc/interp/frames.EntryMark, fn(a) -> #(b, arc/rt/types.Agent), fn(arc/rt/wire.JsVal) -> b) -> #(b, arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/interp/entry.to_completion",
+        "annotated": "fn(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal)) -> arc/rt/call.Completion(arc/rt/wire.JsVal)",
+        "inferred": "fn(gleam.Result(a, arc/rt/wire.JsVal)) -> arc/rt/call.Completion(a)"
+      },
+      {
+        "function": "arc/arc/interp/entry.raised",
+        "annotated": "fn(#(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/rt/types.Agent)) -> #(arc/rt/wire.JsVal, arc/rt/types.Agent)",
+        "inferred": "fn(#(gleam.Result(a, arc/rt/wire.JsVal), arc/rt/types.Agent)) -> #(a, arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/interp/entry.depth_exceeded",
+        "annotated": "fn(arc/rt/types.Agent) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent) -> #(gleam.Result(a, arc/rt/wire.JsVal), arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/interp/frames.push_frame_info",
+        "annotated": "fn(arc/rt/types.Agent, arc/rt/bytecode.FuncTemplate) -> arc/rt/types.Agent",
+        "inferred": "fn(arc/rt/types.Agent, a) -> arc/rt/types.Agent"
+      },
+      {
+        "function": "arc/arc/interp/state.push_frame_roots",
+        "annotated": "fn(gleam.List(gleam.Int), gleam.List(arc/rt/wire.JsVal), arc/internal/tuple_array.TupleArray(arc/rt/wire.JsVal), arc/rt/wire.JsVal, arc/rt/wire.JsVal, arc/rt/wire.JsVal, gleam.List(arc/rt/wire.JsVal), gleam/option.Option(arc/rt/types.Handle)) -> gleam.List(gleam.Int)",
+        "inferred": "fn(gleam.List(gleam.Int), a, b, c, d, e, f, gleam/option.Option(g)) -> gleam.List(gleam.Int)"
+      },
+      {
+        "function": "arc/arc/interp/state.push_optional_val",
+        "annotated": "fn(gleam.List(gleam.Int), gleam/option.Option(arc/rt/wire.JsVal)) -> gleam.List(gleam.Int)",
+        "inferred": "fn(gleam.List(gleam.Int), gleam/option.Option(a)) -> gleam.List(gleam.Int)"
+      },
+      {
+        "function": "arc/arc/interp/state.truncate_stack",
+        "annotated": "fn(gleam.List(arc/rt/wire.JsVal), gleam.Int) -> gleam.List(arc/rt/wire.JsVal)",
+        "inferred": "fn(gleam.List(a), gleam.Int) -> gleam.List(a)"
+      },
+      {
+        "function": "arc/arc/interp/state.internal_fault",
+        "annotated": "fn(arc/interp/state.State, arc/interp/state.VmError) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/interp/state.State)",
+        "inferred": "fn(arc/interp/state.State, arc/interp/state.VmError) -> #(gleam.Result(a, arc/rt/wire.JsVal), arc/interp/state.State)"
+      },
+      {
+        "function": "arc/arc/interp/eval.compile_source",
+        "annotated": "fn(arc/rt/types.Agent, gleam.String, fn(gleam.String) -> gleam.Result(#(gleam.List(arc/parser/ast.StmtWithLine), arc/compiler/scope_builder.ScopeBuilder), arc/parser/error.ParseError), fn(gleam.List(arc/parser/ast.StmtWithLine), arc/compiler/scope_builder.ScopeBuilder) -> gleam.Result(arc/rt/bytecode.FuncTemplate, arc/compiler/emit.EmitError)) -> gleam.Result(arc/rt/bytecode.FuncTemplate, #(arc/rt/wire.JsVal, arc/rt/types.Agent))",
+        "inferred": "fn(arc/rt/types.Agent, gleam.String, fn(gleam.String) -> gleam.Result(#(a, b), arc/parser/error.ParseError), fn(a, b) -> gleam.Result(c, arc/compiler/emit.EmitError)) -> gleam.Result(c, #(arc/rt/wire.JsVal, arc/rt/types.Agent))"
+      },
+      {
+        "function": "arc/arc/interp/eval.return_to_caller",
+        "annotated": "fn(arc/interp/state.State, gleam.Result(#(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/rt/types.Agent), #(arc/rt/wire.JsVal, arc/rt/types.Agent)), gleam/option.Option(arc/rt/types.Handle)) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/interp/state.State)",
+        "inferred": "fn(arc/interp/state.State, gleam.Result(#(gleam.Result(a, b), arc/rt/types.Agent), #(b, arc/rt/types.Agent)), gleam/option.Option(arc/rt/types.Handle)) -> #(gleam.Result(a, b), arc/interp/state.State)"
+      },
+      {
+        "function": "arc/arc/module/import_hook.type_error",
+        "annotated": "fn(arc/rt/types.Agent, gleam.String) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, gleam.String) -> #(gleam.Result(a, arc/rt/wire.JsVal), arc/rt/types.Agent)"
+      },
+      {
+        "function": "arc/arc/module/import_hook.syntax_error",
+        "annotated": "fn(arc/rt/types.Agent, gleam.String) -> #(gleam.Result(arc/rt/wire.JsVal, arc/rt/wire.JsVal), arc/rt/types.Agent)",
+        "inferred": "fn(arc/rt/types.Agent, gleam.String) -> #(gleam.Result(a, arc/rt/wire.JsVal), arc/rt/types.Agent)"
+      }
+    ],
+    "error_examples": [
+      {
+        "function": "cloud/cloud/slack/channel.poll",
+        "annotated": "fn(cloud/slack/channel.State) -> cloud/slack/channel.State"
+      },
+      {
+        "function": "cloud/cloud/slack/channel.load_conversation",
+        "annotated": "fn(cloud/slack/channel.State, cloud/slack/api/schema.Channel) -> cloud/slack/channel.State"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.message_request",
+        "annotated": "fn(gleam/http/request.Request(gleam.BitArray), gleam.String, gleam.List(#(gleam.String, gleam/option.Option(gleam.String)))) -> gleam/http/request.Request(gleam.BitArray)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/operations.decode_response",
+        "annotated": "fn(gleam/http/response.Response(gleam.BitArray), gleam/dynamic/decode.Decoder(a)) -> gleam.Result(gleam.Result(a, cloud/slack/api/operations.Failure), gleam/json.DecodeError)"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.auth_test",
+        "annotated": "fn(cloud/slack/api/client.Context(a)) -> fn(fn(gleam.Result(cloud/slack/api/schema.Identity, cloud/slack/api/client.Failure)) -> a) -> a"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.chat_post_message",
+        "annotated": "fn(cloud/slack/api/client.Context(a), gleam.String, gleam.String, gleam.String, gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(gleam.Nil, cloud/slack/api/client.Failure)) -> a) -> a"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.channels_page",
+        "annotated": "fn(cloud/slack/api/client.Context(a), gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(cloud/slack/api/pagination.Page(gleam.List(cloud/slack/api/schema.Channel)), cloud/slack/api/client.Failure)) -> a) -> a"
+      },
+      {
+        "function": "cloud/cloud/slack/api/client.history_page",
+        "annotated": "fn(cloud/slack/api/client.Context(a), gleam.String, gleam/option.Option(gleam.String), gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(cloud/slack/api/pagination.Page(cloud/slack/api/schema.History), cloud/slack/api/client.Failure)) -> a) -> a"
+      },
+      {
+        "function": "cloud/cloud/slack/api/pagination.fetch_pages",
+        "annotated": "fn(fn(gleam/option.Option(gleam.String)) -> fn(fn(gleam.Result(cloud/slack/api/pagination.Page(a), b)) -> c) -> c, gleam/option.Option(gleam.String), gleam.List(a)) -> fn(fn(gleam.Result(gleam.List(a), b)) -> c) -> c"
+      },
+      {
+        "function": "cloud/cloud/beam/execute.lookup",
+        "annotated": "fn(eyg/ir/tree.Reference, cloud/beam/execute.State) -> #(gleam.Result(eyg/interpreter/value.Value(#(gleam.Int, gleam.Int), #(gleam.List(#(eyg/interpreter/state.Kontinue(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))), eyg/interpreter/state.Env(#(gleam.Int, gleam.Int)))), gleam.String), eyg/hub/cache.Cache(#(gleam.Int, gleam.Int)))"
+      },
+      {
+        "function": "eyg_interpreter/eyg/interpreter/block.loop",
+        "annotated": "fn(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(gleam/option.Option(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), gleam.List(#(gleam.String, eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))))), #(eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))"
+      },
+      {
+        "function": "eyg_interpreter/eyg/interpreter/state.eval",
+        "annotated": "fn(#(eyg/ir/tree.Expression(a), a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), #(eyg/interpreter/break.Reason(b, c), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)))"
+      },
+      {
+        "function": "eyg_interpreter/eyg/interpreter/state.call_builtin",
+        "annotated": "fn(gleam.String, gleam.List(eyg/interpreter/value.Value(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a)))), a, eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)) -> gleam.Result(#(eyg/interpreter/state.Control(a), eyg/interpreter/state.Env(a), eyg/interpreter/state.Stack(a)), eyg/interpreter/break.Reason(a, #(gleam.List(#(eyg/interpreter/state.Kontinue(a), a)), eyg/interpreter/state.Env(a))))"
+      },
+      {
+        "function": "eyg_parser/eyg/parser/parser.destructured",
+        "annotated": "fn(gleam.List(#(#(gleam.String, #(gleam.Int, gleam.Int)), gleam/option.Option(#(#(gleam.Int, gleam.Int), #(gleam.String, #(gleam.Int, gleam.Int)))))), #(eyg/ir/tree.Expression(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))) -> #(eyg/ir/tree.Expression(#(gleam.Int, gleam.Int)), #(gleam.Int, gleam.Int))"
+      },
+      {
+        "function": "hub/hub/router.cors",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), fn() -> gleam/http/response.Response(wisp.Body)) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/app.start",
+        "annotated": "fn(hub/config.Config, fn(fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> fn(gleam/http/request.Request(mist/internal/http.Connection)) -> gleam/http/response.Response(mist.ResponseData)) -> gleam.Result(gleam/otp/actor.Started(gleam/otp/static_supervisor.Supervisor), gleam/otp/actor.StartError)"
+      },
+      {
+        "function": "hub/hub/signatories/data.list_entries",
+        "annotated": "fn(untethered/ledger/schema.PullParameters) -> pog.Query(untethered/ledger/schema.ArchivedEntry)"
+      },
+      {
+        "function": "hub/hub/signatories/controller.submit",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/signatories/controller.pull",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/packages/data.list_events",
+        "annotated": "fn(untethered/ledger/schema.PullParameters) -> pog.Query(untethered/ledger/schema.ArchivedEntry)"
+      },
+      {
+        "function": "hub/hub/packages/controller.submit",
+        "annotated": "fn(gleam/http/request.Request(wisp/internal.Connection), hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/packages/controller.owner",
+        "annotated": "fn(gleam.String, hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/modules/data.insert_bundle",
+        "annotated": "fn(gleam.List(#(multiformats/cid/v1.Cid, #(eyg/ir/tree.Expression(a), a))), gleam.String) -> pog.Query(gleam.Nil)"
+      },
+      {
+        "function": "hub/hub/modules/controller.process_bundle",
+        "annotated": "fn(#(#(multiformats/cid/v1.Cid, #(eyg/ir/tree.Expression(gleam.Nil), gleam.Nil)), gleam.List(#(multiformats/cid/v1.Cid, #(eyg/ir/tree.Expression(gleam.Nil), gleam.Nil)))), hub/server/context.Context, gleam.String) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "hub/hub/modules/controller.resolve_module",
+        "annotated": "fn(multiformats/cid/v1.Cid, hub/modules/controller.Cache, pog.Connection) -> gleam.Result(#(gleam.Result(eyg/analysis/type_/isomorphic.Type(#(gleam.Bool, gleam.Int)), gleam.Nil), hub/modules/controller.Cache), pog.QueryError)"
+      },
+      {
+        "function": "hub/hub/modules/controller.get",
+        "annotated": "fn(gleam.String, hub/server/context.Context) -> gleam/http/response.Response(wisp.Body)"
+      },
+      {
+        "function": "intelligence/intelligence/jev.list_models",
+        "annotated": "fn(intelligence/jev.Client(a)) -> fn(fn(gleam.Result(gleam.List(intelligence/jev.Model), intelligence/jev.Failure)) -> a) -> a"
+      },
+      {
+        "function": "morph/morph/analysis.scope_vars",
+        "annotated": "fn(#(morph/projection.Focus, gleam.List(morph/projection.Break)), morph/analysis.Analysis) -> gleam.List(#(gleam.String, eyg/analysis/type_/isomorphic.Type(#(gleam.Bool, gleam.Int))))"
+      },
+      {
+        "function": "morph/morph/manipulation.do_choose_module",
+        "annotated": "fn(morph/buffer.Buffer, gleam/dict.Dict(#(gleam.String, a), morph/buffer.Buffer)) -> gleam.Result(morph/manipulation.Continue, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.selection_type",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(eyg/analysis/type_/isomorphic.Type(gleam.Int), gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.errors",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.List(#(gleam.List(gleam.Int), eyg/analysis/type_/binding/error.Reason))"
+      },
+      {
+        "function": "morph/morph/buffer.navigate",
+        "annotated": "fn(morph/buffer.Buffer, fn(#(morph/projection.Focus, gleam.List(morph/projection.Break))) -> gleam.Result(#(morph/projection.Focus, gleam.List(morph/projection.Break)), a)) -> gleam.Result(morph/buffer.Buffer, a)"
+      },
+      {
+        "function": "morph/morph/buffer.set_expression",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(fn(morph/editable.Expression) -> morph/buffer.Buffer, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.insert",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(#(gleam.String, fn(gleam.String) -> morph/buffer.Buffer), gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.insert_before",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(morph/buffer.Continue, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.insert_after",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(morph/buffer.Continue, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.assign",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(fn(gleam.String) -> morph/buffer.Buffer, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.assign_before",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(fn(gleam.String) -> morph/buffer.Buffer, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.insert_variable",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(fn(gleam.String) -> morph/buffer.Buffer, gleam.Nil)"
+      },
+      {
+        "function": "morph/morph/buffer.insert_function",
+        "annotated": "fn(morph/buffer.Buffer) -> gleam.Result(fn(gleam.String) -> morph/buffer.Buffer, gleam.Nil)"
+      }
+    ]
+  }
+}

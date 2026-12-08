@@ -127,3 +127,7 @@ func publicTypeNames*(self: ModuleInterface): seq[string] =
   for name, typ in self.types:
     if typ.publicity.isImportable:
       result.add name
+
+type TypedModule* = Module[ModuleInterface, TypedDefinitions]
+  ## Upstream in ast.rs: here, because the syntax tree comes before the
+  ## module's interface.

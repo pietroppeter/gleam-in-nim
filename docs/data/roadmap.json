@@ -424,7 +424,7 @@
         {
           "id": "infer-custom-types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Inference: custom types and records",
           "what": "Type and value constructors, labelled arguments, field access, record update, variant inference.",
           "done_when": "Custom type and accessor tests pass.",
@@ -432,8 +432,8 @@
             "typer",
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -468,15 +468,15 @@
         {
           "id": "module-analysis",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Module analysis",
-          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, multi module projects, target support.",
-          "done_when": "assert_module_infer tests and multi module tests pass.",
+          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, target support. Multi module projects moved to package-compiler.",
+          "done_when": "assert_module_infer tests pass (those of case and constants with infer-patterns).",
           "components": [
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -671,7 +671,7 @@
           "kind": "port",
           "status": "started",
           "title": "Package compiler and compile-package",
-          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. In three parts: loading (io, the .cache_meta files, the module loader), the .cache files (metadata.rs, handed over by the corpus thread) and the package loader, then compiling.",
+          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. In three parts: loading (io, the .cache_meta files, the module loader), the .cache files (metadata.rs, handed over by the corpus thread) and the package loader, then compiling. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild, which spent half an hour copying).",
           "done_when": "test-package-compiler cases reproduce.",
           "components": [
             "build",
@@ -879,7 +879,7 @@
         {
           "id": "dependency-resolution",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Hex versions and dependency resolution",
           "what": "Version and requirement parsing, the PubGrub solver, the manifest.",
           "done_when": "Resolver tests pass.",
@@ -887,14 +887,14 @@
             "deps",
             "config"
           ],
-          "post": "",
+          "post": "why-no-version-fits",
           "pr": "",
           "owner": "Set up explainer workflow and repo"
         },
         {
           "id": "hex-client",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Hex client and the dependency commands",
           "what": "Download and unpack packages; deps, add, remove, update.",
           "done_when": "A project with Hex dependencies builds from scratch.",
@@ -903,7 +903,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set up explainer workflow and repo"
         },
         {
           "id": "remaining-commands",
@@ -930,7 +931,7 @@
         {
           "id": "lsp-engine",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: engine, hover, go to definition, references",
           "what": "The server loop, the compiler in the loop, and the read only features.",
           "done_when": "The matching language server snapshots reproduce.",
@@ -938,7 +939,8 @@
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-completion",
@@ -1048,6 +1050,20 @@
         "post": "two-runtimes",
         "pr": "",
         "owner": "Port the JavaScript backend"
+      },
+      {
+        "id": "side-types-in-the-wild",
+        "kind": "side",
+        "status": "done",
+        "title": "What the type checker finds in real Gleam",
+        "what": "Type every module of the corpus with the port and look at what comes out: the most polymorphic public function, the longest inferred type, the most used types, and how many annotations the checker could have worked out alone.",
+        "done_when": "The post runs the port's type checker on its page, its numbers come from that run, and its lessons are carried out or filed.",
+        "components": [
+          "typer"
+        ],
+        "post": "types-in-the-wild",
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
       }
     ]
   }

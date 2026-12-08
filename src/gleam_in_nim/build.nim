@@ -5,8 +5,9 @@
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/build.rs.
 
-## Ported so far: `Target` and `Origin` (the syntax tree and the type checker
-## need them), `Mode` and `SourceFingerprint` (the package loader needs them).
+## Ported so far: `Target`, `Origin` and `Outcome` (the syntax tree, the
+## type checker and the module analyser need them), `Mode` and
+## `SourceFingerprint` (the package loader needs them).
 
 import ./xxh3
 
@@ -86,3 +87,24 @@ func `$`*(self: Mode): string =
   of mdDev: "dev"
   of mdProd: "prod"
   of mdLsp: "lsp"
+type
+  OutcomeKind* = enum
+    ocOk ## The operation was totally succesful.
+    ocPartialFailure ## The operation was partially successful but there were problems.
+    ocTotalFailure ## The operation was entirely unsuccessful.
+
+  Outcome*[T, E] = object
+    ## Like a `Result`, but the operation can partially succeed or fail.
+    case kind*: OutcomeKind
+    of ocOk: vOk*: T
+    of ocPartialFailure:
+      partial*: T
+      errors*: E
+    of ocTotalFailure: vTotalFailure*: E
+
+func expect*[T, E](self: Outcome[T, E], e: string): T =
+  ## Panic if there's any errors
+  case self.kind
+  of ocOk: self.vOk
+  of ocPartialFailure: raiseAssert e & ": partial failure"
+  of ocTotalFailure: raiseAssert e & ": total failure"

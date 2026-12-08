@@ -3,6 +3,8 @@
 {.warning[UnusedImport]: off.}
 import test_ast
 import test_ast_typed
+import test_call_graph
+import test_dep_tree
 import test_diagnostic
 import test_erlang_generation
 import test_erlang
@@ -34,4 +36,6 @@ import test_tools
 import test_typ
 import test_typ_error
 import test_infer
+import test_locate
 import test_pubgrub
+import test_dependency

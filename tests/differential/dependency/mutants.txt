@@ -1,0 +1,27 @@
+# The bugs mutants.sh plants, one per line: file (under src/gleam_in_nim), text to find, text
+# to put in its place (tabs between them; \n for a line break inside a text).
+#
+# Tried and dropped, because they change nothing a user can see: the order releases are kept
+# in (newest first, pre-releases last; `chooseVersion` takes the newest that fits whatever the
+# order, and a version is found by equality), and the step that joins two facts about the same
+# pair of packages (building the graph joins their ranges anyway).
+dependency.nim	if other.kind == pAbsent: 0 else: -1	if other.kind == pAbsent: 0 else: 1
+dependency.nim	toPresenceBound(lower, excluded(absent()))	toPresenceBound(lower, included(absent()))
+dependency.nim	return unavailable[string, Presence, string](package & "@" & $version & " is retired")	discard
+dependency.nim	if dependency.optional: requirement.union(absent) else: requirement	requirement
+dependency.nim	ReversePriority(count)	ReversePriority(0)
+dependency.nim	if range.contains(absent()):\n    return some(absent())	if false:\n    return some(absent())
+dependency.nim	if not version.isPre and (best.isNone	if (best.isNone
+dependency.nim	if version.startsWith("==") or	if
+dependency.nim	    if name == rootName: continue\n	
+dependency.nim	      return some(DependencyError(kind: deIncompatibleLockedVersion,	      if false: return some(DependencyError(kind: deIncompatibleLockedVersion,
+derivation_tree.nim	if self.dependencies.incomingCount(node) > 1:	if self.dependencies.incomingCount(node) > 0:
+derivation_tree.nim	for path in paths.sorted(cmpPath):	for path in paths:
+derivation_tree.nim	(rangeOne.union(oldRangeOne), rangeOther.union(oldRangeOther))	(rangeOne, rangeOther)
+derivation_tree.nim	if lower.vIncluded == upper.vIncluded: $lower.vIncluded	if false: $lower.vIncluded
+derivation_tree.nim	if base == self.rootPackageName:	if base != self.rootPackageName:
+derivation_tree.nim	    if upper.vIncluded.kind == pAbsent: return none(Interval[Version])\n	
+derivation_tree.nim	  derivationTree.collapseNoVersions()\n	
+dependency.nim	if package in self.exactOnly and self.exactOnly.getOrDefault(package) != release.version: continue	discard
+dependency.nim	not (package in self.locked and self.locked.getOrDefault(package) == version)	true
+derivation_tree.nim	parts.join(" or ")	parts.join(" and ")

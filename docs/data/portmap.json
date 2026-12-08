@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 98,
-      "code": 59750
+      "files": 92,
+      "code": 55256
     },
     "draft": {
-      "files": 15,
-      "code": 12695
+      "files": 20,
+      "code": 17057
     },
     "verified": {
-      "files": 4,
-      "code": 5240
+      "files": 5,
+      "code": 5372
     },
     "conformant": {
       "files": 22,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 33414,
-      "draft": 12538,
-      "verified": 5240,
+      "todo": 28920,
+      "draft": 16900,
+      "verified": 5372,
       "conformant": 18836,
       "skip": 0
     },
@@ -565,8 +565,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/analyse.nim"
+      ]
     },
     {
       "path": "compiler-core/src/analyse/imports.rs",
@@ -578,8 +580,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/analyse/imports.nim"
+      ]
     },
     {
       "path": "compiler-core/src/analyse/name.rs",
@@ -898,8 +902,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/call_graph.nim"
+      ]
     },
     {
       "path": "compiler-core/src/call_graph/into_dependency_order_tests.rs",
@@ -911,8 +917,10 @@
       "test": true,
       "snaps": 0,
       "cases": 50,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "tests/test_call_graph.nim"
+      ]
     },
     {
       "path": "compiler-core/src/codegen.rs",
@@ -963,8 +971,11 @@
       "test": false,
       "snaps": 0,
       "cases": 6,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/dep_tree.nim",
+        "tests/test_dep_tree.nim"
+      ]
     },
     {
       "path": "compiler-core/src/dependency.rs",
@@ -976,8 +987,11 @@
       "test": false,
       "snaps": 6,
       "cases": 31,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/dependency.nim",
+        "tests/test_dependency.nim"
+      ]
     },
     {
       "path": "compiler-core/src/derivation_tree.rs",
@@ -989,8 +1003,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/derivation_tree.nim"
+      ]
     },
     {
       "path": "compiler-core/src/diagnostic.rs",

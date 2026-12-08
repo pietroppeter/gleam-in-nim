@@ -84,6 +84,10 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `bash tools/abstrcheck.sh` compiles the packages of `.corpus-cache` with the reference
   compiler and rebuilds their `.abstr` files with the Nim builder of the abstract format, byte
   for byte; the same workflow runs it for the standard library.
+- `nim r -d:release tools/wildtypes.nim` types every package of the corpus with the port's type
+  checker (dependencies first, from each package's goldens) and compares every public type with
+  the reference's `interface.json`; it needs `tools/corpus.nim fetch` and `tools/golden.nim run`
+  first. Run it after a change to the type checker.
 - The compiler (`src/`) needs Nim's standard library and one package, `bigints`, for integer
   literals of any size. nimib and tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun
