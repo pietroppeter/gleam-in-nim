@@ -26,6 +26,7 @@ import test_error_messages
 import test_error_units
 import test_exhaustiveness
 import test_feedback
+import test_find_node
 import test_fix
 import test_format
 import test_graphemes
