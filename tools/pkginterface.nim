@@ -2,6 +2,9 @@
 ##
 ##   nim r -d:release tools/pkginterface.nim DIR [GOLDEN]
 ##
+## The manifest.toml beside GOLDEN (the one the reference build wrote) says
+## where the dependencies are; without GOLDEN, DIR/manifest.toml.
+##
 ## DIR is a Gleam package (its gleam.toml and src/); GOLDEN is the reference's
 ## interface.json for it (by default the corpus golden of the standard library,
 ## .corpus-cache/golden/gleam-lang__stdlib/_root/interface.json).
@@ -17,7 +20,7 @@
 ## It writes the port's JSON to build/pkginterface/<package name>.json, and
 ## prints a summary last: `identical` or `different`, modules, bytes.
 import std/[options, os, sets, strutils, tables]
-import gleam_in_nim/[build, error, io, package_interface, uid, warning]
+import gleam_in_nim/[build, error, io, manifest, package_interface, uid, warning]
 import gleam_in_nim/build/[module, package_compiler, package_loader]
 import gleam_in_nim/io/memory
 import gleam_in_nim/typ/module_interface
@@ -63,11 +66,20 @@ proc errorText(outcome: Outcome[Compiled, Error]): string =
   of ocPartialFailure: outcome.errors.prettyString
   of ocTotalFailure: outcome.vTotalFailure.prettyString
 
-proc exportPackageInterface*(dir: string): (string, seq[string], seq[Warning]) =
+proc exportPackageInterface*(dir: string, manifestPath = ""): (string, seq[string], seq[Warning]) =
   ## The JSON, the errors (pretty printed) if a package does not compile, and
-  ## the warnings of the root package. The dependencies (the Hex packages the
-  ## reference build left in DIR/build/packages) are compiled first, each
-  ## after its own dependencies, as the build tool does.
+  ## the warnings of the root package. The dependencies are compiled first,
+  ## each after its own dependencies, as the build tool does. The manifest
+  ## (MANIFEST, or DIR/manifest.toml) says where each one is: a path
+  ## dependency at its path from DIR, any other in DIR/build/packages, where
+  ## the reference build left it. A package that Gleam does not build (its
+  ## `build_tools` lack "gleam": rebar3, mix) has no Gleam modules to type.
+  var sources: Table[string, ManifestPackage]
+  let manifestFile = if manifestPath.len > 0: manifestPath else: dir / "manifest.toml"
+  if fileExists(manifestFile):
+    let manifest = parseManifest(readFile(manifestFile))
+    doAssert manifest.isOk, "manifest.toml of " & dir
+    for package in manifest.value.packages: sources[package.name] = package
   let parsed = parsePackageConfig(readFile(dir / "gleam.toml"))
   doAssert parsed.isOk, "gleam.toml"
   let target = parsed.value.target
@@ -80,7 +92,12 @@ proc exportPackageInterface*(dir: string): (string, seq[string], seq[Warning]) =
     for name in config.dependencies.keys:
       if name in done: continue
       done.incl name
-      let depDir = dir / "build" / "packages" / name
+      var depDir = dir / "build" / "packages" / name
+      if name in sources:
+        let source = sources[name]
+        if "gleam" notin source.buildTools: continue
+        if source.source.kind == mpsLocal:
+          depDir = normalizedPath(dir / source.source.vLocal.path)
       let depConfig = parsePackageConfig(readFile(depDir / "gleam.toml"))
       doAssert depConfig.isOk, "gleam.toml of " & name
       compileDependencies(depConfig.value)
@@ -111,7 +128,9 @@ proc main() =
   let golden =
     if args.len > 1: args[1]
     else: root / ".corpus-cache/golden/gleam-lang__stdlib/_root/interface.json"
-  let (json, errors, warnings) = exportPackageInterface(dir)
+  let goldenManifest = golden.parentDir / "manifest.toml"
+  let (json, errors, warnings) = exportPackageInterface(dir,
+    if args.len > 1 and fileExists(goldenManifest): goldenManifest else: "")
   if errors.len > 0:
     for error in errors: echo "ERROR the package does not compile:\n", error
     quit 1

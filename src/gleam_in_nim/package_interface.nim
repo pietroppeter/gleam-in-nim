@@ -1,5 +1,5 @@
 ## port-of: compiler-core/src/package_interface.rs
-## port-status: draft
+## port-status: verified
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2024 The Gleam contributors
