@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZI | One engine per project | An editor can have several Gleam projects open at once. The router finds the project each file belongs to and keeps one engine for each, made again when the project's configuration changes. Ported with its twelve tests.
+## devlog: 8 Dec 2026 ZJ | One engine per project | An editor can have several Gleam projects open at once. The router finds the project each file belongs to and keeps one engine for each, made again when the project's configuration changes. Ported with its twelve tests.
 ## kind: port
 import std/[options, times]
 import nimib
