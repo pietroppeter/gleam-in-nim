@@ -12,9 +12,9 @@
 import std/[options, os, strutils]
 import gleam_in_nim/error
 import gleam_in_nim/error/[file_io, wrap]
-import ../tools/[common, harvest, snapshots]
+import ../tools/[harvest, snapshots]
 
-let refDir = refDirFrom("")
+const refDir = currentSourcePath().parentDir / "golden" / "units"  # copies of the reference files
 let rust = readFile(refDir / "compiler-core/src/error/tests.rs")
 
 proc snapshot(name: string): string =

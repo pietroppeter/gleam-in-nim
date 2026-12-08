@@ -7,12 +7,12 @@
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), the files above.
 
-import std/[strutils, tables]
+import std/[os, strutils, tables]
 import gleam_in_nim/[analyse, codegen, config, io]
 import gleam_in_nim/io/memory
 import gleam_in_nim/build/module
 import gleam_in_nim/typ/error as typerror
-import ../tools/[common, snapshots]
+import ../tools/snapshots
 
 # compiler-core/src/codegen.rs
 
@@ -29,7 +29,7 @@ block appFileIncludesCachedModules:
   # what a real `ebin` scan of `.beam` filenames would yield.
   newErlangApp("/ebin", codegenConfig).render(fs, config, @["my_app@one", "my_app@two"])
   let app = fs.read("/ebin/my_app.app")
-  let snap = loadSnap(refDirFrom(""),
+  let snap = loadSnap(currentSourcePath().parentDir / "golden" / "units",
     "compiler-core/src/snapshots/gleam_core__codegen__tests__app_file_includes_cached_modules.snap")
   doAssert app.strip == snap.section("").strip, app
 

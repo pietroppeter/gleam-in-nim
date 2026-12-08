@@ -12,9 +12,9 @@
 import std/[os, strutils]
 import gleam_in_nim/[manifest, toml_de]
 import gleam_in_nim/toml except Error
-import ../tools/[common, harvest, snapshots]
+import ../tools/[harvest, snapshots]
 
-let refDir = refDirFrom("")
+const refDir = currentSourcePath().parentDir / "golden" / "units"  # copies of the reference files
 let rust = readFile(refDir / "compiler-core/src/manifest.rs")
 
 proc manifestOf(test: string): string =

@@ -12,7 +12,7 @@
 import std/[os, options, strutils, tables]
 import gleam_in_nim/[requirement, toml_de]
 import gleam_in_nim/toml except Error
-import ../tools/[common, snapshots]
+import ../tools/snapshots
 
 proc readDeps(v: Value): Table[string, Requirement] =
   ## `HashMap<String, Requirement>`
@@ -20,7 +20,7 @@ proc readDeps(v: Value): Table[string, Requirement] =
     result[key.value] = readRequirement(item)
 
 proc snapshot(name: string): string =
-  let refDir = refDirFrom("")
+  const refDir = currentSourcePath().parentDir / "golden" / "units"  # copies of the reference files
   loadSnap(refDir, "compiler-core/src/snapshots/gleam_core__requirement__tests__" & name &
            ".snap").section("")
 
