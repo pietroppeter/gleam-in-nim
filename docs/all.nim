@@ -72,4 +72,5 @@ import devlog/rewriting_a_case
 import devlog/same_code_another_shape
 import devlog/giving_it_a_name
 import devlog/package_interface
+import devlog/filling_in_the_blanks
 import devlog/gleam_tests_on_node

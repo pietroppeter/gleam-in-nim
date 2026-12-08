@@ -977,7 +977,7 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: code actions",
-          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name). Running count: the small fixes, the case expressions, the rewrites and the extractions, 625 of 625 tests of the ported actions identical; 974 action tests recorded.",
+          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks). Running count: the small fixes, the case expressions, the rewrites, the extractions and the annotations and labels, 755 of 755 tests of the ported actions identical; 974 action tests recorded.",
           "done_when": "All 1,530 language server snapshots reproduce.",
           "components": [
             "lsp"

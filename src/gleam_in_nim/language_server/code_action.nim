@@ -3012,3 +3012,479 @@ proc extractFunction*(module: LspModule, lines: LineNumbers,
                               value.typ)
   newCodeActionBuilder("Extract function").kind(cakRefactorExtract)
     .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Add type annotations -------------------------------------------------------
+
+type
+  TypeVariableCollector = ref object of Visit
+    printer: ptr Printer
+
+  AddAnnotations = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    printer: Printer
+
+method visitTypeAstVar*(self: TypeVariableCollector, node: TypeAstVar) =
+  self.printer[].registerTypeVariable(node.name)
+
+proc collectTypeVariables(printer: var Printer, function: TypedFunction) =
+  ## The type variables the function names in its annotations are taken.
+  let collector = TypeVariableCollector(printer: addr printer)
+  collector.visitTypedFunction(function)
+
+method visitTypedAssignment*(self: AddAnnotations, assignment: TypedAssignment) =
+  self.visitTypedExpr(assignment.value)
+  let patternLocation = assignment.pattern.location
+  let location = initSrcSpan(assignment.location.start, patternLocation.stop)
+  if not overlaps(self.edits.srcSpanToLspRange(location), self.params.range): return
+  if assignment.annotation.isSome: return
+  if assignment.kind.kind == akGenerated: return
+  self.edits.insert(patternLocation.stop, ": " & self.printer.printType(assignment.typ))
+
+method visitTypedModuleConstant*(self: AddAnnotations, constant: TypedModuleConstant) =
+  self.printer.clearTypeVariables()
+  if not overlaps(self.edits.srcSpanToLspRange(constant.location), self.params.range): return
+  if constant.annotation.isSome: return
+  self.edits.insert(constant.nameLocation.stop, ": " & self.printer.printType(constant.typ))
+
+method visitTypedFunction*(self: AddAnnotations, fun: TypedFunction) =
+  self.printer.clearTypeVariables()
+  collectTypeVariables(self.printer, fun)
+  procCall Visit(self).visitTypedFunction(fun)
+  let head =
+    if fun.bodyStart.isSome: initSrcSpan(fun.location.start, fun.bodyStart.get)
+    else: fun.location
+  if not overlaps(self.edits.srcSpanToLspRange(head), self.params.range): return
+  for argument in fun.arguments:
+    if argument.annotation.isSome: continue
+    self.edits.insert(argument.location.stop, ": " & self.printer.printType(argument.typ))
+  if fun.returnAnnotation.isNone:
+    self.edits.insert(fun.location.stop, " -> " & self.printer.printType(fun.returnType))
+
+method visitTypedExprFn*(self: AddAnnotations, node: TypedExprFn) =
+  procCall Visit(self).visitTypedExprFn(node)
+  let location =
+    case node.kind.kind
+    of flCapture: return
+    of flAnonymous: node.kind.vAnonymous.head
+    of flUse: node.kind.vUse.location
+  if not overlaps(self.edits.srcSpanToLspRange(location), self.params.range): return
+  for argument in node.arguments:
+    if argument.annotation.isSome: continue
+    self.edits.insert(argument.location.stop, ": " & self.printer.printType(argument.typ))
+  if node.returnAnnotation.isNone and node.kind.kind == flAnonymous:
+    let pretty = self.printer.printType(node.typ.returnType.get)
+    self.edits.insert(location.stop, " -> " & pretty)
+
+proc addAnnotations*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                     actions: var seq[CodeAction]) =
+  let self = AddAnnotations(edits: initTextEdits(lines), params: params,
+                            printer: newPrinterWithoutTypeVariables(module.ast.names))
+  self.visitTypedModule(module.ast.definitions)
+  let title =
+    case self.edits.edits.len
+    of 0: return
+    of 1: "Add type annotation"
+    else: "Add type annotations"
+  newCodeActionBuilder(title).kind(cakRefactor)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(actions)
+
+# -- Annotate all top level definitions -----------------------------------------
+
+type AnnotateTopLevelDefinitions = ref object of Visit
+  module: LspModule
+  edits: TextEdits
+  params: CodeActionParams
+  isHovering: bool ## Over a definition that needs annotations.
+
+method visitTypedModuleConstant*(self: AnnotateTopLevelDefinitions,
+                                 constant: TypedModuleConstant) =
+  if constant.annotation.isSome: return
+  if overlaps(self.edits.srcSpanToLspRange(constant.location), self.params.range):
+    self.isHovering = true
+  var printer = newPrinterWithoutTypeVariables(self.module.ast.names)
+  self.edits.insert(constant.nameLocation.stop, ": " & printer.printType(constant.typ))
+
+method visitTypedFunction*(self: AnnotateTopLevelDefinitions, fun: TypedFunction) =
+  var toAnnotate: seq[TypedArg]
+  for argument in fun.arguments:
+    if argument.annotation.isNone: toAnnotate.add argument
+  let needsReturn = fun.returnAnnotation.isNone
+  if toAnnotate.len == 0 and not needsReturn: return
+  if overlaps(self.edits.srcSpanToLspRange(fun.location), self.params.range):
+    self.isHovering = true
+  var printer = newPrinterWithoutTypeVariables(self.module.ast.names)
+  collectTypeVariables(printer, fun)
+  for argument in toAnnotate:
+    self.edits.insert(argument.location.stop, ": " & printer.printType(argument.typ))
+  if needsReturn:
+    self.edits.insert(fun.location.stop, " -> " & printer.printType(fun.returnType))
+
+proc annotateTopLevelDefinitions*(module: LspModule, lines: LineNumbers,
+                                  params: CodeActionParams): seq[CodeAction] =
+  let self = AnnotateTopLevelDefinitions(module: module, edits: initTextEdits(lines),
+                                         params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if not self.isHovering: return
+  newCodeActionBuilder("Annotate all top level definitions").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Fill labels ----------------------------------------------------------------
+
+type
+  SelectedCallKind = enum sckValue, sckPattern
+
+  SelectedCall = object
+    location: SrcSpan
+    fieldMap: FieldMap
+    arguments: seq[CallArg[Unit]]
+    kind: SelectedCallKind
+    funType: Option[Type]
+    enclosingFunction: Option[TypedFunction]
+
+  FillInMissingLabelledArgs = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    useRightHandSideLocation: Option[SrcSpan]
+    selectedCall: Option[SelectedCall]
+    currentFunction: Option[TypedFunction]
+
+  ScopeVariableCollector = ref object of Visit
+    ## The variables in scope at the cursor, and their types.
+    cursor: int
+    variables: Table[string, Type]
+
+proc emptyArgument[A](argument: CallArg[A]): CallArg[Unit] =
+  CallArg[Unit](label: argument.label, location: argument.location, implicit: argument.implicit)
+
+proc newScopeVariableCollector(cursor: int, definitions: TypedDefinitions): ScopeVariableCollector =
+  result = ScopeVariableCollector(cursor: cursor)
+  for constant in definitions.constants: result.variables[constant.name] = constant.typ
+
+proc collectFromFunction(self: ScopeVariableCollector, fun: TypedFunction): Table[string, Type] =
+  for arg in fun.arguments:
+    let name = arg.getVariableName
+    if name.isSome: self.variables[name.get] = arg.typ
+  for statement in fun.body: self.visitTypedStatement(statement)
+  self.variables
+
+method visitTypedStatement*(self: ScopeVariableCollector, statement: TypedStatement) =
+  if statement.location.start >= self.cursor: return
+  procCall Visit(self).visitTypedStatement(statement)
+
+method visitTypedAssignment*(self: ScopeVariableCollector, assignment: TypedAssignment) =
+  if assignment.location.contains(self.cursor): self.visitTypedExpr(assignment.value)
+  else: self.visitTypedPattern(assignment.pattern)
+
+method visitTypedExprFn*(self: ScopeVariableCollector, node: TypedExprFn) = discard
+
+method visitTypedExprBlock*(self: ScopeVariableCollector, node: TypedExprBlock) =
+  if self.cursor >= node.location.stop: return
+  procCall Visit(self).visitTypedExprBlock(node)
+
+method visitTypedPatternVariable*(self: ScopeVariableCollector, node: PatternVariable[Type]) =
+  if not node.name.startsWith('_'): self.variables[node.name] = node.typ
+
+method visitTypedPatternAssign*(self: ScopeVariableCollector, node: PatternAssign[Type]) =
+  self.visitTypedPattern(node.pattern[])
+  if not node.name.startsWith('_'): self.variables[node.name] = node.pattern[].typ
+
+proc formatLabel(label: string, kind: SelectedCallKind, funType: Option[Type],
+                 fieldMap: FieldMap, variablesInScope: Table[string, Type]): string =
+  if kind == sckPattern: return label & ":"
+  # A variable of the label's name and the expected type is passed with `label:`.
+  if label in variablesInScope:
+    var expected = none(Type)
+    if funType.isSome:
+      let fnTypes = funType.get.fnTypes
+      if fnTypes.isSome and label in fieldMap.fields:
+        let index = fieldMap.fields[label]
+        if index < fnTypes.get[0].len: expected = some(fnTypes.get[0][index])
+    if expected.isSome and expected.get.sameAs(variablesInScope[label]):
+      return label & ":"
+  label & ": todo"
+
+method visitTypedFunction*(self: FillInMissingLabelledArgs, fun: TypedFunction) =
+  let previous = self.currentFunction
+  self.currentFunction = some(fun)
+  procCall Visit(self).visitTypedFunction(fun)
+  self.currentFunction = previous
+
+method visitTypedUse*(self: FillInMissingLabelledArgs, use: TypedUse) =
+  let previous = self.useRightHandSideLocation
+  self.useRightHandSideLocation = some(use.rightHandSideLocation)
+  procCall Visit(self).visitTypedUse(use)
+  self.useRightHandSideLocation = previous
+
+method visitTypedConstantRecord*(self: FillInMissingLabelledArgs, node: ConstantRecord[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  if node.arguments.isSome and node.fieldMap.kind == inKnown:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments.get: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(location: node.location,
+      fieldMap: node.fieldMap.vKnown, arguments: arguments, kind: sckValue,
+      funType: if node.recordConstructor.isSome: some(node.recordConstructor.get[].typ)
+               else: none(Type),
+      enclosingFunction: none(TypedFunction)))
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedExprCall*(self: FillInMissingLabelledArgs, node: TypedExprCall) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  let fieldMap = node.fun[].fieldMap
+  if fieldMap.isSome:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(
+      location: self.useRightHandSideLocation.get(node.location),
+      fieldMap: fieldMap.get, arguments: arguments, kind: sckValue,
+      funType: some(node.fun[].typ), enclosingFunction: self.currentFunction))
+  let previous = self.useRightHandSideLocation
+  self.useRightHandSideLocation = none(SrcSpan)
+  procCall Visit(self).visitTypedExprCall(node)
+  self.useRightHandSideLocation = previous
+
+method visitTypedPatternConstructor*(self: FillInMissingLabelledArgs,
+                                     node: PatternConstructorFields[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  let fieldMap = node.constructor.fieldMap
+  if fieldMap.isSome:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(location: node.location, fieldMap: fieldMap.get,
+      arguments: arguments, kind: sckPattern, funType: none(Type),
+      enclosingFunction: self.currentFunction))
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+proc fillInMissingLabelledArgs*(module: LspModule, lines: LineNumbers,
+                                params: CodeActionParams): seq[CodeAction] =
+  let self = FillInMissingLabelledArgs(module: module, edits: initTextEdits(lines),
+                                       params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedCall.isNone: return
+  let call = self.selectedCall.get
+  var isUseCall = false
+  for arg in call.arguments:
+    if arg.isUseImplicitCallback: isUseCall = true
+  var missing = call.fieldMap.missingLabels(call.arguments)
+  # The callback of a `use` is not filled in.
+  if isUseCall and missing.len > 0: missing.setLen(missing.len - 1)
+  if missing.len == 0: return
+  let callLocation = call.location
+  let hasParentheses = module.code[callLocation.stop - 1] == ')'
+  let insertionStart = if hasParentheses: callLocation.stop - 1 else: callLocation.stop
+  var hasCommaAfterLastArgument = false
+  for i in countdown(call.arguments.high, 0):
+    if not call.arguments[i].isImplicit:
+      let stop = call.arguments[i].location.stop
+      if stop <= insertionStart and insertionStart < module.code.len:
+        hasCommaAfterLastArgument = ',' in module.code[stop .. insertionStart]
+      break
+  let collector = newScopeVariableCollector(callLocation.start, module.ast.definitions)
+  let variablesInScope =
+    if call.enclosingFunction.isSome: collector.collectFromFunction(call.enclosingFunction.get)
+    else: collector.variables
+  var labels: seq[string]
+  for label in missing:
+    labels.add formatLabel(label, call.kind, call.funType, call.fieldMap, variablesInScope)
+  var labelsList = labels.join(", ")
+  var hasExplicit = false
+  for arg in call.arguments:
+    if not arg.isImplicit: hasExplicit = true
+  if hasExplicit and not hasCommaAfterLastArgument: labelsList = ", " & labelsList
+  let edit = if hasParentheses: labelsList else: "(" & labelsList & ")"
+  self.edits.insert(insertionStart, edit)
+  newCodeActionBuilder("Fill labels").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Fill unused fields ---------------------------------------------------------
+
+type
+  FillUnusedFieldsData = object
+    positional: seq[Type]
+    labelled: seq[(string, Type)]
+    firstLabelledArgumentStart: Option[int]
+    lastArgumentEnd: Option[int]
+    spreadLocation: SrcSpan
+
+  FillUnusedFields = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    data: Option[FillUnusedFieldsData]
+
+method visitTypedPattern*(self: FillUnusedFields, pattern: TypedPattern) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(pattern.location)): return
+  if pattern.kind == paConstructor and pattern.vConstructor.spread.isSome:
+    let unused = pattern.unusedArguments
+    if unused.isSome:
+      let arguments = pattern.vConstructor.arguments
+      var firstLabelled = none(int)
+      for arg in arguments:
+        if not arg.isImplicit and arg.label.isSome:
+          firstLabelled = some(arg.location.start)
+          break
+      var lastEnd = none(int)
+      for i in countdown(arguments.high, 0):
+        if not arguments[i].isImplicit:
+          lastEnd = some(arguments[i].location.stop)
+          break
+      self.data = some(FillUnusedFieldsData(positional: unused.get.positional,
+        labelled: unused.get.labelled, firstLabelledArgumentStart: firstLabelled,
+        lastArgumentEnd: lastEnd, spreadLocation: pattern.vConstructor.spread.get))
+  procCall Visit(self).visitTypedPattern(pattern)
+
+proc fillUnusedFields*(module: LspModule, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  let self = FillUnusedFields(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.data.isNone: return
+  let d = self.data.get
+  if d.positional.len == 0 and d.labelled.len == 0: return
+  if d.positional.len > 0:
+    var names = NameGenerator()
+    for (label, _) in d.labelled: names.addUsedName(label)
+    var parts: seq[string]
+    for typ in d.positional: parts.add names.generateNameFromType(typ)
+    var positional = parts.join(", ")
+    let insertAt = d.firstLabelledArgumentStart.get(d.spreadLocation.start)
+    if d.lastArgumentEnd.isSome or d.labelled.len > 0: positional.add ", "
+    self.edits.insert(insertAt, positional)
+  if d.labelled.len > 0:
+    var parts: seq[string]
+    for (label, _) in d.labelled: parts.add label & ":"
+    self.edits.replace(d.spreadLocation, parts.join(", "))
+  elif d.lastArgumentEnd.isSome:
+    self.edits.delete(initSrcSpan(d.lastArgumentEnd.get, d.spreadLocation.stop))
+  else:
+    self.edits.delete(d.spreadLocation)
+  newCodeActionBuilder("Fill unused fields").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Remove redundant record update ---------------------------------------------
+
+proc removeRedundantRecordUpdate*(module: LspModule, lines: LineNumbers,
+                                  params: CodeActionParams): seq[CodeAction] =
+  var edits = initTextEdits(lines)
+  var spread = none(SrcSpan)
+  for warning in module.ast.typeInfo.warnings:
+    if warning.kind == waAllFieldsRecordUpdate and
+        within(params.range, edits.srcSpanToLspRange(warning.vAllFieldsRecordUpdate.location)):
+      spread = some(warning.vAllFieldsRecordUpdate.recordLocation)
+      break
+  if spread.isNone: return
+  edits.delete(spread.get)
+  newCodeActionBuilder("Remove redundant record update").kind(cakQuickFix)
+    .changes(params.path, edits.edits).preferred(true).pushTo(result)
+
+# -- Add omitted labels ---------------------------------------------------------
+
+type AddOmittedLabels = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  arguments: Option[seq[(SrcSpan, Option[string], bool)]]
+    ## Each argument, its omitted label and whether the shorthand fits.
+
+method visitTypedExprCall*(self: AddOmittedLabels, node: TypedExprCall) =
+  let fun = node.fun[]
+  if not within(self.params.range, self.edits.srcSpanToLspRange(fun.location)):
+    procCall Visit(self).visitTypedExprCall(node)
+    return
+  let fieldMap = fun.fieldMap
+  if fieldMap.isNone:
+    procCall Visit(self).visitTypedExprCall(node)
+    return
+  let indexToLabel = fieldMap.get.indicesToLabels
+  var omitted: seq[(SrcSpan, Option[string], bool)]
+  for index, argument in node.arguments:
+    if argument.label.isSome:
+      # A label the function does not have: nothing to offer.
+      if argument.label.get notin fieldMap.get.fields: return
+      continue
+    if argument.isImplicit: continue
+    let label = if index in indexToLabel: some(indexToLabel[index]) else: none(string)
+    let shorthand = label.isSome and argument.value.kind == teVar and
+                    argument.value.vVar.name == label.get
+    omitted.add (argument.location, label, shorthand)
+  self.arguments = some(omitted)
+
+proc addOmittedLabels*(module: LspModule, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  let self = AddOmittedLabels(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.arguments.isNone: return
+  for (location, label, shorthand) in self.arguments.get:
+    if label.isNone: continue
+    if shorthand: self.edits.insert(location.stop, ":")
+    else: self.edits.insert(location.start, label.get & ": ")
+  newCodeActionBuilder("Add omitted labels").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Add missing type parameter -------------------------------------------------
+
+type AddMissingTypeParameter = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  parametersLocation: Option[SrcSpan]
+  hasExistingParameters: bool
+  missingParameters: HashSet[string]
+
+method visitTypedCustomType*(self: AddMissingTypeParameter, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  self.parametersLocation = some(initSrcSpan(customType.nameLocation.stop,
+                                             customType.location.stop))
+  self.hasExistingParameters = customType.typedParameters.len > 0
+  var existing: HashSet[string]
+  for p in customType.parameters: existing.incl p[1]
+  for record in customType.constructors:
+    for argument in record.arguments:
+      if argument.ast.kind == tyVar and argument.ast.vVar.name notin existing:
+        self.missingParameters.incl argument.ast.vVar.name
+
+proc addMissingTypeParameter*(module: LspModule, lines: LineNumbers,
+                              params: CodeActionParams): seq[CodeAction] =
+  let self = AddMissingTypeParameter(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.parametersLocation.isNone or self.missingParameters.len == 0: return
+  let location = self.parametersLocation.get
+  var names: seq[string]
+  for n in self.missingParameters: names.add n
+  names.sort()
+  var newParameters = names.join(", ")
+  if self.hasExistingParameters:
+    var hasTrailingComma = false
+    for comma in module.extra.trailingCommas:
+      if location.contains(comma): hasTrailingComma = true
+    if not hasTrailingComma: newParameters = ", " & newParameters
+    self.edits.insert(location.stop - 1, newParameters)
+  else:
+    self.edits.insert(location.stop, "(" & newParameters & ")")
+  newCodeActionBuilder("Add missing type parameter").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Replace `_` with a type ----------------------------------------------------
+
+type ReplaceUnderscoreWithType = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  hoveredHole: Option[(Type, SrcSpan)]
+
+method visitTypeAst*(self: ReplaceUnderscoreWithType, node: TypeAst,
+                     inferredType: Option[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  procCall Visit(self).visitTypeAst(node, inferredType)
+
+method visitTypeAstHole*(self: ReplaceUnderscoreWithType, node: TypeAstHole,
+                         typ: Option[Type]) =
+  if typ.isSome: self.hoveredHole = some((typ.get, node.location))
+
+proc replaceUnderscoreWithType*(module: LspModule, lines: LineNumbers,
+                                params: CodeActionParams): seq[CodeAction] =
+  let self = ReplaceUnderscoreWithType(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.hoveredHole.isNone: return
+  let (typ, location) = self.hoveredHole.get
+  var printer = newPrinter(module.ast.names)
+  self.edits.replace(location, printer.printType(typ))
+  newCodeActionBuilder("Replace `_` with type").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
