@@ -1,0 +1,20 @@
+# The Rust half of the differential test of unpacking Hex packages:
+# `Downloader::extract_package_from_cache` of gleam-core, with the file system
+# of gleam-cli and its `Untar` (copied, the module is private). See run.sh.
+[package]
+name = "tar-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+gleam-cli = { path = "../../../reference/gleam/compiler-cli" }
+hexpm = { path = "../../../reference/gleam/hexpm" }
+tar = "=0.4.46"
+flate2 = "=1.1.9"
+camino = "1"
+async-trait = "0.1"
+http = "1"
+
+[workspace]

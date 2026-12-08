@@ -182,10 +182,7 @@ proc crc32*(data: openArray[byte]): uint32 =
   for b in data: c = table[(c xor uint32(b)) and 0xff] xor (c shr 8)
   c xor 0xffffffff'u32
 
-proc gunzip*(data: openArray[byte]): seq[byte] =
-  ## The first member of a gzip file (RFC 1952), checked against its CRC-32
-  ## and size. flate2's `GzDecoder`, which upstream uses, also reads only the
-  ## first member.
+proc gunzipInto(data: openArray[byte], output: var seq[byte]) =
   const fhcrc = 2; const fextra = 4; const fname = 8; const fcomment = 16
   if data.len < 18 or data[0] != 0x1f or data[1] != 0x8b: fail("not gzip data")
   if data[2] != 8: fail("an unknown compression method")
@@ -201,12 +198,29 @@ proc gunzip*(data: openArray[byte]): seq[byte] =
   if (flags and fhcrc) != 0: pos += 2
   if pos > data.len: fail("unexpected end of the gzip header")
   var r = reader(data, pos)
-  r.inflateInto(result)
+  r.inflateInto(output)
   r.toByte()
   if r.pos + 8 > data.len: fail("unexpected end of the gzip trailer")
   var crc, size = 0'u32
   for i in 0 ..< 4:
     crc = crc or (uint32(data[r.pos + i]) shl (8 * i))
     size = size or (uint32(data[r.pos + 4 + i]) shl (8 * i))
-  if crc != crc32(result): fail("a wrong CRC-32")
-  if size != uint32(result.len and 0xffffffff): fail("a wrong size")
+  if crc != crc32(output): fail("a wrong CRC-32")
+  if size != uint32(output.len and 0xffffffff): fail("a wrong size")
+
+proc gunzip*(data: openArray[byte]): seq[byte] =
+  ## The first member of a gzip file (RFC 1952), checked against its CRC-32
+  ## and size. flate2's `GzDecoder`, which upstream uses, also reads only the
+  ## first member.
+  gunzipInto(data, result)
+
+proc gunzipPrefix*(data: openArray[byte]): tuple[output: seq[byte], failure: string] =
+  ## What a reader streaming the gzip file gets: the bytes decoded before the
+  ## first problem, then the problem (empty when there is none). flate2's
+  ## `GzDecoder` reads lazily, so a reader that stops early (a tar reader at
+  ## the end-of-archive block) never sees a broken trailer; `tar.nim` raises
+  ## `failure` only when a read reaches the end of `output`.
+  try:
+    gunzipInto(data, result.output)
+  except FlateError as error:
+    result.failure = error.msg
