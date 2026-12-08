@@ -15,6 +15,7 @@
 import std/[options, tables]
 import ../[build, requirement, toml_de, manifest, config]
 import ../hexpm/version
+import ../version_ranges
 
 type
   ErlangConfig* = object
@@ -107,5 +108,12 @@ proc dependenciesFor*(self: PackageConfig, mode: Mode): OrderedTable[string, Req
 
 proc checkGleamCompatibility*(self: PackageConfig) =
   ## Upstream checks the `gleam` version requirement against the compiler's
-  ## version. No case of the package compiler's tests sets one.
-  doAssert self.gleamVersion.isNone, "unported: PackageConfig::check_gleam_compatibility"
+  ## version (1.19.2, without pre-release or build metadata). A package that
+  ## requires another version would be `Error::IncompatibleCompilerVersion`,
+  ## which the port does not have yet: it stops on an assertion instead.
+  if self.gleamVersion.isSome:
+    let range = Range.new(self.gleamVersion.get)
+    doAssert range.isOk, "gleam version requirement: " & self.gleamVersion.get
+    let compilerVersion = Version(major: 1, minor: 19, patch: 2)
+    doAssert range.value.toPubgrub.contains(compilerVersion),
+      "unported: Error::IncompatibleCompilerVersion (" & self.gleamVersion.get & ")"

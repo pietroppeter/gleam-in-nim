@@ -15,13 +15,14 @@
 ## serde_json's pretty printer does: two spaces, `"key": value`, `[]` and `{}`
 ## when empty, keys of a map in byte order (a `BTreeMap`).
 ##
-## `PackageInterface::from_package` reads a `build::Package` and its
-## `PackageConfig`, which the port does not have yet: `fromModules` takes the
-## pieces it uses (the name, the version, the Gleam version constraint and the
-## interfaces of the modules that are not internal).
+## Upstream's `build::Package` (a config, its compiled modules and the names of
+## its cached ones) has no type of its own in the port yet: `fromPackage` takes
+## its three fields.
 
 import std/[algorithm, options, strutils, tables]
-import ./[ast, typ]
+import ./[analyse, ast, typ]
+import ./build/[module, package_config_standin]
+import ./hexpm/version
 import ./typ/[constructors, fields, module_interface]
 
 # -- A small JSON tree, printed as serde_json prints it ------------------------
@@ -566,16 +567,25 @@ proc fromInterface*(moduleInterface: ModuleInterface): ModuleInterfaceJson =
 
   result.documentation = moduleInterface.documentation
 
-proc fromModules*(
-    name, version: string, gleamVersionConstraint: Option[string],
-    modules: openArray[ModuleInterface],
+proc fromPackage*(
+    config: PackageConfig, modules: openArray[BuildModule],
+    cachedModuleNames: openArray[string],
+    cachedModules: Table[string, ModuleInterface],
 ): PackageInterface =
-  ## The body of upstream's `PackageInterface::from_package`, given what it
-  ## reads from the package: its name, its version (`Version::to_string`), its
-  ## Gleam version constraint (`Range::hex().to_string()`), and the interfaces
-  ## of its modules (built and cached) that are not internal
-  ## (`!package.config.is_internal_module(name)`), already filtered.
+  ## Upstream `PackageInterface::from_package(package, cached_modules)`, with
+  ## `package.config`, `package.modules` and `package.cached_module_names`.
+  let analysed = AnalysedPackage(name: config.name, internalModules: config.internalModules)
   result = PackageInterface(
-    name: name, version: version, gleamVersionConstraint: gleamVersionConstraint)
+    name: config.name,
+    version: $config.version,
+    # `version.hex().to_string()`: a hex range prints as it was written.
+    gleamVersionConstraint: config.gleamVersion)
+  var interfaces: seq[ModuleInterface]
   for module in modules:
-    result.modules[module.name] = fromInterface(module)
+    interfaces.add module.ast.typeInfo
+  for name in cachedModuleNames:
+    if name in cachedModules:
+      interfaces.add cachedModules[name]
+  for module in interfaces:
+    if not analysed.isInternalModule(module.name):
+      result.modules[module.name] = fromInterface(module)
