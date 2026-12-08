@@ -1161,7 +1161,7 @@
       {
         "id": "side-exhaustiveness-speed",
         "kind": "side",
-        "status": "planned",
+        "status": "started",
         "title": "Where the time goes, part two",
         "what": "Found by the side quest hover-over-the-corpus: on alii__arc (over 100,000 lines) the port's first compile takes about four times the reference's, and almost three quarters of it is the exhaustiveness check, copying the branches it splits. Profile it there, find the copies the Rust shares, and bring the first compile closer to the reference's.",
         "done_when": "The post measures the first compile of alii__arc before and after from a committed data file, every exhaustiveness test still passes, and its lessons are carried out or filed.",
@@ -1169,7 +1169,8 @@
           "exhaustiveness"
         ],
         "post": "",
-        "pr": ""
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
       }
     ]
   }
