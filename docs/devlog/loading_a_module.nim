@@ -14,7 +14,6 @@ nb.usePost()
 
 const root = currentSourcePath().parentDir.parentDir.parentDir
 const data = currentSourcePath().parentDir / "data" / "loading_a_module"
-const reference = root / "reference" / "gleam"
 
 proc numbers(line: string): seq[int] =
   for word in line.replace(",", " ").replace("(", " ").replace(")", " ").splitWhitespace:
@@ -184,8 +183,8 @@ two modules of its case `erlang_import`, the snapshot says `<42 byte binary>` an
 and the in-memory file system's time, writes """ & (block:
   var sizes: seq[string]
   for name in ["one", "two"]:
-    let src = readFile(reference / "test-package-compiler" / "cases" / "erlang_import" / "src" /
-      (name & ".gleam"))
+    # Copied from upstream's test-package-compiler/cases/erlang_import/src/.
+    let src = readFile(data / "erlang_import" / (name & ".gleam"))
     var w: ParserWarnings
     let m = CacheMetadata(mtime: fromUnix(663112800), codegenPerformed: true,
       dependencies: parseModule(src, w).value.module.dependencies(tgErlang),
