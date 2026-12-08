@@ -714,13 +714,13 @@
           "kind": "tooling",
           "status": "planned",
           "title": "Milestone M4: run it on the BEAM",
-          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP.",
+          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP. Done: built by the port's project compiler (beam_compiler.rs escript), test/language 491 and gleam_stdlib 1551 tests pass on OTP 28, every generated file (.beam included) byte for byte the reference's; tools/porttests.nim --target erlang, in the Smoke workflow.",
           "done_when": "Both test suites pass.",
           "components": [
             "erlang",
             "build"
           ],
-          "post": "",
+          "post": "gleam-tests-on-the-beam",
           "pr": ""
         }
       ]
