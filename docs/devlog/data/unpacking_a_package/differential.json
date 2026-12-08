@@ -1,0 +1,157 @@
+{
+ "cases": {
+  "real": 306,
+  "broken": 600,
+  "crafted": 34
+ },
+ "identical": {
+  "real": 306,
+  "broken": 600,
+  "crafted": 34
+ },
+ "outcomes": {
+  "broken error": 360,
+  "broken ok true": 240,
+  "crafted error": 13,
+  "crafted ok true": 21,
+  "real ok true": 306
+ },
+ "crafted": {
+  "plain": {
+   "result": "ok true",
+   "files": 2
+  },
+  "dot-dot": {
+   "result": "ok true",
+   "files": 1
+  },
+  "absolute": {
+   "result": "ok true",
+   "files": 3
+  },
+  "symlink-out": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "symlink-in": {
+   "result": "ok true",
+   "files": 1
+  },
+  "hardlink": {
+   "result": "ok true",
+   "files": 2
+  },
+  "hardlink-out": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "hardlink-missing": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "modes": {
+   "result": "ok true",
+   "files": 3
+  },
+  "ro-dir-before-file": {
+   "result": "ok true",
+   "files": 1
+  },
+  "mtime-zero": {
+   "result": "ok true",
+   "files": 2
+  },
+  "duplicate": {
+   "result": "ok true",
+   "files": 1
+  },
+  "dir-then-file": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "file-then-dir": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "long-gnu": {
+   "result": "ok true",
+   "files": 1
+  },
+  "odd-types": {
+   "result": "ok true",
+   "files": 4
+  },
+  "empty-name": {
+   "result": "ok true",
+   "files": 1
+  },
+  "only-dirs": {
+   "result": "ok true",
+   "files": 0
+  },
+  "empty": {
+   "result": "ok true",
+   "files": 0
+  },
+  "long-pax": {
+   "result": "ok true",
+   "files": 2
+  },
+  "ustar-prefix": {
+   "result": "ok true",
+   "files": 1
+  },
+  "v7-trailing-slash": {
+   "result": "ok true",
+   "files": 1
+  },
+  "no-contents": {
+   "result": "Failure opening tar archive",
+   "files": 0
+  },
+  "dot-contents": {
+   "result": "Failure opening tar archive",
+   "files": 0
+  },
+  "not-gzip": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "empty-outer": {
+   "result": "Failure opening tar archive",
+   "files": 0
+  },
+  "hardlink-out-exists": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "ro-dir-empty-child": {
+   "result": "ok true",
+   "files": 0
+  },
+  "long-gnu-clash": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "base256-mtime": {
+   "result": "ok true",
+   "files": 1
+  },
+  "contents-trailing-slash": {
+   "result": "ok true",
+   "files": 1
+  },
+  "no-end": {
+   "result": "ok true",
+   "files": 2
+  },
+  "no-end-bad-crc": {
+   "result": "File IO failure",
+   "files": 0
+  },
+  "zeros-outer": {
+   "result": "Failure opening tar archive",
+   "files": 0
+  }
+ }
+}

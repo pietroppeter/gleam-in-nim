@@ -1,0 +1,22 @@
+# The bugs mutants.sh plants, one per line: file (under src/gleam_in_nim), text to find, text
+# to put in its place (tabs between them; \n for a line break inside a text).
+#
+# Tried and dropped, because nothing can see it: what `unpackIn` returns (both `Archive::unpack`
+# and the port ignore it).
+tar.nim	  let m = Mode(mode and 0o777)	  let m = Mode(mode and 0o7777)
+tar.nim	    if m == 0: m = 1	    discard
+tar.nim	cmpBytes(b.pathBytes, a.pathBytes)	cmpBytes(a.pathBytes, b.pathBytes)
+tar.nim	    if part == "..": return false	    if part == "..": continue
+tar.nim	  if self.longPathname.isSome: return dropTrailingNul(self.longPathname.get)	  if self.longPathname.isSome: return self.longPathname.get
+tar.nim	      if ext.isSome and ext.get[0] == @("path".toOpenArrayByte(0, 3)):	      if false:
+tar.nim	    if prefix.len > 0:	    if false:
+tar.nim	  if sum != header.cksum: raise	  if sum != header.cksum and false: raise
+tar.nim	raise other("failed to iterate over archive")	raise other("failed to iterate over the archive")
+tar.nim	  if not self.header.isUstar and self.pathBytes.len > 0	  if false and self.pathBytes.len > 0
+tar.nim	      discard validateInsideDst(targetBase, linkSrc)	      discard
+tar.nim	    setPermsFromHeader(dst, -1, self.header)\n    return\n  elif	    return\n  elif
+tar.nim	    if source.failure.len > 0: raise other(source.failure)	    discard
+tar.nim	  if (src[0] and 0x80) != 0:	  if false:
+hex.nim	    if file.path.samePath(contentsPath):	    if file.path == contentsPath:
+hex.nim	        self.fsWriter.deleteDirectory(destination)	        discard
+flate.nim	  if crc != crc32(output): fail	  if false: fail
