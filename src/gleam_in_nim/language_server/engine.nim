@@ -683,8 +683,11 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   actions.add wrapInBlock(module, lines, params)
   actions.add removeBlock(module, lines, params)
   actions.add extractFunction(module, lines, params)
+  generateDynamicDecoder(module, lines, params, self.modules, self.importableModules,
+                         self.dependencies, self.devDependencies, actions)
   actions.add wrapInAnonymousFunction(module, lines, params)
   actions.add unwrapAnonymousFunction(module, lines, params)
+  generateJsonEncoder(module, lines, params, self.dependencies, self.devDependencies, actions)
   addAnnotations(module, lines, params, actions)
   actions.add annotateTopLevelDefinitions(module, lines, params)
   actions.add replaceUnderscoreWithType(module, lines, params)
