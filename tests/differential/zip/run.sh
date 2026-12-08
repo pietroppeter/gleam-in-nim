@@ -22,7 +22,7 @@ rng = random.Random(3)
 sources = []
 for ext in ("gleam", "erl", "mjs", "beam", "app", "nim"):
     sources += sorted(glob.glob(os.path.join(root, "**", "*." + ext), recursive=True))
-sources = [s for s in sources if "/.git/" not in s and "/target/" not in s]
+sources = [s for s in sources if "/.git/" not in s and "/target/" not in s and "/build/" not in s]
 big = os.path.join(files, "big.txt")
 with open(big, "w") as f:
     for i in range(30000): f.write("line %d of a file bigger than one write\n" % i)
