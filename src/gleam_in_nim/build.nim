@@ -5,8 +5,10 @@
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/build.rs.
 
-## Only `Target` and `Origin` are ported so far: the syntax tree and the
-## type checker need them.
+## Ported so far: `Target` and `Origin` (the syntax tree and the type checker
+## need them), `Mode` and `SourceFingerprint` (the package loader needs them).
+
+import ./xxh3
 
 type Target* = enum
   tgErlang
@@ -53,3 +55,27 @@ func folderName*(self: Origin): string =
   of orSrc: "src"
   of orTest: "test"
   of orDev: "dev"
+
+type Mode* = enum
+  ## How a package is compiled: for development (with the code of `test/` and
+  ## `dev/`), for production, or for the language server.
+  mdDev
+  mdProd
+  mdLsp
+
+func includesDevCode*(self: Mode): bool =
+  ## Returns `true` if the mode includes development code.
+  self in {mdDev, mdLsp}
+
+func includesDevDependencies*(self: Mode): bool =
+  self in {mdDev, mdLsp}
+
+type SourceFingerprint* = object
+  ## The XXH3 hash of a source file: the cache tells with it whether a module
+  ## whose file is newer than its cache really changed.
+  value*: uint64
+
+func newSourceFingerprint*(source: string): SourceFingerprint =
+  SourceFingerprint(value: xxh3x64(source))
+
+func toNumericalString*(self: SourceFingerprint): string = $self.value
