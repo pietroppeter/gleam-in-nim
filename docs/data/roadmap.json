@@ -1141,7 +1141,7 @@
           "lsp"
         ],
         "post": "hover-over-the-corpus",
-        "pr": "123",
+        "pr": "126",
         "owner": "Port the Gleam lexer and parser to Nim"
       },
       {
