@@ -583,7 +583,11 @@ const portedActions* = [
   "Convert to `5", "Convert to `6", "Convert to `7", "Convert to `8", "Convert to `9",
   "Convert to case", "Add missing patterns", "Collapse nested case",
   "Merge case branches", "Remove unreachable clauses", "Remove redundant tuples",
-  "Pattern match on"]
+  "Pattern match on",
+  "Convert from `use`", "Convert to `use`",
+  "Expand function capture", "Interpolate string", "Convert to pipe",
+  "Convert to function call", "Inline variable", "Wrap in block", "Remove block",
+  "Wrap in anonymous function", "Remove anonymous function wrapper"]
 
 proc isChecked*(c: Case): bool =
   ## Whether the port answers this case: its feature is ported, and for a code
