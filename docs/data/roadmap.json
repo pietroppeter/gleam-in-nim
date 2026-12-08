@@ -839,7 +839,8 @@
         {
           "id": "project-compiler",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Compile the standard library with the port",
           "title": "Project compiler",
           "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module).",
           "done_when": "test-project-compiler cases reproduce.",
