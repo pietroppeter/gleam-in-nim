@@ -424,7 +424,7 @@
         {
           "id": "infer-custom-types",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: custom types and records",
           "what": "Type and value constructors, labelled arguments, field access, record update, variant inference.",
           "done_when": "Custom type and accessor tests pass.",
@@ -433,7 +433,8 @@
             "analyse"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Plan the compiler port"
         },
         {
           "id": "infer-patterns",
