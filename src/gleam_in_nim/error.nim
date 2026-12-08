@@ -15,7 +15,7 @@
 ## error/file_io.nim). Its other variants come with the stages that raise
 ## them.
 
-import std/[options, strformat, tables]
+import std/[options, strformat, strutils, tables]
 import ./[diagnostic, rust_debug, rust_enum, src_span, termcolor]
 import std/algorithm
 when defined(posix):
@@ -59,10 +59,29 @@ proc prettyParseErrorString*(path: string, src: string, error: ParseError): stri
   prettyParseError(path, src, error, buffer)
   buffer.asString
 
+func cmpUtf8Path*(a, b: string): int =
+  ## The order of Rust's `Utf8PathBuf`: component by component, so
+  ## `src/a/b.gleam` comes before `src/a.gleam` ("a" is a prefix of "a.gleam"),
+  ## where comparing the strings would put it after ('/' sorts after '.').
+  proc components(path: string): seq[string] =
+    let parts = path.split('/')
+    for i, part in parts:
+      if part.len == 0 and i > 0: continue
+      if part == "." and i > 0: continue
+      result.add part
+  let x = components(a)
+  let y = components(b)
+  for i in 0 ..< min(x.len, y.len):
+    let c = cmp(x[i], y[i])
+    if c != 0: return c
+  cmp(x.len, y.len)
+
 proc typeErrorDiagnostics*(failedModules: seq[FailedModule]): seq[Diagnostic] =
   ## Upstream: the arm `Error::Type { failed_modules, .. }` of
-  ## `Error::to_diagnostics`, the modules sorted by path.
-  for failedModule in failedModules.sortedByIt(it.path):
+  ## `Error::to_diagnostics`, the modules sorted by path (`sorted_by_key`,
+  ## a stable sort).
+  for failedModule in failedModules.sorted(proc (a, b: FailedModule): int =
+      cmpUtf8Path(a.path, b.path)):
     result.add failedModuleDiagnostics(failedModule)
 
 proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =

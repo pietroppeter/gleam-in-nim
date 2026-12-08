@@ -28,6 +28,7 @@ import ../typ/[error as typerror, module_interface, prelude, printer]
 import ../javascript
 import ./[elixir_libraries, module, native_file_copier, package_loader, telemetry]
 import ../config
+import ../version_ranges, ../hexpm/version
 import ./package_compiler/inputs
 import ./package_loader/gleam_file
 
@@ -142,7 +143,11 @@ proc analysedPackage(config: PackageConfig): AnalysedPackage =
     var written: seq[string]
     for glob in config.internalModules.get: written.add glob.glob
     globs = some(written)
-  AnalysedPackage(name: config.name, internalModules: globs)
+  var gleamVersion = none(Ranges[Version])
+  if config.gleamVersion.isSome:
+    # `GleamVersion::as_pubgrub`: what `track_feature_usage` checks features against
+    gleamVersion = some(config.gleamVersion.get.range.toPubgrub)
+  AnalysedPackage(name: config.name, gleamVersion: gleamVersion, internalModules: globs)
 
 proc inferModule(self: PackageModulesAnalyser, path, code: string, origin: Origin,
                  moduleAst: UntypedModule): Outcome[TypedModule, seq[typerror.Error]] =

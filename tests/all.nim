@@ -46,3 +46,4 @@ import test_locate
 import test_lsp
 import test_pubgrub
 import test_dependency
+import test_package_interface

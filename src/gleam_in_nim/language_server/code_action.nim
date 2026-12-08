@@ -19,14 +19,16 @@
 ## - The `assign unused Result` and `add extra parentheses` actions, which
 ##   upstream writes in `engine.rs`, are here with the others.
 
-import std/[algorithm, options, sets, strutils, tables, unicode]
+import std/[algorithm, options, sequtils, sets, strutils, tables, unicode]
 import pkg/bigints
 import ../[ast, located, rust_enum, src_span, strings, typ]
 import ../parse/lexer
-import ../typ/[fields, printer]
+import ../typ/[fields, printer, type_printer]
 import ../ast/visit
 import ../typ/[error, module_interface]
-import ./[lib, reference]
+import ../analyse/name
+import ../build
+import ./[edits, lib, reference]
 
 type
   CodeActionKind* = enum
@@ -2247,3 +2249,2412 @@ proc unwrapAnonymousFunction*(module: LspModule, lines: LineNumbers,
     edits.delete(initSrcSpan(previousNonwhitespace(module.code, outer.stop - 1), outer.stop))
     newCodeActionBuilder("Remove anonymous function wrapper").kind(cakRefactorRewrite)
       .changes(params.path, edits.edits).pushTo(result)
+
+proc reserveModuleValueNames(self: var NameGenerator, definitions: TypedDefinitions) =
+  ## The names of the module's constants, functions and imported modules.
+  for constant in definitions.constants: self.addUsedName(constant.name)
+  for function in definitions.functions:
+    if function.name.isSome: self.addUsedName(function.name.get[1])
+  for i in definitions.imports:
+    let used = i.usedName
+    self.addUsedName(if used.isSome: used.get else: i.module)
+
+# -- Extract variable -----------------------------------------------------------
+
+type
+  ExtractVariablePosition = enum
+    evInsideCaptureBody, evTopLevelStatement, evPipelineCall, evInsideCaseClause, evCallArg
+
+  ExtractedToVariableKind = enum exExpression, exStartOfPipeline
+  ExtractedToVariable = object
+    kind: ExtractedToVariableKind
+    location: SrcSpan
+    name: string
+
+  ExtractVariable = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    position: Option[ExtractVariablePosition]
+    selectedExpression: Option[ExtractedToVariable]
+    statementBeforeSelectedExpression: Option[SrcSpan]
+    latestStatement: Option[SrcSpan]
+    toBeWrapped: bool
+    nameGenerator: NameGenerator
+
+template insideNewScope(self: ExtractVariable, body: untyped) =
+  ## Names taken inside a scope are free again after it.
+  let names = self.nameGenerator
+  body
+  self.nameGenerator = names
+
+template atOptionalPosition(self: ExtractVariable, newPosition: Option[ExtractVariablePosition],
+                            body: untyped) =
+  let previousStatement = self.latestStatement
+  let previousPosition = self.position
+  self.position = newPosition
+  body
+  self.position = previousPosition
+  self.latestStatement = previousStatement
+
+template atPosition(self: ExtractVariable, newPosition: ExtractVariablePosition,
+                    body: untyped) =
+  self.atOptionalPosition(some(newPosition), body)
+
+proc generateCandidateName(self: ExtractVariable, typ: Type): string =
+  result = self.nameGenerator.generateNameFromType(typ)
+  self.nameGenerator.usedNames.excl result
+
+method visitTypedStatement*(self: ExtractVariable, statement: TypedStatement) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(statement.location)):
+    self.latestStatement = some(statement.location)
+    procCall Visit(self).visitTypedStatement(statement)
+    return
+  if self.position == some(evInsideCaptureBody):
+    discard
+  elif self.position == some(evPipelineCall):
+    self.latestStatement = some(statement.location)
+  else:
+    self.latestStatement = some(statement.location)
+    self.statementBeforeSelectedExpression = self.latestStatement
+  self.atPosition(evTopLevelStatement):
+    procCall Visit(self).visitTypedStatement(statement)
+
+method visitTypedFunction*(self: ExtractVariable, fun: TypedFunction) =
+  let range = self.edits.srcSpanToLspRange(initSrcSpan(fun.location.start, fun.endPosition))
+  if not within(self.params.range, range): return
+  self.nameGenerator = NameGenerator()
+  self.nameGenerator.reserveModuleValueNames(self.module.ast.definitions)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedAssignment*(self: ExtractVariable, assignment: TypedAssignment) =
+  if assignment.pattern.kind == paVariable:
+    self.nameGenerator.addUsedName(assignment.pattern.vVariable.name)
+  procCall Visit(self).visitTypedAssignment(assignment)
+
+method visitTypedExprPipeline*(self: ExtractVariable, node: TypedExprPipeline) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    procCall Visit(self).visitTypedExprPipeline(node)
+    return
+  let selection = self.edits.lspRangeToSrcSpan(self.params.range)
+  let isInsideFirstStep = node.firstValue.location.contains(selection.start)
+  var lastIncluded = none(TypedPipelineAssignment)
+  for (assignment, _) in node.assignments:
+    if assignment.location.contains(selection.stop):
+      lastIncluded = some(assignment)
+      break
+  # A selection over the first steps extracts them all.
+  if lastIncluded.isSome and isInsideFirstStep:
+    let last = lastIncluded.get
+    self.selectedExpression = some(ExtractedToVariable(kind: exStartOfPipeline,
+      location: node.firstValue.location.merge(last.value[].location),
+      name: self.generateCandidateName(last.value[].typ)))
+    return
+  self.atPosition(evPipelineCall):
+    self.visitTypedPipelineAssignment(node.firstValue)
+  for (assignment, _) in node.assignments:
+    self.atPosition(evPipelineCall):
+      self.visitTypedPipelineAssignment(assignment)
+  self.atPosition(evPipelineCall):
+    self.visitTypedExpr(node.final[])
+
+method visitTypedExprCall*(self: ExtractVariable, node: TypedExprCall) =
+  # Not a record constructor being called.
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.fun[].location)) and
+      node.fun[].isRecordConstructorFunction:
+    return
+  procCall Visit(self).visitTypedExprCall(node)
+
+method visitTypedExprRecordUpdate*(self: ExtractVariable, node: TypedExprRecordUpdate) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.constructor[].location)) and
+      node.constructor[].isRecordConstructorFunction:
+    return
+  procCall Visit(self).visitTypedExprRecordUpdate(node)
+
+method visitTypedExpr*(self: ExtractVariable, expr: TypedExpr) =
+  let location = expr.location
+  if not within(self.params.range, self.edits.srcSpanToLspRange(location)):
+    procCall Visit(self).visitTypedExpr(expr)
+    return
+  if self.position == some(evTopLevelStatement) or self.position == some(evPipelineCall):
+    self.atOptionalPosition(none(ExtractVariablePosition)):
+      procCall Visit(self).visitTypedExpr(expr)
+    return
+  if expr.kind == teFn and expr.vFn.kind.kind == flAnonymous:
+    self.atPosition(evTopLevelStatement):
+      procCall Visit(self).visitTypedExpr(expr)
+    return
+  let extractable =
+    case expr.kind
+    of teInt, teFloat, teString, tePipeline, teFn, teTodo, teList, teCall, teBinOp, teCase,
+       teRecordAccess, teTuple, teTupleIndex, teBitArray, teRecordUpdate, teNegateBool,
+       teNegateInt: true
+    of teVar: expr.vVar.constructor.variant.kind == vcRecord
+    of tePanic, teEcho, teBlock, teModuleSelect, teInvalid, tePositionalAccess: false
+  if extractable:
+    if self.position != some(evCallArg):
+      self.statementBeforeSelectedExpression = self.latestStatement
+    self.selectedExpression = some(ExtractedToVariable(kind: exExpression,
+      location: location, name: self.generateCandidateName(expr.typ)))
+  procCall Visit(self).visitTypedExpr(expr)
+
+method visitTypedUse*(self: ExtractVariable, use: TypedUse) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(use.call[].location)):
+    procCall Visit(self).visitTypedUse(use)
+    return
+  self.statementBeforeSelectedExpression = some(use.call[].location)
+  self.atPosition(evTopLevelStatement):
+    procCall Visit(self).visitTypedUse(use)
+
+method visitTypedClause*(self: ExtractVariable, clause: TypedClause) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(clause.location)):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedClause(clause)
+    return
+  self.latestStatement = some(clause.then.location)
+  self.toBeWrapped = true
+  self.atPosition(evInsideCaseClause):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedClause(clause)
+
+method visitTypedExprBlock*(self: ExtractVariable, node: TypedExprBlock) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedExprBlock(node)
+    return
+  var position = self.position
+  if position == some(evInsideCaseClause):
+    position = none(ExtractVariablePosition)
+    self.toBeWrapped = false
+  self.atOptionalPosition(position):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedExprBlock(node)
+
+method visitTypedExprFn*(self: ExtractVariable, node: TypedExprFn) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedExprFn(node)
+    return
+  let position =
+    case node.kind.kind
+    of flCapture: some(evInsideCaptureBody)
+    of flUse: some(evTopLevelStatement)
+    of flAnonymous: self.position
+  self.atOptionalPosition(position):
+    self.insideNewScope:
+      procCall Visit(self).visitTypedExprFn(node)
+
+method visitTypedCallArg*(self: ExtractVariable, arg: TypedCallArg) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(arg.location)):
+    procCall Visit(self).visitTypedCallArg(arg)
+    return
+  if arg.implicit == some(icRecordUpdate): return
+  let position = if arg.isUseImplicitCallback: some(evTopLevelStatement) else: some(evCallArg)
+  self.atOptionalPosition(position):
+    procCall Visit(self).visitTypedCallArg(arg)
+
+method visitTypedExprInvalid*(self: ExtractVariable, node: TypedExprInvalid) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.selectedExpression = none(ExtractedToVariable)
+
+proc extractVariable*(module: LspModule, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = ExtractVariable(module: module, edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedExpression.isNone or self.statementBeforeSelectedExpression.isNone: return
+  let extracted = self.selectedExpression.get
+  let insertLocation = self.statementBeforeSelectedExpression.get
+  let content = module.code.codeAt(extracted.location)
+  let range = self.edits.srcSpanToLspRange(insertLocation)
+  let indentSize = countIndentation(module.code, lines, range.start.line)
+  var indent = " ".repeat(indentSize)
+  var insertion =
+    case extracted.kind
+    of exExpression: "let " & extracted.name & " = " & content
+    of exStartOfPipeline: "let " & extracted.name & " =\n" & indent & "  " & content & "\n"
+  if self.toBeWrapped:
+    let lineEnd = lines.lineStarts[range.stop.line + 1]
+    self.edits.insert(lineEnd, indent & "}\n")
+    indent.add "  "
+    insertion = "{\n" & indent & insertion
+  self.edits.insert(insertLocation.start, insertion & "\n" & indent)
+  self.edits.replace(extracted.location, extracted.name)
+  newCodeActionBuilder("Extract variable").kind(cakRefactorExtract)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Extract constant -----------------------------------------------------------
+
+type
+  ExtractableToConstant = enum ecComposedValue, ecSingleValue, ecAssignment
+
+  ExtractConstant = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    selectedExpression: Option[SrcSpan]
+    containerFunctionStart: Option[int]
+    variantOfExtractable: Option[ExtractableToConstant]
+    nameToUse: Option[string]
+    valueToUse: Option[string]
+
+proc canBeConstant(expr: TypedExpr, moduleConstants: HashSet[string]): bool =
+  ## Whether the expression could be the value of a module constant.
+  case expr.kind
+  of teList:
+    for element in expr.vList.elements:
+      if not canBeConstant(element, moduleConstants): return false
+    expr.vList.tail.isNone
+  of teBitArray:
+    for segment in expr.vBitArray.segments:
+      if not canBeConstant(segment.value[], moduleConstants): return false
+    for segment in expr.vBitArray.segments:
+      for option in segment.options:
+        if option.kind == baSize and not canBeConstant(option.vSize.value[], moduleConstants):
+          return false
+    true
+  of teTuple:
+    for element in expr.vTuple.elements:
+      if not canBeConstant(element, moduleConstants): return false
+    true
+  of teInt, teFloat, teString: true
+  of teVar:
+    let variant = expr.vVar.constructor.variant
+    (variant.kind == vcRecord and variant.vRecord.arity == 0) or
+      expr.vVar.name in moduleConstants
+  of teCall:
+    if not expr.vCall.fun[].isRecordLiteral: return false
+    for arg in expr.vCall.arguments:
+      if not canBeConstant(arg.value, moduleConstants): return false
+    true
+  of teBinOp:
+    expr.vBinOp.operator == boConcatenate and
+      canBeConstant(expr.vBinOp.left[], moduleConstants) and
+      canBeConstant(expr.vBinOp.right[], moduleConstants)
+  of teBlock, tePipeline, teFn, teCase, teRecordAccess, tePositionalAccess, teModuleSelect,
+     teTupleIndex, teTodo, tePanic, teEcho, teRecordUpdate, teNegateBool, teNegateInt,
+     teInvalid: false
+
+proc moduleConstantNames(module: LspModule): HashSet[string] =
+  for constant in module.ast.definitions.constants: result.incl constant.name
+
+proc generateNewNameForConstant(module: LspModule, expr: TypedExpr): string =
+  var names = NameGenerator()
+  names.reserveModuleValueNames(module.ast.definitions)
+  names.generateNameFromType(expr.typ)
+
+method visitTypedFunction*(self: ExtractConstant, fun: TypedFunction) =
+  let range = self.edits.srcSpanToLspRange(initSrcSpan(fun.location.start, fun.endPosition))
+  if not within(self.params.range, range): return
+  # The constant goes before the function and its documentation (`///` included).
+  self.containerFunctionStart = some(
+    if fun.documentation.isSome: max(fun.documentation.get[0] - 3, 0)
+    else: fun.location.start)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedAssignment*(self: ExtractConstant, assignment: TypedAssignment) =
+  let location = initSrcSpan(assignment.location.start, assignment.pattern.location.stop)
+  if not within(self.params.range, self.edits.srcSpanToLspRange(location)):
+    procCall Visit(self).visitTypedAssignment(assignment)
+    return
+  if assignment.pattern.isVariable and
+      canBeConstant(assignment.value, moduleConstantNames(self.module)):
+    self.variantOfExtractable = some(ecAssignment)
+    self.selectedExpression = some(assignment.location)
+    self.nameToUse =
+      if assignment.pattern.kind == paVariable: some(assignment.pattern.vVariable.name)
+      else: none(string)
+    self.valueToUse = some(self.module.code[assignment.value.location.start ..<
+                                            assignment.location.stop])
+
+method visitTypedExpr*(self: ExtractConstant, expr: TypedExpr) =
+  let location = expr.location
+  if not within(self.params.range, self.edits.srcSpanToLspRange(location)):
+    procCall Visit(self).visitTypedExpr(expr)
+    return
+  if (self.variantOfExtractable.isNone or
+      self.variantOfExtractable == some(ecComposedValue)) and
+      canBeConstant(expr, moduleConstantNames(self.module)):
+    self.variantOfExtractable =
+      case expr.kind
+      of teVar, teInt, teFloat, teString: some(ecSingleValue)
+      of teList, teTuple, teBitArray, teBinOp, teCall: some(ecComposedValue)
+      else: none(ExtractableToConstant)
+    self.selectedExpression = some(location)
+    self.nameToUse = some(generateNewNameForConstant(self.module, expr))
+    self.valueToUse = some(self.module.code.codeAt(location))
+  procCall Visit(self).visitTypedExpr(expr)
+
+proc extractConstant*(module: LspModule, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = ExtractConstant(module: module, edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedExpression.isNone or self.containerFunctionStart.isNone or
+      self.variantOfExtractable.isNone or self.nameToUse.isNone or self.valueToUse.isNone:
+    return
+  let span = self.selectedExpression.get
+  let name = self.nameToUse.get
+  self.edits.insert(self.containerFunctionStart.get,
+                    "const " & name & " = " & self.valueToUse.get & "\n\n")
+  case self.variantOfExtractable.get
+  of ecAssignment:
+    # The whole `let` line goes, with its indentation and the newline before it.
+    let range = self.edits.srcSpanToLspRange(span)
+    let indentSize = countIndentation(module.code, lines, range.start.line)
+    self.edits.delete(initSrcSpan(span.start - (indentSize + 1), span.stop))
+  of ecComposedValue, ecSingleValue:
+    self.edits.replace(span, name)
+  newCodeActionBuilder("Extract constant").kind(cakRefactorExtract)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Extract function -----------------------------------------------------------
+
+type
+  StatementPosition = enum spTail, spNotTail
+
+  ExtractedValueKind = enum evExpression, evStatements, evUse, evPipelineSteps
+  ExtractedValue = object
+    case kind: ExtractedValueKind
+    of evExpression:
+      expression: TypedExpr
+    of evStatements, evUse, evPipelineSteps:
+      location: SrcSpan
+      position: StatementPosition ## For statements.
+      typ: Type ## For statements and use; the return type for pipeline steps.
+      useLineLocation: SrcSpan ## For use.
+      beforeFirst: Option[Type] ## For pipeline steps.
+
+  ExtractedFunction = ref object
+    parameters: seq[(string, Type)]
+    returnedVariables: seq[(string, Type)]
+    value: ExtractedValue
+
+  ExtractFunction = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    function: Option[ExtractedFunction]
+    functionEndPosition: Option[int]
+    lastStatementLocation: Option[SrcSpan]
+    previousPipelineAssignmentType: Option[Type]
+
+func spanOf(self: ExtractedValue): SrcSpan =
+  ## Upstream `ExtractedValue::location` (a field is called that here).
+  if self.kind == evExpression: self.expression.location else: self.location
+
+proc newExtractedFunction(value: ExtractedValue): ExtractedFunction =
+  ExtractedFunction(value: value)
+
+proc tryAddPipelineStep(self: ExtractedFunction, stepType: Type, stepLocation: SrcSpan) =
+  if self.value.kind == evPipelineSteps:
+    self.value.typ = stepType
+    self.value.location = self.value.location.merge(stepLocation)
+
+proc functionName(self: ExtractFunction): string =
+  ## `function`, or `function_2`, `function_3`... when taken.
+  if "function" notin self.module.ast.typeInfo.values: return "function"
+  var number = 2
+  while true:
+    let name = "function_" & $number
+    if name notin self.module.ast.typeInfo.values: return name
+    inc number
+
+proc newFunctionText(name, parameters, returnType, body: string): string =
+  "\n\nfn " & name & "(" & parameters & ") -> " & returnType & " {\n  " & body & "\n}"
+
+proc extractAnonymousFunction(self: ExtractFunction, location, codeLocation: SrcSpan,
+                              arguments: seq[TypedArg], returnType: Type, functionEnd: int) =
+  let name = self.functionName
+  self.edits.replace(location, name)
+  var printer = newPrinter(self.module.ast.names)
+  let returnTypeText = printer.printType(returnType)
+  let body = self.module.code.codeAt(codeLocation)
+  var names = NameGenerator()
+  var parts: seq[string]
+  for arg in arguments:
+    let argName = arg.getVariableName
+    if argName.isSome:
+      parts.add argName.get & ": " & printer.printType(arg.typ)
+    else:
+      let generated = names.generateNameFromType(arg.typ)
+      parts.add "_" & generated & ": " & printer.printType(arg.typ)
+  self.edits.insert(functionEnd, newFunctionText(name, parts.join(", "), returnTypeText, body))
+
+proc extractAnonymousFunctionWithCaptureHole(self: ExtractFunction,
+    location, codeLocation: SrcSpan, argument: TypedArg, extraParameters: seq[(string, Type)],
+    returnType: Type, functionEnd: int) =
+  let name = self.functionName
+  var extraNames: seq[string]
+  for (n, _) in extraParameters: extraNames.add n
+  self.edits.replace(location, name & "(_, " & extraNames.join(", ") & ")")
+  var printer = newPrinter(self.module.ast.names)
+  let returnTypeText = printer.printType(returnType)
+  let body = self.module.code.codeAt(codeLocation)
+  let argName = argument.getVariableName
+  let argumentText =
+    if argName.isSome: argName.get & ": " & printer.printType(argument.typ)
+    else:
+      var names = NameGenerator()
+      "_" & names.generateNameFromType(argument.typ) & ": " & printer.printType(argument.typ)
+  var extras: seq[string]
+  for (n, t) in extraParameters: extras.add n & ": " & printer.printType(t)
+  self.edits.insert(functionEnd, newFunctionText(name, argumentText & ", " & extras.join(", "),
+                                                 returnTypeText, body))
+
+proc extractAnonymousFunctionBody(self: ExtractFunction, location: SrcSpan,
+    arguments: seq[TypedArg], extraParameters: seq[(string, Type)], returnType: Type,
+    functionEnd: int) =
+  let name = self.functionName
+  var all: seq[(string, Type)]
+  for arg in arguments:
+    let n = arg.getVariableName
+    if n.isSome: all.add (n.get, arg.typ)
+  all.add extraParameters
+  var callNames: seq[string]
+  for (n, _) in all: callNames.add n
+  self.edits.replace(location, name & "(" & callNames.join(", ") & ")")
+  var printer = newPrinter(self.module.ast.names)
+  let returnTypeText = printer.printType(returnType)
+  let body = self.module.code.codeAt(location)
+  var parts: seq[string]
+  for (n, t) in all: parts.add n & ": " & printer.printType(t)
+  self.edits.insert(functionEnd, newFunctionText(name, parts.join(", "), returnTypeText, body))
+
+proc extractUnboundStatements(self: ExtractFunction, location, codeLocation: SrcSpan,
+                              parameters: seq[(string, Type)], returnType: Type,
+                              functionEnd: int) =
+  let code = self.module.code.codeAt(codeLocation)
+  let name = self.functionName
+  var names: seq[string]
+  for (n, _) in parameters: names.add n
+  self.edits.replace(location, name & "(" & names.join(", ") & ")")
+  var printer = newPrinter(self.module.ast.names)
+  var parts: seq[string]
+  for (n, t) in parameters: parts.add n & ": " & printer.printType(t)
+  let returnTypeText = printer.printType(returnType)
+  self.edits.insert(functionEnd, newFunctionText(name, parts.join(", "), returnTypeText, code))
+
+proc extractBoundStatements(self: ExtractFunction, location: SrcSpan,
+                            parameters, returnedVariables: seq[(string, Type)],
+                            functionEnd: int) =
+  let code = self.module.code.codeAt(location)
+  var returnType: Type
+  var returnValue: string
+  if returnedVariables.len == 1:
+    (returnValue, returnType) = returnedVariables[0]
+  else:
+    var names: seq[string]
+    var types: seq[Type]
+    for (n, t) in returnedVariables:
+      names.add n
+      types.add t
+    returnValue = "#(" & names.join(", ") & ")"
+    returnType = tupleType(types)
+  let name = self.functionName
+  var argNames: seq[string]
+  for (n, _) in parameters: argNames.add n
+  self.edits.replace(location,
+                     "let " & returnValue & " = " & name & "(" & argNames.join(", ") & ")")
+  var printer = newPrinter(self.module.ast.names)
+  var parts: seq[string]
+  for (n, t) in parameters: parts.add n & ": " & printer.printType(t)
+  let returnTypeText = printer.printType(returnType)
+  self.edits.insert(functionEnd, newFunctionText(name, parts.join(", "), returnTypeText,
+                                                 code & "\n  " & returnValue))
+
+proc extractPipelineSteps(self: ExtractFunction, location: SrcSpan, functionEnd: int,
+                          parameters: seq[(string, Type)], beforeFirst: Option[Type],
+                          returnType: Type) =
+  let name = self.functionName
+  let code = self.module.code.codeAt(location)
+  var argNames: seq[string]
+  for (n, _) in parameters: argNames.add n
+  # A pipeline step with nothing else to pass stays a bare function name.
+  let replacement =
+    if beforeFirst.isSome and parameters.len == 0: name
+    else: name & "(" & argNames.join(", ") & ")"
+  self.edits.replace(location, replacement)
+  var printer = newPrinter(self.module.ast.names)
+  let returnTypeText = printer.printType(returnType)
+  var all: seq[(string, Type)]
+  var firstArgumentName = none(string)
+  if beforeFirst.isSome:
+    var generator = NameGenerator()
+    for (n, _) in parameters: generator.addUsedName(n)
+    let n = generator.generateNameFromType(beforeFirst.get)
+    firstArgumentName = some(n)
+    all.add (n, beforeFirst.get)
+  all.add parameters
+  var parts: seq[string]
+  for (n, t) in all: parts.add n & ": " & printer.printType(t)
+  var body: string
+  if firstArgumentName.isSome:
+    body = firstArgumentName.get & "\n  |> " & code
+  else:
+    body = code
+    while body.startsWith("|>"): body = body[2 .. ^1]
+  self.edits.insert(functionEnd, newFunctionText(name, parts.join(", "), returnTypeText, body))
+
+proc registerReferencedVariable(self: ExtractFunction, name: string, typ: Type,
+                                location, definitionLocation: SrcSpan) =
+  ## A variable used inside and defined outside is a parameter; one defined
+  ## inside and used outside is returned.
+  if self.function.isNone: return
+  let extracted = self.function.get
+  let extractedLocation = extracted.value.spanOf
+  if extractedLocation.containsSpan(location) and
+      not extractedLocation.containsSpan(definitionLocation):
+    for (v, _) in extracted.parameters:
+      if v == name: return
+    extracted.parameters.add (name, typ)
+  elif extractedLocation.containsSpan(definitionLocation) and
+      not extractedLocation.containsSpan(location):
+    for (v, _) in extracted.returnedVariables:
+      if v == name: return
+    extracted.returnedVariables.add (name, typ)
+
+proc canExtractExpression(self: ExtractFunction, expression: TypedExpr): bool =
+  let expressionRange = self.edits.srcSpanToLspRange(expression.location)
+  let selected = self.params.range
+  if not overlaps(expressionRange, selected): return false
+  if expression.kind == tePipeline:
+    # From inside the first step to inside the last one.
+    let firstStep = self.edits.srcSpanToLspRange(expression.vPipeline.firstValue.location)
+    let lastStep = self.edits.srcSpanToLspRange(expression.vPipeline.final[].location)
+    return positionWithin(selected.start, firstStep) and positionWithin(selected.stop, lastStep)
+  not completelyWithin(selected, expressionRange)
+
+proc canExtractStatement(self: ExtractFunction, statement: TypedStatement): bool =
+  let statementRange = self.edits.srcSpanToLspRange(statement.location)
+  let selected = self.params.range
+  if not overlaps(statementRange, selected): return false
+  case statement.kind
+  of stExpression: self.canExtractExpression(statement.vExpression)
+  of stUse, stAssert: not completelyWithin(selected, statementRange)
+  of stAssignment:
+    let valueRange = self.edits.srcSpanToLspRange(statement.vAssignment.value.location)
+    not within(selected, valueRange) and not completelyWithin(selected, statementRange)
+
+method visitTypedFunction*(self: ExtractFunction, fun: TypedFunction) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(fun.fullLocation)):
+    self.functionEndPosition = some(fun.endPosition)
+    self.lastStatementLocation =
+      if fun.body.len > 0: some(fun.body[^1].location) else: none(SrcSpan)
+    procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedExprBlock*(self: ExtractFunction, node: TypedExprBlock) =
+  let saved = self.lastStatementLocation
+  self.lastStatementLocation =
+    if node.statements.len > 0: some(node.statements[^1].location) else: none(SrcSpan)
+  procCall Visit(self).visitTypedExprBlock(node)
+  self.lastStatementLocation = saved
+
+method visitTypedUse*(self: ExtractFunction, use: TypedUse) =
+  let saved = self.lastStatementLocation
+  if use.call[].kind == teCall and use.call[].vCall.arguments.len > 0:
+    let last = use.call[].vCall.arguments[^1]
+    if last.value.kind == teFn:
+      let body = last.value.vFn.body
+      self.lastStatementLocation = some(body[^1].location)
+      for statement in body: self.visitTypedStatement(statement)
+  procCall Visit(self).visitTypedUse(use)
+  self.lastStatementLocation = saved
+
+method visitTypedExpr*(self: ExtractFunction, expr: TypedExpr) =
+  if self.function.isNone and self.canExtractExpression(expr):
+    self.function = some(newExtractedFunction(ExtractedValue(kind: evExpression,
+                                                              expression: expr)))
+  let saved = self.lastStatementLocation
+  if expr.kind == teFn: self.lastStatementLocation = some(expr.vFn.body[^1].location)
+  procCall Visit(self).visitTypedExpr(expr)
+  self.lastStatementLocation = saved
+
+method visitTypedStatement*(self: ExtractFunction, statement: TypedStatement) =
+  let statementLocation = statement.location
+  if self.canExtractStatement(statement):
+    let isInTailPosition = self.lastStatementLocation == some(statementLocation)
+    let position = if statement.isUse or isInTailPosition: spTail else: spNotTail
+    if self.function.isNone:
+      case statement.kind
+      of stExpression:
+        if statement.vExpression.kind != tePipeline:
+          self.function = some(newExtractedFunction(ExtractedValue(kind: evStatements,
+            location: statementLocation, position: position, typ: statement.typ)))
+      of stAssert, stAssignment:
+        self.function = some(newExtractedFunction(ExtractedValue(kind: evStatements,
+          location: statementLocation, position: position, typ: statement.typ)))
+      of stUse:
+        self.function = some(newExtractedFunction(ExtractedValue(kind: evUse,
+          location: statement.vUse.call[].location,
+          useLineLocation: statement.vUse.location, typ: statement.typ)))
+    else:
+      let f = self.function.get
+      case f.value.kind
+      of evUse:
+        if f.value.location.containsSpan(statementLocation):
+          let useLineRange = self.edits.srcSpanToLspRange(f.value.useLineLocation)
+          if not f.value.useLineLocation.containsSpan(statementLocation) and
+              not overlaps(useLineRange, self.params.range):
+            self.function = some(ExtractedFunction(
+              value: ExtractedValue(kind: evStatements, location: statementLocation,
+                                    position: position, typ: statement.typ),
+              parameters: f.parameters, returnedVariables: f.returnedVariables))
+        else:
+          f.value = ExtractedValue(kind: evStatements,
+            location: f.value.location.merge(statementLocation), position: position,
+            typ: statement.typ)
+      of evExpression: discard
+      of evStatements:
+        f.value.location = f.value.location.merge(statementLocation)
+        f.value.position = position
+        f.value.typ = statement.typ
+      of evPipelineSteps:
+        f.value = ExtractedValue(kind: evStatements, location: f.value.location,
+                                 position: position, typ: statement.typ)
+  procCall Visit(self).visitTypedStatement(statement)
+
+method visitTypedExprPipeline*(self: ExtractFunction, node: TypedExprPipeline) =
+  self.previousPipelineAssignmentType = none(Type)
+  self.visitTypedPipelineAssignment(node.firstValue)
+  self.previousPipelineAssignmentType = some(node.firstValue.typ)
+  for (assignment, _) in node.assignments:
+    self.visitTypedPipelineAssignment(assignment)
+    self.previousPipelineAssignmentType = some(assignment.typ)
+  let finalRange = self.edits.srcSpanToLspRange(node.final[].location)
+  if self.function.isSome and positionWithin(self.params.range.stop, finalRange):
+    self.function.get.tryAddPipelineStep(node.final[].typ, node.final[].location)
+  self.visitTypedExpr(node.final[])
+  self.previousPipelineAssignmentType = none(Type)
+
+method visitTypedPipelineAssignment*(self: ExtractFunction,
+                                     assignment: TypedPipelineAssignment) =
+  if not overlaps(self.params.range, self.edits.srcSpanToLspRange(assignment.location)): return
+  if self.function.isNone:
+    self.function = some(newExtractedFunction(ExtractedValue(kind: evPipelineSteps,
+      location: assignment.location, beforeFirst: self.previousPipelineAssignmentType,
+      typ: assignment.typ)))
+  else:
+    self.function.get.tryAddPipelineStep(assignment.typ, assignment.location)
+  procCall Visit(self).visitTypedPipelineAssignment(assignment)
+
+method visitTypedExprVar*(self: ExtractFunction, node: TypedExprVar) =
+  if node.constructor.variant.kind == vcLocalVariable:
+    self.registerReferencedVariable(node.name, node.constructor.typ, node.location,
+                                    node.constructor.variant.vLocalVariable.location)
+
+method visitTypedClauseGuardVar*(self: ExtractFunction, node: ClauseGuardVar[Type]) =
+  self.registerReferencedVariable(node.name, node.typ, node.location, node.definitionLocation)
+
+method visitTypedExprCase*(self: ExtractFunction, node: TypedExprCase) =
+  let wasExtractingAlready = self.function.isSome
+  procCall Visit(self).visitTypedExprCase(node)
+  if wasExtractingAlready: return
+  # A selection over a branch's patterns cannot be extracted.
+  for clause in node.clauses:
+    let leftHandSide = initSrcSpan(clause.patternLocation.start, clause.then.location.start - 1)
+    if overlaps(self.params.range, self.edits.srcSpanToLspRange(leftHandSide)):
+      self.function = none(ExtractedFunction)
+      break
+
+method visitTypedBitArraySizeVariable*(self: ExtractFunction,
+                                       node: BitArraySizeVariable[Type]) =
+  if node.constructor.isNone: return
+  let variant = node.constructor.get[].variant
+  if variant.kind == vcLocalVariable:
+    self.registerReferencedVariable(node.name, node.typ, node.location,
+                                    variant.vLocalVariable.location)
+
+proc extractFunction*(module: LspModule, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  if params.range.start == params.range.stop: return
+  let self = ExtractFunction(module: module, edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.functionEndPosition.isNone or self.function.isNone: return
+  let fend = self.functionEndPosition.get
+  let extracted = self.function.get
+  let value = extracted.value
+  case value.kind
+  of evExpression:
+    let expression = value.expression
+    if expression.kind == teBlock:
+      let statements = expression.vBlock.statements
+      self.extractUnboundStatements(expression.vBlock.location,
+        statements[0].location.merge(statements[^1].location), extracted.parameters,
+        statements[^1].typ, fend)
+    elif expression.kind == teFn and expression.vFn.kind.kind == flAnonymous:
+      let fn = expression.vFn
+      let location = fn.body[0].location.merge(fn.body[^1].location)
+      let returnType = fn.typ.returnType.get
+      if extracted.parameters.len == 0:
+        self.extractAnonymousFunction(fn.location, location, fn.arguments, returnType, fend)
+      elif fn.arguments.len == 1:
+        self.extractAnonymousFunctionWithCaptureHole(fn.location, location, fn.arguments[0],
+          extracted.parameters, returnType, fend)
+      else:
+        self.extractAnonymousFunctionBody(location, fn.arguments, extracted.parameters,
+                                          returnType, fend)
+    else:
+      let expressionType =
+        if expression.kind == teFn and expression.vFn.kind.kind == flUse:
+          expression.vFn.typ.fnTypes.get[1]
+        else: expression.typ
+      self.extractUnboundStatements(expression.location, expression.location,
+                                    extracted.parameters, expressionType, fend)
+  of evStatements:
+    if value.position == spNotTail and extracted.returnedVariables.len > 0:
+      self.extractBoundStatements(value.location, extracted.parameters,
+                                  extracted.returnedVariables, fend)
+    else:
+      self.extractUnboundStatements(value.location, value.location, extracted.parameters,
+                                    value.typ, fend)
+  of evUse:
+    self.extractUnboundStatements(value.location, value.location, extracted.parameters,
+                                  value.typ, fend)
+  of evPipelineSteps:
+    self.extractPipelineSteps(value.location, fend, extracted.parameters, value.beforeFirst,
+                              value.typ)
+  newCodeActionBuilder("Extract function").kind(cakRefactorExtract)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Add type annotations -------------------------------------------------------
+
+type
+  TypeVariableCollector = ref object of Visit
+    printer: ptr Printer
+
+  AddAnnotations = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    printer: Printer
+
+method visitTypeAstVar*(self: TypeVariableCollector, node: TypeAstVar) =
+  self.printer[].registerTypeVariable(node.name)
+
+proc collectTypeVariables(printer: var Printer, function: TypedFunction) =
+  ## The type variables the function names in its annotations are taken.
+  let collector = TypeVariableCollector(printer: addr printer)
+  collector.visitTypedFunction(function)
+
+method visitTypedAssignment*(self: AddAnnotations, assignment: TypedAssignment) =
+  self.visitTypedExpr(assignment.value)
+  let patternLocation = assignment.pattern.location
+  let location = initSrcSpan(assignment.location.start, patternLocation.stop)
+  if not overlaps(self.edits.srcSpanToLspRange(location), self.params.range): return
+  if assignment.annotation.isSome: return
+  if assignment.kind.kind == akGenerated: return
+  self.edits.insert(patternLocation.stop, ": " & self.printer.printType(assignment.typ))
+
+method visitTypedModuleConstant*(self: AddAnnotations, constant: TypedModuleConstant) =
+  self.printer.clearTypeVariables()
+  if not overlaps(self.edits.srcSpanToLspRange(constant.location), self.params.range): return
+  if constant.annotation.isSome: return
+  self.edits.insert(constant.nameLocation.stop, ": " & self.printer.printType(constant.typ))
+
+method visitTypedFunction*(self: AddAnnotations, fun: TypedFunction) =
+  self.printer.clearTypeVariables()
+  collectTypeVariables(self.printer, fun)
+  procCall Visit(self).visitTypedFunction(fun)
+  let head =
+    if fun.bodyStart.isSome: initSrcSpan(fun.location.start, fun.bodyStart.get)
+    else: fun.location
+  if not overlaps(self.edits.srcSpanToLspRange(head), self.params.range): return
+  for argument in fun.arguments:
+    if argument.annotation.isSome: continue
+    self.edits.insert(argument.location.stop, ": " & self.printer.printType(argument.typ))
+  if fun.returnAnnotation.isNone:
+    self.edits.insert(fun.location.stop, " -> " & self.printer.printType(fun.returnType))
+
+method visitTypedExprFn*(self: AddAnnotations, node: TypedExprFn) =
+  procCall Visit(self).visitTypedExprFn(node)
+  let location =
+    case node.kind.kind
+    of flCapture: return
+    of flAnonymous: node.kind.vAnonymous.head
+    of flUse: node.kind.vUse.location
+  if not overlaps(self.edits.srcSpanToLspRange(location), self.params.range): return
+  for argument in node.arguments:
+    if argument.annotation.isSome: continue
+    self.edits.insert(argument.location.stop, ": " & self.printer.printType(argument.typ))
+  if node.returnAnnotation.isNone and node.kind.kind == flAnonymous:
+    let pretty = self.printer.printType(node.typ.returnType.get)
+    self.edits.insert(location.stop, " -> " & pretty)
+
+proc addAnnotations*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                     actions: var seq[CodeAction]) =
+  let self = AddAnnotations(edits: initTextEdits(lines), params: params,
+                            printer: newPrinterWithoutTypeVariables(module.ast.names))
+  self.visitTypedModule(module.ast.definitions)
+  let title =
+    case self.edits.edits.len
+    of 0: return
+    of 1: "Add type annotation"
+    else: "Add type annotations"
+  newCodeActionBuilder(title).kind(cakRefactor)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(actions)
+
+# -- Annotate all top level definitions -----------------------------------------
+
+type AnnotateTopLevelDefinitions = ref object of Visit
+  module: LspModule
+  edits: TextEdits
+  params: CodeActionParams
+  isHovering: bool ## Over a definition that needs annotations.
+
+method visitTypedModuleConstant*(self: AnnotateTopLevelDefinitions,
+                                 constant: TypedModuleConstant) =
+  if constant.annotation.isSome: return
+  if overlaps(self.edits.srcSpanToLspRange(constant.location), self.params.range):
+    self.isHovering = true
+  var printer = newPrinterWithoutTypeVariables(self.module.ast.names)
+  self.edits.insert(constant.nameLocation.stop, ": " & printer.printType(constant.typ))
+
+method visitTypedFunction*(self: AnnotateTopLevelDefinitions, fun: TypedFunction) =
+  var toAnnotate: seq[TypedArg]
+  for argument in fun.arguments:
+    if argument.annotation.isNone: toAnnotate.add argument
+  let needsReturn = fun.returnAnnotation.isNone
+  if toAnnotate.len == 0 and not needsReturn: return
+  if overlaps(self.edits.srcSpanToLspRange(fun.location), self.params.range):
+    self.isHovering = true
+  var printer = newPrinterWithoutTypeVariables(self.module.ast.names)
+  collectTypeVariables(printer, fun)
+  for argument in toAnnotate:
+    self.edits.insert(argument.location.stop, ": " & printer.printType(argument.typ))
+  if needsReturn:
+    self.edits.insert(fun.location.stop, " -> " & printer.printType(fun.returnType))
+
+proc annotateTopLevelDefinitions*(module: LspModule, lines: LineNumbers,
+                                  params: CodeActionParams): seq[CodeAction] =
+  let self = AnnotateTopLevelDefinitions(module: module, edits: initTextEdits(lines),
+                                         params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if not self.isHovering: return
+  newCodeActionBuilder("Annotate all top level definitions").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Fill labels ----------------------------------------------------------------
+
+type
+  SelectedCallKind = enum sckValue, sckPattern
+
+  SelectedCall = object
+    location: SrcSpan
+    fieldMap: FieldMap
+    arguments: seq[CallArg[Unit]]
+    kind: SelectedCallKind
+    funType: Option[Type]
+    enclosingFunction: Option[TypedFunction]
+
+  FillInMissingLabelledArgs = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    useRightHandSideLocation: Option[SrcSpan]
+    selectedCall: Option[SelectedCall]
+    currentFunction: Option[TypedFunction]
+
+  ScopeVariableCollector = ref object of Visit
+    ## The variables in scope at the cursor, and their types.
+    cursor: int
+    variables: Table[string, Type]
+
+proc emptyArgument[A](argument: CallArg[A]): CallArg[Unit] =
+  CallArg[Unit](label: argument.label, location: argument.location, implicit: argument.implicit)
+
+proc newScopeVariableCollector(cursor: int, definitions: TypedDefinitions): ScopeVariableCollector =
+  result = ScopeVariableCollector(cursor: cursor)
+  for constant in definitions.constants: result.variables[constant.name] = constant.typ
+
+proc collectFromFunction(self: ScopeVariableCollector, fun: TypedFunction): Table[string, Type] =
+  for arg in fun.arguments:
+    let name = arg.getVariableName
+    if name.isSome: self.variables[name.get] = arg.typ
+  for statement in fun.body: self.visitTypedStatement(statement)
+  self.variables
+
+method visitTypedStatement*(self: ScopeVariableCollector, statement: TypedStatement) =
+  if statement.location.start >= self.cursor: return
+  procCall Visit(self).visitTypedStatement(statement)
+
+method visitTypedAssignment*(self: ScopeVariableCollector, assignment: TypedAssignment) =
+  if assignment.location.contains(self.cursor): self.visitTypedExpr(assignment.value)
+  else: self.visitTypedPattern(assignment.pattern)
+
+method visitTypedExprFn*(self: ScopeVariableCollector, node: TypedExprFn) = discard
+
+method visitTypedExprBlock*(self: ScopeVariableCollector, node: TypedExprBlock) =
+  if self.cursor >= node.location.stop: return
+  procCall Visit(self).visitTypedExprBlock(node)
+
+method visitTypedPatternVariable*(self: ScopeVariableCollector, node: PatternVariable[Type]) =
+  if not node.name.startsWith('_'): self.variables[node.name] = node.typ
+
+method visitTypedPatternAssign*(self: ScopeVariableCollector, node: PatternAssign[Type]) =
+  self.visitTypedPattern(node.pattern[])
+  if not node.name.startsWith('_'): self.variables[node.name] = node.pattern[].typ
+
+proc formatLabel(label: string, kind: SelectedCallKind, funType: Option[Type],
+                 fieldMap: FieldMap, variablesInScope: Table[string, Type]): string =
+  if kind == sckPattern: return label & ":"
+  # A variable of the label's name and the expected type is passed with `label:`.
+  if label in variablesInScope:
+    var expected = none(Type)
+    if funType.isSome:
+      let fnTypes = funType.get.fnTypes
+      if fnTypes.isSome and label in fieldMap.fields:
+        let index = fieldMap.fields[label]
+        if index < fnTypes.get[0].len: expected = some(fnTypes.get[0][index])
+    if expected.isSome and expected.get.sameAs(variablesInScope[label]):
+      return label & ":"
+  label & ": todo"
+
+method visitTypedFunction*(self: FillInMissingLabelledArgs, fun: TypedFunction) =
+  let previous = self.currentFunction
+  self.currentFunction = some(fun)
+  procCall Visit(self).visitTypedFunction(fun)
+  self.currentFunction = previous
+
+method visitTypedUse*(self: FillInMissingLabelledArgs, use: TypedUse) =
+  let previous = self.useRightHandSideLocation
+  self.useRightHandSideLocation = some(use.rightHandSideLocation)
+  procCall Visit(self).visitTypedUse(use)
+  self.useRightHandSideLocation = previous
+
+method visitTypedConstantRecord*(self: FillInMissingLabelledArgs, node: ConstantRecord[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  if node.arguments.isSome and node.fieldMap.kind == inKnown:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments.get: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(location: node.location,
+      fieldMap: node.fieldMap.vKnown, arguments: arguments, kind: sckValue,
+      funType: if node.recordConstructor.isSome: some(node.recordConstructor.get[].typ)
+               else: none(Type),
+      enclosingFunction: none(TypedFunction)))
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedExprCall*(self: FillInMissingLabelledArgs, node: TypedExprCall) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  let fieldMap = node.fun[].fieldMap
+  if fieldMap.isSome:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(
+      location: self.useRightHandSideLocation.get(node.location),
+      fieldMap: fieldMap.get, arguments: arguments, kind: sckValue,
+      funType: some(node.fun[].typ), enclosingFunction: self.currentFunction))
+  let previous = self.useRightHandSideLocation
+  self.useRightHandSideLocation = none(SrcSpan)
+  procCall Visit(self).visitTypedExprCall(node)
+  self.useRightHandSideLocation = previous
+
+method visitTypedPatternConstructor*(self: FillInMissingLabelledArgs,
+                                     node: PatternConstructorFields[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  let fieldMap = node.constructor.fieldMap
+  if fieldMap.isSome:
+    var arguments: seq[CallArg[Unit]]
+    for a in node.arguments: arguments.add emptyArgument(a)
+    self.selectedCall = some(SelectedCall(location: node.location, fieldMap: fieldMap.get,
+      arguments: arguments, kind: sckPattern, funType: none(Type),
+      enclosingFunction: self.currentFunction))
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+proc fillInMissingLabelledArgs*(module: LspModule, lines: LineNumbers,
+                                params: CodeActionParams): seq[CodeAction] =
+  let self = FillInMissingLabelledArgs(module: module, edits: initTextEdits(lines),
+                                       params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedCall.isNone: return
+  let call = self.selectedCall.get
+  var isUseCall = false
+  for arg in call.arguments:
+    if arg.isUseImplicitCallback: isUseCall = true
+  var missing = call.fieldMap.missingLabels(call.arguments)
+  # The callback of a `use` is not filled in.
+  if isUseCall and missing.len > 0: missing.setLen(missing.len - 1)
+  if missing.len == 0: return
+  let callLocation = call.location
+  let hasParentheses = module.code[callLocation.stop - 1] == ')'
+  let insertionStart = if hasParentheses: callLocation.stop - 1 else: callLocation.stop
+  var hasCommaAfterLastArgument = false
+  for i in countdown(call.arguments.high, 0):
+    if not call.arguments[i].isImplicit:
+      let stop = call.arguments[i].location.stop
+      if stop <= insertionStart and insertionStart < module.code.len:
+        hasCommaAfterLastArgument = ',' in module.code[stop .. insertionStart]
+      break
+  let collector = newScopeVariableCollector(callLocation.start, module.ast.definitions)
+  let variablesInScope =
+    if call.enclosingFunction.isSome: collector.collectFromFunction(call.enclosingFunction.get)
+    else: collector.variables
+  var labels: seq[string]
+  for label in missing:
+    labels.add formatLabel(label, call.kind, call.funType, call.fieldMap, variablesInScope)
+  var labelsList = labels.join(", ")
+  var hasExplicit = false
+  for arg in call.arguments:
+    if not arg.isImplicit: hasExplicit = true
+  if hasExplicit and not hasCommaAfterLastArgument: labelsList = ", " & labelsList
+  let edit = if hasParentheses: labelsList else: "(" & labelsList & ")"
+  self.edits.insert(insertionStart, edit)
+  newCodeActionBuilder("Fill labels").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Fill unused fields ---------------------------------------------------------
+
+type
+  FillUnusedFieldsData = object
+    positional: seq[Type]
+    labelled: seq[(string, Type)]
+    firstLabelledArgumentStart: Option[int]
+    lastArgumentEnd: Option[int]
+    spreadLocation: SrcSpan
+
+  FillUnusedFields = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    data: Option[FillUnusedFieldsData]
+
+method visitTypedPattern*(self: FillUnusedFields, pattern: TypedPattern) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(pattern.location)): return
+  if pattern.kind == paConstructor and pattern.vConstructor.spread.isSome:
+    let unused = pattern.unusedArguments
+    if unused.isSome:
+      let arguments = pattern.vConstructor.arguments
+      var firstLabelled = none(int)
+      for arg in arguments:
+        if not arg.isImplicit and arg.label.isSome:
+          firstLabelled = some(arg.location.start)
+          break
+      var lastEnd = none(int)
+      for i in countdown(arguments.high, 0):
+        if not arguments[i].isImplicit:
+          lastEnd = some(arguments[i].location.stop)
+          break
+      self.data = some(FillUnusedFieldsData(positional: unused.get.positional,
+        labelled: unused.get.labelled, firstLabelledArgumentStart: firstLabelled,
+        lastArgumentEnd: lastEnd, spreadLocation: pattern.vConstructor.spread.get))
+  procCall Visit(self).visitTypedPattern(pattern)
+
+proc fillUnusedFields*(module: LspModule, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  let self = FillUnusedFields(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.data.isNone: return
+  let d = self.data.get
+  if d.positional.len == 0 and d.labelled.len == 0: return
+  if d.positional.len > 0:
+    var names = NameGenerator()
+    for (label, _) in d.labelled: names.addUsedName(label)
+    var parts: seq[string]
+    for typ in d.positional: parts.add names.generateNameFromType(typ)
+    var positional = parts.join(", ")
+    let insertAt = d.firstLabelledArgumentStart.get(d.spreadLocation.start)
+    if d.lastArgumentEnd.isSome or d.labelled.len > 0: positional.add ", "
+    self.edits.insert(insertAt, positional)
+  if d.labelled.len > 0:
+    var parts: seq[string]
+    for (label, _) in d.labelled: parts.add label & ":"
+    self.edits.replace(d.spreadLocation, parts.join(", "))
+  elif d.lastArgumentEnd.isSome:
+    self.edits.delete(initSrcSpan(d.lastArgumentEnd.get, d.spreadLocation.stop))
+  else:
+    self.edits.delete(d.spreadLocation)
+  newCodeActionBuilder("Fill unused fields").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Remove redundant record update ---------------------------------------------
+
+proc removeRedundantRecordUpdate*(module: LspModule, lines: LineNumbers,
+                                  params: CodeActionParams): seq[CodeAction] =
+  var edits = initTextEdits(lines)
+  var spread = none(SrcSpan)
+  for warning in module.ast.typeInfo.warnings:
+    if warning.kind == waAllFieldsRecordUpdate and
+        within(params.range, edits.srcSpanToLspRange(warning.vAllFieldsRecordUpdate.location)):
+      spread = some(warning.vAllFieldsRecordUpdate.recordLocation)
+      break
+  if spread.isNone: return
+  edits.delete(spread.get)
+  newCodeActionBuilder("Remove redundant record update").kind(cakQuickFix)
+    .changes(params.path, edits.edits).preferred(true).pushTo(result)
+
+# -- Add omitted labels ---------------------------------------------------------
+
+type AddOmittedLabels = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  arguments: Option[seq[(SrcSpan, Option[string], bool)]]
+    ## Each argument, its omitted label and whether the shorthand fits.
+
+method visitTypedExprCall*(self: AddOmittedLabels, node: TypedExprCall) =
+  let fun = node.fun[]
+  if not within(self.params.range, self.edits.srcSpanToLspRange(fun.location)):
+    procCall Visit(self).visitTypedExprCall(node)
+    return
+  let fieldMap = fun.fieldMap
+  if fieldMap.isNone:
+    procCall Visit(self).visitTypedExprCall(node)
+    return
+  let indexToLabel = fieldMap.get.indicesToLabels
+  var omitted: seq[(SrcSpan, Option[string], bool)]
+  for index, argument in node.arguments:
+    if argument.label.isSome:
+      # A label the function does not have: nothing to offer.
+      if argument.label.get notin fieldMap.get.fields: return
+      continue
+    if argument.isImplicit: continue
+    let label = if index in indexToLabel: some(indexToLabel[index]) else: none(string)
+    let shorthand = label.isSome and argument.value.kind == teVar and
+                    argument.value.vVar.name == label.get
+    omitted.add (argument.location, label, shorthand)
+  self.arguments = some(omitted)
+
+proc addOmittedLabels*(module: LspModule, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  let self = AddOmittedLabels(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.arguments.isNone: return
+  for (location, label, shorthand) in self.arguments.get:
+    if label.isNone: continue
+    if shorthand: self.edits.insert(location.stop, ":")
+    else: self.edits.insert(location.start, label.get & ": ")
+  newCodeActionBuilder("Add omitted labels").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Add missing type parameter -------------------------------------------------
+
+type AddMissingTypeParameter = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  parametersLocation: Option[SrcSpan]
+  hasExistingParameters: bool
+  missingParameters: HashSet[string]
+
+method visitTypedCustomType*(self: AddMissingTypeParameter, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  self.parametersLocation = some(initSrcSpan(customType.nameLocation.stop,
+                                             customType.location.stop))
+  self.hasExistingParameters = customType.typedParameters.len > 0
+  var existing: HashSet[string]
+  for p in customType.parameters: existing.incl p[1]
+  for record in customType.constructors:
+    for argument in record.arguments:
+      if argument.ast.kind == tyVar and argument.ast.vVar.name notin existing:
+        self.missingParameters.incl argument.ast.vVar.name
+
+proc addMissingTypeParameter*(module: LspModule, lines: LineNumbers,
+                              params: CodeActionParams): seq[CodeAction] =
+  let self = AddMissingTypeParameter(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.parametersLocation.isNone or self.missingParameters.len == 0: return
+  let location = self.parametersLocation.get
+  var names: seq[string]
+  for n in self.missingParameters: names.add n
+  names.sort()
+  var newParameters = names.join(", ")
+  if self.hasExistingParameters:
+    var hasTrailingComma = false
+    for comma in module.extra.trailingCommas:
+      if location.contains(comma): hasTrailingComma = true
+    if not hasTrailingComma: newParameters = ", " & newParameters
+    self.edits.insert(location.stop - 1, newParameters)
+  else:
+    self.edits.insert(location.stop, "(" & newParameters & ")")
+  newCodeActionBuilder("Add missing type parameter").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Replace `_` with a type ----------------------------------------------------
+
+type ReplaceUnderscoreWithType = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  hoveredHole: Option[(Type, SrcSpan)]
+
+method visitTypeAst*(self: ReplaceUnderscoreWithType, node: TypeAst,
+                     inferredType: Option[Type]) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  procCall Visit(self).visitTypeAst(node, inferredType)
+
+method visitTypeAstHole*(self: ReplaceUnderscoreWithType, node: TypeAstHole,
+                         typ: Option[Type]) =
+  if typ.isSome: self.hoveredHole = some((typ.get, node.location))
+
+proc replaceUnderscoreWithType*(module: LspModule, lines: LineNumbers,
+                                params: CodeActionParams): seq[CodeAction] =
+  let self = ReplaceUnderscoreWithType(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.hoveredHole.isNone: return
+  let (typ, location) = self.hoveredHole.get
+  var printer = newPrinter(module.ast.names)
+  self.edits.replace(location, printer.printType(typ))
+  newCodeActionBuilder("Replace `_` with type").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Generate a function ---------------------------------------------------------
+
+func labelsAreCorrect[A](arguments: seq[CallArg[A]]): bool =
+  ## No duplicate labels, and every labelled argument after the unlabelled ones.
+  var labelledFound = false
+  var used: HashSet[string]
+  for argument in arguments:
+    if argument.label.isSome:
+      if argument.label.get in used: return false
+      labelledFound = true
+      used.incl argument.label.get
+    elif labelledFound:
+      return false
+  true
+
+proc generateNameFromExpression(self: var NameGenerator,
+                                expression: TypedExpr): Option[string] =
+  case expression.kind
+  of teVar:
+    let variant = expression.vVar.constructor.variant
+    if variant.kind != vcRecord and not variant.isGeneratedVariable:
+      return some(self.renameToAvoidShadowing(expression.vVar.name))
+  of teRecordAccess:
+    return some(self.renameToAvoidShadowing(expression.vRecordAccess.label))
+  else: discard
+
+proc generateLabelAndName(self: var NameGenerator, callArgument: Option[CallArg[TypedExpr]],
+                          argumentType: Type): (Option[string], string) =
+  let label = if callArgument.isSome: callArgument.get.label else: none(string)
+  var name = none(string)
+  if callArgument.isSome: name = self.generateNameFromExpression(callArgument.get.value)
+  if name.isNone and label.isSome: name = some(self.renameToAvoidShadowing(label.get))
+  if name.isNone: name = some(self.generateNameFromType(argumentType))
+  (label, name.get)
+
+type
+  FunctionToGenerate = object
+    module: Option[string]
+    name: string
+    argumentsTypes: seq[Type]
+    givenArguments: Option[seq[CallArg[TypedExpr]]]
+    returnType: Type
+    previousDefinitionEnd: Option[int]
+
+  GenerateFunction = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    lastVisitedDefinitionEnd: Option[int]
+    functionToGenerate: Option[FunctionToGenerate]
+
+proc trySaveFunctionToGenerate(self: GenerateFunction, name: string, functionType: Type,
+                               givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone: return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd))
+
+proc trySaveFunctionFromOtherModule(self: GenerateFunction, module, name: string,
+                                    functionType: Type,
+                                    givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone or not isValidLowercaseName(name): return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd,
+    module: some(module)))
+
+proc saveFromInvalid(self: GenerateFunction, info: InvalidExpression, typ: Type,
+                     givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  case info.kind
+  of ieModuleSelect:
+    self.trySaveFunctionFromOtherModule(info.vModuleSelect.moduleName,
+      info.vModuleSelect.label, typ, givenArguments)
+  of ieUnknownVariable:
+    self.trySaveFunctionToGenerate(info.vUnknownVariable.name, typ, givenArguments)
+
+method visitTypedFunction*(self: GenerateFunction, fun: TypedFunction) =
+  self.lastVisitedDefinitionEnd = some(fun.endPosition)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedModuleConstant*(self: GenerateFunction, constant: TypedModuleConstant) =
+  self.lastVisitedDefinitionEnd = some(constant.value[].location.stop)
+  procCall Visit(self).visitTypedModuleConstant(constant)
+
+method visitTypedExprInvalid*(self: GenerateFunction, node: TypedExprInvalid) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)) and
+     node.extraInformation.isSome:
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedConstantInvalid*(self: GenerateFunction, node: ConstantInvalid[Type]) =
+  if node.extraInformation.isSome and
+     within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+
+method visitTypedExprCall*(self: GenerateFunction, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, self.edits.srcSpanToLspRange(fun.location)):
+    if not labelsAreCorrect(node.arguments): return
+    if fun.kind == teInvalid and fun.vInvalid.extraInformation.isSome:
+      self.saveFromInvalid(fun.vInvalid.extraInformation.get, fun.vInvalid.typ,
+                           some(node.arguments))
+      return
+  procCall Visit(self).visitTypedExprCall(node)
+
+proc generateFunctionIn(self: GenerateFunction, module: LspModule, public: bool,
+                        function: FunctionToGenerate, insertAt: int): seq[CodeAction] =
+  # A name that is not a valid function name may be a variant: "Generate
+  # variant" is offered instead.
+  if not isValidLowercaseName(function.name): return
+  # Labels and arguments live in different namespaces.
+  var labelNames, argumentNames: NameGenerator
+  var printer = newPrinterWithoutTypeVariables(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in function.argumentsTypes:
+    var callArgument = none(CallArg[TypedExpr])
+    if function.givenArguments.isSome and index < function.givenArguments.get.len:
+      callArgument = some(function.givenArguments.get[index])
+    let (label, name) = argumentNames.generateLabelAndName(callArgument, argumentType)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome:
+      arguments.add labelNames.renameToAvoidShadowing(label.get) & " " & name & ": " & prettyType
+    else:
+      arguments.add name & ": " & prettyType
+  let returnType = printer.printType(function.returnType)
+  let publicity = if public: "pub " else: ""
+  # The line numbers of the module that is edited, which may not be the one
+  # where the action was asked for.
+  self.edits.lineNumbers = initLineNumbers(module.code)
+  self.edits.insert(insertAt, "\n\n" & publicity & "fn " & function.name & "(" &
+    arguments.join(", ") & ") -> " & returnType & " {\n  todo\n}")
+  newCodeActionBuilder("Generate function").kind(cakQuickFix)
+    .changes(module.path, self.edits.edits).preferred(true).pushTo(result)
+
+proc generateFunction*(module: LspModule, modules: Table[string, LspModule],
+                       rootPackage: string, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  ## `modules` are all the modules with source; upstream the compiler keeps
+  ## only those of the root package.
+  let self = GenerateFunction(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.functionToGenerate.isNone: return
+  let function = self.functionToGenerate.get
+  if function.previousDefinitionEnd.isNone: return
+  if function.module.isSome:
+    if function.module.get notin modules: return
+    let other = modules[function.module.get]
+    if other.package != rootPackage: return
+    self.generateFunctionIn(other, true, function, other.code.len)
+  else:
+    self.generateFunctionIn(module, false, function, function.previousDefinitionEnd.get)
+
+# -- Generate a variant ----------------------------------------------------------
+
+func isValidUppercaseName(name: string): bool =
+  if name.len == 0 or name[0] notin {'A'..'Z'}: return false
+  for c in name:
+    if c notin {'A'..'Z', 'a'..'z', '0'..'9'}: return false
+  true
+
+type
+  VariantArgumentsKind = enum vaExpressions, vaPatterns
+  VariantArguments = object
+    ## Upstream `Arguments`: of a call, or of a constructor pattern.
+    case kind: VariantArgumentsKind
+    of vaExpressions: expressions: seq[CallArg[TypedExpr]]
+    of vaPatterns: patterns: seq[CallArg[Pattern[Type]]]
+
+  VariantToGenerate = object
+    name: string
+    argumentsTypes: seq[Type]
+    variantStart: int
+    isQualified: bool
+    endPosition: int
+    constructorNames: HashSet[string]
+    hasBraces: bool
+    moduleName: string
+    typ: Type
+    givenArguments: Option[VariantArguments]
+
+  GenerateVariant = ref object of Visit
+    module: LspModule
+    modules: ptr Table[string, LspModule]
+    rootPackage: string
+    params: CodeActionParams
+    lines: LineNumbers
+    variantToGenerate: Option[VariantToGenerate]
+
+func len(self: VariantArguments): int =
+  case self.kind
+  of vaExpressions: self.expressions.len
+  of vaPatterns: self.patterns.len
+
+func label(self: VariantArguments, index: int): Option[string] =
+  case self.kind
+  of vaExpressions: self.expressions[index].label
+  of vaPatterns: self.patterns[index].label
+
+func types(self: VariantArguments): seq[Type] =
+  case self.kind
+  of vaExpressions:
+    for a in self.expressions: result.add a.value.typ
+  of vaPatterns:
+    for a in self.patterns: result.add a.value.typ
+
+proc findVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                           typ: Type, givenArguments: Option[VariantArguments]):
+                           Option[VariantToGenerate] =
+  let name = codeAt(self.module.code, nameLocation)
+  if not isValidUppercaseName(name): return
+  var argumentsTypes: seq[Type]
+  var customType = typ
+  let fnTypes = typ.fnTypes
+  if fnTypes.isSome:
+    (argumentsTypes, customType) = fnTypes.get
+  elif givenArguments.isSome:
+    argumentsTypes = givenArguments.get.types
+  let info = customType.namedTypeInformation
+  if info.isNone: return
+  let (moduleName, typeName, _) = info.get
+  if moduleName notin self.modules[] or
+     self.modules[][moduleName].package != self.rootPackage: return
+  for definition in self.modules[][moduleName].ast.definitions.customTypes:
+    if definition.name != typeName: continue
+    var names: HashSet[string]
+    for constructor in definition.constructors: names.incl constructor.name
+    # Never a second variant with the same name.
+    if name in names: continue
+    return some(VariantToGenerate(
+      name: name, argumentsTypes: argumentsTypes, variantStart: nameLocation.start,
+      isQualified: isQualified, endPosition: definition.endPosition,
+      constructorNames: names, hasBraces: definition.endPosition != definition.location.stop,
+      moduleName: moduleName, typ: customType, givenArguments: givenArguments))
+
+proc trySaveVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                              typ: Type, givenArguments: Option[VariantArguments]) =
+  let found = self.findVariantToGenerate(isQualified, nameLocation, typ, givenArguments)
+  if found.isSome: self.variantToGenerate = found
+
+method visitTypedExprInvalid*(self: GenerateVariant, node: TypedExprInvalid) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedExprCall*(self: GenerateVariant, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, srcSpanToLspRange(fun.location, self.lines)) and fun.isInvalid:
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(fun.isModuleSelect, fun.location, fun.typ,
+        some(VariantArguments(kind: vaExpressions, expressions: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedExprCall(node)
+
+method visitTypedPatternInvalid*(self: GenerateVariant, node: PatternInvalid[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedPatternInvalid(node)
+
+method visitTypedPatternConstructor*(self: GenerateVariant,
+                                     node: PatternConstructorFields[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(node.module.isSome, node.nameLocation, node.typ,
+        some(VariantArguments(kind: vaPatterns, patterns: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedPatternConstructor(node)
+
+proc generateVariant*(module: LspModule, modules: Table[string, LspModule],
+                      rootPackage: string, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = GenerateVariant(module: module, modules: unsafeAddr modules,
+                             rootPackage: rootPackage, params: params, lines: lines)
+  self.visitTypedModule(module.ast.definitions)
+  if self.variantToGenerate.isNone: return
+  let variant = self.variantToGenerate.get
+  let variantModule = modules[variant.moduleName]
+  let inCurrentModule = variant.moduleName == module.name
+  var currentEdits = initTextEdits(initLineNumbers(module.code))
+  var variantEdits = initTextEdits(initLineNumbers(variantModule.code))
+
+  # The new variant.
+  var labelNames: NameGenerator
+  var printer = newPrinter(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in variant.argumentsTypes:
+    var label = none(string)
+    if variant.givenArguments.isSome and index < variant.givenArguments.get.len:
+      label = variant.givenArguments.get.label(index)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome: arguments.add labelNames.renameToAvoidShadowing(label.get) & ": " & prettyType
+    else: arguments.add prettyType
+  let text = if arguments.len == 0: variant.name
+             else: variant.name & "(" & arguments.join(", ") & ")"
+  let (newText, insertAt) =
+    if variant.hasBraces: ("  " & text & "\n", variant.endPosition - 1)
+    else: (" {\n  " & text & "\n}", variant.endPosition)
+  if inCurrentModule: currentEdits.insert(insertAt, newText)
+  else: variantEdits.insert(insertAt, newText)
+
+  # From another module, the new variant is imported as its siblings are:
+  # unqualified if any of them is, otherwise qualified where it is used.
+  if not variant.isQualified and not inCurrentModule:
+    for i in module.ast.definitions.imports:
+      if i.module != variant.moduleName: continue
+      var unqualified = false
+      for value in i.unqualifiedValues:
+        if value.name in variant.constructorNames: unqualified = true
+      if unqualified:
+        let (position, importText) = insertUnqualifiedImport(i, module.code, variant.name)
+        currentEdits.insert(position, importText)
+      else:
+        currentEdits.insert(variant.variantStart, variant.moduleName & ".")
+      break
+
+  var titlePrinter = newPrinter(module.ast.names)
+  var builder = newCodeActionBuilder("Generate `" & titlePrinter.printType(variant.typ) &
+                                     "` variant")
+    .kind(cakQuickFix).preferred(true)
+  if inCurrentModule:
+    builder = builder.changes(params.path, currentEdits.edits)
+  else:
+    if currentEdits.edits.len > 0: builder = builder.changes(params.path, currentEdits.edits)
+    builder = builder.changes(variantModule.path, variantEdits.edits)
+  builder.pushTo(result)
+
+# -- Generate a type -------------------------------------------------------------
+
+func definitionStartAndPublicityContaining(definitions: TypedDefinitions,
+                                           position: int): Option[(int, bool)] =
+  ## The start and publicity of the top level definition around `position`.
+  var spans: seq[(SrcSpan, bool)]
+  for f in definitions.functions: spans.add (f.fullLocation, f.publicity.isPublic)
+  for t in definitions.customTypes: spans.add (t.fullLocation, t.publicity.isPublic)
+  for a in definitions.typeAliases: spans.add (a.location, a.publicity.isPublic)
+  for c in definitions.constants: spans.add (c.location, c.publicity.isPublic)
+  for (span, public) in spans:
+    if span.start <= position and position <= span.stop: return some((span.start, public))
+
+proc codeActionGenerateType*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             errors: seq[Error], actions: var seq[CodeAction]) =
+  for error in errors:
+    if error.kind != erUnknownType: continue
+    let unknown = error.vUnknownType
+    if not within(params.range, srcSpanToLspRange(unknown.location, lines)): continue
+    # The stub goes just before the definition that uses it.
+    let (insertAt, public) = definitionStartAndPublicityContaining(
+      module.ast.definitions, unknown.location.start).get((module.code.len, false))
+    let insertRange = srcSpanToLspRange(initSrcSpan(insertAt, insertAt), lines)
+    let prefix = if public: "pub " else: ""
+    let newText =
+      if unknown.parameterNames.len == 0: prefix & "type " & unknown.name & "\n\n"
+      else: prefix & "type " & unknown.name & "(" & unknown.parameterNames.join(", ") & ")\n\n"
+    newCodeActionBuilder("Generate type").kind(cakQuickFix)
+      .changes(params.path, @[TextEdit(range: insertRange, newText: newText)])
+      .preferred(true).pushTo(actions)
+
+# -- Generate a decoder or a JSON encoder ----------------------------------------
+
+const
+  DECODE_MODULE = "gleam/dynamic/decode"
+  DYNAMIC_MODULE = "gleam/dynamic"
+  DICT_MODULE = "gleam/dict"
+  OPTION_MODULE = "gleam/option"
+  JSON_MODULE = "gleam/json"
+  JSON_PACKAGE_NAME = "gleam_json"
+  STDLIB_PACKAGE = "gleam_stdlib"
+
+type
+  EncodingMode = enum emPlainString, emObjectWithTypeTag, emObjectWithNoTypeTag
+
+  RecordLabelKind = enum rlLabeled, rlUnlabeled
+  RecordField = object
+    case kind: RecordLabelKind
+    of rlLabeled: label: string
+    of rlUnlabeled: index: int
+    typ: Type
+
+func encodingModeFor(customType: TypedCustomType): EncodingMode =
+  let constructors = customType.constructors
+  if constructors.len == 1:
+    if constructors[0].arguments.len == 0: emPlainString else: emObjectWithNoTypeTag
+  elif constructors.allIt(it.arguments.len == 0): emPlainString
+  else: emObjectWithTypeTag
+
+func fieldKey(self: RecordField): string =
+  case self.kind
+  of rlLabeled: "\"" & self.label & "\""
+  of rlUnlabeled: $self.index
+
+func variableName(self: RecordField): string =
+  case self.kind
+  of rlLabeled: result = self.label
+  of rlUnlabeled:
+    # 0 is a, 25 is z, 26 is aa.
+    var index = self.index
+    var characters: seq[char]
+    while true:
+      characters.add char(ord('a') + index mod 26)
+      index = index div 26
+      if index == 0: break
+      dec index
+    for i in countdown(characters.high, 0): result.add characters[i]
+
+func namedType(package, module, name: string): Type =
+  Type(kind: tpNamed, vNamed: TypeNamed(publicity: Publicity(kind: pbPublic),
+    package: package, module: module, name: name))
+
+proc maybeImport(edits: var TextEdits, module: LspModule, moduleName: string) =
+  ## Imports `moduleName` in `module` unless it is already imported, or it is
+  ## the module itself.
+  if module.ast.names.isImported(moduleName) or module.name == moduleName: return
+  let firstImportPos = positionOfFirstDefinitionIfImport(module.ast.definitions,
+                                                         edits.lineNumbers)
+  let importLocation = firstImportPos.get(Position())
+  let newlines = addNewlinesAfterImport(importLocation, firstImportPos.isSome,
+                                        edits.lineNumbers, module.code)
+  edits.edits.add getImportEdit(importLocation, moduleName, newlines)
+
+type
+  DecoderPrinter = object
+    typeName: string ## The type a decoder is printed for.
+    typeModule: string
+    modules: ptr Table[string, LspModule]
+    importableModules: ptr Table[string, ModuleInterface]
+
+proc decodeField(self: DecoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string
+
+proc decoderFor(self: DecoderPrinter, printer: var Printer, typ: Type, indent: int): string =
+  let m = printer.printModule(DECODE_MODULE)
+  if typ.isBitArray: return m & ".bit_array"
+  if typ.isBool: return m & ".bool"
+  if typ.isFloat: return m & ".float"
+  if typ.isInt: return m & ".int"
+  if typ.isString: return m & ".string"
+  if typ.isNilType: return m & ".success(Nil)"
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    var fields: seq[RecordField]
+    for index, t in elements.get: fields.add RecordField(kind: rlUnlabeled, index: index, typ: t)
+    let decoders = fields.mapIt(self.decodeField(printer, it, indent + 2)).join("\n")
+    let pad = " ".repeat(indent)
+    return "{\n" & decoders & "\n\n" & pad & "  " & m & ".success(#(" &
+      fields.mapIt(it.variableName).join(", ") & "))\n" & pad & "}"
+  let info = typ.namedTypeInformation
+  if info.isSome:
+    let (module, name, arguments) = info.get
+    if module == "gleam/dynamic" and name == "Dynamic": return m & ".dynamic"
+    if module == "gleam" and name == "List" and arguments.len == 1:
+      return m & ".list(" & self.decoderFor(printer, arguments[0], indent) & ")"
+    if module == "gleam/option" and name == "Option" and arguments.len == 1:
+      return m & ".optional(" & self.decoderFor(printer, arguments[0], indent) & ")"
+    if module == "gleam/dict" and name == "Dict" and arguments.len == 2:
+      let key = self.decoderFor(printer, arguments[0], indent)
+      return m & ".dict(" & key & ", " & self.decoderFor(printer, arguments[1], indent) & ")"
+    if module == self.typeModule and name == self.typeName:
+      return toSnakeCase(name) & "_decoder()"
+  "todo as \"Decoder for " & printer.printType(typ) & "\""
+
+proc decodeField(self: DecoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string =
+  let decoder = self.decoderFor(printer, field.typ, indent)
+  " ".repeat(indent) & "use " & field.variableName & " <- " &
+    printer.printModule(DECODE_MODULE) & ".field(" & field.fieldKey & ", " & decoder & ")"
+
+proc zeroValueForCustomType(self: DecoderPrinter, printer: var Printer,
+                            customTypeModule, customTypeName: string,
+                            path: var seq[(string, string)],
+                            modulesToImport: var seq[string]): Option[string]
+
+proc zeroValueForType(self: DecoderPrinter, printer: var Printer, typ: Type,
+                      path: var seq[(string, string)],
+                      modulesToImport: var seq[string]): Option[string] =
+  ## A best effort zero value of a type, used for a failing decoder.
+  if typ.isBitArray: return some("<<>>")
+  if typ.isBool: return some("False")
+  if typ.isFloat: return some("0.0")
+  if typ.isInt: return some("0")
+  if typ.isString: return some("\"\"")
+  if typ.isList: return some("[]")
+  if typ.isNilType: return some("Nil")
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    var zeroes: seq[string]
+    for t in elements.get:
+      let zero = self.zeroValueForType(printer, t, path, modulesToImport)
+      if zero.isNone: return
+      zeroes.add zero.get
+    return some("#(" & zeroes.join(", ") & ")")
+  let info = typ.namedTypeInformation
+  if info.isNone: return
+  let (module, name, _) = info.get
+  template needs(m: string) =
+    if m notin modulesToImport: modulesToImport.add m
+  if module == OPTION_MODULE and name == "Option":
+    needs OPTION_MODULE
+    return some(printer.printModule(OPTION_MODULE) & ".None")
+  if module == DYNAMIC_MODULE and name == "Dynamic":
+    needs DYNAMIC_MODULE
+    return some(printer.printModule(DYNAMIC_MODULE) & ".nil()")
+  if module == DICT_MODULE and name == "Dict":
+    needs DICT_MODULE
+    return some(printer.printModule(DICT_MODULE) & ".new()")
+  self.zeroValueForCustomType(printer, module, name, path, modulesToImport)
+
+proc zeroValueForConstructor(self: DecoderPrinter, printer: var Printer,
+                             customTypeModule, customTypeName: string,
+                             constructor: TypeValueConstructor, insideCurrentModule: bool,
+                             path: var seq[(string, string)],
+                             modulesToImport: var seq[string]): Option[string] =
+  path.add (customTypeModule, customTypeName)
+  var zeroParams: seq[string]
+  for parameter in constructor.parameters:
+    let zero = self.zeroValueForType(printer, parameter.typ, path, modulesToImport)
+    if zero.isNone: break
+    zeroParams.add(if parameter.label.isSome: parameter.label.get & ": " & zero.get
+                   else: zero.get)
+  discard path.pop
+  if zeroParams.len < constructor.parameters.len: return
+  var name = constructor.name
+  if not insideCurrentModule:
+    # Qualified, and maybe imported.
+    if customTypeModule notin modulesToImport: modulesToImport.add customTypeModule
+    name = printer.printModule(customTypeModule) & "." & constructor.name
+  if zeroParams.len == 0: some(name) else: some(name & "(" & zeroParams.join(", ") & ")")
+
+proc zeroValueForCustomType(self: DecoderPrinter, printer: var Printer,
+                            customTypeModule, customTypeName: string,
+                            path: var seq[(string, string)],
+                            modulesToImport: var seq[string]): Option[string] =
+  ## Only for types of the current package, and never in a loop.
+  if (customTypeModule, customTypeName) in path: return
+  let insideCurrentModule = self.typeModule == customTypeModule
+  if self.typeModule notin self.modules[]: return
+  let currentInterface = self.modules[][self.typeModule].ast.typeInfo
+  var typeInterface = currentInterface
+  if not insideCurrentModule:
+    if customTypeModule notin self.importableModules[]: return
+    typeInterface = self.importableModules[][customTypeModule]
+  if currentInterface.package != typeInterface.package: return
+  if customTypeName notin typeInterface.typesValueConstructors: return
+  let constructors = typeInterface.typesValueConstructors[customTypeName]
+  # An opaque type cannot be built outside of its module.
+  if not insideCurrentModule and constructors.opaque == opOpaque: return
+  # The constructor with the fewest fields that works.
+  let variants = constructors.variants.sortedByIt(it.parameters.len)
+  for constructor in variants:
+    let zero = self.zeroValueForConstructor(printer, customTypeModule, customTypeName,
+      constructor, insideCurrentModule, path, modulesToImport)
+    if zero.isSome: return zero
+
+type GenerateDynamicDecoder = ref object of Visit
+  module: LspModule
+  params: CodeActionParams
+  edits: TextEdits
+  printer: Printer
+  modules: ptr Table[string, LspModule]
+  importableModules: ptr Table[string, ModuleInterface]
+  actions: seq[CodeAction]
+
+proc decoderPrinter(self: GenerateDynamicDecoder, typeName: string): DecoderPrinter =
+  DecoderPrinter(typeName: typeName, typeModule: self.module.name, modules: self.modules,
+                 importableModules: self.importableModules)
+
+proc constructorDecoder(self: GenerateDynamicDecoder, mode: EncodingMode,
+                        customType: TypedCustomType, constructor: TypedRecordConstructor,
+                        nesting: int): Option[string] =
+  let decodeModule = self.printer.printModule(DECODE_MODULE)
+  # A variant encoded as a plain string has nothing else to decode.
+  if mode == emPlainString:
+    return some(decodeModule & ".success(" & constructor.name & ")")
+  var fields: seq[RecordField]
+  for argument in constructor.arguments:
+    if argument.label.isNone: return
+    fields.add RecordField(kind: rlLabeled, label: argument.label.get[1], typ: argument.typ)
+  let printer = self.decoderPrinter(customType.name)
+  var decoders: seq[string]
+  for field in fields: decoders.add printer.decodeField(self.printer, field, nesting + 2)
+  let indent = " ".repeat(nesting)
+  if decoders.len == 0:
+    return some(decodeModule & ".success(" & constructor.name & ")")
+  some("{\n" & decoders.join("\n") & "\n" & indent & "  " & decodeModule & ".success(" &
+    constructor.name & "(" & fields.mapIt(it.variableName & ":").join(", ") & "))\n" &
+    indent & "}")
+
+proc failureClause(self: GenerateDynamicDecoder, customType: TypedCustomType): string =
+  ## The `_ -> decode.failure(...)` clause, for an unknown `type` field.
+  let decodeModule = self.printer.printModule(DECODE_MODULE)
+  let typeName = customType.name
+  let printer = self.decoderPrinter(typeName)
+  var modulesToImport: seq[string]
+  var path: seq[(string, string)]
+  let zero = printer.zeroValueForCustomType(self.printer, self.module.name, typeName, path,
+                                            modulesToImport)
+  if zero.isSome:
+    for moduleName in modulesToImport: self.edits.maybeImport(self.module, moduleName)
+    "    _ -> " & decodeModule & ".failure(" & zero.get & ", \"" & typeName & "\")"
+  else:
+    "    _ -> " & decodeModule & ".failure(todo as \"Zero value for " & typeName & "\", \"" &
+      typeName & "\")"
+
+proc customTypeDecoderBody(self: GenerateDynamicDecoder,
+                           customType: TypedCustomType): Option[string] =
+  # An external type with no constructors has no decoder.
+  if customType.constructors.len == 0: return
+  let mode = encodingModeFor(customType)
+  # One constructor: no tag to tell the variants apart.
+  if customType.constructors.len == 1 and mode == emObjectWithNoTypeTag:
+    return self.constructorDecoder(mode, customType, customType.constructors[0], 0)
+  let module = self.printer.printModule(DECODE_MODULE)
+  let discriminant =
+    if mode == emPlainString: "use variant <- " & module & ".then(" & module & ".string)"
+    else: "use variant <- " & module & ".field(\"type\", " & module & ".string)"
+  var clauses: seq[string]
+  for constructor in customType.constructors:
+    let body = self.constructorDecoder(mode, customType, constructor, 4)
+    if body.isNone: return
+    clauses.add "    \"" & toSnakeCase(constructor.name) & "\" -> " & body.get
+  let failure = self.failureClause(customType)
+  some("{\n  " & discriminant & "\n  case variant {\n" & clauses.join("\n") & "\n" & failure &
+       "\n  }\n}")
+
+method visitTypedCustomType*(self: GenerateDynamicDecoder, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  let name = toSnakeCase(customType.name) & "_decoder"
+  let body = self.customTypeDecoderBody(customType)
+  if body.isNone: return
+  let parameters = if customType.parameters.len == 0: ""
+                   else: "(" & customType.parameters.mapIt(it[1]).join(", ") & ")"
+  let decoderType = self.printer.printType(namedType(STDLIB_PACKAGE, DECODE_MODULE, "Decoder"))
+  self.edits.insert(customType.endPosition, "\n\nfn " & name & "() -> " & decoderType & "(" &
+    customType.name & parameters & ") " & body.get)
+  self.edits.maybeImport(self.module, DECODE_MODULE)
+  newCodeActionBuilder("Generate dynamic decoder").kind(cakRefactor).preferred(false)
+    .changes(self.params.path, self.edits.edits).pushTo(self.actions)
+  self.edits.edits = @[]
+
+proc generateDynamicDecoder*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             modules: Table[string, LspModule],
+                             importableModules: Table[string, ModuleInterface],
+                             dependencies, devDependencies: HashSet[string],
+                             actions: var seq[CodeAction]) =
+  if STDLIB_PACKAGE notin dependencies and STDLIB_PACKAGE notin devDependencies: return
+  let self = GenerateDynamicDecoder(module: module, params: params,
+    edits: initTextEdits(lines), printer: newPrinterWithoutTypeVariables(module.ast.names),
+    modules: unsafeAddr modules, importableModules: unsafeAddr importableModules)
+  self.visitTypedModule(module.ast.definitions)
+  actions.add self.actions
+
+# The JSON encoder.
+
+func isNilLike(typ: Type): bool =
+  ## A field that is `Nil`, or a tuple of `Nil`s, is never needed to encode.
+  if typ.isNilType: return true
+  let elements = typ.tupleTypes
+  elements.isSome and elements.get.allIt(isNilLike(it))
+
+type JsonEncoderPrinter = object
+  typeName: string ## The type an encoder is printed for.
+  typeModule: string
+
+proc encoderFor(self: JsonEncoderPrinter, printer: var Printer, encodedValue: string,
+                typ: Type, indent: int): string =
+  let m = printer.printModule(JSON_MODULE)
+  let isCapture = encodedValue == "_"
+  proc maybeCapture(function: string): string =
+    if isCapture: function else: function & "(" & encodedValue & ")"
+  if typ.isBool: return maybeCapture(m & ".bool")
+  if typ.isFloat: return maybeCapture(m & ".float")
+  if typ.isInt: return maybeCapture(m & ".int")
+  if typ.isString: return maybeCapture(m & ".string")
+  if typ.isNilType:
+    return if isCapture: "fn(_) { " & m & ".null() }" else: m & ".null()"
+  let pad = " ".repeat(indent)
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    let (value, newIndent) = if isCapture: ("value", indent + 4) else: (encodedValue, indent + 2)
+    var encoders: seq[string]
+    var allNil = true
+    for index, t in elements.get:
+      encoders.add self.encoderFor(printer, value & "." & $index, t, newIndent)
+      allNil = allNil and isNilLike(t)
+    let joined = encoders.join(",\n" & " ".repeat(newIndent))
+    if isCapture:
+      return "fn(" & (if allNil: "_" else: "value") & ") {\n" & pad & "  " & m &
+        ".preprocessed_array([\n" & pad & "    " & joined & ",\n" & pad & "  ])\n" & pad & "}"
+    return m & ".preprocessed_array([\n" & pad & "  " & joined & ",\n" & pad & "])"
+  let info = typ.namedTypeInformation
+  if info.isSome:
+    let (module, name, arguments) = info.get
+    if module == "gleam" and name == "List" and arguments.len == 1:
+      return m & ".array(" & encodedValue & ", " &
+        self.encoderFor(printer, "_", arguments[0], indent) & ")"
+    if module == "gleam/option" and name == "Option" and arguments.len == 1:
+      let none = printer.printConstructor("gleam/option", "None")
+      let some = printer.printConstructor("gleam/option", "Some")
+      let value = if isNilLike(arguments[0]): "_" else: "value"
+      let encoder = self.encoderFor(printer, "value", arguments[0], indent + 2)
+      return "case " & encodedValue & " {\n" & pad & "  " & none & " -> " & m & ".null()\n" &
+        pad & "  " & some & "(" & value & ") -> " & encoder & "\n" & pad & "}"
+    if module == "gleam/dict" and name == "Dict" and arguments.len == 2:
+      let keyInfo = arguments[0].namedTypeInformation
+      let stringify =
+        if keyInfo.isSome and keyInfo.get[0] == "gleam" and keyInfo.get[1] == "String" and
+           keyInfo.get[2].len == 0: "fn(string) { string }"
+        else: "todo as \"Function to stringify " & printer.printType(arguments[0]) & "\""
+      return m & ".dict(" & encodedValue & ", " & stringify & ", " &
+        self.encoderFor(printer, "_", arguments[1], indent) & ")"
+    if module == self.typeModule and name == self.typeName:
+      return maybeCapture(toSnakeCase(name) & "_to_json")
+  "todo as \"Encoder for " & printer.printType(typ) & "\""
+
+proc encodeField(self: JsonEncoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string =
+  let name = field.variableName
+  " ".repeat(indent) & "#(\"" & name & "\", " &
+    self.encoderFor(printer, name, field.typ, indent) & ")"
+
+type GenerateJsonEncoder = ref object of Visit
+  module: LspModule
+  params: CodeActionParams
+  edits: TextEdits
+  printer: Printer
+  actions: seq[CodeAction]
+
+proc constructorEncoder(self: GenerateJsonEncoder, mode: EncodingMode,
+                        constructor: TypedRecordConstructor, typeName: string,
+                        nesting: int): Option[string] =
+  let json = self.printer.printModule(JSON_MODULE)
+  let tag = toSnakeCase(constructor.name)
+  let indent = " ".repeat(nesting)
+  if mode == emPlainString: return some(json & ".string(\"" & tag & "\")")
+  let printer = JsonEncoderPrinter(typeName: typeName, typeModule: self.module.name)
+  var fields: seq[string]
+  # The type tag is always the first field.
+  if mode == emObjectWithTypeTag:
+    fields.add indent & "  #(\"type\", " & json & ".string(\"" & tag & "\"))"
+  for argument in constructor.arguments:
+    if argument.label.isNone: return
+    let field = RecordField(kind: rlLabeled, label: argument.label.get[1], typ: argument.typ)
+    fields.add printer.encodeField(self.printer, field, nesting + 2)
+  some(json & ".object([\n" & fields.join(",\n") & ",\n" & indent & "])")
+
+proc customTypeEncoderBody(self: GenerateJsonEncoder, recordName: string,
+                           customType: TypedCustomType): Option[string] =
+  if customType.constructors.len == 0: return
+  let mode = encodingModeFor(customType)
+  let first = customType.constructors[0]
+  # One constructor: its fields are taken apart with a `let`.
+  if customType.constructors.len == 1:
+    let encoder = self.constructorEncoder(mode, first, customType.name, 2)
+    if encoder.isNone: return
+    var unpacking = ""
+    if first.arguments.len > 0:
+      var labels: seq[string]
+      for argument in first.arguments:
+        if argument.label.isSome: labels.add argument.label.get[1]
+      unpacking = "let " & first.name & "(" & labels.join(":, ") & ":) = " & recordName & "\n  "
+    return some(unpacking & encoder.get)
+  var clauses: seq[string]
+  for constructor in customType.constructors:
+    let encoder = self.constructorEncoder(mode, constructor, customType.name, 4)
+    if encoder.isNone: return
+    if constructor.arguments.len == 0:
+      clauses.add "    " & constructor.name & " -> " & encoder.get
+    else:
+      var unpacking: seq[string]
+      for argument in constructor.arguments:
+        if argument.label.isSome:
+          unpacking.add(argument.label.get[1] & (if isNilLike(argument.typ): ": _" else: ":"))
+      clauses.add "    " & constructor.name & "(" & unpacking.join(", ") & ") -> " & encoder.get
+  some("case " & recordName & " {\n" & clauses.join("\n") & "\n  }")
+
+method visitTypedCustomType*(self: GenerateJsonEncoder, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  let recordName = toSnakeCase(customType.name)
+  let name = recordName & "_to_json"
+  let encoder = self.customTypeEncoderBody(recordName, customType)
+  if encoder.isNone: return
+  let jsonType = self.printer.printType(namedType(JSON_PACKAGE_NAME, JSON_MODULE, "Json"))
+  let typ = if customType.parameters.len == 0: customType.name
+            else: customType.name & "(" & customType.parameters.mapIt(it[1]).join(", ") & ")"
+  self.edits.insert(customType.endPosition, "\n\nfn " & name & "(" & recordName & ": " & typ &
+    ") -> " & jsonType & " {\n  " & encoder.get & "\n}")
+  self.edits.maybeImport(self.module, JSON_MODULE)
+  newCodeActionBuilder("Generate to-JSON function").kind(cakRefactor).preferred(false)
+    .changes(self.params.path, self.edits.edits).pushTo(self.actions)
+  self.edits.edits = @[]
+
+proc generateJsonEncoder*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                          dependencies, devDependencies: HashSet[string],
+                          actions: var seq[CodeAction]) =
+  if JSON_PACKAGE_NAME notin dependencies and JSON_PACKAGE_NAME notin devDependencies: return
+  let self = GenerateJsonEncoder(module: module, params: params, edits: initTextEdits(lines),
+    printer: newPrinterWithoutTypeVariables(module.ast.names))
+  self.visitTypedModule(module.ast.definitions)
+  actions.add self.actions
+
+# -- Fix the case of a name ------------------------------------------------------
+
+proc codeActionFixNames*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                         errors: seq[Error], actions: var seq[CodeAction]) =
+  ## Upstream in `engine.rs`: a name in the wrong case gets the right one.
+  for error in errors:
+    if error.kind != erBadName: continue
+    let bad = error.vBadName
+    let correction = correctNameCase(bad.name, bad.kind)
+    let range = srcSpanToLspRange(bad.location, lines)
+    if not overlaps(params.range, range): continue
+    newCodeActionBuilder("Rename to " & correction).kind(cakQuickFix)
+      .changes(params.path, @[TextEdit(range: range, newText: correction)])
+      .preferred(true).pushTo(actions)
+
+# -- Import a module -------------------------------------------------------------
+
+func lastNameComponent(suggestion: ModuleSuggestion): string =
+  let name = case suggestion.kind
+    of msImportable: suggestion.vImportable
+    of msImported: suggestion.vImported
+  name.split('/')[^1]
+
+proc codeActionImportModule*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             errors: seq[Error], actions: var seq[CodeAction]) =
+  ## An unknown module with a similar importable one: import it (or, when one
+  ## with that last name is imported already, use its name).
+  var missing: seq[(SrcSpan, seq[ModuleSuggestion])]
+  for error in errors:
+    if error.kind == erUnknownModule and error.vUnknownModule.suggestions.len > 0:
+      missing.add (error.vUnknownModule.location, error.vUnknownModule.suggestions)
+  if missing.len == 0: return
+  let firstImportPos = positionOfFirstDefinitionIfImport(module.ast.definitions, lines)
+  let importLocation = firstImportPos.get(Position())
+  let newlines = addNewlinesAfterImport(importLocation, firstImportPos.isSome, lines,
+                                        module.code)
+  for (location, suggestions) in missing:
+    let range = srcSpanToLspRange(location, lines)
+    if not overlaps(params.range, range): continue
+    for suggestion in suggestions:
+      let name = suggestion.lastNameComponent
+      var edits = @[TextEdit(range: range, newText: name)]
+      var title: string
+      if suggestion.kind == msImportable:
+        edits.add getImportEdit(importLocation, suggestion.vImportable, newlines)
+        title = "Import `" & suggestion.vImportable & "`"
+      else:
+        title = "Did you mean `" & name & "`"
+      newCodeActionBuilder(title).kind(cakQuickFix).changes(params.path, edits)
+        .preferred(true).pushTo(actions)
+
+# -- Qualified to unqualified ----------------------------------------------------
+
+type
+  QualifiedConstructor = object
+    `import`: TypedImport
+    usedName: string ## The module's name where it is used.
+    constructor: string
+    layer: Layer
+
+  QualifiedToUnqualifiedFirstPass = ref object of Visit
+    module: LspModule
+    importableModules: ptr Table[string, ModuleInterface]
+    params: CodeActionParams
+    lines: LineNumbers
+    qualifiedConstructor: Option[QualifiedConstructor]
+
+  QualifiedToUnqualifiedSecondPass = ref object of Visit
+    edits: TextEdits
+    qualifiedConstructor: QualifiedConstructor
+
+func constructorImport(self: QualifiedConstructor): string =
+  if self.layer == laValue: self.constructor else: "type " & self.constructor
+
+proc getModuleImport(self: QualifiedToUnqualifiedFirstPass, moduleName, constructor: string,
+                     layer: Layer): Option[TypedImport] =
+  for i in self.module.ast.definitions.imports:
+    if i.usedName == some(moduleName) and i.module in self.importableModules[]:
+      # Only when the module exports it: otherwise the code would not compile.
+      let module = self.importableModules[][i.module]
+      let exports = if layer == laValue: module.getImportableValue(constructor).isSome
+                    else: module.getImportableType(constructor).isSome
+      if exports: result = some(i)
+    else:
+      # Not when another module already gives that name unqualified.
+      let imported = if layer == laValue: i.unqualifiedValues else: i.unqualifiedTypes
+      for value in imported:
+        if value.usedName == constructor: return none(TypedImport)
+
+proc saveQualified(self: QualifiedToUnqualifiedFirstPass, location: SrcSpan,
+                   moduleAlias, name: string, layer: Layer) =
+  if not within(self.params.range, srcSpanToLspRange(location, self.lines)): return
+  let i = self.getModuleImport(moduleAlias, name, layer)
+  if i.isSome:
+    self.qualifiedConstructor = some(QualifiedConstructor(`import`: i.get,
+      usedName: moduleAlias, constructor: name, layer: layer))
+
+method visitTypeAstConstructor*(self: QualifiedToUnqualifiedFirstPass, node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let moduleName = node.name.moduleName
+  let name = node.name.name
+  if moduleName.isSome and name.isSome:
+    self.saveQualified(node.location, moduleName.get, name.get, laType)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprModuleSelect*(self: QualifiedToUnqualifiedFirstPass,
+                                   node: TypedExprModuleSelect) =
+  # Over the module's name too: `option.Some`.
+  if node.constructor.kind == mvRecord:
+    self.saveQualified(node.location, node.moduleAlias, node.constructor.vRecord.name, laValue)
+  procCall Visit(self).visitTypedExprModuleSelect(node)
+
+method visitTypedPatternConstructor*(self: QualifiedToUnqualifiedFirstPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isSome and node.constructor.kind == inKnown:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: QualifiedToUnqualifiedFirstPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isSome:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: QualifiedToUnqualifiedFirstPass, node: ConstantVar[Type]) =
+  if node.module.isSome and node.constructor.isSome and
+     node.constructor.get[].variant.kind == vcRecord:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc removeModuleQualifier(self: QualifiedToUnqualifiedSecondPass, location: SrcSpan) =
+  self.edits.delete(initSrcSpan(location.start,
+    location.start + self.qualifiedConstructor.usedName.len + 1))
+
+proc matches(self: QualifiedToUnqualifiedSecondPass, layer: Layer,
+             moduleAlias, name: string): bool =
+  let q = self.qualifiedConstructor
+  q.layer == layer and q.usedName == moduleAlias and q.constructor == name
+
+method visitTypeAstConstructor*(self: QualifiedToUnqualifiedSecondPass,
+                                node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let moduleName = node.name.moduleName
+  let name = node.name.name
+  if moduleName.isSome and name.isSome and self.matches(laType, moduleName.get, name.get):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprModuleSelect*(self: QualifiedToUnqualifiedSecondPass,
+                                   node: TypedExprModuleSelect) =
+  if node.constructor.kind == mvRecord and
+     self.matches(laValue, node.moduleAlias, node.constructor.vRecord.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedExprModuleSelect(node)
+
+method visitTypedPatternConstructor*(self: QualifiedToUnqualifiedSecondPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isSome and node.constructor.kind == inKnown and
+     self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: QualifiedToUnqualifiedSecondPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isSome and self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: QualifiedToUnqualifiedSecondPass, node: ConstantVar[Type]) =
+  if node.module.isSome and self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc codeActionConvertQualifiedConstructorToUnqualified*(module: LspModule,
+    importableModules: Table[string, ModuleInterface], lines: LineNumbers,
+    params: CodeActionParams, actions: var seq[CodeAction]) =
+  let first = QualifiedToUnqualifiedFirstPass(module: module,
+    importableModules: unsafeAddr importableModules, params: params, lines: lines)
+  first.visitTypedModule(module.ast.definitions)
+  if first.qualifiedConstructor.isNone: return
+  let q = first.qualifiedConstructor.get
+  let second = QualifiedToUnqualifiedSecondPass(edits: initTextEdits(lines),
+                                                qualifiedConstructor: q)
+  second.visitTypedModule(module.ast.definitions)
+  if second.edits.edits.len == 0: return
+  # The import gets the name, unless it has it already.
+  let imported = if q.layer == laValue: q.`import`.unqualifiedValues
+                 else: q.`import`.unqualifiedTypes
+  if not imported.anyIt(it.usedName == q.constructor):
+    let (position, text) = insertUnqualifiedImport(q.`import`, module.code, q.constructorImport)
+    second.edits.replace(initSrcSpan(position, position), text)
+  newCodeActionBuilder("Unqualify " & q.usedName & "." & q.constructor).kind(cakRefactor)
+    .changes(params.path, second.edits.edits).preferred(false).pushTo(actions)
+
+# -- Unqualified to qualified ----------------------------------------------------
+
+type
+  UnqualifiedConstructor = object
+    moduleName: string ## The name the module is used by.
+    constructor: UnqualifiedImport
+    layer: Layer
+
+  UnqualifiedToQualifiedFirstPass = ref object of Visit
+    module: LspModule
+    params: CodeActionParams
+    lines: LineNumbers
+    unqualifiedConstructor: Option[UnqualifiedConstructor]
+
+  UnqualifiedToQualifiedSecondPass = ref object of Visit
+    edits: TextEdits
+    unqualifiedConstructor: UnqualifiedConstructor
+
+proc fromValueConstructor(self: UnqualifiedToQualifiedFirstPass, moduleName, name: string) =
+  self.unqualifiedConstructor = none(UnqualifiedConstructor)
+  for i in self.module.ast.definitions.imports:
+    if i.module != moduleName: continue
+    for value in i.unqualifiedValues:
+      if value.usedName != name: continue
+      let used = i.usedName
+      if used.isSome:
+        self.unqualifiedConstructor = some(UnqualifiedConstructor(
+          moduleName: used.get, constructor: value, layer: laValue))
+      break
+    if self.unqualifiedConstructor.isSome: return
+
+proc fromTypeConstructor(self: UnqualifiedToQualifiedFirstPass, name: string) =
+  self.unqualifiedConstructor = none(UnqualifiedConstructor)
+  for i in self.module.ast.definitions.imports:
+    for t in i.unqualifiedTypes:
+      if t.usedName != name: continue
+      let used = i.usedName
+      if used.isSome:
+        self.unqualifiedConstructor = some(UnqualifiedConstructor(
+          moduleName: used.get, constructor: t, layer: laType))
+      break
+    if self.unqualifiedConstructor.isSome: return
+
+func moduleOfVariant(variant: ValueConstructorVariant): Option[string] =
+  case variant.kind
+  of vcModuleConstant: some(variant.vModuleConstant.module)
+  of vcModuleFn: some(variant.vModuleFn.module)
+  of vcRecord: some(variant.vRecord.module)
+  of vcLocalVariable: none(string)
+
+method visitTypeAstConstructor*(self: UnqualifiedToQualifiedFirstPass, node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let name = node.name.name
+  if not node.name.isQualified and name.isSome and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.fromTypeConstructor(name.get)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprVar*(self: UnqualifiedToQualifiedFirstPass, node: TypedExprVar) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    let module = moduleOfVariant(node.constructor.variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedExprVar(node)
+
+method visitTypedPatternConstructor*(self: UnqualifiedToQualifiedFirstPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.constructor.kind == inKnown:
+    self.fromValueConstructor(node.constructor.vKnown.module, node.name)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: UnqualifiedToQualifiedFirstPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.recordConstructor.isSome:
+    let module = moduleOfVariant(node.recordConstructor.get[].variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: UnqualifiedToQualifiedFirstPass, node: ConstantVar[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.constructor.isSome:
+    let module = moduleOfVariant(node.constructor.get[].variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc addModuleQualifier(self: UnqualifiedToQualifiedSecondPass, location: SrcSpan) =
+  let u = self.unqualifiedConstructor
+  self.edits.replace(initSrcSpan(location.start, location.start + u.constructor.usedName.len),
+                     u.moduleName & "." & u.constructor.name)
+
+method visitTypeAstConstructor*(self: UnqualifiedToQualifiedSecondPass,
+                                node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let name = node.name.name
+  let u = self.unqualifiedConstructor
+  if not node.name.isQualified and name.isSome and u.layer == laType and
+     u.constructor.usedName == name.get:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprVar*(self: UnqualifiedToQualifiedSecondPass, node: TypedExprVar) =
+  let u = self.unqualifiedConstructor
+  if u.layer == laValue and u.constructor.usedName == node.name and
+     not node.constructor.isLocalVariable:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedExprVar(node)
+
+method visitTypedPatternConstructor*(self: UnqualifiedToQualifiedSecondPass,
+                                     node: PatternConstructorFields[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: UnqualifiedToQualifiedSecondPass,
+                                 node: ConstantRecord[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: UnqualifiedToQualifiedSecondPass, node: ConstantVar[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc codeActionConvertUnqualifiedConstructorToQualified*(module: LspModule,
+    lines: LineNumbers, params: CodeActionParams, actions: var seq[CodeAction]) =
+  let first = UnqualifiedToQualifiedFirstPass(module: module, params: params, lines: lines)
+  first.visitTypedModule(module.ast.definitions)
+  if first.unqualifiedConstructor.isNone: return
+  let u = first.unqualifiedConstructor.get
+  let second = UnqualifiedToQualifiedSecondPass(edits: initTextEdits(lines),
+                                                unqualifiedConstructor: u)
+  second.visitTypedModule(module.ast.definitions)
+  if second.edits.edits.len == 0: return
+  # The name leaves the import, with the comma and spaces after it.
+  let code = module.code
+  var last = u.constructor.location.stop
+  while last < code.len and code[last] == ' ': inc last
+  if last < code.len and code[last] == ',': inc last
+  if last < code.len and code[last] == ' ': inc last
+  second.edits.delete(initSrcSpan(u.constructor.location.start, last))
+  newCodeActionBuilder("Qualify " & u.constructor.usedName & " as " & u.moduleName & "." &
+    u.constructor.name).kind(cakRefactor).changes(params.path, second.edits.edits)
+    .preferred(false).pushTo(actions)
+
+# -- Create an unknown module ----------------------------------------------------
+
+proc createUnknownModule*(module: LspModule, importableModules: Table[string, ModuleInterface],
+                          lines: LineNumbers, params: CodeActionParams,
+                          errors: seq[Error]): seq[CodeAction] =
+  ## `import wobble/woo` of a module that does not exist offers to create it.
+  var unknown = none(string)
+  for error in errors:
+    if error.kind != erUnknownModule: continue
+    if within(params.range, srcSpanToLspRange(error.vUnknownModule.location, lines)):
+      unknown = some(error.vUnknownModule.name)
+  if unknown.isNone: return
+  # A module with that last name exists: the programmer more likely wants it.
+  for name in importableModules.keys:
+    if name.split('/')[^1] == unknown.get: return
+  let folder = module.origin.folderName
+  newCodeActionBuilder("Create " & folder & "/" & unknown.get & ".gleam").kind(cakQuickFix)
+    .documentChanges(@[DocumentChange(kind: dcCreateFile,
+                                      path: folder & "/" & unknown.get & ".gleam")])
+    .pushTo(result)
