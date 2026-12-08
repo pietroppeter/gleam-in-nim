@@ -1,0 +1,4 @@
+name = "lamp"
+version = "1.0.0"
+gleam = ">= 1.0.0"
+internal_modules = ["lamp/wiring"]

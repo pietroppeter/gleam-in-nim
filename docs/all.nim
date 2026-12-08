@@ -70,4 +70,7 @@ import devlog/what_to_type_next
 import devlog/small_fixes_first
 import devlog/rewriting_a_case
 import devlog/same_code_another_shape
+import devlog/giving_it_a_name
+import devlog/package_interface
+import devlog/filling_in_the_blanks
 import devlog/where_the_time_goes

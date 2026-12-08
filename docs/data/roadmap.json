@@ -537,15 +537,15 @@
         {
           "id": "m2-check-parity",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Package interface and milestone M2",
-          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus.",
+          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus. Done: package interface identical on 18 snapshots, gleam_stdlib and 225 corpus packages; warnings and errors of whole builds identical on 248 corpus packages (one differs by the reference's own 0.0/-0.0 nondeterminism, 62 never reached the compiler). Harness: tools/pkginterface.nim.",
           "done_when": "Zero differences in package interface JSON and in diagnostics.",
           "components": [
             "pkginterface"
           ],
-          "post": "",
-          "pr": "",
+          "post": "package-interface",
+          "pr": "97",
           "owner": "Set dev practices, port the parser"
         }
       ]
@@ -819,7 +819,7 @@
         {
           "id": "m5-js-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M5: JavaScript parity",
           "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus).",
           "done_when": "Byte identical output; tests pass.",
@@ -827,7 +827,8 @@
             "javascript"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
@@ -842,7 +843,7 @@
           "status": "started",
           "owner": "Port the project compiler",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module).",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package).",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"
@@ -976,7 +977,7 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: code actions",
-          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape). Running count: the small fixes, the case expressions and the rewrites, 440 of 440 tests of the ported actions identical; 974 action tests recorded.",
+          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks). Running count: the small fixes, the case expressions, the rewrites, the extractions and the annotations and labels, 755 of 755 tests of the ported actions identical; 974 action tests recorded.",
           "done_when": "All 1,530 language server snapshots reproduce.",
           "components": [
             "lsp"
@@ -1081,6 +1082,21 @@
         "post": "types-in-the-wild",
         "pr": "",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-where-time-goes",
+        "kind": "side",
+        "status": "done",
+        "title": "Where the time goes",
+        "what": "After M3 the port writes the same files as gleam, about eight times slower on gleam_stdlib. Profile both compilers on the same packages, find where the port spends its time and why (Nim value semantics, copies, allocation), and see how Rust's compiler avoids it.",
+        "done_when": "The post measures both compilers on its page or from a committed data file, names the hot spots with a profile, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "typer"
+        ],
+        "post": "where-the-time-goes",
+        "pr": "",
+        "owner": "Plan the compiler port"
       }
     ]
   }
