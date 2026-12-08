@@ -76,13 +76,19 @@ proc erlangIsRecentEnough(): bool =
 
 let erlangReady = erlangIsRecentEnough()
 let nodeReady = available("node")
+let denoReady = available("deno")
+let bunReady = available("bun")
 var skipped: seq[string]
 
 proc assertOutput(snapshotName: string, target: Option[Target], runtime: Option[Runtime],
                   projectName: string) =
   let ready = case target.get
     of tgErlang: erlangReady
-    of tgJavaScript: runtime.get == rtNodeJs and nodeReady
+    of tgJavaScript:
+      case runtime.get
+      of rtNodeJs: nodeReady
+      of rtDeno: denoReady
+      of rtBun: bunReady
   if not ready:
     skipped.add projectName & " on " &
       (if target.get == tgErlang: "erlang" else: $runtime.get)
