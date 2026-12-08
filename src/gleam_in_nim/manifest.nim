@@ -8,13 +8,13 @@
 # https://github.com/gleam-lang/gleam/blob/v1.19.2/compiler-core/src/manifest.rs
 #
 # The derived `Deserialize` impls are procs over `toml_de.Value` (decision
-# 0016). `Base16Checksum`'s decoding is the crate base16 0.2.1's `decode`
-# (MIT OR Apache-2.0, used here under Apache-2.0), with its error's Display.
+# 0016). `Base16Checksum`'s decoding is in base16.nim.
 
 ## The lock file of a project, `manifest.toml`: the versions resolved for
 ## every package.
 import std/[algorithm, json, options, strutils, tables, unicode]
-import toml, toml_de, config, requirement, rust_debug, rust_enum, io
+import toml, toml_de, config, requirement, rust_debug, rust_enum, io, base16
+export base16.encodeUpper
 import hexpm/version
 
 type
@@ -49,41 +49,9 @@ type
     requirements*: OrderedTable[string, Requirement]
     packages*: seq[ManifestPackage]
 
-# --- base16 0.2.1 -------------------------------------------------------------
-
 func applicationName*(self: ManifestPackage): string =
   ## The name of the OTP application: `otp_app` when the package sets it.
   if self.otpApp.isSome: self.otpApp.get else: self.name
-
-func decodeByte(c: char): int =
-  case c
-  of '0' .. '9': ord(c) - ord('0')
-  of 'a' .. 'f': ord(c) - ord('a') + 10
-  of 'A' .. 'F': ord(c) - ord('A') + 10
-  else: -1
-
-func base16Decode(src: string, error: var string): seq[uint8] =
-  ## `base16::decode`; `error` is the Display of its `DecodeError`.
-  if (src.len and 1) != 0:
-    error = "Base16 data cannot have length " & $src.len & " (must be even)"
-    return
-  var i = 0
-  while i < src.len:
-    let r0 = decodeByte(src[i])
-    let r1 = decodeByte(src[i + 1])
-    if r0 < 0 or r1 < 0:
-      let index = if r0 < 0: i else: i + 1
-      # `byte as char`: a byte is a code point below 256
-      error = "Invalid byte `b" & rustChar(Rune(ord(src[index]))) & "`, at index " & $index & "."
-      return
-    result.add uint8(r0 shl 4 or r1)
-    i += 2
-
-func encodeUpper*(bytes: seq[uint8]): string =
-  const digits = "0123456789ABCDEF"
-  for b in bytes:
-    result.add digits[int(b shr 4)]
-    result.add digits[int(b and 15)]
 
 proc readBase16Checksum(v: Value): Base16Checksum =
   ## `Base16ChecksumVisitor`: "a base 16 checksum".

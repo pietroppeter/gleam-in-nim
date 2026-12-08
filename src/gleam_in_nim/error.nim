@@ -160,6 +160,9 @@ type
     ekExpandTar
     ekDownloadPackageError
     ekHttp
+    ekHex
+    ekHexSessionRevoked
+    ekIncorrectHexOneTimePassword
     ekInvalidModuleName
     ekModuleDoesNotExist
     ekModuleDoesNotHaveMainFunction
@@ -302,6 +305,8 @@ type
     of ekExpandTar: vExpandTar*: string ## its `error`: the tar library's
     of ekDownloadPackageError: vDownloadPackageError*: ErrorDownloadPackageError
     of ekHttp: vHttp*: string ## The HTTP client's error.
+    of ekHex: vHex*: string ## The Hex client library's error.
+    of ekHexSessionRevoked, ekIncorrectHexOneTimePassword: discard
     of ekInvalidModuleName: vInvalidModuleName*: string ## its `module`
     of ekModuleDoesNotExist: vModuleDoesNotExist*: ErrorModuleDoesNotExist
     of ekModuleDoesNotHaveMainFunction:
@@ -563,6 +568,28 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
   of ekHttp:
     @[Diagnostic(title: "HTTP error",
       text: "A HTTP request failed.\nThe error from the HTTP client was:\n\n    " & self.vHttp,
+      level: Level.Error)]
+
+  of ekHex:
+    @[Diagnostic(title: "Hex API failure",
+      text: "There was a problem when using the Hex API.\n\n" &
+        "This was error from the Hex client library:\n\n    " & self.vHex,
+      level: Level.Error)]
+
+  of ekHexSessionRevoked:
+    @[Diagnostic(title: "Hex session revoked",
+      text: "Your Hex session has been revoked or has expired.\n\n" &
+        "You'll need to re-authenticate to continue using Hex.",
+      hint: some("Run 'gleam hex authenticate' to log in again."),
+      level: Level.Error)]
+
+  of ekIncorrectHexOneTimePassword:
+    @[Diagnostic(title: "Incorrect two-factor authentication code",
+      text: """That two-factor authentication code was rejected by Hex, please try again.
+
+If you need to reconfigure your Hex two-factor security it can be done
+via the Hex website: https://hex.pm/dashboard/security
+""",
       level: Level.Error)]
 
   of ekInvalidModuleName:
