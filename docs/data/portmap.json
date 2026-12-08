@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 81,
-      "code": 48566
+      "files": 79,
+      "code": 37452
     },
     "draft": {
-      "files": 27,
-      "code": 20316
+      "files": 29,
+      "code": 31430
     },
     "verified": {
       "files": 9,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 25293,
-      "draft": 17096,
+      "todo": 23930,
+      "draft": 18459,
       "verified": 8803,
       "conformant": 18836,
       "skip": 0
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 14130,
-      "draft": 2946,
+      "todo": 4379,
+      "draft": 12697,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -957,8 +957,10 @@
       "test": false,
       "snaps": 16,
       "cases": 39,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_config.nim"
+      ]
     },
     {
       "path": "compiler-core/src/config/stale_package_remover.rs",
@@ -3392,8 +3394,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/code_action.nim"
+      ]
     },
     {
       "path": "language-server/src/compiler.rs",

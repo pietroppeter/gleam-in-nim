@@ -69,3 +69,24 @@ proc delete*(self: var TextEdits, location: SrcSpan) =
 
 proc deleteRange*(self: var TextEdits, range: Range) =
   self.edits.add TextEdit(range: range, newText: "")
+
+# -- Comparing positions and ranges (upstream in engine.rs) ---------------------------
+
+func `<`*(a, b: Position): bool = (a.line, a.character) < (b.line, b.character)
+func `<=`*(a, b: Position): bool = (a.line, a.character) <= (b.line, b.character)
+
+func positionWithin*(position: Position, range: Range): bool =
+  ## Whether a position is within a range, its ends included.
+  position >= range.start and position <= range.stop
+
+func within*(a, b: Range): bool =
+  ## Whether the first range is within the second; they may touch at the ends.
+  positionWithin(a.start, b) and positionWithin(a.stop, b)
+
+func overlaps*(a, b: Range): bool =
+  positionWithin(a.start, b) or positionWithin(a.stop, b) or
+    positionWithin(b.start, a) or positionWithin(b.stop, a)
+
+func completelyWithin*(a, b: Range): bool =
+  ## Whether the first range is within the second with no end in common.
+  a.start > b.start and a.start < b.stop and a.stop > b.start and a.stop < b.stop

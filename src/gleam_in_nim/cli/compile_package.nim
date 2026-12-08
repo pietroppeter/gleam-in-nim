@@ -15,7 +15,7 @@
 ## `gleam.toml`. And the `ConsoleWarningEmitter` of fs.rs.
 
 import std/[options, sets, tables]
-import ../[build, error, io, metadata, paths, uid, warning, termcolor]
+import ../[build, config, error, io, metadata, paths, uid, warning]
 import ../build/[module, package_compiler, package_loader]
 import ../typ/module_interface
 import ./fs
@@ -49,7 +49,12 @@ proc readConfig*(configPath: string): PackageConfig =
   if not parsed.isOk:
     fail Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile, action: action(fiaParse),
       path: configPath, cause: other($parsed.error)))
-  parsed.value.checkGleamCompatibility()
+  let incompatible = parsed.value.checkGleamCompatibility()
+  if incompatible.isSome:
+    let e = incompatible.get
+    fail Error(kind: ekIncompatibleCompilerVersion,
+      vIncompatibleCompilerVersion: ErrorIncompatibleCompilerVersion(
+        package: e.package, requiredVersion: e.requiredVersion, gleamVersion: e.gleamVersion))
   parsed.value
 
 proc loadLibraries(ids: UniqueIdGenerator, lib: string): TableRef[string, ModuleInterface] =

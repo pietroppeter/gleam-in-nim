@@ -29,11 +29,12 @@ import ../analyse/inferred
 import ../error as crateerror
 import ../typ/[error as typerror, module_interface, prelude, printer]
 import ../javascript
-import ./[module, native_file_copier, package_config_standin, package_loader, telemetry]
+import ./[module, native_file_copier, package_loader, telemetry]
+import ../config
 import ./package_compiler/inputs
 import ./package_loader/gleam_file
 
-export module, inputs, telemetry, package_config_standin, StdlibPackage
+export module, inputs, telemetry, config, StdlibPackage
 
 type
   Compiled* = object
@@ -138,7 +139,13 @@ proc newPackageModulesAnalyser(compiler: PackageCompiler, warnings: WarningEmitt
     result.devDependencies.incl name
 
 proc analysedPackage(config: PackageConfig): AnalysedPackage =
-  AnalysedPackage(name: config.name, internalModules: config.internalModules)
+  ## The analyser's own stand-in keeps the globs as written and matches them itself.
+  var globs = none(seq[string])
+  if config.internalModules.isSome:
+    var written: seq[string]
+    for glob in config.internalModules.get: written.add glob.glob
+    globs = some(written)
+  AnalysedPackage(name: config.name, internalModules: globs)
 
 proc inferModule(self: PackageModulesAnalyser, path, code: string, origin: Origin,
                  moduleAst: UntypedModule): Outcome[TypedModule, seq[typerror.Error]] =
@@ -510,7 +517,12 @@ proc compile*(self: PackageCompiler, warnings: WarningEmitter,
   type Result = Outcome[Compiled, crateerror.Error]
   try:
     # Ensure that the package is compatible with this version of Gleam
-    self.config.checkGleamCompatibility()
+    let incompatible = self.config.checkGleamCompatibility()
+    if incompatible.isSome:
+      let e = incompatible.get
+      raise compileFailure(crateerror.Error(kind: ekIncompatibleCompilerVersion,
+        vIncompatibleCompilerVersion: ErrorIncompatibleCompilerVersion(
+          package: e.package, requiredVersion: e.requiredVersion, gleamVersion: e.gleamVersion)))
 
     let artefactDirectory = self.output.joinPath(ArtefactDirectoryName)
     let codegenRequired = if self.performCodegen: crYes else: crNo

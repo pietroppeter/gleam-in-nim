@@ -1,0 +1,19 @@
+{
+  "corpus": {
+    "documents": 5608,
+    "different": 0
+  },
+  "fuzz": [
+    {
+      "from": "mutations of Gleam's own gleam.toml files (run.sh fuzz config)",
+      "seed": 7,
+      "documents": 100000,
+      "different": 0
+    }
+  ],
+  "targeted": {
+    "from": "odd strings where a licence, a URI or a glob is read",
+    "documents": 4275,
+    "different": 0
+  }
+}
