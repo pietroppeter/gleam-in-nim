@@ -1467,8 +1467,8 @@ proc inferModule(
       self.warnings(warning)
 
   var importedModules: HashSet[string]
-  for (_, module) in env.importedModules.values:
-    importedModules.incl module.name
+  for (_, name) in env.importedModules.values:
+    importedModules.incl name
 
   let typedModule = TypedModule(
     documentation: documentation,

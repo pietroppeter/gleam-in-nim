@@ -279,7 +279,10 @@ type
       ## name and to check if an item has an import alias.
     unqualifiedImportedTypes*: Table[string, UnqualifiedImport]
     importableModules*: ImportableModules
-    importedModules*: Table[string, (SrcSpan, ModuleInterface)]
+    importedModules*: Table[string, (SrcSpan, string)]
+      ## Upstream keeps a `&ModuleInterface`; we keep the module's name and
+      ## find its interface in `importableModules` (`importedModule`): a copy
+      ## of a whole interface per import was a tenth of a first build.
       ## Modules that have been imported by the current module, along with the
       ## location of the import statement where they were imported.
     scope*: Scope
@@ -352,6 +355,10 @@ type
   MatchFunTypeFailure* = object of CatchableError
     ## Upstream's `Err(MatchFunTypeError)`.
     error*: MatchFunTypeError
+
+template importedModule*(self: Environment, alias: string): untyped =
+  ## The interface of the module imported as `alias`, in place (no copy).
+  self.importableModules[self.importedModules[alias][1]]
 
 proc failWith(error: UnknownValueConstructorError) {.noreturn.} =
   raise (ref UnknownValueConstructorFailure)(msg: "unknown value constructor", error: error)
@@ -694,7 +701,7 @@ proc getTypeConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imType, vType: name)),
       ),
     ))
-  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
+  template moduleInterface: untyped = self.importedModule(moduleName)  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
 
   if name in moduleInterface.types:
@@ -770,7 +777,8 @@ method getConstructorsForType*(
 proc getPossibleModulesWithValue*(self: Environment, name: string): seq[string] =
   ## The imported modules that have a value of that name that the current
   ## module may use, sorted.
-  for moduleName, (_, module) in self.importedModules:
+  for moduleName, (_, fullName) in self.importedModules:
+    template module: untyped = self.importableModules[fullName]  # no copy
     let found =
       if module.package == self.currentPackage: module.getImportableValue(name)
       else: module.getPublicValue(name)
@@ -781,7 +789,8 @@ proc getPossibleModulesWithValue*(self: Environment, name: string): seq[string] 
 proc getPossibleModulesWithFunction*(self: Environment, name: string, arity: int): seq[string] =
   ## The imported modules that have a function of that name and arity that
   ## the current module may use, sorted.
-  for moduleName, (_, module) in self.importedModules:
+  for moduleName, (_, fullName) in self.importedModules:
+    template module: untyped = self.importableModules[fullName]  # no copy
     let found =
       if module.package == self.currentPackage: module.getImportableFunction(name, arity)
       else: module.getPublicFunction(name, arity)
@@ -816,7 +825,7 @@ proc getValueConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imValue, vValue: name)),
       ),
     ))
-  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
+  template moduleInterface: untyped = self.importedModule(moduleName)  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
   let value = moduleInterface.getImportableValue(name)
   if value.isNone:
@@ -839,7 +848,7 @@ proc typeValueConstructorToConstructor(
   else:
     if module notin self.importedModules:
       return none(ValueConstructor)
-    self.importedModules[module][1].getImportableValue(variant.name)
+    self.importedModule(module).getImportableValue(variant.name)
 
 proc getTypeVariantsFields*(self: Environment, module, name: string): seq[string] =
   ## The labels of the fields of every variant of a type. Upstream walks

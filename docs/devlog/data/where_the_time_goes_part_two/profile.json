@@ -1,0 +1,5 @@
+{
+ "note": "valgrind --tool=callgrind on gleamc lsp opening alii__arc and asking one hover (open.json measures the same session in seconds), instructions (Ir), inclusive. before: main before this pull request; after: this pull request. caseChecker is exhaustiveness::compile(CaseToCompile, ...), the case checker's entry point, called once per case; caseCheckerRecursive is the inclusive cost callgrind showed for the recursive compile(Compiler, branches) inside it.",
+ "before": {"total": 35713498192, "typeChecking": 23425982390, "parser": 4890778441, "caseChecker": 4612866126, "caseCheckerRecursive": 25999003613, "imports": 4194793618, "callGraph": 2377269534},
+ "after": {"total": 25149824252, "typeChecking": 13488019940, "parser": 4704954281, "caseChecker": 2164375512, "callGraph": 625014047}
+}

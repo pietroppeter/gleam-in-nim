@@ -21,7 +21,10 @@
 ##   strongly connected components, and of the nodes inside each, is the order
 ##   in which the type checker analyses the definitions, so it must match.
 ## - `names` is an `imbl::HashMap` upstream, cloned to undo the definitions of
-##   a scope. A `Table` copied the same way here; nothing iterates it.
+##   a scope: a clone that costs nothing. A `Table` copy costs a copy of every
+##   module function's name, so here a scope remembers how long the `undo` log
+##   was (`mark`), and `restore` puts back what each `define` since replaced.
+##   Only `define` changes `names` while walking the bodies.
 
 import std/[options, tables]
 import ./[ast, rust_enum, src_span]
@@ -39,6 +42,8 @@ type
 
   CallGraphBuilder = object
     names: Table[string, Option[(int, SrcSpan)]]
+    undo: seq[(string, Option[Option[(int, SrcSpan)]])]
+      ## What each `define` replaced: the previous value, none if the name was new.
     graph: seq[seq[int]] ## The outgoing edges of each node, oldest first.
     currentFunction: int
 
@@ -141,7 +146,21 @@ proc registerModuleConstExistence(self: var CallGraphBuilder, constant: UntypedM
       locationA = location, locationB = previous.get[1], name = name)
 
 proc define(self: var CallGraphBuilder, name: string) =
+  let previous =
+    if name in self.names: some(self.names[name]) else: none(Option[(int, SrcSpan)])
+  self.undo.add (name, previous)
   self.names[name] = none((int, SrcSpan))
+
+proc mark(self: CallGraphBuilder): int =
+  ## Upstream's `let names = self.names.clone()`.
+  self.undo.len
+
+proc restore(self: var CallGraphBuilder, mark: int) =
+  ## Upstream's `self.names = names`.
+  while self.undo.len > mark:
+    let (name, previous) = self.undo.pop
+    if previous.isSome: self.names[name] = previous.get
+    else: self.names.del name
 
 proc referenced(self: var CallGraphBuilder, name: string) =
   # If we don't know what the target is then it's either a programmer
@@ -183,10 +202,10 @@ proc statement(self: var CallGraphBuilder, statement: UntypedStatement) =
       self.expression(assert.message.get)
 
 proc statements(self: var CallGraphBuilder, statements: seq[UntypedStatement]) =
-  let names = self.names
+  let names = self.mark
   for statement in statements:
     self.statement(statement)
-  self.names = names
+  self.restore names
 
 proc bitArraySize(self: var CallGraphBuilder, size: BitArraySize[Unit]) =
   case size.kind
@@ -234,9 +253,9 @@ proc expression(self: var CallGraphBuilder, expression: UntypedExpr) =
       self.expression(e)
 
   of ueBlock:
-    let names = self.names
+    let names = self.mark
     self.statements(expression.vBlock.statements)
-    self.names = names
+    self.restore names
 
   of ueBinOp:
     self.expression(expression.vBinOp.left[])
@@ -266,13 +285,13 @@ proc expression(self: var CallGraphBuilder, expression: UntypedExpr) =
       self.expression(argument.value)
 
   of ueFn:
-    let names = self.names
+    let names = self.mark
     for argument in expression.vFn.arguments:
       let name = argument.names.getVariableName
       if name.isSome:
         self.define(name.get)
     self.statements(expression.vFn.body)
-    self.names = names
+    self.restore names
 
   of ueCase:
     let v = expression.vCase
@@ -280,13 +299,13 @@ proc expression(self: var CallGraphBuilder, expression: UntypedExpr) =
       self.expression(subject)
     if v.clauses.isSome:
       for clause in v.clauses.get:
-        let names = self.names
+        let names = self.mark
         for pattern in clause.pattern:
           self.pattern(pattern)
         if clause.guard.isSome:
           self.guard(clause.guard.get)
         self.expression(clause.then)
-        self.names = names
+        self.restore names
 
 proc pattern(self: var CallGraphBuilder, pattern: UntypedPattern) =
   case pattern.kind
@@ -393,7 +412,7 @@ proc registerReferencesConstant(self: var CallGraphBuilder, constant: UntypedMod
   self.constant(constant.value[])
 
 proc registerReferences(self: var CallGraphBuilder, function: UntypedFunction) =
-  let names = self.names
+  let names = self.mark
   doAssert function.name.isSome, "A module's function must be named"
   let name = function.name.get[1]
   doAssert name in self.names, "Function must already have been registered as existing"
@@ -407,7 +426,7 @@ proc registerReferences(self: var CallGraphBuilder, function: UntypedFunction) =
 
   self.statements(function.body)
 
-  self.names = names
+  self.restore names
 
 proc intoDependencyOrder*(
     functions: seq[UntypedFunction], constants: seq[UntypedModuleConstant]

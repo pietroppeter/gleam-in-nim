@@ -122,8 +122,10 @@ proc attachDocAndModuleComments*(self: var BuildModule) =
   # order has changed during compilation.
   var definitions: seq[Documentable]
   template collect(list: untyped, k: DocumentableKind) =
-    for i, definition in self.ast.definitions.list:
-      definitions.add Documentable(kind: k, index: i, location: definition.location)
+    # By index: `pairs` would copy each definition into its tuple.
+    for i in 0 ..< self.ast.definitions.list.len:
+      definitions.add Documentable(kind: k, index: i,
+        location: self.ast.definitions.list[i].location)
   collect(imports, dkImport)
   collect(constants, dkConstant)
   collect(customTypes, dkCustomType)

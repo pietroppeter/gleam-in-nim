@@ -284,7 +284,7 @@ proc registerModule(self: var Importer, `import`: UntypedImport, importInfo: Mod
       name, `import`.module, `import`.location, `import`.moduleLocation, none(SrcSpan))
 
   # Insert imported module into scope
-  self.environment.importedModules[name] = (`import`.location, importInfo)
+  self.environment.importedModules[name] = (`import`.location, importInfo.name)
 
   # Register this module as being imported
   #
