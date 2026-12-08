@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 86,
-      "code": 51152
+      "files": 85,
+      "code": 49789
     },
     "draft": {
-      "files": 24,
-      "code": 18819
+      "files": 25,
+      "code": 20182
     },
     "verified": {
       "files": 7,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 26578,
-      "draft": 16900,
+      "todo": 25215,
+      "draft": 18263,
       "verified": 7714,
       "conformant": 18836,
       "skip": 0
@@ -947,8 +947,10 @@
       "test": false,
       "snaps": 16,
       "cases": 39,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_config.nim"
+      ]
     },
     {
       "path": "compiler-core/src/config/stale_package_remover.rs",

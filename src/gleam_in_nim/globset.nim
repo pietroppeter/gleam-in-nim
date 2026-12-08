@@ -222,7 +222,7 @@ proc newGlob*(glob: string): GlobResult =
 
 # --- matching -----------------------------------------------------------------
 
-proc matchAt(tokens: openArray[Token], i: int, s: string, at: int,
+proc matchAt(tokens: seq[Token], i: int, s: string, at: int,
              then: proc (at: int): bool): bool =
   ## Whether `tokens[i..]` matches `s` from `at` such that `then` accepts
   ## where it stops.

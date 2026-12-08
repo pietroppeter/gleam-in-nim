@@ -459,6 +459,28 @@ proc isInternalModule*(self: PackageConfig, module: string): bool =
     module == self.name & "/internal" or
       newGlob(self.name & "/internal/*").value.isMatch(module)
 
+const CompilerVersion* = "1.19.2"
+  ## `COMPILER_VERSION`: the version of the snapshot this port follows.
+
+type IncompatibleCompilerVersion* = object
+  ## The fields of `Error::IncompatibleCompilerVersion`, which the build wraps.
+  package*: string
+  requiredVersion*: string
+  gleamVersion*: string
+
+proc checkGleamCompatibility*(self: PackageConfig): Option[IncompatibleCompilerVersion] =
+  ## `check_gleam_compatibility`: `none` when the compiler is in the package's
+  ## `gleam` range. Pre-release and build metadata of the compiler are ignored.
+  if self.gleamVersion.isSome:
+    let range = self.gleamVersion.get.range.toPubgrub
+    var compiler = Version.parse(CompilerVersion).value
+    compiler.pre = @[]
+    compiler.build = none(string)
+    if not range.contains(compiler):
+      return some(IncompatibleCompilerVersion(package: self.name,
+        requiredVersion: $range, gleamVersion: CompilerVersion))
+  none(IncompatibleCompilerVersion)
+
 func tagForVersion*(self: PackageConfig, version: Version): string =
   var prefix = none(string)
   if self.repository.isSome:

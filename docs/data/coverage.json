@@ -153,9 +153,9 @@
       "rust_code": 1712,
       "rust_tests": 0,
       "status": "started",
-      "nim": "src/gleam_in_nim/config.nim",
-      "post": "reading-manifest",
-      "notes": "So far the readers manifest.toml shares: package names, maps keyed by package name, paths. PackageConfig is next."
+      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim",
+      "post": "reading-gleam-toml",
+      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. Not yet: locked (unlocking a stale manifest) and writing the file back."
     },
     {
       "module": "compiler-core/dep_tree",
