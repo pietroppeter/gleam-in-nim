@@ -1063,9 +1063,10 @@
         {
           "id": "final-audit",
           "kind": "research",
-          "status": "planned",
+          "status": "started",
+          "owner": "Audit the finished port",
           "title": "Final audit",
-          "what": "Run every upstream test, list every divergence, compare speed and binary size with the reference, decide whether to follow a newer Gleam release.",
+          "what": "Run every upstream test, list every divergence, compare speed and binary size with the reference, ask Pietro whether to follow a newer Gleam release. In parts: part 1 audits what is ported now; the step closes after remaining-commands, lsp-server, project-compiler and io-config-metadata are done, with a last run.",
           "done_when": "Milestone M7 report published.",
           "components": [],
           "post": "final-audit-part-one",
@@ -1205,7 +1206,7 @@
       {
         "id": "side-speed-part-three",
         "kind": "side",
-        "status": "planned",
+        "status": "started",
         "title": "Where the time goes, part three",
         "what": "Found by the side quest where-the-time-goes-part-two: after its fixes, opening alii__arc still takes the port about three times the reference's time, and the profile shows the package compiler copying its BuildModules, the parser copying clauses and statements as it builds them, and typed statements copied after inference. None is in the check of exhaustiveness. Remove the copies the Rust moves or borrows (decision 0021) and measure on the same session.",
         "done_when": "The post measures alii__arc before and after against profile.json of part two, every test still passes, and its lessons are carried out or filed.",
@@ -1214,7 +1215,8 @@
           "build"
         ],
         "post": "",
-        "pr": ""
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
       }
     ]
   }
