@@ -153,6 +153,27 @@ proc scenarios(): seq[Scenario] =
       step(["remove", "gleam_stdlib"]),
       step(["remove", "nope", "gleeunit", "wibble"]),
       step(["remove", "gleeunit"])])
+  result.add Scenario(name: "list-tree", about: "deps list, deps tree, its options, and " &
+    "outdated on a project held back", steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlibOld,
+        "gleam_json": "\">= 1.0.0 and < 2.0.0\""}, {"gleeunit": gleeunit}),
+        "src/app.gleam": mainSource}),
+      step(["deps", "list"]),
+      step(["deps", "tree"]),
+      step(["deps", "tree", "--package", "gleam_json"]),
+      step(["deps", "tree", "--invert", "gleam_stdlib"]),
+      step(["deps", "tree", "-i", "nope"]),
+      step(["deps", "outdated"]),
+      step(["deps", "list"], write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib}, [])})])
+  result.add Scenario(name: "list-git", about: "deps tree and outdated with path and git " &
+    "dependencies", steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"one": gitDep("libs/one"),
+        "local_lib": "{ path = \"vendor/local_lib\" }", "gleam_stdlib": stdlib}),
+        "vendor/local_lib/gleam.toml": toml("local_lib", {"gleam_stdlib": stdlib}),
+        "vendor/local_lib/src/local_lib.gleam": mainSource,
+        "src/app.gleam": mainSource}),
+      step(["deps", "tree"]),
+      step(["deps", "outdated"])])
   result.add Scenario(name: "path-wrong-name", about: "a path dependency with another name",
     steps: @[step(download, write = {
       "gleam.toml": toml("app", {"wibble": "{ path = \"vendor/local_lib\" }"}),

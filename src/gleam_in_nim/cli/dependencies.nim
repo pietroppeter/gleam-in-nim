@@ -1,7 +1,6 @@
 ## port-part-of: compiler-cli/src/dependencies.rs
 ## (resolving and downloading Hex, path and git dependencies, `update`, `cleanup`,
-## `parse_gleam_add_specifier`, `Untar`; not yet `list`,
-## `tree` and `outdated`)
+## `parse_gleam_add_specifier`, `Untar`, `list`, `tree`, `outdated`)
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 #
@@ -37,7 +36,7 @@ import ../toml except Error
 import ../build/telemetry
 import ../build/package_loader/gleam_file
 import ../io/tar_http
-import ./[beam_compiler, build_lock, fs, http, text_layout]
+import ./[beam_compiler, build_lock, cli, fs, http, text_layout]
 import ./config as cliconfig
 
 type Untar* = ref object of TarUnpacker
@@ -1053,3 +1052,94 @@ proc parseGleamAddSpecifier*(package: string): (string, Requirement) =
   if requirement.isNone:
     invalidVersionFormat(range, $Range.new(range).error)
   (name, requirement.get)
+
+# --- deps list, deps tree, deps outdated ------------------------------------------------------
+
+type TreeOptions* = object
+  ## `gleam deps tree --package P` or `--invert P`.
+  package*, invert*: Option[string]
+
+proc getManifestDetails(paths: ProjectPaths, http: HttpClient = nil): (PackageConfig, Manifest) =
+  ## The configuration, and the manifest as a build would have it (resolved
+  ## again if `gleam.toml` changed), without downloading.
+  let config = readRootConfig(paths)
+  let http = if http.isNil: HttpClient(newHttpClient()) else: http
+  let manager = DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo)
+    .intoDependencyManager(newPackageFetcher(http, readEnvReadonlyApiKey()), http, newReporter(),
+                           mdDev)
+  (config, manager.resolveVersions(paths, config, @[]).manifest)
+
+proc listManifestPackages*(manifest: Manifest): string =
+  var packages: seq[seq[string]]
+  for package in manifest.packages: packages.add @[package.name, $package.version]
+  spaceTable(["Package", "Version"], packages)
+
+proc list*(paths: ProjectPaths) =
+  ## `gleam deps list`.
+  let (_, manifest) = getManifestDetails(paths)
+  stdout.write listManifestPackages(manifest)
+
+proc cmpManifestPackages(a, b: ManifestPackage): int =
+  ## The derived `Ord`: by name first, and names are unique.
+  result = cmp(a.name, b.name)
+  if result == 0: result = cmp(a.version, b.version)
+
+proc listDependenciesTree(tree: var seq[string], package: ManifestPackage,
+                          packages: seq[ManifestPackage], accum: string, invert: bool) =
+  var dependencies: seq[ManifestPackage]
+  for p in packages:
+    if (invert and package.name in p.requirements) or
+       (not invert and p.name in package.requirements):
+      dependencies.add p
+  dependencies.sort(cmpManifestPackages)
+  for index, dependency in dependencies:
+    let isLast = index == dependencies.high
+    let prefix = if isLast: "└" else: "├"
+    tree.add accum & prefix & "──" & " " & dependency.name & " v" & $dependency.version
+    let accum = accum & (if not isLast: "│" else: " ") & "   "
+    listDependenciesTree(tree, dependency, packages, accum, invert)
+
+proc listPackageAndDependenciesTree*(options: TreeOptions, packages: seq[ManifestPackage],
+                                     rootPackageName: string): string =
+  var invert = false
+  let wanted =
+    if options.package.isSome: options.package.get
+    elif options.invert.isSome:
+      invert = true
+      options.invert.get
+    else: rootPackageName
+  for package in packages:
+    if package.name == wanted:
+      var tree = @[package.name & " v" & $package.version]
+      listDependenciesTree(tree, package, packages, "", invert)
+      for line in tree: result.add line & "\n"
+      return
+  "Package not found. Please check the package name.\n"
+
+proc tree*(paths: ProjectPaths, options: TreeOptions) =
+  ## `gleam deps tree`.
+  let (config, manifest) = getManifestDetails(paths)
+  # the root package, which the manifest does not list
+  var root = ManifestPackage(name: config.name, version: config.version,
+    source: ManifestPackageSource(kind: mpsLocal,
+                                  vLocal: ManifestPackageSourceLocal(path: paths.root)))
+  for name in duplicateChecked(config.allDirectDependencies).keys: root.requirements.add name
+  var packages = manifest.packages
+  packages.add root
+  stdout.write listPackageAndDependenciesTree(options, packages, config.name)
+
+proc prettyPrintOutdatedVersions*(totalPackages: int, versions: PackageVersionDiffs): string =
+  let summary = $versions.len & " of " & $totalPackages &
+    " packages have newer versions available."
+  if versions.len == 0: summary & "\n"
+  else: summary & "\n\n" & spaceTable(["Package", "Current", "Latest"], formatVersions(versions))
+
+proc outdated*(paths: ProjectPaths) =
+  ## `gleam deps outdated`.
+  let (_, manifest) = getManifestDetails(paths)
+  var totalPackages = 0
+  for package in manifest.packages:
+    if package.source.kind == mpsHex: inc totalPackages
+  let http = HttpClient(newHttpClient())
+  let updates = checkForVersionUpdates(manifest, newPackageFetcher(http, readEnvReadonlyApiKey()))
+  stdout.write prettyPrintOutdatedVersions(totalPackages, updates)

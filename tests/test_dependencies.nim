@@ -486,3 +486,55 @@ suite "dependencies: the signed release details":
       buildTools: @["gleam"], otpApp: some("wibble_app"), requirements: @["gleam_stdlib"],
       source: ManifestPackageSource(kind: mpsHex, vHex: ManifestPackageSourceHex(
         outerChecksum: Base16Checksum(bytes: @[1'u8, 2, 3]))))
+
+suite "dependencies: list, tree and outdated":
+  proc pkg(name, version: string, requirements: seq[string] = @[]): ManifestPackage =
+    hexPackage(name, version, requirements, @[3'u8, 22])
+
+  test "list_manifest_format":
+    let manifest = Manifest(packages: @[pkg("root", "1.0.0"),
+      pkg("aaa", "0.4.2", @["zzz", "gleam_stdlib"]), pkg("zzz", "0.4.0")])
+    check listManifestPackages(manifest) ==
+      "Package  Version\n-------  -------\nroot     1.0.0\naaa      0.4.2\nzzz      0.4.0\n"
+
+  test "tree_format":
+    let packages = @[pkg("deps_proj", "1.0.0", @["gleam_regexp", "gleam_stdlib"]),
+      pkg("gleam_stdlib", "0.52.0"), pkg("gleam_regexp", "1.0.0", @["gleam_stdlib"])]
+    check listPackageAndDependenciesTree(TreeOptions(), packages, "deps_proj") ==
+      "deps_proj v1.0.0\n├── gleam_regexp v1.0.0\n│   └── gleam_stdlib v0.52.0\n" &
+      "└── gleam_stdlib v0.52.0\n"
+
+  let three = @[pkg("gleam_stdlib", "0.52.0"),
+    pkg("deps_proj", "1.0.0", @["gleam_stdlib", "gleam_regexp"]),
+    pkg("gleam_regexp", "1.0.0", @["gleam_stdlib"])]
+
+  test "tree_package_format":
+    check listPackageAndDependenciesTree(TreeOptions(package: some("gleam_regexp")), three,
+      "deps_proj") == "gleam_regexp v1.0.0\n└── gleam_stdlib v0.52.0\n"
+
+  test "tree_invert_format":
+    check listPackageAndDependenciesTree(TreeOptions(invert: some("gleam_stdlib")), three,
+      "deps_proj") == "gleam_stdlib v0.52.0\n├── deps_proj v1.0.0\n" &
+      "└── gleam_regexp v1.0.0\n    └── deps_proj v1.0.0\n"
+
+  test "list_tree_invalid_package_format":
+    check listPackageAndDependenciesTree(TreeOptions(package: some("zzzzzz")), three,
+      "deps_proj") == "Package not found. Please check the package name.\n"
+
+  test "test_pretty_print_outdated_versions":
+    var versions: PackageVersionDiffs
+    versions["gleam_stdlib"] = (v("0.45.0"), v("0.46.0"))
+    versions["wisp"] = (v("2.1.0"), v("2.1.1"))
+    versions["very_long_package_name"] = (v("12.12.12"), v("120.12.12"))
+    check prettyPrintOutdatedVersions(12, versions) ==
+      "3 of 12 packages have newer versions available.\n\n" &
+      "Package                 Current   Latest\n" &
+      "-------                 -------   ------\n" &
+      "gleam_stdlib            0.45.0    0.46.0\n" &
+      "very_long_package_name  12.12.12  120.12.12\n" &
+      "wisp                    2.1.0     2.1.1\n"
+
+  test "test_pretty_print_outdated_versions_no_updates":
+    var versions: PackageVersionDiffs
+    check prettyPrintOutdatedVersions(12, versions) ==
+      "0 of 12 packages have newer versions available.\n"
