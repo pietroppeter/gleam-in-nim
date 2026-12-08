@@ -13,6 +13,7 @@
 
 import std/[options, strutils]
 import std/hashes
+import ../reinterpret
 import pkg/bigints
 
 type LiteralFloatValue* = distinct float
@@ -26,7 +27,7 @@ func `==`*(a, b: LiteralFloatValue): bool {.borrow.}
 
 func hash*(self: LiteralFloatValue): Hash =
   ## Upstream hashes the bits of the `f64`.
-  hash(cast[uint64](float(self)))
+  hash(toBits(float(self)))
 
 func parseIntValue*(value: string): Option[BigInt] =
   ## Parses an Int value to a bigint.
@@ -139,9 +140,9 @@ func decimalToFloat(digits: string, exponent: int): float =
         return Inf
       if mantissa < 1'u64 shl 52:
         # Subnormal (or zero): the mantissa is the bit pattern.
-        return cast[float](mantissa)
+        return fromBits(mantissa)
       let biased = uint64(binaryExponent + 52 + 1023)
-      return cast[float]((biased shl 52) or (mantissa - (1'u64 shl 52)))
+      return fromBits((biased shl 52) or (mantissa - (1'u64 shl 52)))
 
 func parseLiteralFloat*(value: string): Option[float] =
   ## Upstream `LiteralFloatValue::parse`: the value of a float literal, or

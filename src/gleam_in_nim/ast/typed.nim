@@ -148,7 +148,7 @@ type
 
   TypedExprVar* = object of StructVariant
     location*: SrcSpan
-    constructor*: ValueConstructor
+    constructor* {.exportc: "constructor_".}: ValueConstructor
     name*: string
 
   TypedExprFn* = object of StructVariant
@@ -212,7 +212,7 @@ type
     label*: string
     moduleName*: string
     moduleAlias*: string
-    constructor*: ModuleValueConstructor
+    constructor* {.exportc: "constructor_".}: ModuleValueConstructor
 
   TypedExprTuple* = object of StructVariant
     location*: SrcSpan
@@ -270,7 +270,7 @@ type
       ## to assign to a variable so it can be referred to multiple times.
       ## If this is `Some` it will contain the name we've picked for the
       ## variable the record should be assigned to.
-    constructor*: ref TypedExpr
+    constructor* {.exportc: "constructor_".}: ref TypedExpr
       ## The constructor used to build a new record:
       ## ```gleam
       ##   Wibble(..wibble, a: 1)
