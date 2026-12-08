@@ -1868,6 +1868,14 @@ Todo {
 == 133
 ok
 -- values
+Private erlang_only: fn() -> Int
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 134
+ok
+-- values
 Private js_only: fn() -> Int
 Public main: fn() -> Int
 -- types
@@ -1880,14 +1888,61 @@ UnusedPrivateFunction {
     },
     name: "js_only",
 }
-== 134
+== 135
+ok
+-- values
+Private all_targets: fn() -> Int
+Private erlang_only: fn() -> Int
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 136
+ok
+-- values
+Private all_targets: fn() -> Int
+Private javascript_only: fn() -> Int
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 137
+ok
+-- values
+Private erlang_only: fn() -> Int
+Public uh_oh: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 138
+ok
+-- values
+Private erlang_only: fn() -> Int
+-- types
+-- errors
+-- warnings
+UnusedPrivateFunction {
+    location: SrcSpan {
+        start: 105,
+        end: 121,
+    },
+    name: "erlang_only",
+}
+== 139
+ok
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 140
 ok
 -- values
 Public prepend: fn(List(a), a) -> List(a)
 -- types
 -- errors
 -- warnings
-== 135
+== 141
 ok
 -- values
 Private call: fn(fn() -> a) -> a
@@ -1895,7 +1950,7 @@ Public main: fn() -> String
 -- types
 -- errors
 -- warnings
-== 136
+== 142
 ok
 -- values
 Private one: fn() -> Nil
@@ -1916,7 +1971,7 @@ UnusedValue {
         end: 74,
     },
 }
-== 137
+== 143
 ok
 -- values
 Private one: fn() -> Nil
@@ -1943,7 +1998,7 @@ UnusedValue {
         end: 80,
     },
 }
-== 138
+== 144
 ok
 -- values
 Public aaa: fn(Int) -> Int
@@ -1958,35 +2013,35 @@ CaseMatchOnLiteralValue {
         end: 30,
     },
 }
-== 139
+== 145
 ok
 -- values
 Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
-== 140
+== 146
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 141
+== 147
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 142
+== 148
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 143
+== 149
 ok
 -- values
 Public A: fn(B) -> A
@@ -1999,7 +2054,7 @@ Public B: B
 Public C: C
 -- errors
 -- warnings
-== 144
+== 150
 ok
 -- values
 Public a: fn() -> fn(a) -> Nil
@@ -2020,14 +2075,14 @@ PipeIntoCallWhichReturnsFunction {
         end: 111,
     },
 }
-== 145
+== 151
 ok
 -- values
 Public main: fn() -> fn(Int) -> Int
 -- types
 -- errors
 -- warnings
-== 146
+== 152
 ok
 -- values
 Public k_relu: fn(Int) -> fn(Float) -> fn(String) -> Float
@@ -2079,7 +2134,7 @@ PipeIntoCallWhichReturnsFunction {
         end: 492,
     },
 }
-== 147
+== 153
 ok
 -- values
 Public main: fn() -> fn(a) -> #(Int, a)
@@ -2098,7 +2153,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 148
+== 154
 ok
 -- values
 Public main: fn() -> #(Int, Int)
@@ -2123,7 +2178,7 @@ PipeIntoCallWhichReturnsFunction {
         end: 74,
     },
 }
-== 149
+== 155
 ok
 -- values
 Private callback: fn(Int) -> fn() -> String
@@ -2160,7 +2215,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 150
+== 156
 ok
 -- values
 Private callback: fn(Float) -> fn(Int) -> String
@@ -2218,7 +2273,7 @@ PipeIntoCallWhichReturnsFunction {
         end: 114,
     },
 }
-== 151
+== 157
 ok
 -- values
 Private CustomA: CustomA
@@ -2314,7 +2369,7 @@ UnusedConstructor {
     imported: false,
     name: "CustomB",
 }
-== 152
+== 158
 ok
 -- values
 Private A: fn(Blah) -> A
@@ -2356,7 +2411,7 @@ UnusedConstructor {
     imported: false,
     name: "B",
 }
-== 153
+== 159
 ok
 -- values
 Public main: fn() -> #(Int, Int)
@@ -2364,7 +2419,7 @@ Private pair: fn(fn() -> a) -> #(a, a)
 -- types
 -- errors
 -- warnings
-== 154
+== 160
 ok
 -- values
 Public main: fn() -> #(Float, Int)
@@ -2372,7 +2427,7 @@ Private pair: fn(a, fn() -> b) -> #(a, b)
 -- types
 -- errors
 -- warnings
-== 155
+== 161
 ok
 -- values
 Public main: fn() -> #(Float, String, Int)
@@ -2380,7 +2435,7 @@ Private trip: fn(a, b, fn() -> c) -> #(a, b, c)
 -- types
 -- errors
 -- warnings
-== 156
+== 162
 ok
 -- values
 Private apply: fn(fn(a) -> b, a) -> b
@@ -2388,7 +2443,7 @@ Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 157
+== 163
 ok
 -- values
 Private Box: fn(a) -> Box(a)
@@ -2398,7 +2453,7 @@ Public main: fn() -> Int
 Private Box: Box(a)
 -- errors
 -- warnings
-== 158
+== 164
 ok
 -- values
 Private Box: fn(a) -> Box(a)
@@ -2408,7 +2463,7 @@ Public main: fn() -> Int
 Private Box: Box(a)
 -- errors
 -- warnings
-== 159
+== 165
 ok
 -- values
 Private Box: fn(a) -> Box(a)
@@ -2418,7 +2473,7 @@ Public main: fn() -> Int
 Private Box: Box(a)
 -- errors
 -- warnings
-== 160
+== 166
 partial
 -- values
 Public Vector2: fn(Float, Float) -> Vector
@@ -2466,7 +2521,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 161
+== 167
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -2485,7 +2540,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 162
+== 168
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -2785,7 +2840,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 163
+== 169
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -2925,7 +2980,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 164
+== 170
 partial
 -- values
 Public main: fn() -> Int
@@ -2951,7 +3006,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 165
+== 171
 partial
 -- values
 Public A: fn(Int) -> Thingy
@@ -2985,7 +3040,7 @@ UnusedValue {
         end: 118,
     },
 }
-== 166
+== 172
 partial
 -- values
 Public Left: fn(a) -> Either(a, b)
@@ -3005,7 +3060,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 167
+== 173
 partial
 -- values
 Public Left: fn(a) -> Either(a, b)
@@ -3025,7 +3080,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 168
+== 174
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -3047,7 +3102,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 169
+== 175
 partial
 -- values
 Public Animal: fn(String) -> Animal
@@ -3069,7 +3124,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 170
+== 176
 partial
 -- values
 Public Animal: fn(String) -> Subject
@@ -3090,7 +3145,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 171
+== 177
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -3123,7 +3178,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 172
+== 178
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -3156,7 +3211,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 173
+== 179
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -3191,7 +3246,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 174
+== 180
 partial
 -- values
 Public Active: Status
@@ -3208,7 +3263,7 @@ RecordUpdateVariantWithNoFields {
     },
 }
 -- warnings
-== 175
+== 181
 partial
 -- values
 Public Point: fn(Int, Int) -> Point
@@ -3224,7 +3279,7 @@ RecordUpdateVariantWithNoFields {
     },
 }
 -- warnings
-== 176
+== 182
 partial
 -- values
 Public Wibble: fn(a, Int, a) -> Wibble(a)
@@ -3317,7 +3372,7 @@ UnusedPrivateModuleConstant {
     },
     name: "w2",
 }
-== 177
+== 183
 partial
 -- values
 Public main: fn() -> a
@@ -3367,7 +3422,7 @@ UnusedVariable {
         },
     },
 }
-== 178
+== 184
 partial
 -- values
 Public main: fn() -> Int
@@ -3411,7 +3466,7 @@ UnusedVariable {
         },
     },
 }
-== 179
+== 185
 partial
 -- values
 Public main: fn() -> a
@@ -3458,7 +3513,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 180
+== 186
 partial
 -- values
 Public Wibble: Wibble
@@ -3587,7 +3642,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 181
+== 187
 partial
 -- values
 Public Bad: fn(Int, Float) -> Bad
@@ -3601,7 +3656,7 @@ UnlabelledAfterlabelled {
     },
 }
 -- warnings
-== 182
+== 188
 partial
 -- values
 Public wibble: fn(a) -> Int
@@ -3675,7 +3730,7 @@ UnusedVariable {
         },
     },
 }
-== 183
+== 189
 partial
 -- values
 Public final: fn(#(a, b)) -> #(a, b)
@@ -3719,7 +3774,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 184
+== 190
 partial
 -- values
 Private Leaf: Tree
@@ -3798,7 +3853,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 185
+== 191
 partial
 -- values
 Public full_list: List(Float)
@@ -3844,7 +3899,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 186
+== 192
 partial
 -- values
 Public full_list: List(Float)
@@ -3899,7 +3954,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 187
+== 193
 partial
 -- values
 Public One: Numbers
@@ -3914,7 +3969,7 @@ AllVariantsDeprecated {
     },
 }
 -- warnings
-== 188
+== 194
 partial
 -- values
 Public One: Numbers
@@ -3938,7 +3993,7 @@ DeprecatedItem {
     message: "2",
     layer: Value,
 }
-== 189
+== 195
 partial
 -- values
 Public Cat: fn(a) -> Cat
@@ -3992,7 +4047,7 @@ UnknownType {
     parameter_names: [],
 }
 -- warnings
-== 190
+== 196
 partial
 -- values
 Private Three: Three(a, b)
@@ -4048,7 +4103,7 @@ UnusedConstructor {
     imported: false,
     name: "Three",
 }
-== 191
+== 197
 partial
 -- values
 Private Jellyfish: fn(String, Bool) -> Fish
@@ -4101,7 +4156,7 @@ UnusedPrivateFunction {
     },
     name: "handle_fish",
 }
-== 192
+== 198
 partial
 -- values
 Private Jellyfish: fn(String, Bool) -> Fish
@@ -4182,7 +4237,7 @@ UnusedPrivateFunction {
     },
     name: "handle_fish",
 }
-== 193
+== 199
 partial
 -- values
 Private main: fn() -> a
@@ -4227,7 +4282,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 194
+== 200
 partial
 -- values
 -- types
@@ -4241,7 +4296,7 @@ UnknownModule {
     suggestions: [],
 }
 -- warnings
-== 195
+== 201
 partial
 -- values
 Private add_two: fn(Int) -> Int
@@ -4274,7 +4329,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 196
+== 202
 partial
 -- values
 Private Lettuce: Veg
@@ -4368,7 +4423,7 @@ UnusedVariable {
         },
     },
 }
-== 197
+== 203
 partial
 -- values
 Private Lettuce: Veg
@@ -4460,7 +4515,7 @@ UnusedVariable {
         },
     },
 }
-== 198
+== 204
 partial
 -- values
 Public Student: fn(String, Int) -> Person
@@ -4508,7 +4563,7 @@ UnusedVariable {
         },
     },
 }
-== 199
+== 205
 partial
 -- values
 Public Student: fn(String, Int) -> Person
@@ -4556,7 +4611,7 @@ UnusedVariable {
         },
     },
 }
-== 200
+== 206
 partial
 -- values
 Public Rectangle: fn(String, String) -> Shape
@@ -4601,7 +4656,7 @@ UnusedVariable {
         },
     },
 }
-== 201
+== 207
 partial
 -- values
 Public Student: fn(String, Int) -> Person
@@ -4649,7 +4704,7 @@ UnusedVariable {
         },
     },
 }
-== 202
+== 208
 partial
 -- values
 Public Student: fn(String, Int) -> Person
@@ -4697,7 +4752,7 @@ UnusedVariable {
         },
     },
 }
-== 203
+== 209
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -4741,7 +4796,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 204
+== 210
 partial
 -- values
 Private go: fn() -> Int
@@ -4782,7 +4837,7 @@ UnusedPrivateFunction {
     },
     name: "go",
 }
-== 205
+== 211
 partial
 -- values
 Private id: fn(a, a) -> a
@@ -4830,7 +4885,7 @@ UnusedVariable {
         },
     },
 }
-== 206
+== 212
 partial
 -- values
 Private demo: fn() -> String
@@ -4910,7 +4965,7 @@ UnusedPrivateFunction {
     },
     name: "demo",
 }
-== 207
+== 213
 partial
 -- values
 Private demo: fn() -> Int
@@ -5009,7 +5064,7 @@ UnusedPrivateFunction {
     },
     name: "demo",
 }
-== 208
+== 214
 partial
 -- values
 Private main: fn() -> Int
@@ -5046,7 +5101,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 209
+== 215
 partial
 -- values
 Private main: fn() -> String
@@ -5083,7 +5138,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 210
+== 216
 partial
 -- values
 Private main: fn() -> #(Int, Float)
@@ -5142,7 +5197,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 211
+== 217
 partial
 -- values
 Private main: fn() -> List(Int)
@@ -5203,7 +5258,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 212
+== 218
 partial
 -- values
 Private main: fn() -> List(Int)
@@ -5298,7 +5353,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 213
+== 219
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -5356,7 +5411,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 214
+== 220
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -5388,7 +5443,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 215
+== 221
 partial
 -- values
 Private go: fn(a) -> Int
@@ -5428,7 +5483,7 @@ UnusedVariable {
         },
     },
 }
-== 216
+== 222
 partial
 -- values
 Public leak_type: fn() -> PrivateType
@@ -5450,7 +5505,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 217
+== 223
 partial
 -- values
 Private go: fn() -> PrivateType
@@ -5473,7 +5528,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 218
+== 224
 partial
 -- values
 Private go: fn() -> PrivateType
@@ -5496,7 +5551,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 219
+== 225
 partial
 -- values
 Public go: fn(PrivateType) -> Int
@@ -5518,7 +5573,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 220
+== 226
 partial
 -- values
 Public Variant: fn(PrivateType) -> LeakType
@@ -5541,7 +5596,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 221
+== 227
 partial
 -- values
 Private id: fn(a) -> a
@@ -5571,7 +5626,7 @@ UnusedPrivateFunction {
     },
     name: "y",
 }
-== 222
+== 228
 partial
 -- values
 Private X: fn(Int) -> X
@@ -5611,7 +5666,7 @@ UnusedPrivateFunction {
     },
     name: "y",
 }
-== 223
+== 229
 partial
 -- values
 Private id: fn(a) -> a
@@ -5641,7 +5696,7 @@ UnusedPrivateFunction {
     },
     name: "y",
 }
-== 224
+== 230
 partial
 -- values
 Private X: fn(Int, Int, Int) -> X
@@ -5679,7 +5734,7 @@ UnusedPrivateFunction {
     },
     name: "x",
 }
-== 225
+== 231
 partial
 -- values
 Private X: fn(Int, Int, Int) -> X
@@ -5717,7 +5772,7 @@ UnusedPrivateFunction {
     },
     name: "x",
 }
-== 226
+== 232
 partial
 -- values
 Private Thing: fn(a) -> Thing
@@ -5763,7 +5818,7 @@ UnusedConstructor {
     imported: false,
     name: "Thing",
 }
-== 227
+== 233
 partial
 -- values
 -- types
@@ -5802,7 +5857,7 @@ UnusedType {
     imported: false,
     name: "IntMap",
 }
-== 228
+== 234
 partial
 -- values
 -- types
@@ -5838,7 +5893,7 @@ UnusedType {
     imported: false,
     name: "IntMap",
 }
-== 229
+== 235
 partial
 -- values
 -- types
@@ -5874,7 +5929,7 @@ UnusedType {
     imported: false,
     name: "X",
 }
-== 230
+== 236
 partial
 -- values
 Private main: fn() -> Int
@@ -5912,7 +5967,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 231
+== 237
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -5967,7 +6022,7 @@ UnusedVariable {
         },
     },
 }
-== 232
+== 238
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -6011,7 +6066,7 @@ UnknownRecordField {
     unknown_field: NoFields,
 }
 -- warnings
-== 233
+== 239
 partial
 -- values
 Private Triple: fn(Int, Int, Int) -> Triple
@@ -6086,7 +6141,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 234
+== 240
 partial
 -- values
 Private X: fn(Int, Int, Int) -> X
@@ -6156,7 +6211,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 235
+== 241
 partial
 -- values
 Private X: fn(Int, Int, Int) -> X
@@ -6226,7 +6281,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 236
+== 242
 partial
 -- values
 Private X: fn(Int, Float) -> X
@@ -6277,7 +6332,7 @@ CaseMatchOnLiteralCollection {
         end: 56,
     },
 }
-== 237
+== 243
 partial
 -- values
 Private X: fn(Int, Float) -> X
@@ -6362,7 +6417,7 @@ CaseMatchOnLiteralCollection {
         end: 54,
     },
 }
-== 238
+== 244
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -6449,7 +6504,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 239
+== 245
 error
 -- errors
 DuplicateName {
@@ -6464,7 +6519,7 @@ DuplicateName {
     name: "dupe",
 }
 -- warnings
-== 240
+== 246
 error
 -- errors
 DuplicateName {
@@ -6479,7 +6534,7 @@ DuplicateName {
     name: "dupe",
 }
 -- warnings
-== 241
+== 247
 error
 -- errors
 DuplicateName {
@@ -6494,7 +6549,7 @@ DuplicateName {
     name: "dupe",
 }
 -- warnings
-== 242
+== 248
 error
 -- errors
 DuplicateName {
@@ -6509,7 +6564,7 @@ DuplicateName {
     name: "dupe",
 }
 -- warnings
-== 243
+== 249
 error
 -- errors
 DuplicateName {
@@ -6524,7 +6579,7 @@ DuplicateName {
     name: "dupe",
 }
 -- warnings
-== 244
+== 250
 partial
 -- values
 Private Box: fn(Int) -> Box
@@ -6568,7 +6623,7 @@ UnusedType {
     imported: false,
     name: "Boxy",
 }
-== 245
+== 251
 partial
 -- values
 Private Box: fn(Int) -> Boxy
@@ -6612,7 +6667,7 @@ UnusedType {
     imported: false,
     name: "Box",
 }
-== 246
+== 252
 partial
 -- values
 Private Box: fn(Int) -> Boxy
@@ -6647,7 +6702,7 @@ UnusedConstructor {
     imported: false,
     name: "Box",
 }
-== 247
+== 253
 partial
 -- values
 -- types
@@ -6673,7 +6728,7 @@ UnusedType {
     imported: false,
     name: "X",
 }
-== 248
+== 254
 error
 -- errors
 DuplicateTypeName {
@@ -6688,7 +6743,7 @@ DuplicateTypeName {
     name: "DupType",
 }
 -- warnings
-== 249
+== 255
 error
 -- errors
 DuplicateName {
@@ -6703,7 +6758,7 @@ DuplicateName {
     name: "duplicate",
 }
 -- warnings
-== 250
+== 256
 error
 -- errors
 DuplicateName {
@@ -6718,7 +6773,7 @@ DuplicateName {
     name: "duplicate",
 }
 -- warnings
-== 251
+== 257
 error
 -- errors
 DuplicateName {
@@ -6733,7 +6788,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 252
+== 258
 error
 -- errors
 DuplicateName {
@@ -6748,7 +6803,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 253
+== 259
 error
 -- errors
 DuplicateName {
@@ -6763,7 +6818,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 254
+== 260
 error
 -- errors
 DuplicateName {
@@ -6778,7 +6833,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 255
+== 261
 error
 -- errors
 DuplicateName {
@@ -6793,7 +6848,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 256
+== 262
 error
 -- errors
 DuplicateName {
@@ -6808,7 +6863,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 257
+== 263
 error
 -- errors
 DuplicateName {
@@ -6823,7 +6878,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 258
+== 264
 error
 -- errors
 DuplicateName {
@@ -6838,7 +6893,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 259
+== 265
 error
 -- errors
 DuplicateName {
@@ -6853,7 +6908,7 @@ DuplicateName {
     name: "wibble",
 }
 -- warnings
-== 260
+== 266
 partial
 -- values
 Private myInvalid_Constant: Int
@@ -6875,7 +6930,7 @@ UnusedPrivateModuleConstant {
     },
     name: "myInvalid_Constant",
 }
-== 261
+== 267
 partial
 -- values
 Private add: fn(Int, Int) -> Int
@@ -6897,7 +6952,7 @@ UnusedPrivateFunction {
     },
     name: "add",
 }
-== 262
+== 268
 partial
 -- values
 Private pass: fn(Bool) -> Bool
@@ -6919,7 +6974,7 @@ UnusedPrivateFunction {
     },
     name: "pass",
 }
-== 263
+== 269
 partial
 -- values
 Private ignore: fn(Bool) -> Int
@@ -6941,7 +6996,7 @@ UnusedPrivateFunction {
     },
     name: "ignore",
 }
-== 264
+== 270
 partial
 -- values
 Private ignore: fn(Bool) -> Int
@@ -6963,7 +7018,7 @@ UnusedPrivateFunction {
     },
     name: "ignore",
 }
-== 265
+== 271
 partial
 -- values
 Private func: fn(Int) -> Int
@@ -6985,7 +7040,7 @@ UnusedPrivateFunction {
     },
     name: "func",
 }
-== 266
+== 272
 partial
 -- values
 Private ignore: fn(Int) -> Int
@@ -7007,7 +7062,7 @@ UnusedPrivateFunction {
     },
     name: "ignore",
 }
-== 267
+== 273
 partial
 -- values
 Private Int_Value: fn(Int) -> MyType
@@ -7039,7 +7094,7 @@ UnusedConstructor {
     imported: false,
     name: "Int_Value",
 }
-== 268
+== 274
 partial
 -- values
 Private IntWrapper: fn(Int) -> IntWrapper
@@ -7071,7 +7126,7 @@ UnusedConstructor {
     imported: false,
     name: "IntWrapper",
 }
-== 269
+== 275
 partial
 -- values
 Private Box: fn(Int) -> Boxed_value
@@ -7103,7 +7158,7 @@ UnusedConstructor {
     imported: false,
     name: "Box",
 }
-== 270
+== 276
 partial
 -- values
 -- types
@@ -7126,7 +7181,7 @@ UnusedType {
     imported: false,
     name: "Fancy_Bool",
 }
-== 271
+== 277
 partial
 -- values
 Private doStuff: fn() -> a
@@ -7232,7 +7287,7 @@ UnusedPrivateFunction {
     },
     name: "doStuff",
 }
-== 272
+== 278
 partial
 -- values
 Public main: fn() -> a
@@ -7342,7 +7397,7 @@ UnusedVariable {
         },
     },
 }
-== 273
+== 279
 partial
 -- values
 Public main: fn() -> a
@@ -7437,7 +7492,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 274
+== 280
 partial
 -- values
 Public Box: fn(Int) -> Box
@@ -7466,7 +7521,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 275
+== 281
 partial
 -- values
 Public Box: fn(Int) -> Box
@@ -7483,7 +7538,7 @@ BadName {
     name: "_ignoredInner",
 }
 -- warnings
-== 276
+== 282
 partial
 -- values
 -- types
@@ -7506,7 +7561,7 @@ UnusedType {
     imported: false,
     name: "Wrapper",
 }
-== 277
+== 283
 partial
 -- values
 -- types
@@ -7529,7 +7584,7 @@ UnusedType {
     imported: false,
     name: "GleamOption",
 }
-== 278
+== 284
 partial
 -- values
 Private identity: fn(a) -> a
@@ -7551,7 +7606,7 @@ UnusedPrivateFunction {
     },
     name: "identity",
 }
-== 279
+== 285
 partial
 -- values
 Private main: fn() -> Int
@@ -7600,7 +7655,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 280
+== 286
 partial
 -- values
 Public group_id: Int
@@ -7630,7 +7685,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 281
+== 287
 partial
 -- values
 Public numbers: List(Int)
@@ -7660,7 +7715,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 282
+== 288
 partial
 -- values
 Public numbers: List(Int)
@@ -7720,7 +7775,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 283
+== 289
 partial
 -- values
 Public pair: #(Int, Float)
@@ -7774,7 +7829,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 284
+== 290
 partial
 -- values
 Private invalid_annotation: String
@@ -7840,7 +7895,7 @@ UnusedPrivateModuleConstant {
     },
     name: "invalid_annotation",
 }
-== 285
+== 291
 partial
 -- values
 Private invalid_annotation: String
@@ -7901,7 +7956,7 @@ UnusedPrivateModuleConstant {
     },
     name: "invalid_value",
 }
-== 286
+== 292
 partial
 -- values
 Private invalid_unannotated_value: List(Int)
@@ -7963,7 +8018,7 @@ UnusedPrivateModuleConstant {
     },
     name: "invalid_unannotated_value",
 }
-== 287
+== 293
 partial
 -- values
 Private invalid_everything: a
@@ -8047,7 +8102,7 @@ UnusedPrivateModuleConstant {
     },
     name: "invalid_everything",
 }
-== 288
+== 294
 partial
 -- values
 Private invalid_everything: a
@@ -8130,7 +8185,7 @@ UnusedPrivateModuleConstant {
     },
     name: "mismatched_types",
 }
-== 289
+== 295
 partial
 -- values
 Private assignment1: String
@@ -8275,7 +8330,7 @@ UnusedPrivateModuleConstant {
     },
     name: "assignment2",
 }
-== 290
+== 296
 partial
 -- values
 Private assignment: String
@@ -8318,7 +8373,7 @@ UnusedPrivateModuleConstant {
     },
     name: "assignment",
 }
-== 291
+== 297
 partial
 -- values
 Private assignment1: String
@@ -8450,7 +8505,7 @@ UnusedPrivateModuleConstant {
     },
     name: "assignment2",
 }
-== 292
+== 298
 partial
 -- values
 Private main: fn() -> Bool
@@ -8507,7 +8562,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 293
+== 299
 partial
 -- values
 Private pair: List(Int)
@@ -8544,7 +8599,7 @@ UnusedPrivateModuleConstant {
     },
     name: "pair",
 }
-== 294
+== 300
 partial
 -- values
 Private X: X
@@ -8584,7 +8639,7 @@ UnusedPrivateModuleConstant {
     },
     name: "x",
 }
-== 295
+== 301
 partial
 -- values
 Private X: fn(Int, Float) -> X
@@ -8634,7 +8689,7 @@ UnusedPrivateFunction {
     },
     name: "x",
 }
-== 296
+== 302
 partial
 -- values
 Private X: fn(Int, Float) -> X
@@ -8684,7 +8739,7 @@ UnusedPrivateFunction {
     },
     name: "x",
 }
-== 297
+== 303
 partial
 -- values
 Private multi_result: fn(a) -> String
@@ -8728,7 +8783,7 @@ UnusedPrivateFunction {
     },
     name: "multi_result",
 }
-== 298
+== 304
 partial
 -- values
 Private main: fn(List(a)) -> List(Int)
@@ -8790,7 +8845,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 299
+== 305
 partial
 -- values
 Public main: fn(a) -> Int
@@ -8821,7 +8876,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 300
+== 306
 partial
 -- values
 Public Box: fn(a) -> Box(a)
@@ -8882,7 +8937,7 @@ UnusedVariable {
         },
     },
 }
-== 301
+== 307
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -8916,7 +8971,7 @@ NoFieldsRecordUpdate {
         end: 97,
     },
 }
-== 302
+== 308
 partial
 -- values
 Public Person: fn(String) -> Person
@@ -8945,7 +9000,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 303
+== 309
 partial
 -- values
 Public Person: fn(String, Int, Int) -> Person
@@ -8976,7 +9031,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 304
+== 310
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -9022,7 +9077,7 @@ UnusedVariable {
         },
     },
 }
-== 305
+== 311
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -9038,7 +9093,7 @@ RecordUpdateInvalidConstructor {
     },
 }
 -- warnings
-== 306
+== 312
 partial
 -- values
 Public Person: fn(String, Int) -> Person
@@ -9053,7 +9108,7 @@ RecordUpdateInvalidConstructor {
     },
 }
 -- warnings
-== 307
+== 313
 partial
 -- values
 Private A: A(a)
@@ -9108,7 +9163,7 @@ UnusedType {
     imported: false,
     name: "B",
 }
-== 308
+== 314
 partial
 -- values
 Private A: fn(a) -> A
@@ -9138,7 +9193,7 @@ UnusedConstructor {
     imported: false,
     name: "A",
 }
-== 309
+== 315
 partial
 -- values
 Private main: fn() -> a
@@ -9158,7 +9213,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 310
+== 316
 partial
 -- values
 Private main: fn(a) -> Nil
@@ -9178,7 +9233,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 311
+== 317
 partial
 -- values
 -- types
@@ -9199,7 +9254,7 @@ UnusedType {
     imported: false,
     name: "X",
 }
-== 312
+== 318
 partial
 -- values
 Private inc: fn(a) -> Int
@@ -9239,7 +9294,7 @@ UnusedPrivateFunction {
     },
     name: "inc",
 }
-== 313
+== 319
 partial
 -- values
 Public change: fn(String) -> String
@@ -9331,7 +9386,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 314
+== 320
 partial
 -- values
 Private go: fn(Int, Int) -> Int
@@ -9431,7 +9486,7 @@ UnusedVariable {
         },
     },
 }
-== 315
+== 321
 partial
 -- values
 Public Point2: fn(Int, Int) -> Point
@@ -9451,7 +9506,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 316
+== 322
 partial
 -- values
 Public User: fn(Int, String) -> User
@@ -9498,7 +9553,7 @@ UnusedVariable {
         },
     },
 }
-== 317
+== 323
 partial
 -- values
 Public User: fn(Int, String) -> User
@@ -9546,7 +9601,7 @@ UnusedVariable {
         },
     },
 }
-== 318
+== 324
 partial
 -- values
 Public main: fn(a, b) -> c
@@ -9560,7 +9615,7 @@ ArgumentNameAlreadyUsed {
     name: "x",
 }
 -- warnings
-== 319
+== 325
 partial
 -- values
 Private Private: Private
@@ -9613,7 +9668,7 @@ PrivateTypeLeak {
     },
 }
 -- warnings
-== 320
+== 326
 partial
 -- values
 Private invalid_concat: String
@@ -9662,7 +9717,7 @@ UnusedPrivateModuleConstant {
     },
     name: "invalid_concat",
 }
-== 321
+== 327
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -9698,7 +9753,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 322
+== 328
 partial
 -- values
 Public Wobble: Wibble
@@ -9718,7 +9773,7 @@ DuplicateName {
     name: "Wobble",
 }
 -- warnings
-== 323
+== 329
 partial
 -- values
 Public Wibble: Wibble
@@ -9754,7 +9809,7 @@ UnreachableCasePattern {
     },
     reason: ImpossibleVariant,
 }
-== 324
+== 330
 partial
 -- values
 Private Int: fn(Int, BitArray) -> test_module.Int
@@ -9814,7 +9869,7 @@ UnusedVariable {
         },
     },
 }
-== 325
+== 331
 partial
 -- values
 Private False: Bool
@@ -9880,7 +9935,7 @@ UnusedPrivateModuleConstant {
     },
     name: "list_of_bools",
 }
-== 326
+== 332
 partial
 -- values
 Private add_1: fn(Int) -> Int
@@ -9929,7 +9984,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 327
+== 333
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -9974,7 +10029,7 @@ UnusedVariable {
         },
     },
 }
-== 328
+== 334
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -10019,7 +10074,7 @@ UnusedVariable {
         },
     },
 }
-== 329
+== 335
 partial
 -- values
 Public User: fn(String) -> User
@@ -10050,7 +10105,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 330
+== 336
 partial
 -- values
 Public A: X
@@ -10262,7 +10317,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 331
+== 337
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -10281,7 +10336,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 332
+== 338
 partial
 -- values
 Public A: fn(Int, String) -> MyRecord
@@ -10301,7 +10356,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 333
+== 339
 partial
 -- values
 Public Locked: fn(String, a) -> Box(a)
@@ -10380,7 +10435,7 @@ UnreachableCasePattern {
     },
     reason: ImpossibleVariant,
 }
-== 334
+== 340
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -10408,7 +10463,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 335
+== 341
 partial
 -- values
 Public A: fn(Int, Int) -> Wibble
@@ -10428,7 +10483,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 336
+== 342
 partial
 -- values
 Public A: fn(Int, Int) -> A
@@ -10464,7 +10519,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 337
+== 343
 partial
 -- values
 Public Wibble: fn(a, a) -> Wibble(a)
@@ -10540,7 +10595,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 338
+== 344
 partial
 -- values
 Private x: Float
@@ -10560,7 +10615,7 @@ UnusedPrivateModuleConstant {
     },
     name: "x",
 }
-== 339
+== 345
 partial
 -- values
 Private x: Float
@@ -10580,7 +10635,7 @@ UnusedPrivateModuleConstant {
     },
     name: "x",
 }
-== 340
+== 346
 partial
 -- values
 Public main: fn() -> Result(Int, a)
@@ -10725,7 +10780,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 341
+== 347
 partial
 -- values
 Public main: fn() -> a
@@ -10869,7 +10924,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 342
+== 348
 partial
 -- values
 Public main: fn() -> Result(Int, a)
@@ -11093,7 +11148,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 343
+== 349
 partial
 -- values
 Public first: fn(List(a)) -> Result(a, Nil)
@@ -11163,7 +11218,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 344
+== 350
 partial
 -- values
 Private add_1: fn(Int) -> Int
@@ -11388,7 +11443,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 345
+== 351
 partial
 -- values
 Public main: fn() -> Result(a, Int)
@@ -11533,7 +11588,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 346
+== 352
 partial
 -- values
 Public main: fn() -> a
@@ -11677,7 +11732,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 347
+== 353
 partial
 -- values
 Public main: fn() -> Result(Int, Bool)
@@ -11738,7 +11793,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 348
+== 354
 partial
 -- values
 Public main: fn() -> Result(Int, Bool)
@@ -11801,7 +11856,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 349
+== 355
 partial
 -- values
 Public main: fn() -> Result(Int, Bool)
@@ -11945,7 +12000,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 350
+== 356
 partial
 -- values
 Public main: fn() -> Result(Int, Bool)
@@ -12091,7 +12146,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 351
+== 357
 partial
 -- values
 Public main: fn() -> a
@@ -12482,7 +12537,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 352
+== 358
 partial
 -- values
 Public main: fn() -> a
@@ -12867,7 +12922,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 353
+== 359
 partial
 -- values
 Public main: fn() -> Result(a, String)
@@ -12911,7 +12966,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 354
+== 360
 partial
 -- values
 Public main: fn() -> a
@@ -12925,7 +12980,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 355
+== 361
 partial
 -- values
 Public main: fn() -> Int
@@ -12938,7 +12993,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 356
+== 362
 partial
 -- values
 Public main: fn() -> String
@@ -12951,7 +13006,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 357
+== 363
 partial
 -- values
 Public main: fn() -> a
@@ -12964,7 +13019,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 358
+== 364
 partial
 -- values
 Public main: fn() -> List(Int)
@@ -12977,7 +13032,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 359
+== 365
 partial
 -- values
 Public main: fn() -> #(Int, a)
@@ -12990,7 +13045,7 @@ EchoWithNoFollowingExpression {
     },
 }
 -- warnings
-== 360
+== 366
 partial
 -- values
 Public main: fn() -> a
@@ -13184,7 +13239,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 361
+== 367
 partial
 -- values
 Public main: fn() -> a
@@ -13372,7 +13427,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 362
+== 368
 partial
 -- values
 Public main: fn() -> a
@@ -13481,7 +13536,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 363
+== 369
 partial
 -- values
 Public main: fn() -> a
@@ -13506,7 +13561,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 364
+== 370
 partial
 -- values
 Public main: fn() -> a
@@ -13531,7 +13586,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 365
+== 371
 partial
 -- values
 Public main: fn() -> List(Int)
@@ -13615,7 +13670,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 366
+== 372
 partial
 -- values
 Public main: fn() -> List(Int)
@@ -13702,7 +13757,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 367
+== 373
 partial
 -- values
 Public main: fn() -> Bool
@@ -13733,7 +13788,7 @@ UnnecessaryDoubleBoolNegation {
         end: 21,
     },
 }
-== 368
+== 374
 partial
 -- values
 Public main: fn() -> Int
@@ -13764,7 +13819,7 @@ UnnecessaryDoubleIntNegation {
         end: 21,
     },
 }
-== 369
+== 375
 partial
 -- values
 Public main: fn() -> #(Int, Int, a)
@@ -13816,7 +13871,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 370
+== 376
 partial
 -- values
 Private Wobble: fn(a) -> Wobble
@@ -13858,7 +13913,7 @@ UnusedConstructor {
     imported: false,
     name: "Wobble",
 }
-== 371
+== 377
 partial
 -- values
 Public go: fn(a) -> Int
@@ -13888,7 +13943,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 372
+== 378
 partial
 -- values
 Public go: fn(Int) -> fn(a) -> Int
@@ -13919,7 +13974,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 373
+== 379
 partial
 -- values
 Public go: fn() -> Int
@@ -13949,7 +14004,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 374
+== 380
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -13983,7 +14038,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 375
+== 381
 partial
 -- values
 Public go: fn() -> a
@@ -14008,7 +14063,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 376
+== 382
 partial
 -- values
 Public Pokemon: fn(String, Int) -> Pokemon
@@ -14222,7 +14277,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 377
+== 383
 partial
 -- values
 Private wibble: fn(Int, Float, String) -> a
@@ -14372,7 +14427,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 378
+== 384
 partial
 -- values
 Private Wobble: Wibble
@@ -14402,7 +14457,7 @@ UnusedConstructor {
     imported: false,
     name: "Wobble",
 }
-== 379
+== 385
 partial
 -- values
 Public main: fn() -> a
@@ -14502,7 +14557,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 380
+== 386
 partial
 -- values
 Public main: fn() -> a
@@ -14609,7 +14664,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 381
+== 387
 partial
 -- values
 Public main: fn() -> a
@@ -14707,7 +14762,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 382
+== 388
 partial
 -- values
 Public main: fn() -> a
@@ -14812,7 +14867,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 383
+== 389
 partial
 -- values
 Public main: fn() -> a
@@ -14917,7 +14972,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 384
+== 390
 partial
 -- values
 Public Wibble: fn(Int, fn(a) -> Int) -> Wibble
@@ -14950,7 +15005,7 @@ UnknownType {
     parameter_names: [],
 }
 -- warnings
-== 385
+== 391
 partial
 -- values
 Public Dict: fn(List(#(a, b))) -> Dict(a, b)
@@ -14964,7 +15019,7 @@ ExternalTypeWithConstructors {
     },
 }
 -- warnings
-== 386
+== 392
 partial
 -- values
 Public Wibble: fn(a, Int, a) -> Wibble(a)
@@ -15044,7 +15099,7 @@ UnsafeRecordUpdate {
     },
 }
 -- warnings
-== 387
+== 393
 partial
 -- values
 Public Wibble: fn(Int, Int, Bool) -> Wibble
@@ -15071,7 +15126,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 388
+== 394
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15124,7 +15179,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 389
+== 395
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15184,7 +15239,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 390
+== 396
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15223,7 +15278,7 @@ DuplicateArgument {
     label: "a",
 }
 -- warnings
-== 391
+== 397
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15272,7 +15327,7 @@ AllFieldsRecordUpdate {
         end: 97,
     },
 }
-== 392
+== 398
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15360,7 +15415,7 @@ AllFieldsRecordUpdate {
         end: 97,
     },
 }
-== 393
+== 399
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15375,7 +15430,7 @@ RecordUpdateVariantWithNoFields {
     },
 }
 -- warnings
-== 394
+== 400
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -15391,7 +15446,7 @@ RecordUpdateVariantWithNoFields {
     },
 }
 -- warnings
-== 395
+== 401
 partial
 -- values
 Public main: fn() -> a
@@ -15483,7 +15538,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 396
+== 402
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -15536,7 +15591,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 397
+== 403
 partial
 -- values
 Public wibble: a
@@ -15549,7 +15604,7 @@ TodoConstant {
     },
 }
 -- warnings
-== 398
+== 404
 partial
 -- values
 Public main: fn() -> List(Int)
@@ -15569,7 +15624,7 @@ TodoConstant {
     },
 }
 -- warnings
-== 399
+== 405
 partial
 -- values
 Public main: fn() -> Int
@@ -15622,7 +15677,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 400
+== 406
 partial
 -- values
 Public wibble: a
@@ -15673,7 +15728,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 401
+== 407
 partial
 -- values
 Public message: String
@@ -15687,7 +15742,7 @@ TodoConstant {
     },
 }
 -- warnings
-== 402
+== 408
 partial
 -- values
 Public message: Int
@@ -15724,7 +15779,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 403
+== 409
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -15773,7 +15828,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 404
+== 410
 partial
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -15828,7 +15883,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 405
+== 411
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -15881,7 +15936,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 406
+== 412
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -15911,7 +15966,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 407
+== 413
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -15987,7 +16042,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 408
+== 414
 partial
 -- values
 Public A: fn(Int) -> A
@@ -16013,7 +16068,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 409
+== 415
 partial
 -- values
 Public A: A
@@ -16045,7 +16100,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 410
+== 416
 partial
 -- values
 Private a: a
@@ -16063,7 +16118,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 411
+== 417
 partial
 -- values
 Private a: a
@@ -16081,7 +16136,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 412
+== 418
 partial
 -- values
 Private a: List(String)
@@ -16111,7 +16166,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 413
+== 419
 partial
 -- values
 Private a: a
@@ -16172,7 +16227,7 @@ UnusedPrivateModuleConstant {
     },
     name: "c",
 }
-== 414
+== 420
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -16227,7 +16282,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 415
+== 421
 partial
 -- values
 Private Wibble: fn(Int, Int) -> Wibble
@@ -16279,7 +16334,7 @@ UnusedPrivateModuleConstant {
     },
     name: "b",
 }
-== 416
+== 422
 partial
 -- values
 Public main: fn(Bool) -> Int
@@ -16295,7 +16350,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 417
+== 423
 partial
 -- values
 Public main: fn(Bool) -> Int
@@ -16311,7 +16366,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 418
+== 424
 partial
 -- values
 Public main: fn(Result(a, b)) -> Int
@@ -16327,7 +16382,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 419
+== 425
 partial
 -- values
 Public main: fn(Result(a, b)) -> Int
@@ -16343,7 +16398,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 420
+== 426
 partial
 -- values
 Public main: fn(Result(Nil, a)) -> Int
@@ -16359,7 +16414,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 421
+== 427
 partial
 -- values
 Public main: fn(Result(a, Nil)) -> Int
@@ -16375,7 +16430,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 422
+== 428
 partial
 -- values
 Public main: fn(Result(Bool, Bool)) -> Int
@@ -16391,7 +16446,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 423
+== 429
 partial
 -- values
 Public main: fn(Result(Bool, Bool)) -> Int
@@ -16407,7 +16462,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 424
+== 430
 partial
 -- values
 Public main: fn(Result(Bool, Bool)) -> Int
@@ -16423,7 +16478,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 425
+== 431
 partial
 -- values
 Public main: fn(Result(Bool, Bool)) -> Int
@@ -16439,7 +16494,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 426
+== 432
 partial
 -- values
 Public main: fn(Result(Bool, a)) -> Int
@@ -16455,7 +16510,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 427
+== 433
 partial
 -- values
 Public main: fn(Result(a, Bool)) -> Int
@@ -16471,7 +16526,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 428
+== 434
 partial
 -- values
 Public main: fn(Result(a, Bool)) -> Int
@@ -16488,7 +16543,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 429
+== 435
 partial
 -- values
 Public main: fn(Result(Bool, a)) -> Int
@@ -16505,7 +16560,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 430
+== 436
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16521,7 +16576,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 431
+== 437
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16537,7 +16592,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 432
+== 438
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16554,7 +16609,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 433
+== 439
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16571,7 +16626,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 434
+== 440
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16587,7 +16642,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 435
+== 441
 partial
 -- values
 Public main: fn(List(a)) -> Int
@@ -16603,7 +16658,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 436
+== 442
 partial
 -- values
 Public main: fn(String) -> Int
@@ -16619,7 +16674,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 437
+== 443
 partial
 -- values
 Public main: fn(String) -> Int
@@ -16635,7 +16690,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 438
+== 444
 partial
 -- values
 Public main: fn(String) -> Int
@@ -16651,7 +16706,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 439
+== 445
 partial
 -- values
 Public main: fn(BitArray) -> Int
@@ -16667,7 +16722,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 440
+== 446
 partial
 -- values
 Public main: fn(BitArray) -> Int
@@ -16683,7 +16738,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 441
+== 447
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -16699,7 +16754,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 442
+== 448
 partial
 -- values
 Public main: fn(Int) -> Int
@@ -16715,7 +16770,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 443
+== 449
 partial
 -- values
 Public main: fn(Float) -> Int
@@ -16731,7 +16786,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 444
+== 450
 partial
 -- values
 Public main: fn(Float) -> Int
@@ -16747,7 +16802,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 445
+== 451
 partial
 -- values
 Public main: fn(List(Bool)) -> Int
@@ -16763,7 +16818,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 446
+== 452
 partial
 -- values
 Public main: fn(List(Bool)) -> Int
@@ -16780,7 +16835,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 447
+== 453
 partial
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -16798,7 +16853,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 448
+== 454
 partial
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -16816,7 +16871,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 449
+== 455
 partial
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -16834,7 +16889,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 450
+== 456
 partial
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -16853,7 +16908,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 451
+== 457
 partial
 -- values
 Public main: fn(a, Bool) -> Int
@@ -16869,7 +16924,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 452
+== 458
 partial
 -- values
 Public main: fn(Bool, Bool) -> Int
@@ -16885,7 +16940,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 453
+== 459
 partial
 -- values
 Public One: Type
@@ -16904,7 +16959,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 454
+== 460
 partial
 -- values
 Public One: Type
@@ -16925,7 +16980,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 455
+== 461
 partial
 -- values
 Public main: fn(Bool) -> Int
@@ -16941,7 +16996,7 @@ InexhaustiveLetAssignment {
     ],
 }
 -- warnings
-== 456
+== 462
 partial
 -- values
 Public main: fn(Bool, a) -> Int
@@ -16964,7 +17019,7 @@ CaseMatchOnLiteralCollection {
         end: 35,
     },
 }
-== 457
+== 463
 partial
 -- values
 Public Returned: fn(List(a)) -> Returned(a)
@@ -16990,7 +17045,7 @@ UnusedPrivateFunction {
     },
     name: "wibble",
 }
-== 458
+== 464
 partial
 -- values
 Public main: fn(Thingy) -> a
@@ -17007,7 +17062,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 459
+== 465
 partial
 -- values
 Public main: fn(a) -> b
@@ -17023,7 +17078,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 460
+== 466
 partial
 -- values
 Private One: fn(Int) -> Wibble
@@ -17086,7 +17141,7 @@ UnusedConstructor {
     imported: false,
     name: "Two",
 }
-== 461
+== 467
 partial
 -- values
 Public main: fn(Result(Nil, Nil)) -> Nil
@@ -17102,7 +17157,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 462
+== 468
 partial
 -- values
 Private Error: MyResult
@@ -17157,7 +17212,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 463
+== 469
 partial
 -- values
 Public main: fn(Bool) -> a
@@ -17174,7 +17229,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 464
+== 470
 partial
 -- values
 Public Wibble: Wibble
@@ -17196,7 +17251,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 465
+== 471
 partial
 -- values
 Public main: fn(Result(a, b), Bool) -> c
@@ -17213,7 +17268,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 466
+== 472
 partial
 -- values
 Public main: fn(Result(Int, Nil), Bool) -> Nil
@@ -17231,7 +17286,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 467
+== 473
 partial
 -- values
 Public main: fn(Bool) -> Nil
@@ -17248,7 +17303,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 468
+== 474
 partial
 -- values
 Public main: fn(Bool) -> Nil
@@ -17265,7 +17320,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 469
+== 475
 partial
 -- values
 Public main: fn() -> Int
@@ -17281,7 +17336,7 @@ InexhaustiveCaseExpression {
     ],
 }
 -- warnings
-== 470
+== 476
 partial
 -- values
 Private Wibble: fn(Int) -> Wibble
@@ -17317,7 +17372,7 @@ UnusedConstructor {
     imported: false,
     name: "Wobble",
 }
-== 471
+== 477
 partial
 -- values
 Public main: fn() -> a
@@ -17499,7 +17554,88 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 472
+== 478
+partial
+-- values
+Private js_only: fn() -> Int
+Public main: fn() -> a
+-- types
+-- errors
+UnsupportedExpressionTarget {
+    location: SrcSpan {
+        start: 75,
+        end: 82,
+    },
+    target: Erlang,
+}
+-- warnings
+UnusedPrivateFunction {
+    location: SrcSpan {
+        start: 36,
+        end: 48,
+    },
+    name: "js_only",
+}
+== 479
+partial
+-- values
+Private javascript_only: fn() -> Int
+Public uh_oh: fn() -> Int
+-- types
+-- errors
+UnsupportedExpressionTarget {
+    location: SrcSpan {
+        start: 127,
+        end: 142,
+    },
+    target: Erlang,
+}
+-- warnings
+UnusedPrivateFunction {
+    location: SrcSpan {
+        start: 36,
+        end: 56,
+    },
+    name: "javascript_only",
+}
+== 480
+partial
+-- values
+Public erlang_only: fn() -> Int
+Private javascript_only: fn() -> Int
+-- types
+-- errors
+UnsupportedExpressionTarget {
+    location: SrcSpan {
+        start: 48,
+        end: 63,
+    },
+    target: Erlang,
+}
+-- warnings
+UnusedPrivateFunction {
+    location: SrcSpan {
+        start: 105,
+        end: 125,
+    },
+    name: "javascript_only",
+}
+== 481
+partial
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+UnsupportedPublicFunctionTarget {
+    target: Erlang,
+    name: "main",
+    location: SrcSpan {
+        start: 36,
+        end: 49,
+    },
+}
+-- warnings
+== 482
 partial
 -- values
 Private main: fn(a, b) -> Nil
@@ -17553,7 +17689,7 @@ UnusedVariable {
         },
     },
 }
-== 473
+== 483
 partial
 -- values
 Private main: fn(a, Int) -> Nil
@@ -17607,7 +17743,7 @@ UnusedVariable {
         },
     },
 }
-== 474
+== 484
 partial
 -- values
 Private main: fn(Int, Int) -> Int
@@ -17627,7 +17763,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 475
+== 485
 partial
 -- values
 Public one: fn(a) -> b
@@ -17641,7 +17777,7 @@ RecursiveType {
     },
 }
 -- warnings
-== 476
+== 486
 partial
 -- values
 Public no_impl: fn() -> Nil
@@ -17676,7 +17812,7 @@ UnknownType {
     parameter_names: [],
 }
 -- warnings
-== 477
+== 487
 partial
 -- values
 Public bad: fn(Int) -> Float
@@ -17756,7 +17892,7 @@ UnusedVariable {
         },
     },
 }
-== 478
+== 488
 partial
 -- values
 Public bad: fn(Int) -> Float
@@ -17830,7 +17966,7 @@ UnusedVariable {
         },
     },
 }
-== 479
+== 489
 partial
 -- values
 Public one: fn() -> Nil
@@ -17871,7 +18007,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 480
+== 490
 partial
 -- values
 Public main: fn() -> Int
@@ -17944,7 +18080,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 481
+== 491
 partial
 -- values
 Public main: fn() -> Int
@@ -18048,7 +18184,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 482
+== 492
 partial
 -- values
 Public main: fn() -> Int
@@ -18120,7 +18256,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 483
+== 493
 partial
 -- values
 Public main: fn() -> Int
@@ -18204,7 +18340,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 484
+== 494
 partial
 -- values
 Public main: fn() -> Int
@@ -18289,7 +18425,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 485
+== 495
 partial
 -- values
 Private add: fn(Int, Int) -> Int
@@ -18343,7 +18479,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 486
+== 496
 partial
 -- values
 Private add: fn(Int, Int) -> Int
@@ -18384,7 +18520,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 487
+== 497
 partial
 -- values
 Public main: fn() -> Int
@@ -18404,7 +18540,7 @@ IncorrectArity {
     ],
 }
 -- warnings
-== 488
+== 498
 partial
 -- values
 Public main: fn() -> Int
@@ -18436,7 +18572,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 489
+== 499
 partial
 -- values
 Public main: fn() -> Int
@@ -18506,7 +18642,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 490
+== 500
 partial
 -- values
 Public main: fn() -> Int
@@ -18588,7 +18724,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 491
+== 501
 partial
 -- values
 Public main: fn() -> Int
@@ -18633,7 +18769,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 492
+== 502
 partial
 -- values
 Public main: fn() -> Int
@@ -18680,7 +18816,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 493
+== 503
 partial
 -- values
 Public main: fn() -> Int
@@ -18708,7 +18844,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 494
+== 504
 partial
 -- values
 Public main: fn() -> a
@@ -18723,7 +18859,7 @@ OutOfBoundsTupleIndex {
     size: 2,
 }
 -- warnings
-== 495
+== 505
 partial
 -- values
 Public main: fn() -> a
@@ -18738,7 +18874,7 @@ OutOfBoundsTupleIndex {
     size: 2,
 }
 -- warnings
-== 496
+== 506
 partial
 -- values
 Public main: fn() -> a
@@ -18769,7 +18905,7 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 497
+== 507
 partial
 -- values
 Public main: fn() -> a
@@ -18790,7 +18926,7 @@ NotATuple {
     },
 }
 -- warnings
-== 498
+== 508
 partial
 -- values
 Public main: fn() -> Int
@@ -18819,7 +18955,7 @@ NotATupleUnbound {
     },
 }
 -- warnings
-== 499
+== 509
 partial
 -- values
 Public main: fn() -> Int
@@ -18853,7 +18989,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 500
+== 510
 partial
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -18908,7 +19044,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 501
+== 511
 partial
 -- values
 Public a: fn(String) -> Int
@@ -18933,7 +19069,7 @@ UnknownRecordField {
     unknown_field: NoFields,
 }
 -- warnings
-== 502
+== 512
 partial
 -- values
 Public main: fn() -> Int
@@ -18975,7 +19111,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 503
+== 513
 partial
 -- values
 Public main: fn() -> Int
@@ -19024,7 +19160,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 504
+== 514
 partial
 -- values
 Private callback: fn(Int) -> fn() -> String
@@ -19077,7 +19213,7 @@ PipeIntoCallWhichReturnsFunction {
         end: 104,
     },
 }
-== 505
+== 515
 partial
 -- values
 Private erlang_only: fn() -> Int
@@ -19100,7 +19236,7 @@ UnusedPrivateFunction {
     },
     name: "javascript_only",
 }
-== 506
+== 516
 error
 -- errors
 RecursiveTypeAlias {
@@ -19117,7 +19253,7 @@ RecursiveTypeAlias {
     ],
 }
 -- warnings
-== 507
+== 517
 error
 -- errors
 RecursiveTypeAlias {
@@ -19130,7 +19266,7 @@ RecursiveTypeAlias {
     ],
 }
 -- warnings
-== 508
+== 518
 partial
 -- values
 -- types
@@ -19152,7 +19288,7 @@ UnusedType {
     imported: false,
     name: "A",
 }
-== 509
+== 519
 partial
 -- values
 -- types
@@ -19174,7 +19310,7 @@ UnusedType {
     imported: false,
     name: "A",
 }
-== 510
+== 520
 partial
 -- values
 -- types
@@ -19227,7 +19363,7 @@ UnusedType {
     imported: false,
     name: "UnknownType",
 }
-== 511
+== 521
 partial
 -- values
 -- types
@@ -19280,7 +19416,7 @@ UnusedType {
     imported: false,
     name: "UnknownType",
 }
-== 512
+== 522
 partial
 -- values
 Private example: fn(a) -> b
@@ -19420,7 +19556,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 513
+== 523
 partial
 -- values
 -- types
@@ -19449,7 +19585,7 @@ UnknownType {
     parameter_names: [],
 }
 -- warnings
-== 514
+== 524
 partial
 -- values
 -- types
@@ -19479,7 +19615,7 @@ UnknownType {
     parameter_names: [],
 }
 -- warnings
-== 515
+== 525
 partial
 -- values
 Public Box: fn(Int) -> Box
@@ -19511,7 +19647,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 516
+== 526
 partial
 -- values
 Public Box: fn(Int) -> Box
@@ -19545,7 +19681,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 517
+== 527
 partial
 -- values
 Private Box: fn(a) -> Box(a)
@@ -19596,7 +19732,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 518
+== 528
 partial
 -- values
 Public main: fn() -> Nil
@@ -19627,7 +19763,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 519
+== 529
 ok
 -- values
 Public Person: fn(String, Int, String) -> Person
@@ -19647,7 +19783,7 @@ AllFieldsRecordUpdate {
         end: 164,
     },
 }
-== 520
+== 530
 ok
 -- values
 Public Animal: fn(String) -> Animal
@@ -19663,7 +19799,7 @@ NoFieldsRecordUpdate {
         end: 124,
     },
 }
-== 521
+== 531
 ok
 -- values
 Public main: fn() -> Nil
@@ -19676,7 +19812,7 @@ AssertLiteralBool {
         end: 30,
     },
 }
-== 522
+== 532
 ok
 -- values
 Public main: fn() -> Nil
@@ -19689,7 +19825,7 @@ AssertLiteralBool {
         end: 32,
     },
 }
-== 523
+== 533
 ok
 -- values
 Public main: fn() -> Nil
@@ -19703,7 +19839,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 524
+== 534
 ok
 -- values
 Public main: fn() -> Nil
@@ -19717,7 +19853,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 525
+== 535
 ok
 -- values
 Public Cat: fn(String, Int) -> Cat
@@ -19734,7 +19870,7 @@ DeprecatedItem {
     message: "Dont use this!",
     layer: Value,
 }
-== 526
+== 536
 ok
 -- values
 Public One: Numbers
@@ -19752,7 +19888,7 @@ DeprecatedItem {
     message: "1",
     layer: Value,
 }
-== 527
+== 537
 ok
 -- values
 Private unused: fn(Int) -> Int
@@ -19766,7 +19902,7 @@ UnusedPrivateFunction {
     },
     name: "unused",
 }
-== 528
+== 538
 ok
 -- values
 Private wibble: fn(Int) -> Int
@@ -19788,7 +19924,7 @@ UnusedPrivateFunction {
     },
     name: "wobble",
 }
-== 529
+== 539
 ok
 -- values
 Private unused: fn() -> Int
@@ -19810,7 +19946,7 @@ UnusedPrivateFunction {
     },
     name: "unused",
 }
-== 530
+== 540
 ok
 -- values
 Private value: Int
@@ -19832,7 +19968,7 @@ UnusedPrivateModuleConstant {
     },
     name: "value_twice",
 }
-== 531
+== 541
 ok
 -- values
 Private Wibble: Wibble
@@ -19858,7 +19994,7 @@ UnusedPrivateFunction {
     },
     name: "unused",
 }
-== 532
+== 542
 ok
 -- values
 Private PrivateConstructor: PrivateType
@@ -19882,7 +20018,7 @@ UnusedConstructor {
     imported: false,
     name: "PrivateConstructor",
 }
-== 533
+== 543
 ok
 -- values
 -- types
@@ -19897,7 +20033,7 @@ UnusedType {
     imported: false,
     name: "Wibble",
 }
-== 534
+== 544
 ok
 -- values
 Private unused: fn() -> Int
@@ -19920,7 +20056,7 @@ UnusedPrivateFunction {
     },
     name: "unused",
 }
-== 535
+== 545
 ok
 -- values
 Public used: fn() -> Int
@@ -19936,7 +20072,7 @@ UnusedType {
     imported: false,
     name: "Wibble",
 }
-== 536
+== 546
 ok
 -- values
 Public main: fn(a) -> Int
@@ -19950,7 +20086,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 537
+== 547
 ok
 -- values
 Public main: fn(Bool) -> Int
@@ -19964,7 +20100,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 538
+== 548
 ok
 -- values
 Public main: fn(Int) -> String
@@ -19992,7 +20128,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 539
+== 549
 ok
 -- values
 Public main: fn(String) -> Int
@@ -20006,7 +20142,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 540
+== 550
 ok
 -- values
 Public main: fn(String) -> Int
@@ -20020,7 +20156,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 541
+== 551
 ok
 -- values
 Public main: fn(Int) -> String
@@ -20034,7 +20170,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 542
+== 552
 ok
 -- values
 Public main: fn(Int) -> String
@@ -20048,7 +20184,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 543
+== 553
 ok
 -- values
 Public main: fn(Float) -> String
@@ -20062,7 +20198,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 544
+== 554
 ok
 -- values
 Public main: fn(Float) -> String
@@ -20076,7 +20212,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 545
+== 555
 ok
 -- values
 Public main: fn(Float) -> String
@@ -20090,7 +20226,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 546
+== 556
 ok
 -- values
 Public main: fn(Float) -> String
@@ -20104,7 +20240,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 547
+== 557
 ok
 -- values
 Public main: fn(Float) -> String
@@ -20118,7 +20254,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 548
+== 558
 ok
 -- values
 Public Wibble: Wibble
@@ -20135,7 +20271,7 @@ UnreachableCasePattern {
     },
     reason: ImpossibleVariant,
 }
-== 549
+== 559
 ok
 -- values
 Public Wibble: Wibble
@@ -20160,7 +20296,7 @@ UnreachableCasePattern {
     },
     reason: ImpossibleVariant,
 }
-== 550
+== 560
 ok
 -- values
 Public main: fn() -> String
@@ -20174,7 +20310,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 551
+== 561
 ok
 -- values
 Public main: fn() -> String
@@ -20188,7 +20324,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 552
+== 562
 ok
 -- values
 Public main: fn() -> String
@@ -20202,7 +20338,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 553
+== 563
 ok
 -- values
 Public main: fn(String, Result(Int, Nil), Bool) -> String
@@ -20223,7 +20359,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 554
+== 564
 ok
 -- values
 Public main: fn() -> String
@@ -20237,7 +20373,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 555
+== 565
 ok
 -- values
 Public main: fn() -> String
@@ -20258,7 +20394,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 556
+== 566
 ok
 -- values
 Public main: fn() -> String
@@ -20272,7 +20408,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 557
+== 567
 ok
 -- values
 Public main: fn() -> Int
@@ -20293,7 +20429,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 558
+== 568
 ok
 -- values
 Public main: fn() -> Int
@@ -20307,7 +20443,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 559
+== 569
 ok
 -- values
 Public main: fn() -> Int
@@ -20321,7 +20457,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 560
+== 570
 ok
 -- values
 Public main: fn() -> Int
@@ -20335,7 +20471,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 561
+== 571
 ok
 -- values
 Public main: fn() -> BitArray
@@ -20349,7 +20485,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 562
+== 572
 ok
 -- values
 Public main: fn() -> Int
@@ -20363,7 +20499,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 563
+== 573
 ok
 -- values
 Public main: fn() -> Int
@@ -20377,7 +20513,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 564
+== 574
 ok
 -- values
 Public main: fn() -> Int
@@ -20405,7 +20541,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 565
+== 575
 ok
 -- values
 Public main: fn() -> Bool
@@ -20419,7 +20555,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 566
+== 576
 ok
 -- values
 Public main: fn() -> Bool
@@ -20433,7 +20569,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 567
+== 577
 ok
 -- values
 Public main: fn() -> a
@@ -20519,7 +20655,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 568
+== 578
 ok
 -- values
 Public main: fn() -> a
@@ -20606,7 +20742,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 569
+== 579
 ok
 -- values
 Public main: fn() -> Bool
@@ -20699,7 +20835,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 570
+== 580
 ok
 -- values
 Public curry: fn(fn(a, b) -> c) -> fn(a) -> fn(b) -> c
@@ -20806,7 +20942,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 571
+== 581
 ok
 -- values
 Public main: fn() -> a
@@ -20892,7 +21028,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 572
+== 582
 ok
 -- values
 Public main: fn() -> String
@@ -20985,7 +21121,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 573
+== 583
 ok
 -- values
 Public main: fn() -> a
@@ -21077,7 +21213,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 574
+== 584
 ok
 -- values
 Public main: fn() -> Result(Int, a)
@@ -21097,7 +21233,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 575
+== 585
 ok
 -- values
 Private main: fn() -> Int
@@ -21111,7 +21247,7 @@ UnusedPrivateFunction {
     },
     name: "main",
 }
-== 576
+== 586
 ok
 -- values
 Private main: fn() -> Int
@@ -21137,7 +21273,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 577
+== 587
 ok
 -- values
 Public main: fn() -> Int
@@ -21151,7 +21287,7 @@ ImplicitlyDiscardedResult {
         end: 53,
     },
 }
-== 578
+== 588
 ok
 -- values
 Public main: fn() -> Int
@@ -21164,7 +21300,7 @@ UnusedLiteral {
         end: 17,
     },
 }
-== 579
+== 589
 ok
 -- values
 Public main: fn() -> Int
@@ -21177,7 +21313,7 @@ UnusedLiteral {
         end: 19,
     },
 }
-== 580
+== 590
 ok
 -- values
 Public main: fn() -> Int
@@ -21190,7 +21326,7 @@ UnusedLiteral {
         end: 32,
     },
 }
-== 581
+== 591
 ok
 -- values
 Public main: fn() -> Int
@@ -21203,7 +21339,7 @@ UnusedLiteral {
         end: 34,
     },
 }
-== 582
+== 592
 ok
 -- values
 Public main: fn() -> Int
@@ -21216,7 +21352,7 @@ UnusedLiteral {
         end: 50,
     },
 }
-== 583
+== 593
 ok
 -- values
 Public main: fn() -> Int
@@ -21229,7 +21365,7 @@ UnusedLiteral {
         end: 38,
     },
 }
-== 584
+== 594
 ok
 -- values
 Public Person: fn(String, Int) -> Person
@@ -21244,7 +21380,7 @@ NoFieldsRecordUpdate {
         end: 196,
     },
 }
-== 585
+== 595
 ok
 -- values
 Public Person: fn(String, Int) -> Person
@@ -21263,7 +21399,7 @@ AllFieldsRecordUpdate {
         end: 197,
     },
 }
-== 586
+== 596
 ok
 -- values
 -- types
@@ -21278,7 +21414,7 @@ UnusedType {
     imported: false,
     name: "X",
 }
-== 587
+== 597
 ok
 -- values
 -- types
@@ -21293,7 +21429,7 @@ UnusedType {
     imported: false,
     name: "X",
 }
-== 588
+== 598
 ok
 -- values
 Private X: X
@@ -21317,7 +21453,7 @@ UnusedConstructor {
     imported: false,
     name: "X",
 }
-== 589
+== 599
 ok
 -- values
 Private a: fn() -> Int
@@ -21331,7 +21467,7 @@ UnusedPrivateFunction {
     },
     name: "a",
 }
-== 590
+== 600
 ok
 -- values
 Private a: Int
@@ -21345,7 +21481,7 @@ UnusedPrivateModuleConstant {
     },
     name: "a",
 }
-== 591
+== 601
 ok
 -- values
 Public a: fn(a) -> Int
@@ -21369,7 +21505,7 @@ UnusedVariable {
         },
     },
 }
-== 592
+== 602
 ok
 -- values
 Public a: fn() -> Int
@@ -21388,7 +21524,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 593
+== 603
 ok
 -- values
 Public a: fn() -> Int
@@ -21407,7 +21543,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 594
+== 604
 ok
 -- values
 Public a: fn(#(a, b)) -> Int
@@ -21426,7 +21562,7 @@ UnusedVariable {
         declaration: ClausePattern,
     },
 }
-== 595
+== 605
 ok
 -- values
 Public main: fn() -> Int
@@ -21439,7 +21575,7 @@ UnnecessaryDoubleIntNegation {
         end: 26,
     },
 }
-== 596
+== 606
 ok
 -- values
 Public main: fn() -> Int
@@ -21452,7 +21588,7 @@ UnnecessaryDoubleIntNegation {
         end: 28,
     },
 }
-== 597
+== 607
 ok
 -- values
 Public main: fn() -> Int
@@ -21465,7 +21601,7 @@ UnnecessaryDoubleIntNegation {
         end: 28,
     },
 }
-== 598
+== 608
 ok
 -- values
 Public main: fn() -> Bool
@@ -21478,7 +21614,7 @@ UnnecessaryDoubleBoolNegation {
         end: 28,
     },
 }
-== 599
+== 609
 ok
 -- values
 Public main: fn() -> Bool
@@ -21491,7 +21627,7 @@ UnnecessaryDoubleBoolNegation {
         end: 28,
     },
 }
-== 600
+== 610
 ok
 -- values
 Public main: fn() -> Int
@@ -21504,7 +21640,7 @@ UnnecessaryDoubleIntNegation {
         end: 69,
     },
 }
-== 601
+== 611
 ok
 -- values
 Public main: fn() -> Bool
@@ -21517,7 +21653,7 @@ UnnecessaryDoubleBoolNegation {
         end: 26,
     },
 }
-== 602
+== 612
 ok
 -- values
 Public main: fn() -> Bool
@@ -21530,7 +21666,7 @@ UnnecessaryDoubleBoolNegation {
         end: 72,
     },
 }
-== 603
+== 613
 ok
 -- values
 Public a: Nil
@@ -21546,7 +21682,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Value,
 }
-== 604
+== 614
 ok
 -- values
 Public a: fn() -> Nil
@@ -21562,7 +21698,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Value,
 }
-== 605
+== 615
 ok
 -- values
 Public Cat: fn(String) -> Cat
@@ -21579,7 +21715,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Type,
 }
-== 606
+== 616
 ok
 -- values
 Public Cat: fn(String) -> Cat
@@ -21596,7 +21732,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Type,
 }
-== 607
+== 617
 ok
 -- values
 Public Cat: Animal
@@ -21631,7 +21767,7 @@ DeprecatedItem {
     message: "The type Animal has been deprecated.",
     layer: Value,
 }
-== 608
+== 618
 ok
 -- values
 Public main: fn(a) -> Nil
@@ -21644,7 +21780,7 @@ ImplicitlyDiscardedResult {
         end: 52,
     },
 }
-== 609
+== 619
 ok
 -- values
 Public main: fn() -> Nil
@@ -21658,7 +21794,7 @@ CaseMatchOnLiteralCollection {
         end: 36,
     },
 }
-== 610
+== 620
 ok
 -- values
 Public main: fn() -> Nil
@@ -21679,7 +21815,7 @@ CaseMatchOnLiteralCollection {
         end: 78,
     },
 }
-== 611
+== 621
 ok
 -- values
 Public main: fn() -> Nil
@@ -21692,7 +21828,7 @@ CaseMatchOnLiteralValue {
         end: 32,
     },
 }
-== 612
+== 622
 ok
 -- values
 Public main: fn() -> Nil
@@ -21706,7 +21842,7 @@ CaseMatchOnLiteralCollection {
         end: 35,
     },
 }
-== 613
+== 623
 ok
 -- values
 Public main: fn() -> Nil
@@ -21720,7 +21856,7 @@ CaseMatchOnLiteralCollection {
         end: 41,
     },
 }
-== 614
+== 624
 ok
 -- values
 Public main: fn() -> Nil
@@ -21733,7 +21869,7 @@ CaseMatchOnLiteralValue {
         end: 31,
     },
 }
-== 615
+== 625
 ok
 -- values
 Public main: fn() -> Nil
@@ -21746,7 +21882,7 @@ CaseMatchOnLiteralValue {
         end: 33,
     },
 }
-== 616
+== 626
 ok
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -21762,7 +21898,7 @@ CaseMatchOnLiteralCollection {
         end: 77,
     },
 }
-== 617
+== 627
 ok
 -- values
 Public Wibble: Wibble
@@ -21777,7 +21913,7 @@ CaseMatchOnLiteralValue {
         end: 57,
     },
 }
-== 618
+== 628
 ok
 -- values
 Public Wibble: Wibble
@@ -21792,7 +21928,7 @@ CaseMatchOnLiteralValue {
         end: 52,
     },
 }
-== 619
+== 629
 ok
 -- values
 Public Wibble: Wibble
@@ -21807,7 +21943,7 @@ CaseMatchOnLiteralValue {
         end: 54,
     },
 }
-== 620
+== 630
 ok
 -- values
 Public Wibble: Wibble
@@ -21822,7 +21958,7 @@ CaseMatchOnLiteralValue {
         end: 58,
     },
 }
-== 621
+== 631
 ok
 -- values
 -- types
@@ -21835,7 +21971,7 @@ OpaqueExternalType {
         end: 24,
     },
 }
-== 622
+== 632
 ok
 -- values
 Public main: fn() -> String
@@ -21848,7 +21984,7 @@ UnusedValue {
         end: 53,
     },
 }
-== 623
+== 633
 ok
 -- values
 Public Thing: fn(Int) -> Thing
@@ -21863,7 +21999,7 @@ UnusedValue {
         end: 93,
     },
 }
-== 624
+== 634
 ok
 -- values
 Public Thing: fn(Int) -> Thing
@@ -21878,7 +22014,7 @@ UnusedLiteral {
         end: 67,
     },
 }
-== 625
+== 635
 ok
 -- values
 Public Thing: fn(Int, Int) -> Thing
@@ -21893,7 +22029,7 @@ UnusedValue {
         end: 121,
     },
 }
-== 626
+== 636
 ok
 -- values
 Public main: fn() -> Int
@@ -21906,7 +22042,7 @@ UnusedValue {
         end: 42,
     },
 }
-== 627
+== 637
 ok
 -- values
 Public main: fn() -> Int
@@ -21919,7 +22055,7 @@ UnusedValue {
         end: 34,
     },
 }
-== 628
+== 638
 ok
 -- values
 Public main: fn() -> Int
@@ -21932,7 +22068,7 @@ UnusedValue {
         end: 28,
     },
 }
-== 629
+== 639
 ok
 -- values
 Public main: fn() -> Int
@@ -21945,7 +22081,7 @@ UnusedValue {
         end: 24,
     },
 }
-== 630
+== 640
 ok
 -- values
 Public main: fn() -> Int
@@ -21958,7 +22094,7 @@ UnusedLiteral {
         end: 21,
     },
 }
-== 631
+== 641
 ok
 -- values
 Public Wibble: fn(a) -> Wibble(a)
@@ -21974,7 +22110,7 @@ UnusedValue {
         end: 97,
     },
 }
-== 632
+== 642
 ok
 -- values
 Public main: fn() -> List(Int)
@@ -21987,7 +22123,7 @@ RedundantAssertAssignment {
         end: 29,
     },
 }
-== 633
+== 643
 ok
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -22002,7 +22138,7 @@ RedundantAssertAssignment {
         end: 72,
     },
 }
-== 634
+== 644
 ok
 -- values
 Public main: fn() -> a
@@ -22018,7 +22154,7 @@ TodoOrPanicUsedAsFunction {
     arguments_location: None,
     arguments: 0,
 }
-== 635
+== 645
 ok
 -- values
 Public main: fn() -> a
@@ -22039,7 +22175,7 @@ TodoOrPanicUsedAsFunction {
     ),
     arguments: 1,
 }
-== 636
+== 646
 ok
 -- values
 Public main: fn() -> a
@@ -22060,7 +22196,7 @@ TodoOrPanicUsedAsFunction {
     ),
     arguments: 2,
 }
-== 637
+== 647
 ok
 -- values
 Public main: fn() -> a
@@ -22164,7 +22300,7 @@ TodoOrPanicUsedAsFunction {
     arguments_location: None,
     arguments: 0,
 }
-== 638
+== 648
 ok
 -- values
 Public main: fn() -> a
@@ -22288,7 +22424,7 @@ TodoOrPanicUsedAsFunction {
     ),
     arguments: 1,
 }
-== 639
+== 649
 ok
 -- values
 Public main: fn() -> a
@@ -22426,7 +22562,7 @@ TodoOrPanicUsedAsFunction {
     ),
     arguments: 2,
 }
-== 640
+== 650
 ok
 -- values
 Public main: fn() -> Int
@@ -22440,7 +22576,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 641
+== 651
 ok
 -- values
 Public main: fn() -> Int
@@ -22454,7 +22590,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 642
+== 652
 ok
 -- values
 Public main: fn() -> Int
@@ -22468,7 +22604,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 643
+== 653
 ok
 -- values
 Public main: fn() -> Int
@@ -22483,7 +22619,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 644
+== 654
 ok
 -- values
 Public main: fn() -> Nil
@@ -22497,7 +22633,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 645
+== 655
 ok
 -- values
 Public main: fn() -> Int
@@ -22511,7 +22647,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 646
+== 656
 ok
 -- values
 Public main: fn() -> Int
@@ -22525,7 +22661,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 647
+== 657
 ok
 -- values
 Public main: fn() -> Int
@@ -22539,7 +22675,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 648
+== 658
 ok
 -- values
 Public main: fn() -> Int
@@ -22554,7 +22690,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousFunctionArgument,
 }
-== 649
+== 659
 ok
 -- values
 Public main: fn() -> Int
@@ -22569,7 +22705,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: LastFunctionArgument,
 }
-== 650
+== 660
 ok
 -- values
 Public main: fn() -> Int
@@ -22584,7 +22720,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: LastFunctionArgument,
 }
-== 651
+== 661
 ok
 -- values
 Public main: fn() -> Int
@@ -22599,7 +22735,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 652
+== 662
 ok
 -- values
 Public main: fn() -> Int
@@ -22614,7 +22750,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 653
+== 663
 ok
 -- values
 Public main: fn() -> String
@@ -22629,7 +22765,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 654
+== 664
 ok
 -- values
 Public main: fn() -> String
@@ -22644,7 +22780,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 655
+== 665
 ok
 -- values
 Public main: fn() -> String
@@ -22658,7 +22794,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 656
+== 666
 ok
 -- values
 Public main: fn() -> Int
@@ -22673,7 +22809,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 657
+== 667
 ok
 -- values
 Public main: fn(a, b) -> String
@@ -22687,7 +22823,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 658
+== 668
 ok
 -- values
 Public main: fn(a, b) -> String
@@ -22701,7 +22837,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 659
+== 669
 ok
 -- values
 Public main: fn() -> String
@@ -22722,7 +22858,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 660
+== 670
 ok
 -- values
 Public main: fn() -> fn() -> String
@@ -22743,7 +22879,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 661
+== 671
 ok
 -- values
 Public main: fn() -> Int
@@ -22756,7 +22892,7 @@ CaseMatchOnLiteralValue {
         end: 38,
     },
 }
-== 662
+== 672
 ok
 -- values
 Public main: fn() -> Int
@@ -22769,7 +22905,7 @@ CaseMatchOnLiteralValue {
         end: 38,
     },
 }
-== 663
+== 673
 ok
 -- values
 Public main: fn() -> Int
@@ -22783,7 +22919,7 @@ RedundantPipeFunctionCapture {
         end: 65,
     },
 }
-== 664
+== 674
 ok
 -- values
 Public main: fn() -> Int
@@ -22797,7 +22933,7 @@ RedundantPipeFunctionCapture {
         end: 62,
     },
 }
-== 665
+== 675
 ok
 -- values
 Public main: fn() -> Int
@@ -22811,7 +22947,7 @@ RedundantPipeFunctionCapture {
         end: 72,
     },
 }
-== 666
+== 676
 ok
 -- values
 Public main: fn() -> Int
@@ -22825,35 +22961,35 @@ RedundantPipeFunctionCapture {
         end: 78,
     },
 }
-== 667
+== 677
 ok
 -- values
 Public main: fn() -> List(String)
 -- types
 -- errors
 -- warnings
-== 668
+== 678
 ok
 -- values
 Public main: fn() -> List(String)
 -- types
 -- errors
 -- warnings
-== 669
+== 679
 ok
 -- values
 Public main: fn() -> List(a)
 -- types
 -- errors
 -- warnings
-== 670
+== 680
 ok
 -- values
 Public main: fn() -> List(String)
 -- types
 -- errors
 -- warnings
-== 671
+== 681
 ok
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -22862,7 +22998,7 @@ Public main: fn() -> Int
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 672
+== 682
 ok
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -22871,7 +23007,7 @@ Public main: fn() -> Int
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 673
+== 683
 ok
 -- values
 Public Wibble: fn(Int, Int) -> Wibble
@@ -22880,7 +23016,7 @@ Public main: fn() -> Int
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 674
+== 684
 ok
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -22901,7 +23037,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 675
+== 685
 ok
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -22934,7 +23070,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 676
+== 686
 ok
 -- values
 Public main: fn() -> a
@@ -23020,20 +23156,20 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 677
+== 687
 ok
 -- values
 Public wibble: fn() -> a
 -- types
 -- errors
 -- warnings
-== 678
+== 688
 ok
 -- values
 -- types
 -- errors
 -- warnings
-== 679
+== 689
 ok
 -- values
 Public main: fn() -> Nil
@@ -23052,7 +23188,7 @@ UnusedLiteral {
         end: 29,
     },
 }
-== 680
+== 690
 ok
 -- values
 Public main: fn() -> Nil
@@ -23065,7 +23201,7 @@ UnusedValue {
         end: 24,
     },
 }
-== 681
+== 691
 ok
 -- values
 Public main: fn() -> Nil
@@ -23078,7 +23214,7 @@ UnusedValue {
         end: 80,
     },
 }
-== 682
+== 692
 ok
 -- values
 Public main: fn() -> Nil
@@ -23091,7 +23227,7 @@ UnusedValue {
         end: 39,
     },
 }
-== 683
+== 693
 ok
 -- values
 Public main: fn() -> Nil
@@ -23104,7 +23240,7 @@ UnusedValue {
         end: 45,
     },
 }
-== 684
+== 694
 ok
 -- values
 Public main: fn() -> Nil
@@ -23117,7 +23253,7 @@ UnusedValue {
         end: 67,
     },
 }
-== 685
+== 695
 ok
 -- values
 Private Wibble: fn(Int, Int) -> Wibble
@@ -23142,7 +23278,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 686
+== 696
 ok
 -- values
 Public main: fn() -> String
@@ -23165,7 +23301,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 687
+== 697
 ok
 -- values
 Public main: fn() -> String
@@ -23184,7 +23320,7 @@ UnusedVariable {
         declaration: LetPattern,
     },
 }
-== 688
+== 698
 ok
 -- values
 Public main: fn() -> a
@@ -23198,7 +23334,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: EchoExpression,
 }
-== 689
+== 699
 ok
 -- values
 Public main: fn(Int) -> List(Int)
@@ -23212,7 +23348,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: EchoExpression,
 }
-== 690
+== 700
 ok
 -- values
 Private Wibble: fn(Int) -> Wibble
@@ -23229,7 +23365,7 @@ AssertAssignmentOnImpossiblePattern {
     },
     reason: InferredVariant,
 }
-== 691
+== 701
 ok
 -- values
 Public main: fn() -> BitArray
@@ -23251,7 +23387,7 @@ BitArraySegmentTruncatedValue {
         end: 31,
     },
 }
-== 692
+== 702
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23265,7 +23401,7 @@ UnusedValue {
         end: 52,
     },
 }
-== 693
+== 703
 ok
 -- values
 Public main: fn() -> BitArray
@@ -23287,7 +23423,7 @@ BitArraySegmentTruncatedValue {
         end: 32,
     },
 }
-== 694
+== 704
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23302,7 +23438,7 @@ UnusedValue {
         end: 81,
     },
 }
-== 695
+== 705
 ok
 -- values
 Public main: fn() -> BitArray
@@ -23324,7 +23460,7 @@ BitArraySegmentTruncatedValue {
         end: 43,
     },
 }
-== 696
+== 706
 ok
 -- values
 Public main: fn() -> BitArray
@@ -23346,7 +23482,7 @@ BitArraySegmentTruncatedValue {
         end: 158,
     },
 }
-== 697
+== 707
 ok
 -- values
 Public main: fn() -> BitArray
@@ -23368,7 +23504,7 @@ BitArraySegmentTruncatedValue {
         end: 33,
     },
 }
-== 698
+== 708
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23462,7 +23598,7 @@ Todo {
         reexport_aliases: {},
     },
 }
-== 699
+== 709
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23476,7 +23612,7 @@ UnusedValue {
         end: 54,
     },
 }
-== 700
+== 710
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23490,7 +23626,7 @@ UnusedValue {
         end: 74,
     },
 }
-== 701
+== 711
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -23504,7 +23640,7 @@ UnusedValue {
         end: 113,
     },
 }
-== 702
+== 712
 ok
 -- values
 Public main: fn() -> Nil
@@ -23518,7 +23654,7 @@ UnusedValue {
         end: 104,
     },
 }
-== 703
+== 713
 ok
 -- values
 Public go: fn(BitArray) -> String
@@ -23532,146 +23668,6 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 704
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysSucceeds,
-}
-== 705
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysFails,
-}
-== 706
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysFails,
-}
-== 707
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysSucceeds,
-}
-== 708
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 21,
-    },
-    outcome: AlwaysFails,
-}
-== 709
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysSucceeds,
-}
-== 710
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 21,
-    },
-    outcome: AlwaysSucceeds,
-}
-== 711
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 22,
-    },
-    outcome: AlwaysFails,
-}
-== 712
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 26,
-    },
-    outcome: AlwaysSucceeds,
-}
-== 713
-ok
--- values
-Public main: fn() -> Bool
--- types
--- errors
--- warnings
-RedundantComparison {
-    location: SrcSpan {
-        start: 16,
-        end: 26,
-    },
-    outcome: AlwaysFails,
-}
 == 714
 ok
 -- values
@@ -23682,9 +23678,9 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 26,
+        end: 22,
     },
-    outcome: AlwaysFails,
+    outcome: AlwaysSucceeds,
 }
 == 715
 ok
@@ -23696,9 +23692,9 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 26,
+        end: 22,
     },
-    outcome: AlwaysSucceeds,
+    outcome: AlwaysFails,
 }
 == 716
 ok
@@ -23710,7 +23706,7 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 26,
+        end: 22,
     },
     outcome: AlwaysFails,
 }
@@ -23724,7 +23720,7 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 27,
+        end: 22,
     },
     outcome: AlwaysSucceeds,
 }
@@ -23738,9 +23734,9 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 26,
+        end: 21,
     },
-    outcome: AlwaysSucceeds,
+    outcome: AlwaysFails,
 }
 == 719
 ok
@@ -23752,9 +23748,9 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 27,
+        end: 22,
     },
-    outcome: AlwaysFails,
+    outcome: AlwaysSucceeds,
 }
 == 720
 ok
@@ -23766,7 +23762,7 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
-        end: 29,
+        end: 21,
     },
     outcome: AlwaysSucceeds,
 }
@@ -23780,11 +23776,151 @@ Public main: fn() -> Bool
 RedundantComparison {
     location: SrcSpan {
         start: 16,
+        end: 22,
+    },
+    outcome: AlwaysFails,
+}
+== 722
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysSucceeds,
+}
+== 723
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysFails,
+}
+== 724
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysFails,
+}
+== 725
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysSucceeds,
+}
+== 726
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysFails,
+}
+== 727
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 27,
+    },
+    outcome: AlwaysSucceeds,
+}
+== 728
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 26,
+    },
+    outcome: AlwaysSucceeds,
+}
+== 729
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 27,
+    },
+    outcome: AlwaysFails,
+}
+== 730
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
         end: 29,
     },
     outcome: AlwaysSucceeds,
 }
-== 722
+== 731
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+RedundantComparison {
+    location: SrcSpan {
+        start: 16,
+        end: 29,
+    },
+    outcome: AlwaysSucceeds,
+}
+== 732
 ok
 -- values
 Public main: fn() -> Bool
@@ -23798,7 +23934,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 723
+== 733
 partial
 -- values
 Public main: fn() -> Bool
@@ -23824,7 +23960,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 724
+== 734
 ok
 -- values
 Public main: fn() -> Bool
@@ -23838,7 +23974,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 725
+== 735
 ok
 -- values
 Public main: fn() -> Bool
@@ -23852,7 +23988,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 726
+== 736
 ok
 -- values
 Public main: fn() -> Bool
@@ -23866,7 +24002,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 727
+== 737
 ok
 -- values
 Public main: fn(Int, fn(Int) -> Int) -> Bool
@@ -23880,7 +24016,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 728
+== 738
 ok
 -- values
 Public main: fn(Int, fn(Int) -> Int) -> Bool
@@ -23894,7 +24030,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 729
+== 739
 ok
 -- values
 Public main: fn() -> Bool
@@ -23908,7 +24044,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 730
+== 740
 ok
 -- values
 Public main: fn(Int) -> Bool
@@ -23922,7 +24058,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 731
+== 741
 ok
 -- values
 Public main: fn(List(Int)) -> Bool
@@ -23936,7 +24072,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 732
+== 742
 ok
 -- values
 Public main: fn(fn(Int) -> Int) -> Bool
@@ -23950,7 +24086,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 733
+== 743
 ok
 -- values
 Public main: fn() -> Bool
@@ -23964,7 +24100,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 734
+== 744
 ok
 -- values
 Public main: fn() -> Bool
@@ -23978,7 +24114,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 735
+== 745
 ok
 -- values
 Public main: fn(a) -> Bool
@@ -23992,7 +24128,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 736
+== 746
 ok
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -24008,7 +24144,7 @@ RedundantComparison {
     },
     outcome: AlwaysSucceeds,
 }
-== 737
+== 747
 ok
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -24024,7 +24160,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 738
+== 748
 ok
 -- values
 Public Left: Either
@@ -24041,7 +24177,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 739
+== 749
 ok
 -- values
 Public Left: fn(Int) -> Either
@@ -24058,7 +24194,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 740
+== 750
 ok
 -- values
 Public Left: fn(Int) -> Either
@@ -24075,7 +24211,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 741
+== 751
 ok
 -- values
 Public Left: Either
@@ -24092,7 +24228,7 @@ RedundantComparison {
     },
     outcome: AlwaysFails,
 }
-== 742
+== 752
 ok
 -- values
 Public main: fn() -> Int
@@ -24106,14 +24242,14 @@ UnusedDiscardPattern {
     },
     name: "b",
 }
-== 743
+== 753
 ok
 -- values
 Public main: fn() -> Bool
 -- types
 -- errors
 -- warnings
-== 744
+== 754
 ok
 -- values
 Public main: fn(BitArray) -> Bool
@@ -24139,7 +24275,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 745
+== 755
 ok
 -- values
 Public main: fn(BitArray) -> Bool
@@ -24165,7 +24301,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 746
+== 756
 ok
 -- values
 Public main: fn(BitArray) -> Bool
@@ -24191,7 +24327,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 747
+== 757
 ok
 -- values
 Public main: fn(BitArray) -> Bool
@@ -24217,7 +24353,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 748
+== 758
 ok
 -- values
 Public main: fn(BitArray) -> Bool
@@ -24252,7 +24388,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 749
+== 759
 ok
 -- values
 Public main: fn(BitArray) -> BitArray
@@ -24287,7 +24423,7 @@ AssertAssignmentOnImpossiblePattern {
         ],
     },
 }
-== 750
+== 760
 ok
 -- values
 Public wibble: fn(BitArray) -> Int
@@ -24301,7 +24437,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 751
+== 761
 ok
 -- values
 Public wibble: fn(BitArray) -> Int
@@ -24315,7 +24451,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 752
+== 762
 ok
 -- values
 Public wibble: fn(BitArray) -> Int
@@ -24329,7 +24465,7 @@ UnreachableCasePattern {
     },
     reason: DuplicatePattern,
 }
-== 753
+== 763
 ok
 -- values
 Public wibble: fn(BitArray) -> Int
@@ -24355,7 +24491,7 @@ UnreachableCasePattern {
         ],
     ),
 }
-== 754
+== 764
 ok
 -- values
 Public main: fn(Int) -> a
@@ -24368,7 +24504,7 @@ UnusedRecursiveArgument {
         end: 14,
     },
 }
-== 755
+== 765
 ok
 -- values
 Public main: fn(a, Int) -> b
@@ -24381,7 +24517,7 @@ UnusedRecursiveArgument {
         end: 14,
     },
 }
-== 756
+== 766
 ok
 -- values
 Public main: fn(Int) -> a
@@ -24394,7 +24530,7 @@ UnusedRecursiveArgument {
         end: 14,
     },
 }
-== 757
+== 767
 ok
 -- values
 Public main: fn(Int) -> Nil
@@ -24407,14 +24543,14 @@ UnusedRecursiveArgument {
         end: 14,
     },
 }
-== 758
+== 768
 ok
 -- values
 Public pi: Float
 -- types
 -- errors
 -- warnings
-== 759
+== 769
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -24481,7 +24617,7 @@ AllFieldsRecordUpdate {
         end: 124,
     },
 }
-== 760
+== 770
 ok
 -- values
 Public main: fn() -> #(Int, Int)
@@ -24495,7 +24631,7 @@ PipeIntoCallWhichReturnsFunction {
         end: 33,
     },
 }
-== 761
+== 771
 ok
 -- values
 Public main: fn() -> Nil
@@ -24511,7 +24647,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Value,
 }
-== 762
+== 772
 ok
 -- values
 Public main: fn() -> Nil
@@ -24527,7 +24663,7 @@ DeprecatedItem {
     message: "Don't use this!",
     layer: Value,
 }
-== 763
+== 773
 ok
 -- values
 Public main: fn() -> Nil
@@ -24542,7 +24678,7 @@ UnreachableCodeAfterPanic {
     },
     panic_position: PreviousExpression,
 }
-== 764
+== 774
 ok
 -- values
 Public thingy: fn(BitArray) -> Int
@@ -24562,7 +24698,7 @@ EmptyStringBitArraySegment {
         end: 63,
     },
 }
-== 765
+== 775
 ok
 -- values
 Public go: fn(BitArray) -> Bool
@@ -24575,7 +24711,7 @@ EmptyStringBitArraySegment {
         end: 35,
     },
 }
-== 766
+== 776
 ok
 -- values
 Private value: Int
@@ -24583,7 +24719,7 @@ Public value_twice: #(Int, Int)
 -- types
 -- errors
 -- warnings
-== 767
+== 777
 ok
 -- values
 Private PrivateConstructor: PrivateType
@@ -24592,7 +24728,7 @@ Public public_function: fn() -> Nil
 Private PrivateType: PrivateType
 -- errors
 -- warnings
-== 768
+== 778
 ok
 -- values
 -- types
@@ -24600,7 +24736,7 @@ Private PrivateType: PrivateType
 Public PublicAlias: PrivateType
 -- errors
 -- warnings
-== 769
+== 779
 ok
 -- values
 Public used: fn() -> Int
@@ -24608,91 +24744,91 @@ Public used: fn() -> Int
 Private Wibble: Int
 -- errors
 -- warnings
-== 770
+== 780
 ok
 -- values
 Public main: fn(a) -> Int
 -- types
 -- errors
 -- warnings
-== 771
+== 781
 ok
 -- values
 Public main: fn(Nil) -> Int
 -- types
 -- errors
 -- warnings
-== 772
+== 782
 ok
 -- values
 Public main: fn(Bool) -> Int
 -- types
 -- errors
 -- warnings
-== 773
+== 783
 ok
 -- values
 Public main: fn(Result(a, b)) -> Int
 -- types
 -- errors
 -- warnings
-== 774
+== 784
 ok
 -- values
 Public main: fn(Result(Nil, Nil)) -> Int
 -- types
 -- errors
 -- warnings
-== 775
+== 785
 ok
 -- values
 Public main: fn(Result(Bool, Bool)) -> Int
 -- types
 -- errors
 -- warnings
-== 776
+== 786
 ok
 -- values
 Public main: fn(List(a)) -> Int
 -- types
 -- errors
 -- warnings
-== 777
+== 787
 ok
 -- values
 Public main: fn(List(a)) -> Int
 -- types
 -- errors
 -- warnings
-== 778
+== 788
 ok
 -- values
 Public main: fn(String) -> Int
 -- types
 -- errors
 -- warnings
-== 779
+== 789
 ok
 -- values
 Public main: fn(BitArray) -> Int
 -- types
 -- errors
 -- warnings
-== 780
+== 790
 ok
 -- values
 Public main: fn(Int) -> Int
 -- types
 -- errors
 -- warnings
-== 781
+== 791
 ok
 -- values
 Public main: fn(Float) -> Int
 -- types
 -- errors
 -- warnings
-== 782
+== 792
 ok
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -24701,7 +24837,7 @@ Public main: fn(Thing) -> Int
 Public Thing: Thing
 -- errors
 -- warnings
-== 783
+== 793
 ok
 -- values
 Public Thing: fn(Bool, Bool) -> Thing
@@ -24710,7 +24846,7 @@ Public main: fn(Thing) -> Int
 Public Thing: Thing
 -- errors
 -- warnings
-== 784
+== 794
 ok
 -- values
 Public Wibble: fn(Bool) -> Wibble
@@ -24720,7 +24856,7 @@ Public main: fn() -> Int
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 785
+== 795
 ok
 -- values
 Public Wibble: Wibble
@@ -24730,7 +24866,7 @@ Public main: fn(Bool) -> Bool
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 786
+== 796
 ok
 -- values
 Public Wibble: fn(Int, Float, Bool) -> Wibble
@@ -24740,110 +24876,37 @@ Public main: fn() -> Wibble
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 787
-ok
--- values
-Public main: fn() -> String
--- types
--- errors
--- warnings
-== 788
-ok
--- values
-Public main: fn() -> String
--- types
--- errors
--- warnings
-== 789
-ok
--- values
-Public main: fn() -> String
--- types
--- errors
--- warnings
-== 790
-ok
--- values
-Public main: fn() -> String
--- types
--- errors
--- warnings
-== 791
-ok
--- values
-Public main: fn() -> String
--- types
--- errors
--- warnings
-== 792
-ok
--- values
-Public main: fn() -> Int
--- types
--- errors
--- warnings
-== 793
-ok
--- values
-Public main: fn() -> Int
--- types
--- errors
--- warnings
-== 794
-ok
--- values
-Public main: fn() -> Int
--- types
--- errors
--- warnings
-== 795
-ok
--- values
-Public main: fn() -> Int
--- types
--- errors
--- warnings
-== 796
-ok
--- values
-Public main: fn() -> Int
--- types
--- errors
--- warnings
 == 797
 ok
 -- values
-Public main: fn() -> BitArray
+Public main: fn() -> String
 -- types
 -- errors
 -- warnings
 == 798
 ok
 -- values
-Public main: fn(BitArray) -> Int
+Public main: fn() -> String
 -- types
 -- errors
 -- warnings
 == 799
 ok
 -- values
-Public main: fn() -> Int
-Private wibble: fn(Int, Int, Int, Int, Int) -> Int
+Public main: fn() -> String
 -- types
 -- errors
 -- warnings
 == 800
 ok
 -- values
-Public main: fn() -> Int
-Private wibble: fn(a) -> a
+Public main: fn() -> String
 -- types
 -- errors
 -- warnings
 == 801
 ok
 -- values
-Private greet: fn(String, String) -> String
 Public main: fn() -> String
 -- types
 -- errors
@@ -24852,11 +24915,84 @@ Public main: fn() -> String
 ok
 -- values
 Public main: fn() -> Int
-Public wibble: fn() -> Result(Int, a)
 -- types
 -- errors
 -- warnings
 == 803
+ok
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 804
+ok
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 805
+ok
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 806
+ok
+-- values
+Public main: fn() -> Int
+-- types
+-- errors
+-- warnings
+== 807
+ok
+-- values
+Public main: fn() -> BitArray
+-- types
+-- errors
+-- warnings
+== 808
+ok
+-- values
+Public main: fn(BitArray) -> Int
+-- types
+-- errors
+-- warnings
+== 809
+ok
+-- values
+Public main: fn() -> Int
+Private wibble: fn(Int, Int, Int, Int, Int) -> Int
+-- types
+-- errors
+-- warnings
+== 810
+ok
+-- values
+Public main: fn() -> Int
+Private wibble: fn(a) -> a
+-- types
+-- errors
+-- warnings
+== 811
+ok
+-- values
+Private greet: fn(String, String) -> String
+Public main: fn() -> String
+-- types
+-- errors
+-- warnings
+== 812
+ok
+-- values
+Public main: fn() -> Int
+Public wibble: fn() -> Result(Int, a)
+-- types
+-- errors
+-- warnings
+== 813
 ok
 -- values
 Public Person: fn(String, Int) -> Person
@@ -24865,21 +25001,21 @@ Public update_person: fn() -> Person
 Public Person: Person
 -- errors
 -- warnings
-== 804
+== 814
 ok
 -- values
 -- types
 Public Y: Y
 -- errors
 -- warnings
-== 805
+== 815
 ok
 -- values
 -- types
 Public Y: Int
 -- errors
 -- warnings
-== 806
+== 816
 ok
 -- values
 Public run: fn(Int) -> Int
@@ -24887,7 +25023,7 @@ Public run: fn(Int) -> Int
 Private Y: Int
 -- errors
 -- warnings
-== 807
+== 817
 ok
 -- values
 Public X: X
@@ -24895,7 +25031,7 @@ Public X: X
 Public X: X
 -- errors
 -- warnings
-== 808
+== 818
 ok
 -- values
 Private X: X
@@ -24904,14 +25040,14 @@ Public a: fn() -> Int
 Private X: X
 -- errors
 -- warnings
-== 809
+== 819
 ok
 -- values
 Public a: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 810
+== 820
 ok
 -- values
 Private a: fn() -> Int
@@ -24919,14 +25055,14 @@ Public b: fn() -> fn() -> Int
 -- types
 -- errors
 -- warnings
-== 811
+== 821
 ok
 -- values
 Public a: Int
 -- types
 -- errors
 -- warnings
-== 812
+== 822
 ok
 -- values
 Private a: Int
@@ -24934,70 +25070,70 @@ Public b: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 813
+== 823
 ok
 -- values
 Public a: fn(a) -> a
 -- types
 -- errors
 -- warnings
-== 814
+== 824
 ok
 -- values
 Public a: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 815
+== 825
 ok
 -- values
 Public a: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 816
+== 826
 ok
 -- values
 Public a: fn(#(a, b)) -> a
 -- types
 -- errors
 -- warnings
-== 817
+== 827
 ok
 -- values
 Public main: fn(BitArray) -> BitArray
 -- types
 -- errors
 -- warnings
-== 818
+== 828
 ok
 -- values
 Public main: fn(List(Int)) -> Int
 -- types
 -- errors
 -- warnings
-== 819
+== 829
 ok
 -- values
 Public go: fn(a) -> Nil
 -- types
 -- errors
 -- warnings
-== 820
+== 830
 ok
 -- values
 Public x: BitArray
 -- types
 -- errors
 -- warnings
-== 821
+== 831
 ok
 -- values
 Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
-== 822
+== 832
 ok
 -- values
 Public Wibble: fn(a) -> Wibble(a)
@@ -25007,14 +25143,14 @@ Public wibble: fn(a) -> a
 Public Wibble: Wibble(a)
 -- errors
 -- warnings
-== 823
+== 833
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 824
+== 834
 ok
 -- values
 Public main: fn() -> a
@@ -25022,28 +25158,28 @@ Public wibble: fn() -> a
 -- types
 -- errors
 -- warnings
-== 825
+== 835
 ok
 -- values
 Public main: fn() -> String
 -- types
 -- errors
 -- warnings
-== 826
+== 836
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 827
+== 837
 ok
 -- values
 Public main: fn() -> Int
 -- types
 -- errors
 -- warnings
-== 828
+== 838
 ok
 -- values
 Public main: fn() -> Int
@@ -25051,127 +25187,51 @@ Public wibble: fn(a, b) -> Int
 -- types
 -- errors
 -- warnings
-== 829
-ok
--- values
-Public Wibble: fn(Int, Int) -> Wibble
-Public main: fn() -> Int
--- types
-Public Wibble: Wibble
--- errors
--- warnings
-== 830
-ok
--- values
-Public Wibble: fn(Int, Int) -> Wibble
-Public main: fn() -> Int
--- types
-Public Wibble: Wibble
--- errors
--- warnings
-== 831
-ok
--- values
-Public main: fn() -> Nil
-Private wibble: fn() -> a
--- types
--- errors
--- warnings
-== 832
-ok
--- values
-Public main: fn() -> Nil
-Private wibble: fn() -> a
--- types
--- errors
--- warnings
-== 833
-ok
--- values
-Public main: fn() -> Nil
-Private wibble: fn() -> a
--- types
--- errors
--- warnings
-== 834
-ok
--- values
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 835
-ok
--- values
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 836
-ok
--- values
-Public main: fn() -> Nil
-Private wibble: fn(a) -> a
--- types
--- errors
--- warnings
-== 837
-ok
--- values
-Private each: fn(a, b) -> a
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 838
-ok
--- values
-Public main: fn() -> BitArray
--- types
--- errors
--- warnings
 == 839
 ok
 -- values
-Private add: fn(Int, Int) -> Int
-Public main: fn() -> Nil
+Public Wibble: fn(Int, Int) -> Wibble
+Public main: fn() -> Int
 -- types
+Public Wibble: Wibble
 -- errors
 -- warnings
 == 840
 ok
 -- values
-Public main: fn() -> BitArray
+Public Wibble: fn(Int, Int) -> Wibble
+Public main: fn() -> Int
 -- types
+Public Wibble: Wibble
 -- errors
 -- warnings
 == 841
 ok
 -- values
-Private add: fn(Int, Int) -> Int
 Public main: fn() -> Nil
+Private wibble: fn() -> a
 -- types
 -- errors
 -- warnings
 == 842
 ok
 -- values
-Public main: fn() -> BitArray
+Public main: fn() -> Nil
+Private wibble: fn() -> a
 -- types
 -- errors
 -- warnings
 == 843
 ok
 -- values
-Private add: fn(Int, Int) -> Int
 Public main: fn() -> Nil
+Private wibble: fn() -> a
 -- types
 -- errors
 -- warnings
 == 844
 ok
 -- values
-Private assert_ok: fn(Result(a, b)) -> a
 Public main: fn() -> Nil
 -- types
 -- errors
@@ -25179,12 +25239,88 @@ Public main: fn() -> Nil
 == 845
 ok
 -- values
-Private assert_equal: fn(a, a) -> Nil
 Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
 == 846
+ok
+-- values
+Public main: fn() -> Nil
+Private wibble: fn(a) -> a
+-- types
+-- errors
+-- warnings
+== 847
+ok
+-- values
+Private each: fn(a, b) -> a
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 848
+ok
+-- values
+Public main: fn() -> BitArray
+-- types
+-- errors
+-- warnings
+== 849
+ok
+-- values
+Private add: fn(Int, Int) -> Int
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 850
+ok
+-- values
+Public main: fn() -> BitArray
+-- types
+-- errors
+-- warnings
+== 851
+ok
+-- values
+Private add: fn(Int, Int) -> Int
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 852
+ok
+-- values
+Public main: fn() -> BitArray
+-- types
+-- errors
+-- warnings
+== 853
+ok
+-- values
+Private add: fn(Int, Int) -> Int
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 854
+ok
+-- values
+Private assert_ok: fn(Result(a, b)) -> a
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 855
+ok
+-- values
+Private assert_equal: fn(a, a) -> Nil
+Public main: fn() -> Nil
+-- types
+-- errors
+-- warnings
+== 856
 ok
 -- values
 Private add: fn(Int, Int) -> Int
@@ -25193,90 +25329,10 @@ Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
-== 847
-ok
--- values
-Private add: fn(Int, Int) -> Int
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 848
-ok
--- values
-Private add: fn(Int, Int) -> Int
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 849
-ok
--- values
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 850
-ok
--- values
-Private also_impure: fn(a) -> b
-Private impure: fn(a) -> b
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 851
-ok
--- values
-Private also_impure: fn(a) -> b
-Private impure: fn(a, b) -> c
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 852
-ok
--- values
-Private impure: fn(a) -> b
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 853
-ok
--- values
-Private impure: fn(a) -> a
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 854
-ok
--- values
-Private impure: fn(a) -> b
-Public main: fn() -> Nil
-Private make_panic: fn() -> fn(a) -> b
--- types
--- errors
--- warnings
-== 855
-ok
--- values
-Private codepoint: fn(Int) -> UtfCodepoint
-Public main: fn() -> Nil
--- types
--- errors
--- warnings
-== 856
-ok
--- values
-Public go: fn(BitArray) -> String
--- types
--- errors
--- warnings
 == 857
 ok
 -- values
+Private add: fn(Int, Int) -> Int
 Public main: fn() -> Nil
 -- types
 -- errors
@@ -25284,7 +25340,8 @@ Public main: fn() -> Nil
 == 858
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private add: fn(Int, Int) -> Int
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
@@ -25298,44 +25355,51 @@ Public main: fn() -> Nil
 == 860
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private also_impure: fn(a) -> b
+Private impure: fn(a) -> b
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
 == 861
 ok
 -- values
-Private Box: fn(a) -> Box(a)
+Private also_impure: fn(a) -> b
+Private impure: fn(a, b) -> c
 Public main: fn() -> Nil
 -- types
-Private Box: Box(a)
 -- errors
 -- warnings
 == 862
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private impure: fn(a) -> b
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
 == 863
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private impure: fn(a) -> a
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
 == 864
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private impure: fn(a) -> b
+Public main: fn() -> Nil
+Private make_panic: fn() -> fn(a) -> b
 -- types
 -- errors
 -- warnings
 == 865
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private codepoint: fn(Int) -> UtfCodepoint
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
@@ -25349,7 +25413,7 @@ Public go: fn(BitArray) -> String
 == 867
 ok
 -- values
-Public go: fn(BitArray) -> String
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
@@ -25363,7 +25427,7 @@ Public go: fn(BitArray) -> String
 == 869
 ok
 -- values
-Public go: fn(BitArray) -> String
+Public main: fn() -> Nil
 -- types
 -- errors
 -- warnings
@@ -25377,32 +25441,104 @@ Public go: fn(BitArray) -> String
 == 871
 ok
 -- values
-Public go: fn(BitArray) -> String
+Private Box: fn(a) -> Box(a)
+Public main: fn() -> Nil
 -- types
+Private Box: Box(a)
 -- errors
 -- warnings
 == 872
 ok
 -- values
-Public main: fn() -> Bool
+Public go: fn(BitArray) -> String
 -- types
 -- errors
 -- warnings
 == 873
 ok
 -- values
-Public main: fn(fn(Int) -> a) -> Bool
+Public go: fn(BitArray) -> String
 -- types
 -- errors
 -- warnings
 == 874
 ok
 -- values
-Public main: fn(a, a) -> Bool
+Public go: fn(BitArray) -> String
 -- types
 -- errors
 -- warnings
 == 875
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 876
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 877
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 878
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 879
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 880
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 881
+ok
+-- values
+Public go: fn(BitArray) -> String
+-- types
+-- errors
+-- warnings
+== 882
+ok
+-- values
+Public main: fn() -> Bool
+-- types
+-- errors
+-- warnings
+== 883
+ok
+-- values
+Public main: fn(fn(Int) -> a) -> Bool
+-- types
+-- errors
+-- warnings
+== 884
+ok
+-- values
+Public main: fn(a, a) -> Bool
+-- types
+-- errors
+-- warnings
+== 885
 ok
 -- values
 Private Wobble: fn(String) -> Comparison
@@ -25411,7 +25547,7 @@ Public main: fn() -> Bool
 Private Comparison: Comparison
 -- errors
 -- warnings
-== 876
+== 886
 ok
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -25420,7 +25556,7 @@ Public main: fn(Wibble, Wibble) -> Bool
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 877
+== 887
 ok
 -- values
 Public Wibble: fn(Int) -> Wibble
@@ -25430,7 +25566,7 @@ Private new: fn() -> Wibble
 Public Wibble: Wibble
 -- errors
 -- warnings
-== 878
+== 888
 partial
 -- values
 Public main: fn(a) -> Int
@@ -25457,28 +25593,28 @@ UnknownVariable {
     possible_modules: [],
 }
 -- warnings
-== 879
+== 889
 ok
 -- values
 Public main: fn(Int) -> a
 -- types
 -- errors
 -- warnings
-== 880
+== 890
 ok
 -- values
 Public main: fn(Int, Int) -> a
 -- types
 -- errors
 -- warnings
-== 881
+== 891
 ok
 -- values
 Public main: fn(Int) -> Int
 -- types
 -- errors
 -- warnings
-== 882
+== 892
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -25510,7 +25646,7 @@ UnknownRecordField {
     unknown_field: TrulyUnknown,
 }
 -- warnings
-== 883
+== 893
 partial
 -- values
 Public Wibble: fn(Int, Bool) -> Wibble
@@ -25544,7 +25680,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 884
+== 894
 ok
 -- values
 Public run: fn(BitArray) -> BitArray
@@ -25552,7 +25688,7 @@ Private some_size: Int
 -- types
 -- errors
 -- warnings
-== 885
+== 895
 partial
 -- values
 Private wibble: Int
@@ -25589,7 +25725,7 @@ CouldNotUnify {
     },
 }
 -- warnings
-== 886
+== 896
 ok
 -- values
 Public main: fn() -> #(Int, Int)

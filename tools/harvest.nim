@@ -113,6 +113,7 @@ proc harvestSource*(src: string, file = ""): seq[Case] =
   var line = 1
   var lastCounted = 0
   var currentFn = ""
+  var lets: Table[string, string]  # `let name = "literal";` of the current `fn`
   template countLines(upTo: int) =
     for k in lastCounted ..< min(upTo, src.len):
       if src[k] == '\n': inc line
@@ -141,8 +142,39 @@ proc harvestSource*(src: string, file = ""): seq[Case] =
         while k < src.len and src[k] in Whitespace: inc k
         var e = k
         while e < src.len and isIdent(src[e]): inc e
-        if e > k: currentFn = src[k ..< e]
+        if e > k:
+          currentFn = src[k ..< e]
+          lets.clear
         i = e
+        continue
+      if word == "let":
+        # `let name = "literal";` (or a raw string): an argument that names it
+        # gets the literal, as a test often writes its source first.
+        var k = j
+        while k < src.len and src[k] in Whitespace: inc k
+        var e = k
+        while e < src.len and isIdent(src[e]): inc e
+        let name = src[k ..< e]
+        while e < src.len and src[e] in Whitespace: inc e
+        if name.len > 0 and e < src.len and src[e] == '=':
+          inc e
+          while e < src.len and src[e] in Whitespace: inc e
+          var value = ""
+          var found = false
+          if e < src.len and src[e] == '"':
+            value = decodeString(src, e)
+            found = true
+          elif e < src.len and src[e] == 'r':
+            let hashes = rawStringAt(src, e)
+            if hashes >= 0:
+              value = decodeRaw(src, e, hashes)
+              found = true
+          while e < src.len and src[e] in Whitespace: inc e
+          if found and e < src.len and src[e] == ';':
+            lets[name] = value
+            i = e + 1
+            continue
+        i = j
         continue
       if word.startsWith("assert_") and j + 1 < src.len and src[j] == '!' and src[j + 1] in {'(', '[', '{'}:
         countLines(i)
@@ -157,6 +189,7 @@ proc harvestSource*(src: string, file = ""): seq[Case] =
           let raw = src[argStart ..< stop].strip
           if raw.len > 0:
             if only.len == 1 and not other: item.args.add only[0]
+            elif only.len == 0 and raw in lets: item.args.add Arg(kind: akString, text: lets[raw])
             else: item.args.add Arg(kind: akCode, text: raw)
           only = @[]
           other = false

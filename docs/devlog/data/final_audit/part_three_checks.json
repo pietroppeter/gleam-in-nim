@@ -1,0 +1,13 @@
+{
+  "note": "Output of bash tools/errorcheck.sh and tools/infercheck.sh golden on 8 Dec 2026, after harvest learned to read let bindings",
+  "errorcases_before": 1003,
+  "errorcases_after": 1011,
+  "infer_modules_before": 886,
+  "infer_modules_after": 896,
+  "errors_identical": 673,
+  "errors_different": 0,
+  "warnings_identical": 838,
+  "warnings_different": 0,
+  "error_snapshots_held": 631,
+  "warning_snapshots_held": 348
+}

@@ -130,7 +130,13 @@ pub fn main() { x }\x0A\x0A@target(erlang)\x0Aconst x = 1\x0A
 \x0Apub fn main() {\x0A  [1, 2, 3]\x0A  |> echo\x0A}\x0A
 \x0Apub fn main() {\x0A  1\x0A  |> echo\x0A  |> fn(_: Int) { True }\x0A}\x0A
 \x0Apub fn main() {\x0A  [1, 2, 3]\x0A  |> echo\x0A  |> echo\x0A  |> wibble\x0A}\x0A\x0Afn wibble(_: List(Int)) -> List(String) { todo }\x0A
+@external(erlang, "one", "two")\x0Afn erlang_only() -> Int\x0A\x0Apub fn main() {\x0A  erlang_only()\x0A}\x0A
 @external(javascript, "one", "two")\x0Afn js_only() -> Int\x0A\x0Apub fn main() {\x0A  10\x0A}\x0A
+\x0A@external(erlang, "one", "two")\x0Afn erlang_only() -> Int\x0A\x0A@external(javascript, "one", "two")\x0Afn all_targets() -> Int {\x0A  erlang_only()\x0A}\x0A\x0Apub fn main() {\x0A  all_targets()\x0A}\x0A    
+\x0A@external(javascript, "one", "two")\x0Afn javascript_only() -> Int\x0A\x0A@external(erlang, "one", "two")\x0Afn all_targets() -> Int {\x0A  javascript_only()\x0A}\x0A\x0Apub fn main() {\x0A  all_targets()\x0A}\x0A    
+@external(erlang, "one", "two")\x0Afn erlang_only() -> Int\x0A\x0A@external(erlang, "one", "two")\x0Apub fn uh_oh() -> Int {\x0A  erlang_only()\x0A}\x0A
+@target(javascript)\x0Apub fn javascript_only() -> Int {\x0A  erlang_only()\x0A}\x0A\x0A@external(erlang, "one", "two")\x0Afn erlang_only() -> Int\x0A    
+@external(erlang, "one", "two")\x0Apub fn main() -> Int\x0A
 pub fn prepend(to list: List(a), this item: a) -> List(a) {\x0A  [item, ..list]\x0A}\x0A
 \x0Apub fn main() {\x0A  call(fn() {\x0A    "Hello"\x0A  })\x0A}\x0A\x0Afn call(f: fn() -> a) {\x0A  f()\x0A}\x0A
 \x0Apub fn zero() {\x0A  one()\x0A}\x0A\x0Afn one() {\x0A  one()\x0A  two()\x0A}\x0A\x0Afn two() {\x0A  two\x0A  Nil\x0A}\x0A
@@ -469,6 +475,10 @@ const a = [\x0A  1 + 2,\x0A  1 - 2,\x0A  "this is ok" <> "no error here!",\x0A  
 pub fn main() {\x0A  let bit_array = <<>>\x0A  case bit_array {\x0A    <<_:bytes>> -> 1\x0A  }\x0A}
 \x0Apub opaque type Wibble { Wibble(Int) Wobble(String) }\x0A\x0Apub fn main(w: Wibble) {\x0A  case w {}\x0A}\x0A
 \x0Afn wibble(b: Bool, i: Int) {\x0A  case b, i {\x0A    False, 1 -> todo\x0A    True, 2 -> todo\x0A  }\x0A}\x0A\x0Apub fn main() { wibble(False, 1) }
+@external(javascript, "one", "two")\x0Afn js_only() -> Int\x0A\x0Apub fn main() {\x0A  js_only()\x0A}\x0A
+@external(javascript, "one", "two")\x0Afn javascript_only() -> Int\x0A\x0A@external(javascript, "one", "two")\x0Apub fn uh_oh() -> Int {\x0A  javascript_only()\x0A}\x0A
+@target(erlang)\x0Apub fn erlang_only() -> Int {\x0A  javascript_only()\x0A}\x0A\x0A@external(javascript, "one", "two")\x0Afn javascript_only() -> Int\x0A    
+@external(javascript, "one", "two")\x0Apub fn main() -> Int\x0A
 fn main(wibble wibber, wobber) {\x0A  Nil\x0A}
 fn main(wibble wibber, wobber: Int) {\x0A  Nil\x0A}
 \x0A@external(erlang, "", "")\x0Afn main(wibble x: Int, y: Int) -> Int\x0A
