@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 91,
-      "code": 54320
+      "files": 90,
+      "code": 54129
     },
     "draft": {
-      "files": 21,
-      "code": 17993
+      "files": 22,
+      "code": 18184
     },
     "verified": {
       "files": 5,
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 16140,
-      "draft": 936,
+      "todo": 15949,
+      "draft": 1127,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -3562,8 +3562,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/signature_help.nim"
+      ]
     },
     {
       "path": "language-server/src/tests.rs",

@@ -14,10 +14,15 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 root="$(cd ../../.. && pwd)"
 ../parse/build.sh
 copy="$root/build/parse-oracle/gleam"
+# Start from upstream's files, then add the recorder.
+for f in tests.rs tests/completion.rs tests/rename.rs; do
+  cp "$root/reference/gleam/language-server/src/$f" "$copy/language-server/src/$f"
+done
 python3 patch_tests.py "$copy/language-server/src/tests.rs"
 out="$root/build/lsp-cases.jsonl"
 rm -f "$out"
 # One thread: the recorder appends to one file.
 (cd "$copy" && LSP_CASES="$out" cargo test --quiet -p gleam-language-server -- \
-  --test-threads=1 tests::hover tests::definition tests::reference tests::document_highlight)
+  --test-threads=1 tests::hover tests::definition tests::reference tests::document_highlight \
+  tests::signature_help tests::completion tests::rename)
 cd "$root" && nim r --hints:off tools/lspcheck.nim join "$out"

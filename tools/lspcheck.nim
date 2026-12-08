@@ -12,7 +12,7 @@
 ## engine answers, and the answer is printed the way upstream's tests print it.
 
 import std/[algorithm, json, options, os, sequtils, sets, strutils, tables, unicode]
-import gleam_in_nim/[analyse, ast, build, parse, src_span, uid]
+import gleam_in_nim/[analyse, ast, build, parse, rust_debug, src_span, uid]
 import gleam_in_nim/parse/extra
 import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error, prelude, module_interface]
@@ -239,6 +239,20 @@ proc jumpLocationsToString(c: Case, locations: seq[Location]): string =
       showHover(code.get, location.range, location.range.start)
   "----- Jumping from `src/app.gleam`\n" & src & "\n" & destinations.join("\n\n")
 
+proc prettySignatureHelp(help: SignatureHelp): string =
+  ## Upstream `tests::signature_help::pretty_signature_help`.
+  let signature = help.signatures[help.activeSignature.get]
+  let documentation =
+    if signature.documentation.isSome:
+      "Documentation:\nMarkupContent(\n    MarkupContent {\n        kind: Markdown,\n" &
+        "        value: " & debugRepr(signature.documentation.get) & ",\n    },\n)"
+    else: "No documentation"
+  var label = signature.label
+  if help.activeParameter.isSome and help.activeParameter.get < signature.parameters.len:
+    let p = signature.parameters[help.activeParameter.get]
+    label = label & "\n" & " ".repeat(p.start) & "▔".repeat(p.stop - p.start)
+  label & "\n\n" & documentation
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -281,6 +295,12 @@ proc answer*(c: Case, project: LspProject): Option[string] =
     output.add "-- app.gleam\n"
     output.add showRanges(c.src, some(c.position), highlights.get)
     some(output)
+  of "signature_help":
+    let help = project.signatureHelp(rootPackage, c.position)
+    if help.isNone: return
+    some(showHover(c.src, Range(start: Position(line: 1, character: 1),
+                                stop: Position(line: 0, character: 0)), c.position) &
+         "\n\n----- Signature help -----\n" & prettySignatureHelp(help.get))
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -316,7 +336,7 @@ proc snapshotBody(path: string): Option[string] =
   some(text[second + 5 .. ^1].normal)
 
 const checkedKinds* = ["hover", "definition", "type_definition", "reference",
-                       "document_highlight"]
+                       "document_highlight", "signature_help"]
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
@@ -330,14 +350,35 @@ when isMainModule:
   if args.len >= 2 and args[0] == "join":
     let refDir = getEnv("GLEAM_REF", root / "reference" / "gleam")
     let snaps = refDir / "language-server" / "src" / "tests" / "snapshots"
-    var output = ""
+    # A test may build its project more than once (rename asks twice): the
+    # same case twice is kept once. Lines with `extra` hold the arguments of
+    # a test's request, and go into its case.
+    var order: seq[string]
+    var cases = initTable[string, seq[JsonNode]]()
+    var extras = initTable[string, JsonNode]()
+    var seen = initHashSet[string]()
     for line in lines(args[1]):
       if line.len == 0: continue
       let d = parseJson(line)
-      let parts = d["test"].getStr.split("::")
+      let test = d["test"].getStr
+      if d.hasKey("extra"):
+        if test notin extras: extras[test] = newJObject()
+        for k, v in d["extra"]: extras[test][k] = v
+        continue
+      if line in seen: continue
+      seen.incl line
+      if test notin cases:
+        order.add test
+        cases[test] = @[]
+      cases[test].add d
+    var output = ""
+    for test in order:
+      let parts = test.split("::")
       let body = snapshotBody(snaps / ("gleam_language_server__" & parts.join("__") & ".snap"))
-      d["expected"] = if body.isSome: %body.get else: newJNull()
-      output.add $d & "\n"
+      for d in cases[test]:
+        if test in extras: d["extra"] = extras[test]
+        d["expected"] = if body.isSome: %body.get else: newJNull()
+        output.add $d & "\n"
     writeFile(casesFile, output)
     echo "wrote ", casesFile
   elif args.len >= 1 and args[0] == "check":
