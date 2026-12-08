@@ -237,7 +237,8 @@ proc rustFunctionBody*(src, name: string): string =
   src[start .. ^1]
 
 proc harvestFile*(refDir, relPath: string): seq[Case] =
-  harvestSource(readFile(refDir / relPath), relPath.unixPath)
+  result = harvestSource(readFile(refDir / relPath), relPath.unixPath)
+  for c in result: auditNote("case", c.file, c.test)
 
 proc rustFiles*(refDir: string, under = ""): seq[string] =
   for path in walkDirRec(refDir / under, relative = true):

@@ -103,6 +103,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   whose dependencies are downloaded, asks hover and definition at every name, and compares the
   answers and the time. Run it after a change to the language server or to the locations of the
   typed tree.
+- `tools/audit.nim` keeps the ledger of upstream's tests (the post *The audit, part one*): run
+  `nim r -d:release tests/all.nim` (and the Smoke-only tests) with `GLEAM_AUDIT_LOG=build/audit.log`
+  set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by
+  file, the `#[test]` functions nothing in the port replays. A step that ports a file checks that
+  its tests are in. `docs/devlog/data/final_audit/regenerate.sh` runs the whole audit.
 - `nim r tools/clicheck.nim` compares the command line of `build/gleamc` with the reference's
   (every help, wrong command lines, then format, check, export and clean on a small project);
   `nim r -d:release tests/test_commands.nim` runs upstream's test-commands (needs OTP 27 or

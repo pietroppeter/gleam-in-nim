@@ -1068,8 +1068,8 @@
           "what": "Run every upstream test, list every divergence, compare speed and binary size with the reference, decide whether to follow a newer Gleam release.",
           "done_when": "Milestone M7 report published.",
           "components": [],
-          "post": "",
-          "pr": ""
+          "post": "final-audit-part-one",
+          "pr": "#136, this PR"
         }
       ]
     }
