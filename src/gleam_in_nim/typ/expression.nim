@@ -24,7 +24,7 @@
 
 import std/[algorithm, math, options, sets, strutils, tables]
 import pkg/bigints
-import ../[ast, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
+import ../[ast, bit_array, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
 import ../hexpm/version
 import ../parse
 import ../parse/literals
@@ -1303,10 +1303,141 @@ proc inferTupleIndex(
   else:
     fail variant(Error, er, NotATuple, location = tupl.location, given = tupl.typ)
 
+proc finishBitSegment*[TypedValue](
+    self: var ExprTyper,
+    value: TypedValue,
+    options: seq[BitArrayOption[TypedValue]],
+    location: SrcSpan,
+): BitArraySegment[TypedValue, Type] =
+  ## The second half of upstream's `infer_bit_segment`, once the value and the
+  ## options are typed: the type the options give the segment, and the checks
+  ## on it. Upstream takes a closure to type the value and the options, which
+  ## each caller here does before calling this. Raises `TypeFailure`.
+  let typ =
+    try:
+      typeOptionsForValue(options, self.environment.target)
+    except BitArrayFailure as failure:
+      fail variant(Error, er, BitArraySegmentError,
+        error = failure.error, location = failure.location)
+
+  # Track usage of the unaligned bit arrays feature on JavaScript so that
+  # warnings can be emitted if the Gleam version constraint is too low
+  if self.environment.target == tgJavaScript and
+      not self.currentFunctionDefinition.hasJavascriptExternal:
+    for option in options:
+      if option.kind == baSize:
+        var usingUnalignedBitArray = false
+
+        if typ.isInt:
+          let size = option.vSize.value[].asIntLiteral
+          if size.isSome and size.get mod 8.initBigInt != 0.initBigInt:
+            usingUnalignedBitArray = true
+        elif typ.isBitArray:
+          usingUnalignedBitArray = true
+
+        if usingUnalignedBitArray:
+          self.trackFeatureUsage(fkJavaScriptUnalignedBitArray, option.vSize.location)
+          break
+
+  let error = unify(typ, value.typ)
+  if error.isSome:
+    fail convertUnifyError(error.get, value.location)
+
+  let segment = BitArraySegment[TypedValue, Type](
+    location: location,
+    typ: typ,
+    value: box(value),
+    options: options,
+  )
+
+  let truncation = segment.checkForTruncatedValue
+  if truncation.isSome:
+    self.problems[].warning variant(Warning, wa, BitArraySegmentTruncatedValue,
+      location = location, truncation = truncation.get)
+
+  segment
+
+proc inferBitSegment(
+    self: var ExprTyper,
+    value: UntypedExpr,
+    options: seq[BitArrayOption[UntypedExpr]],
+    location: SrcSpan,
+): TypedExprBitArraySegment =
+  ## `infer_bit_segment` with `|env, expr| env.infer_or_error(expr)`. Raises
+  ## `TypeFailure`.
+  let value = self.inferOrError(value)
+  var typedOptions: seq[BitArrayOption[TypedExpr]]
+  for option in options:
+    var size = none(TypedExpr)
+    if option.kind == baSize:
+      let typedValue = self.inferOrError(option.vSize.value[])
+      let error = unify(intType(), typedValue.typ)
+      if error.isSome:
+        fail convertUnifyError(error.get, typedValue.location)
+      size = some(typedValue)
+    typedOptions.add option.withTypedSize(size)
+  self.finishBitSegment(value, typedOptions, location)
+
+proc checkSegmentSizeExpression(self: var ExprTyper, options: seq[BitArrayOption[TypedExpr]]) =
+  ## Checks if one of the options is a size option using an expression.
+  ## This needs to be tracked as it was introduced in Gleam 1.12.0.
+  var sizeValue = none(TypedExpr)
+  for option in options:
+    if option.kind == baSize:
+      sizeValue = some(option.vSize.value[])
+      break
+  if sizeValue.isNone:
+    return
+
+  let size = sizeValue.get
+  case size.kind
+  # Ints and vars were always allowed from the start
+  of teInt, teVar:
+    discard
+  # Blocks and binops were added in Gleam 1.12.0!
+  of teBlock:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBlock.location)
+  of teBinOp:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBinOp.location)
+  # None of these are currently supported... for now!
+  of teFloat, teString, tePipeline, teFn, teList, teCall, teCase, teRecordAccess,
+      tePositionalAccess, teModuleSelect, teTuple, teTupleIndex, teTodo, tePanic, teEcho,
+      teBitArray, teRecordUpdate, teNegateBool, teNegateInt, teInvalid:
+    discard
+
 proc inferBitArray(
     self: var ExprTyper, segments: seq[UntypedExprBitArraySegment], location: SrcSpan
 ): TypedExpr =
-  raiseAssert "bit arrays are typed in step infer-patterns"
+  ## Raises `TypeFailure`.
+  var typedSegments: seq[TypedExprBitArraySegment]
+  for segment in segments:
+    var options = segment.options
+    # If the segment doesn't have an explicit type option we add a default
+    # one ourselves if the pattern is unambiguous: literal strings are
+    # implicitly considered utf-8 encoded strings, while floats are
+    # implicitly given the float type option.
+    if not segment.hasTypeOption:
+      case segment.value[].kind
+      of ueString:
+        self.trackFeatureUsage(fkUnannotatedUtf8StringSegment, segment.value[].vString.location)
+        options.add BitArrayOption[UntypedExpr](kind: baUtf8,
+          vUtf8: BitArrayOptionLocation(location: SrcSpan()))
+      of ueFloat:
+        self.trackFeatureUsage(fkUnannotatedFloatSegment, segment.value[].vFloat.location)
+        options.add BitArrayOption[UntypedExpr](kind: baFloat,
+          vFloat: BitArrayOptionLocation(location: SrcSpan()))
+      else:
+        discard
+
+    let typed = self.inferBitSegment(segment.value[], options, segment.location)
+    # If we could successfully infer the segment we need to
+    # check if it's `size` option uses any feature that has to
+    # be tracked!
+    self.checkSegmentSizeExpression(typed.options)
+    typedSegments.add typed
+
+  variant(TypedExpr, te, BitArray,
+    location = location, segments = typedSegments, typ = bitArrayType())
 
 proc infer*(self: var ExprTyper, expression: UntypedExpr): TypedExpr =
   let location = expression.location
@@ -1653,13 +1784,161 @@ proc inferAssert(self: var ExprTyper, assert: UntypedAssert): TypedAssert =
 
   Assert[TypedExpr](location: location, value: value, message: message)
 
+proc checkCaseExhaustiveness(
+  self: var ExprTyper, location: SrcSpan, subjectTypes: seq[Type], clauses: seq[TypedClause]
+): CompiledCase
+
+func checkSubjectForRedundantMatch(subject: TypedExpr, caseUsedLikeIf: bool): Option[Warning]
+
+proc inferClausePattern(
+    self: var ExprTyper,
+    pattern: UntypedMultiPattern,
+    alternatives: seq[UntypedMultiPattern],
+    subjects: seq[TypedExpr],
+    location: SrcSpan,
+): (seq[TypedPattern], seq[seq[TypedPattern]], bool) =
+  var patternTyper = newPatternTyper(
+    self.environment,
+    self.currentFunctionDefinition,
+    self.hydrator,
+    self.problems,
+    ppCaseClause,
+  )
+
+  let typedPattern = patternTyper.inferMultiPattern(pattern, subjects)
+
+  # Each case clause has one or more patterns that may match the
+  # subject in order for the clause to be selected, so we must type
+  # check every pattern.
+  var typedAlternatives = newSeqOfCap[seq[TypedPattern]](alternatives.len)
+  for m in alternatives:
+    typedAlternatives.add patternTyper.inferAlternativeMultiPattern(m, subjects, location)
+
+  let minimumRequiredVersion = patternTyper.minimumRequiredVersion
+  if minimumRequiredVersion > self.minimumRequiredVersion:
+    self.minimumRequiredVersion = minimumRequiredVersion
+
+  (typedPattern, typedAlternatives, patternTyper.errorEncountered)
+
+proc inferOptionalClauseGuard(
+    self: var ExprTyper, guard: Option[UntypedClauseGuard]
+): Option[TypedClauseGuard]
+
+proc inferClause(
+    self: var ExprTyper, clause: UntypedClause, subjects: seq[TypedExpr]
+): (TypedClause, bool) =
+  ## Returns a tuple with the typed clause and a bool that is true if an error
+  ## was encountered while typing the clause patterns.
+  let location = clause.location
+  self.valueInNewScope:
+    let (typedPattern, typedAlternatives, errorEncountered) = self.inferClausePattern(
+      clause.pattern, clause.alternativePatterns, subjects, location)
+
+    let guard = self.inferOptionalClauseGuard(clause.guard)
+    let then = self.infer(clause.then)
+    let typedClause = Clause[TypedExpr, Type](
+      location: location,
+      pattern: typedPattern,
+      alternativePatterns: typedAlternatives,
+      guard: guard,
+      then: then,
+    )
+    (typedClause, errorEncountered)
+
 proc inferCase(
     self: var ExprTyper,
     subjects: seq[UntypedExpr],
     clauses: Option[seq[UntypedClause]],
     location: SrcSpan,
 ): TypedExpr =
-  raiseAssert "case expressions are typed in step infer-patterns"
+  let subjectsCount = subjects.len
+  var typedSubjects = newSeqOfCap[TypedExpr](subjectsCount)
+  var subjectTypes = newSeqOfCap[Type](subjectsCount)
+
+  let returnType = self.newUnboundVar()
+
+  self.previousPanics = false
+  var anySubjectPanics = false
+  for subject in subjects:
+    let subject = self.exprInNewScope(self.infer(subject))
+    anySubjectPanics = anySubjectPanics or self.previousPanics
+    subjectTypes.add subject.typ
+    typedSubjects.add subject
+
+  if clauses.isNone:
+    self.problems[].error variant(Error, er, MissingCaseBody, location = location)
+    return variant(TypedExpr, te, Case,
+      location = location,
+      typ = returnType,
+      compiledCase = CompiledCase.failure(),
+      subjects = typedSubjects,
+      clauses = newSeq[TypedClause]())
+  let clauses = clauses.get
+
+  var typedClauses = newSeqOfCap[TypedClause](clauses.len)
+  var hasAGuard = false
+  var allPatternsAreDiscards = true
+  # NOTE: if there are 0 clauses then there are 0 panics
+  var allClausesPanic = clauses.len > 0
+  var patternsTypecheckedSuccessfully = true
+
+  for clause in clauses:
+    hasAGuard = hasAGuard or clause.guard.isSome
+    var allDiscards = true
+    for pattern in clause.pattern:
+      if not pattern.isDiscard:
+        allDiscards = false
+    allPatternsAreDiscards = allPatternsAreDiscards and allDiscards
+
+    self.previousPanics = false
+    let (typedClause, errorTypingPatterns) = self.inferClause(clause, typedSubjects)
+    if errorTypingPatterns:
+      patternsTypecheckedSuccessfully = false
+    allClausesPanic = allClausesPanic and self.previousPanics
+
+    let error = unify(returnType, typedClause.then.typ)
+    if error.isSome:
+      self.problems[].error(
+        error.get
+          .caseClauseMismatch(typedClause.location)
+          .intoError(typedClause.then.typeDefiningLocation))
+    typedClauses.add typedClause
+
+  self.previousPanics = allClausesPanic or anySubjectPanics
+
+  # The exhaustiveness checker expects patterns to be valid and to type check;
+  # if they are invalid, it will crash. Therefore, if any errors were found
+  # when type checking the pattern, we don't perform the exhaustiveness check.
+  let compiledCase =
+    if patternsTypecheckedSuccessfully:
+      self.checkCaseExhaustiveness(location, subjectTypes, typedClauses)
+    else:
+      CompiledCase.failure()
+
+  # We track if the case expression is used like an if: that is all its
+  # patterns are discarded and there's at least a guard. For example:
+  # ```gleam
+  # case True {
+  #   _ if condition -> todo
+  #   _ if other_condition -> todo
+  #   _ -> todo
+  # }
+  # ```
+  # This is the only case were it actually makes sense to match on a
+  # constant value so when checking, we won't emit warnings for matching
+  # on a literal value in this case.
+  let caseUsedLikeIf = allPatternsAreDiscards and hasAGuard
+  for subject in typedSubjects:
+    let warning = checkSubjectForRedundantMatch(subject, caseUsedLikeIf)
+    if warning.isSome:
+      self.problems[].warning(warning.get)
+
+  variant(TypedExpr, te, Case,
+    location = location,
+    compiledCase = compiledCase,
+    typ = returnType,
+    subjects = typedSubjects,
+    clauses = typedClauses)
 
 type RecordUpdateVariant = object
   ## Upstream borrows the field map (`&'a FieldMap`); a copy here.
@@ -2387,14 +2666,16 @@ proc doInferValueConstructor(
 
 # -- Calls, continued ----------------------------------------------------------
 
-proc assertNoLabelledArguments[A](
-    arguments: seq[CallArg[A]], kind: UnexpectedLabelledArgKind
-) =
-  ## Upstream in `type_.rs`. Raises `TypeFailure`.
-  for argument in arguments:
-    if argument.label.isSome:
-      fail variant(Error, er, UnexpectedLabelledArg,
-        location = argument.location, label = argument.label.get, kind = kind)
+proc inferValueConstructor*(
+    self: var ExprTyper,
+    module: Option[(string, SrcSpan)],
+    name: string,
+    location: SrcSpan,
+    valueUsage: ValueUsage,
+): ValueConstructor =
+  ## Raises `TypeFailure`.
+  self.doInferValueConstructor(
+    module, name, location, valueUsage, ReferenceRegistration(kind: rrRegister))
 
 proc getFieldMap(self: var ExprTyper, constructor: TypedExpr): Option[FieldMap] =
   ## Raises `UnknownValueConstructorFailure` (upstream's
@@ -2972,6 +3253,38 @@ proc checkLetExhaustiveness(
 
   (output, error)
 
+proc checkCaseExhaustiveness(
+    self: var ExprTyper, location: SrcSpan, subjectTypes: seq[Type], clauses: seq[TypedClause]
+): CompiledCase =
+  var caseToCompile = newCaseToCompile(subjectTypes)
+  for clause in clauses:
+    caseToCompile.addClause(clause)
+  let output = caseToCompile.compile(self.environment)
+
+  # Error for missing clauses that would cause a crash
+  if output.diagnostics.missing:
+    self.problems[].error variant(Error, er, InexhaustiveCaseExpression,
+      location = location, missing = output.missingPatterns(self.environment))
+
+  # Emit warnings for unreachable patterns
+  for clauseIndex, clause in clauses:
+    var multiPatterns = @[clause.pattern]
+    multiPatterns.add clause.alternativePatterns
+    for patternIndex, multiPattern in multiPatterns:
+      let reachability = output.isReachable(clauseIndex, patternIndex)
+      case reachability.kind
+      of reaReachable:
+        discard
+      of reaUnreachable:
+        doAssert multiPattern.len > 0, "All case expressions match at least one subject"
+        let first = multiPattern[0]
+        let last = multiPattern[^1]
+        let location = initSrcSpan(first.location.start, last.location.stop)
+        self.problems[].warning variant(Warning, wa, UnreachableCasePattern,
+          location = location, reason = reachability.vUnreachable)
+
+  output.compiledCase
+
 proc trackFeatureUsage*(self: var ExprTyper, featureKind: FeatureKind, location: SrcSpan) =
   let minimumRequiredVersion = featureKind.requiredVersion
 
@@ -3175,6 +3488,69 @@ proc staticCompare(one, other: TypedExpr): StaticComparison =
   # could be smarter and perform further comparisons but it sounds like
   # there's no huge value in this.
   scCantTell
+
+func checkSubjectForRedundantMatch(subject: TypedExpr, caseUsedLikeIf: bool): Option[Warning] =
+  case subject.kind
+  of teTuple:
+    if subject.vTuple.elements.len > 0:
+      return some(variant(Warning, wa, CaseMatchOnLiteralCollection,
+        kind = lckTuple, location = subject.location))
+  of teList:
+    if subject.vList.elements.len > 0 or subject.vList.tail.isSome:
+      return some(variant(Warning, wa, CaseMatchOnLiteralCollection,
+        kind = lckList, location = subject.location))
+  of teBitArray:
+    # We don't want a warning when matching on literal bit arrays
+    # because it can make sense to do it; for example if one is
+    # matching on segments that do not align with the segments used
+    # for construction.
+    if subject.vBitArray.segments.len > 0:
+      return none(Warning)
+  else:
+    discard
+
+  let arity = subject.recordConstructorArity
+  if arity.isSome:
+    if arity.get == 0:
+      # We make sure to not emit warnings if the case is being used like an
+      # if expression:
+      # ```gleam
+      # case True {
+      #   _ if condition -> todo
+      #   _ if other_condition -> todo
+      #   _ -> todo
+      # }
+      # ```
+      if not caseUsedLikeIf:
+        some(variant(Warning, wa, CaseMatchOnLiteralValue, location = subject.location))
+      else:
+        none(Warning)
+    else:
+      some(variant(Warning, wa, CaseMatchOnLiteralCollection,
+        kind = lckRecord, location = subject.location))
+  elif subject.isLiteral and not caseUsedLikeIf:
+    some(variant(Warning, wa, CaseMatchOnLiteralValue, location = subject.location))
+  else:
+    none(Warning)
+
+# -- Constants and guards ------------------------------------------------------
+
+include ./constant
+include ./guard
+
+proc inferOptionalClauseGuard(
+    self: var ExprTyper, guard: Option[UntypedClauseGuard]
+): Option[TypedClauseGuard] =
+  # If there is a guard we type check it and assert that it is of type
+  # Bool.
+  if guard.isNone:
+    return none(TypedClauseGuard)
+  var guardTyper = GuardTyper(typer: addr self)
+  let guard = guardTyper.infer(guard.get)
+  let error = unify(boolType(), guard.typ)
+  if error.isSome:
+    self.problems[].error(convertUnifyError(error.get, guard.location))
+  some(guard)
 
 # -- Pipelines (upstream `type_/pipe.rs`) --------------------------------------
 
