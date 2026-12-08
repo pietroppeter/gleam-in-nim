@@ -92,6 +92,8 @@ helpers = {
     "rename.rs": [
         ("fn rename(\n    tester: &TestProject<'_>,\n    new_name: &str,\n    position: Position,\n) -> Result<Option<(Range, WorkspaceEdit)>, String> {\n",
          'super::record_extra("new_name", new_name);'),
+        ("fn rename_files(tester: &TestProject<'_>, renames: &[(&str, &str)]) -> HashMap<String, String> {\n",
+         'super::record_extra("renames", &serde_json::to_string(renames).unwrap());'),
     ],
 }
 for name, edits in helpers.items():

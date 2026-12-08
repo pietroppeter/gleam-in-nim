@@ -62,3 +62,4 @@ import devlog/under_the_cursor
 import devlog/what_hover_knows
 import devlog/every_place_it_is_used
 import devlog/the_signature_as_you_type
+import devlog/renaming_without_breaking

@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 88,
-      "code": 51787
+      "files": 86,
+      "code": 51152
     },
     "draft": {
-      "files": 22,
-      "code": 18184
+      "files": 24,
+      "code": 18819
     },
     "verified": {
       "files": 7,
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 15949,
-      "draft": 1127,
+      "todo": 15314,
+      "draft": 1762,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -3421,8 +3421,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/edits.nim"
+      ]
     },
     {
       "path": "language-server/src/engine.rs",
@@ -3527,8 +3529,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/rename.nim"
+      ]
     },
     {
       "path": "language-server/src/router.rs",
