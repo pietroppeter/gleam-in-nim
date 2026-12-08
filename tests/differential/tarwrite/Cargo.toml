@@ -1,0 +1,15 @@
+# The Rust half of the differential test of writing tar archives: tar 0.4.46's
+# Builder, alone or over flate2's GzEncoder (zlib-rs backend), driven as
+# compiler-cli/src/publish.rs drives them. See run.sh.
+[package]
+name = "tarwrite-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tar = "=0.4.46"
+flate2 = { version = "=1.1.9", features = ["zlib-rs"] }
+zlib-rs = "=0.6.7"
+
+[workspace]
