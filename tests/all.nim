@@ -22,6 +22,7 @@ import test_parse_extra
 import test_pretty
 import test_reference_tracker
 import test_hydrator
+import test_javascript
 import test_rust_debug
 import test_source_maps
 import test_src_span
@@ -32,3 +33,4 @@ import test_tools
 import test_typ
 import test_typ_error
 import test_infer
+import test_pubgrub

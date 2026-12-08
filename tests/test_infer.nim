@@ -18,17 +18,19 @@ import std/[unittest, strutils, os, tables]
 import ../tools/[lexdump, inferdump, debugsort]
 
 const golden = currentSourcePath().parentDir / "golden" / "infer"
-const stillUnported = 162
-  ## The sources that reach case expressions, bit arrays, `use`, pipelines,
-  ## constructor patterns or field access (steps infer-patterns,
-  ## infer-custom-types, infer-rest).
-const stillUnportedModules = 429
-  ## The modules that reach case expressions, constants, pipelines, `use`,
-  ## bit arrays or constructor patterns (steps infer-patterns, infer-rest).
+const stillUnported = 126
+  ## The sources that reach case expressions, bit arrays or constructor
+  ## patterns (step infer-patterns).
+const stillUnportedModules = 360
+  ## The modules that reach case expressions, constants, bit arrays or
+  ## constructor patterns (step infer-patterns).
 
 proc expectedBlocks(name = "statements"): Table[int, string] =
   var current = -1
-  for line in readFile(golden / (name & ".expected")).splitLines:
+  var lines = readFile(golden / (name & ".expected")).splitLines
+  if lines.len > 0 and lines[^1].len == 0:
+    lines.setLen(lines.len - 1) # the file's final newline ends the last block
+  for line in lines:
     if line.startsWith("== "):
       current = parseInt(line[3 .. ^1])
       result[current] = ""

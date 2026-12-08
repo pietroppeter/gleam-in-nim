@@ -1,15 +1,16 @@
-## The port's error messages against upstream's, on the errors oracle
-## (tests/differential/errors): every error value upstream's type checker
-## tests raise, read back with tools/debugread.nim, printed by the port and
-## compared byte for byte with what the reference prints for it.
+## The port's error and warning messages against upstream's, on the errors
+## oracle (tests/differential/errors): every error and warning value
+## upstream's type checker tests raise, read back with tools/debugread.nim,
+## printed by the port and compared byte for byte with what the reference
+## prints for it.
 ##
 ##   nim r -d:release tools/errorcheck.nim ORACLE [NAME]
 ##
 ## ORACLE is what tests/differential/errors/target/release/errors-driver
 ## prints (see tools/errorcheck.sh). With NAME, only the cases whose name
 ## contains it, and the differences shown in full.
-import std/[json, strutils, tables]
-import gleam_in_nim/[error, src_span]
+import std/[json, re, strutils, tables]
+import gleam_in_nim/[error, src_span, warning]
 import gleam_in_nim/typ/[error as typerror, printer]
 import debugread
 import ../tests/exhaustiveness_oracle
@@ -36,6 +37,16 @@ proc printErrors*(case0: JsonNode): string =
   prettyTypeErrorString(@[FailedModule(path: "/src/one/two.gleam",
     src: case0{"src"}.getStr, errors: errors, names: names)])
 
+proc readWarning*(debug: string): warning.Warning =
+  ## A warning as the oracle prints it. The `Names` of a `Todo` warning hold
+  ## two `BiMap`s, which Rust prints as maps whose keys and values are
+  ## separated by `<>`: they are read as maps.
+  readDebug[warning.Warning](normalise(debug.replacef(re"(?m)^(\s*)\) <> ", "$1): ")))
+
+proc printWarning*(debug: string): string =
+  ## What the port prints for one warning of an oracle case.
+  readWarning(debug).toPrettyString
+
 when isMainModule:
   import std/os
 
@@ -48,11 +59,27 @@ when isMainModule:
       sources[c["name"].getStr] = c["src"].getStr
   let only = if paramCount() >= 3: paramStr(3) else: ""
   var total, same, failed = 0
+  var warnings, sameWarnings = 0
   for line in lines(paramStr(2)):
     if line.len == 0: continue
     let c = parseJson(line)
     let name = c["name"].getStr
-    if not c.hasKey("errors") or (only.len > 0 and only notin name): continue
+    if only.len > 0 and only notin name: continue
+    for w in c["warnings"]:
+      inc warnings
+      var printed = ""
+      try:
+        printed = printWarning(w[0].getStr)
+      except CatchableError as e:
+        echo "ERROR ", name, ": a warning: ", e.msg.splitLines[0]
+        continue
+      if printed == w[1].getStr:
+        inc sameWarnings
+      else:
+        echo "ERROR ", name, ": a warning differs"
+        if only.len > 0:
+          echo "--- upstream\n", w[1].getStr, "\n--- port\n", printed
+    if not c.hasKey("errors"): continue
     inc total
     c["src"] = %sources[name]
     var printed = ""
@@ -69,5 +96,7 @@ when isMainModule:
       echo "ERROR ", name, ": the message differs"
       if only.len > 0:
         echo "--- upstream\n", c["pretty"].getStr, "\n--- port\n", printed
-  echo "errorcheck: ", total, " cases, ", same, " identical, ", failed, " different"
-  if failed > 0: quit 1
+  echo "errorcheck: ", total, " cases with errors, ", same, " identical, ", failed, " different"
+  echo "errorcheck: ", warnings, " warnings, ", sameWarnings, " identical, ",
+    warnings - sameWarnings, " different"
+  if failed > 0 or sameWarnings < warnings: quit 1

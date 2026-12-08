@@ -15,7 +15,7 @@
 
 import std/[macros, options, parseutils, sets, strutils, tables, typetraits, unicode]
 import pkg/bigints
-import gleam_in_nim/rust_debug
+import gleam_in_nim/[bimap, rust_debug]
 
 type
   DebugReadError* = object of CatchableError
@@ -116,13 +116,18 @@ proc value(p: var Parser): DValue =
     result = DValue(kind: dkTuple)
     p.commaList(')', result.items)
   of '{':
-    # a map or a set: a map's first item is followed by `:`
+    # a map or a set: a map's first item is followed by `:` (a `BiMap`'s
+    # by `<>`)
     inc p.i
     result = DValue(kind: dkSet)
     while p.peek() != '}':
       result.items.add p.value()
       if p.peek() == ':':
         inc p.i
+        result.kind = dkMap
+        result.items.add p.value()
+      elif p.peek() == '<' and p.i + 1 < p.s.len and p.s[p.i + 1] == '>':
+        p.i += 2
         result.kind = dkMap
         result.items.add p.value()
       if p.peek() == ',': inc p.i
@@ -252,6 +257,8 @@ proc fromDebug*[T](d: DValue, x: var T) =
     rustReadHook(d, x)
   elif T is Unit:
     if not (d.kind == dkTuple and d.name == "" and d.items.len == 0): mismatch(d, "()")
+  elif T is BiMap:
+    fromDebug(d, x.table)
   elif T is Table or T is OrderedTable:
     if d.kind == dkSet and d.items.len == 0: return
     if d.kind != dkMap: mismatch(d, "a map")

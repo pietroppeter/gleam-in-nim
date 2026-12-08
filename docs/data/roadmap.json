@@ -439,7 +439,7 @@
         {
           "id": "infer-patterns",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: patterns and case",
           "what": "Pattern typing, case clauses, alternative patterns, string prefix and bit array patterns, guards.",
           "done_when": "Pattern and guard tests pass.",
@@ -448,20 +448,22 @@
             "bitarray"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "infer-rest",
           "kind": "port",
-          "status": "planned",
-          "title": "Inference: pipes, use, constants, todo, panic, echo",
-          "what": "The remaining expression forms and module constants.",
-          "done_when": "Pipe, use and constant tests pass.",
+          "status": "done",
+          "title": "Inference: pipes, use, todo, panic, echo",
+          "what": "The remaining expression forms. Module constants (constant.rs) go with infer-patterns.",
+          "done_when": "Pipe and use tests pass, and no expression form is left unported.",
           "components": [
             "typer"
           ],
-          "post": "",
-          "pr": ""
+          "post": "pipes-and-use",
+          "pr": "70",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "module-analysis",
@@ -520,7 +522,7 @@
         {
           "id": "warnings",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Warnings and reference tracking",
           "what": "Unused code, deprecations, dead code detection, version inference, and their messages.",
           "done_when": "The warning snapshots reproduce.",
@@ -528,7 +530,7 @@
             "errors",
             "analyse"
           ],
-          "post": "",
+          "post": "warning-messages",
           "pr": "",
           "owner": "Set dev practices, port the parser"
         },
@@ -666,7 +668,7 @@
         {
           "id": "package-compiler",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Package compiler and compile-package",
           "what": "Load a package, order its modules, analyse, generate, write; the compile-package command.",
           "done_when": "test-package-compiler cases reproduce.",
@@ -675,7 +677,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the package compiler"
         },
         {
           "id": "m3-stdlib-erlang",
@@ -715,34 +718,35 @@
         {
           "id": "js-expressions",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "JavaScript: modules, imports, functions, expressions",
           "what": "The generator skeleton and the expression printer, on top of the pretty printer.",
           "done_when": "The matching assert_js snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": "",
+          "post": "the-javascript-generator",
+          "pr": "59",
           "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-custom-types",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: custom types, equality, records, constants",
           "what": "Classes for custom types, the prelude contract, constants.",
           "done_when": "Custom type and constant snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-decision-trees",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: case and let assert from decision trees",
           "what": "Turn the decision trees of step 2.8 into if/else chains and bindings.",
           "done_when": "Case and assignment snapshots reproduce.",
@@ -750,34 +754,37 @@
             "javascript",
             "exhaustiveness"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-rest",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "JavaScript: bit arrays, echo, runtime errors",
           "what": "The remaining expression forms.",
           "done_when": "All 789 JavaScript snapshots reproduce.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "typescript",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "TypeScript declarations",
           "what": "The .d.mts printer.",
           "done_when": "The 46 TypeScript snapshots reproduce.",
           "components": [
             "typescript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-javascript-generator",
+          "pr": "59",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "source-maps",
@@ -1025,6 +1032,21 @@
         "post": "how-tidy-is-gleam",
         "pr": "44",
         "owner": "Plan the compiler port"
+      },
+      {
+        "id": "side-two-runtimes",
+        "kind": "side",
+        "status": "done",
+        "title": "One typed tree, two runtimes",
+        "what": "Small Gleam programs typed by upstream, compiled by both of the port's generators, and run on the BEAM and on Node: do they print the same thing, and where do the two targets of Gleam really differ?",
+        "done_when": "The post runs the port's generators on its page, the programs run on both runtimes, and its lessons are carried out or filed.",
+        "components": [
+          "erlang",
+          "javascript"
+        ],
+        "post": "two-runtimes",
+        "pr": "",
+        "owner": "Port the JavaScript backend"
       }
     ]
   }

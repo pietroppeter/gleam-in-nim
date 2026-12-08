@@ -195,7 +195,7 @@ proc parseRange(input: string): ParseResult[PubgrubRange] =
 
 proc lowestVersion*(self: PubgrubRange): Option[Version] =
   ## upstream: the trait `LowestVersion`, implemented for `pubgrub::Range<Version>`
-  for (lower, _) in self.segments:
+  for (lower, _) in self:
     let candidate =
       case lower.kind
       of bkIncluded: some(lower.value)
