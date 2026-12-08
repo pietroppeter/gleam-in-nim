@@ -931,7 +931,7 @@
         {
           "id": "lsp-engine",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: engine, hover, go to definition, references",
           "what": "The server loop, the compiler in the loop, and the read only features.",
           "done_when": "The matching language server snapshots reproduce.",
@@ -939,7 +939,8 @@
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-completion",
