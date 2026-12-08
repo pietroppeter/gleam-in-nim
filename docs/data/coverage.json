@@ -473,9 +473,9 @@
       "rust_code": 3046,
       "rust_tests": 1711,
       "status": "started",
-      "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim, hexpm.nim",
-      "post": "hex-versions",
-      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The types of a package and its releases (hexpm.nim) came with the resolver; the Hex API client is not ported."
+      "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim, hexpm.nim, hexpm/proto.nim; flate.nim, crypto/ (decision 0018)",
+      "post": "reading-the-hex-registry",
+      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The repository side of the client (reading the signed registry, checking tarballs) is ported and identical to the crate on 1,510 real Hex records; the API side (publishing, accounts) is not ported yet."
     },
     {
       "module": "language-server",

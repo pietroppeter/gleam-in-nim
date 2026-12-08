@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 99,
-      "code": 58776
+      "files": 98,
+      "code": 58772
     },
     "draft": {
-      "files": 15,
-      "code": 13823
+      "files": 16,
+      "code": 13827
     },
     "verified": {
       "files": 3,
@@ -94,8 +94,8 @@
     },
     {
       "crate": "hexpm",
-      "todo": 1478,
-      "draft": 0,
+      "todo": 1474,
+      "draft": 4,
       "verified": 0,
       "conformant": 871,
       "skip": 0
@@ -3212,8 +3212,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/hexpm/proto.nim"
+      ]
     },
     {
       "path": "hexpm/src/proto/names.rs",
