@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 U | pubgrub, in Nim | Gleam resolves dependencies with pubgrub, a Rust library. We translated it to Nim, file by file, and on invented package worlds it finds the same versions and explains a failure with the same reasoning, step for step.
+## devlog: 2 Dec 2026 V | pubgrub, in Nim | Gleam resolves dependencies with pubgrub, a Rust library. We translated it to Nim, file by file, and on invented package worlds it finds the same versions and explains a failure with the same reasoning, step for step.
 ## kind: port
 import std/[json, os, strformat, strutils, options, tables]
 import nimib
