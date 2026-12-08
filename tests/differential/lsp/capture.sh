@@ -3,7 +3,8 @@
 # snapshots, in tests/golden/lsp/cases.jsonl.
 #
 # It runs the tests themselves (hover, definition, reference,
-# document_highlight, signature help, completion, rename, code actions) in the copy of the pinned checkout that the parser's
+# document_highlight, signature help, completion, rename, code actions, folding
+# ranges, document symbols) in the copy of the pinned checkout that the parser's
 # oracle prepares (../parse/build.sh), after patch_tests.py adds a recorder to
 # their `TestProject`. Then tools/lspcheck.nim joins each case with its .snap.
 #
@@ -24,5 +25,6 @@ rm -f "$out"
 # One thread: the recorder appends to one file.
 (cd "$copy" && LSP_CASES="$out" cargo test --quiet -p gleam-language-server -- \
   --test-threads=1 tests::hover tests::definition tests::reference tests::document_highlight \
-  tests::signature_help tests::completion tests::rename tests::action)
+  tests::signature_help tests::completion tests::rename tests::action \
+  tests::folding_range tests::document_symbols)
 cd "$root" && nim r --hints:off tools/lspcheck.nim join "$out"
