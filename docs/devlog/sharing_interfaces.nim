@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZH | One table, shared | The port stops copying what every module knows about the others before typing it: whole projects build about twice as fast, and still identical to the reference. The project compiler step is done.
+## devlog: 8 Dec 2026 ZI | One table, shared | The port stops copying what every module knows about the others before typing it: whole projects build about twice as fast, and still identical to the reference. The project compiler step is done.
 ## kind: port
 import std/[os, strutils]
 import nimib
