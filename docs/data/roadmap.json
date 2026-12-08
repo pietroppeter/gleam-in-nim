@@ -971,9 +971,10 @@
         {
           "id": "remaining-commands",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Port the Hex client and dependency commands",
           "title": "shell, publish and the rest",
-          "what": "Publishing (with `gleam export hex-tarball`) and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix).",
+          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys.",
           "done_when": "The remaining commands of compiler-cli reproduce the reference on their tests.",
           "components": [
             "cli",
