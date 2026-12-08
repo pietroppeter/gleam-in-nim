@@ -503,7 +503,7 @@
         {
           "id": "type-errors",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Type errors",
           "what": "Every type error message, in upstream wording.",
           "done_when": "The type error snapshots reproduce.",
@@ -511,13 +511,14 @@
             "errors",
             "typer"
           ],
-          "post": "",
-          "pr": ""
+          "post": "type-error-messages",
+          "pr": "60",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "warnings",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Warnings and reference tracking",
           "what": "Unused code, deprecations, dead code detection, version inference, and their messages.",
           "done_when": "The warning snapshots reproduce.",
@@ -526,7 +527,8 @@
             "analyse"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "m2-check-parity",

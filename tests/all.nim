@@ -7,6 +7,7 @@ import test_diagnostic
 import test_erlang_generation
 import test_erlang
 import test_erlang_term_format
+import test_error_messages
 import test_exhaustiveness
 import test_format
 import test_graphemes

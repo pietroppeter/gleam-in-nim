@@ -45,3 +45,4 @@ import devlog/reading_toml
 import devlog/reading_toml_tables
 import devlog/exhaustiveness
 import devlog/inferring_expressions
+import devlog/type_error_messages
