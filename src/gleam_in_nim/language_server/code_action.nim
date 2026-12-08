@@ -4349,7 +4349,7 @@ type
   QualifiedConstructor = object
     `import`: TypedImport
     usedName: string ## The module's name where it is used.
-    constructor: string
+    constructor {.exportc: "constructor_".}: string
     layer: Layer
 
   QualifiedToUnqualifiedFirstPass = ref object of Visit
@@ -4491,7 +4491,7 @@ proc codeActionConvertQualifiedConstructorToUnqualified*(module: LspModule,
 type
   UnqualifiedConstructor = object
     moduleName: string ## The name the module is used by.
-    constructor: UnqualifiedImport
+    constructor {.exportc: "constructor_".}: UnqualifiedImport
     layer: Layer
 
   UnqualifiedToQualifiedFirstPass = ref object of Visit

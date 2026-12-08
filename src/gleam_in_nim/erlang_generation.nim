@@ -31,7 +31,7 @@
 import std/[math, options, strutils]
 from std/unicode import Rune, fastRuneAt, `==`
 import pkg/bigints
-import rust_enum, src_span, erlang_term_format
+import rust_enum, src_span, erlang_term_format, reinterpret
 export rust_enum.Unit
 
 ## Upstream, this is the documentation of the trait `ErlangBuilder<Output>`:
@@ -675,7 +675,7 @@ func shortestDigits(number: float64): tuple[digits: string, pointAt: int] =
   ## free-format algorithm of Steele and White as told by Burger and Dybvig
   ## ("Printing Floating-Point Numbers Quickly and Accurately", 1996), with
   ## big integers: slower than Grisu, exact, and short.
-  let bits = cast[uint64](number)
+  let bits = toBits(number)
   let biased = int((bits shr 52) and 0x7FF)
   let fraction = bits and 0x000F_FFFF_FFFF_FFFF'u64
   # number = mantissa * 2^exponent
@@ -756,7 +756,7 @@ func formatFloat(number: float64): string =
   result = if number < 0: "-" else: ""
   if number == trunc(number):
     # The exact integer: mantissa times a power of two.
-    let bits = cast[uint64](number)
+    let bits = toBits(number)
     let exponent = int((bits shr 52) and 0x7FF)
     let fraction = bits and 0x000F_FFFF_FFFF_FFFF'u64
     # A float without fractional part is never subnormal.
@@ -3795,7 +3795,7 @@ proc pushStringChars(self: var ErlangBinaryBuilder, str: string): uint32 =
       # find valid escape sequences and not any kind of nonsense.
       # If there's just a `\` and no character following it that must
       # be a bug
-      stdout.writeLine(str)  # `println!("{str}")` upstream
+      echo str  # `println!("{str}")` upstream
       raiseAssert "internal error: entered unreachable code: " &
         "invalid escape code sequence made it to codegen"
     self.etf.usize(charValue)

@@ -22,7 +22,7 @@
 
 import std/[json, macros, options, sets, strutils, unicode, tables, typetraits]
 import pkg/bigints
-import ./[bimap, rust_debug_tables, rust_enum]
+import ./[bimap, reinterpret, rust_debug_tables, rust_enum]
 export rust_enum
 
 
@@ -126,7 +126,7 @@ func shortestDigits(x: float): tuple[digits: string, pointPosition: int] =
   ## step by step, with big integers: Nim's `$` also gives shortest digits, but
   ## it breaks a tie between two candidates the other way (2^-25 is
   ## `2.9802322387695313e-8` for Rust and `...312e-8` for Nim).
-  let bits = cast[uint64](x)
+  let bits = toBits(x)
   let fraction = bits and ((1'u64 shl 52) - 1)
   let biased = int((bits shr 52) and 0x7FF)
   # x = mant * 2^exp, between (mant - minus) * 2^exp and (mant + plus) * 2^exp

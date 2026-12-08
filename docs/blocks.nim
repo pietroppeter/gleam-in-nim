@@ -355,6 +355,28 @@ template nbFold*(tlabel: string, body: untyped) =
     body
   nb.add fold
 
+# ------------------------------------------------------------------------------------ playground
+
+newNbBlock(NbPlayground):
+  source: string
+  script: string
+  toHtml:
+    &"""<div class="playground" data-gin="playground">""" &
+      &"""<textarea data-gin="source" spellcheck="false" aria-label="A Gleam program">{esc(blk.source)}</textarea>""" &
+      """<div class="actions"><button type="button" data-gin="run">▶ Run</button>""" &
+      """<button type="button" data-gin="js">JavaScript</button>""" &
+      """<button type="button" data-gin="erlang">Erlang</button></div>""" &
+      """<p class="state" data-gin="status" aria-live="polite">Loading the compiler…</p>""" &
+      """<pre class="printed" data-gin="console" aria-label="What the program printed"></pre>""" &
+      """<pre data-gin="output" aria-label="What the compiler wrote"></pre></div>""" &
+      &"""<script src="{esc(blk.script)}" defer></script>"""
+
+template nbPlayground*(tsource, tscript: string) =
+  ## A Gleam program to edit, compile and run in the page: `tscript` is the compiler built for
+  ## JavaScript with the page's glue (the post *The compiler in the browser*), linked from the
+  ## page. The buttons compile to JavaScript or Erlang, or compile and run.
+  nb.add newNbPlayground(source = tsource, script = tscript)
+
 # -------------------------------------------------------------------------------------- pipeline
 
 type Status* = enum
