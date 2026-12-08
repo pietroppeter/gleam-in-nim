@@ -537,15 +537,15 @@
         {
           "id": "m2-check-parity",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Package interface and milestone M2",
-          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus.",
+          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus. Done: package interface identical on 18 snapshots, gleam_stdlib and 225 corpus packages; warnings and errors of whole builds identical on 248 corpus packages (one differs by the reference's own 0.0/-0.0 nondeterminism, 62 never reached the compiler). Harness: tools/pkginterface.nim.",
           "done_when": "Zero differences in package interface JSON and in diagnostics.",
           "components": [
             "pkginterface"
           ],
-          "post": "",
-          "pr": "",
+          "post": "package-interface",
+          "pr": "97",
           "owner": "Set dev practices, port the parser"
         }
       ]

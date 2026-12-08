@@ -302,10 +302,10 @@
       "stage": "build",
       "rust_code": 694,
       "rust_tests": 366,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/package_interface.nim",
+      "post": "package-interface",
+      "notes": "Whole file, with serde_json's pretty printer. Upstream's 18 snapshots identical (tests/test_package_interface.nim); tools/pkginterface.nim compiles real packages with the port's package compiler and compares the JSON with gleam export package-interface."
     },
     {
       "module": "compiler-core/parse",
