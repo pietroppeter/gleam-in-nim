@@ -96,3 +96,8 @@ jobs:
         run: |
           nim c -d:release -o:build/gleamc tools/gleamc.nim
           GLEAM_BIN=reference/bin/gleam nim r tools/clicheck.nim
+
+      # Upstream's test-commands: escripts that must run, the preludes, the package interface and
+      # information, compile-package with BEAM files, and docs build refusing a page outside.
+      - name: Upstream's command tests, run by the port
+        run: nim r -d:release tests/test_commands.nim

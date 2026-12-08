@@ -71,6 +71,8 @@ proc printChecked*(duration: Duration) =
 
 proc printRunning*(text: string) = printColourfulPrefix("Running", text)
 
+proc printExported*(text: string) = printColourfulPrefix("Exported", text)
+
 proc printResolvingVersions() = printColourfulPrefix("Resolving", "versions")
 
 method compiledPackage*(self: Reporter, duration: Duration) = printCompiled(duration)

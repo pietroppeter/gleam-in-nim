@@ -72,3 +72,9 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   or `HashSet`, so their order changes from run to run. The port's order is fixed. LSP gives
   these lists no meaning in their order; the recorded sessions are compared with them sorted.
   (`tests/test_lsp_sessions.nim`; the post *The server, whole*.)
+
+- **The archive of an escript is stored.** Upstream's `gleam export escript` writes its zip with
+  the crate zip, whose files are deflated. The port has no DEFLATE compressor yet, so its zip
+  stores them (`zip_writer.nim`): the escript runs the same and is larger (about 20% for a small
+  program, 40% with Elixir's libraries). The roadmap step *deflate* ports the compressor.
+  (`cli/exports.nim`; the post *Shipping a program*.)

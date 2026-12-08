@@ -856,15 +856,15 @@
         {
           "id": "everyday-commands",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "build, check, run, test, clean, export",
           "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included. Found by the side quest how-much-is-erlang: no build here has run a rebar3 or mix dependency, with either compiler; run one (with rebar3 and Elixir installed) and compare.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
           ],
-          "post": "",
-          "pr": "",
+          "post": "shipping-a-program",
+          "pr": "#119, #125, this PR",
           "owner": "Set dev practices, port the parser"
         },
         {
@@ -958,8 +958,22 @@
           "kind": "port",
           "status": "planned",
           "title": "shell, publish and the rest",
-          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix).",
+          "what": "Publishing (with `gleam export hex-tarball`) and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix).",
           "done_when": "The remaining commands of compiler-cli reproduce the reference on their tests.",
+          "components": [
+            "cli",
+            "deps"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
+          "id": "deflate",
+          "kind": "port",
+          "status": "planned",
+          "title": "A DEFLATE compressor, as Gleam's",
+          "what": "Port the compressor that Gleam's zip and tar.gz writers use (flate2, here with zlib-rs), so escripts, Hex tarballs and their checksums are the reference's byte for byte. Found by everyday-commands (post shipping-a-program): the port's escripts store their files, 20 to 40% larger, and run the same.",
+          "done_when": "gleam export escript writes the reference's file, byte for byte.",
           "components": [
             "cli",
             "deps"

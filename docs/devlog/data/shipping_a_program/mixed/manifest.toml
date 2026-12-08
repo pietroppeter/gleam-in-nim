@@ -1,0 +1,16 @@
+# Do not manually edit this file, it is managed by Gleam.
+#
+# This file locks the dependency versions used, to make your build
+# deterministic and to prevent unexpected versions from being included
+# in your application.
+#
+# You should check this file into your source control repository.
+
+packages = [
+  { name = "decimal", version = "2.4.1", build_tools = ["mix"], requirements = [], otp_app = "decimal", source = "hex", outer_checksum = "7E618897933A8455F19A727D7C5E50A2C071A544B700E5E724298ECB4340187F" },
+  { name = "thoas", version = "1.2.1", build_tools = ["rebar3"], requirements = [], otp_app = "thoas", source = "hex", outer_checksum = "E38697EDFFD6E91BD12CEA41B155115282630075C2A727E7A6B2947F5408B86A" },
+]
+
+[requirements]
+decimal = { version = ">= 2.0.0 and < 3.0.0" }
+thoas = { version = ">= 1.0.0 and < 2.0.0" }

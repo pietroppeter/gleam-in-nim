@@ -1,0 +1,4 @@
+hello_joe reference 7607 bytes, runs: Hello, Joe! 
+hello_joe port 9070 bytes, runs: Hello, Joe! 
+mixed reference 6466768 bytes, runs: src/mixed.gleam:13 "[1,2,3]" src/mixed.gleam:14 "1.50" 
+mixed port 9142401 bytes, runs: src/mixed.gleam:13 "[1,2,3]" src/mixed.gleam:14 "1.50" 
