@@ -8,16 +8,16 @@
 ##
 ## The cases come from upstream's own tests: `tests/differential/lsp/capture.sh`
 ## runs them with a recorder that writes, for every test, the modules of its
-## project and the cursor. Here the project is compiled by a stand-in for the
-## package compiler (one package after the other, modules in import order), the
-## engine answers, and the answer is printed the way upstream's tests print it.
+## project and the cursor. Here the project is built as upstream's
+## `TestProject::build_engine` builds it (tests/lsp_test_io.nim), the language
+## server's engine compiles it with the project compiler and answers, and the
+## answer is printed the way upstream's tests print it.
 
 import std/[algorithm, json, options, os, sequtils, sets, strutils, tables, unicode]
-import gleam_in_nim/[analyse, ast, build, parse, rust_debug, src_span, uid]
-import gleam_in_nim/parse/extra
+import gleam_in_nim/[ast, rust_debug, src_span]
 import gleam_in_nim/typ
-import gleam_in_nim/typ/[environment, error, prelude, module_interface]
 import gleam_in_nim/language_server/engine
+import ../tests/lsp_test_io
 
 const
   root = currentSourcePath().parentDir.parentDir
@@ -25,12 +25,6 @@ const
   rootPackage = "app"
 
 type
-  Source = object
-    name, code, path, package: string
-    origin: Origin
-    module: UntypedModule
-    extra: ModuleExtra
-
   Case* = object
     test*: string
     kind*: string ## hover, definition, type_definition, or another test file
@@ -52,111 +46,10 @@ proc locationText(l: Location): string =
   l.path & " " & $l.range.start.line & ":" & $l.range.start.character & "-" &
     $l.range.stop.line & ":" & $l.range.stop.character
 
-# -- The stand-in project --------------------------------------------------------
+# -- The project, compiled by the engine --------------------------------------------
 
 proc modulePairs(node: JsonNode): seq[(string, string)] =
   for p in node: result.add (p[0].getStr, p[1].getStr)
-
-proc sources(c: Case): seq[Source] =
-  ## Every module of the test's project, dependencies first, as upstream's
-  ## `TestProject::build_engine` writes them.
-  proc add(list: var seq[Source], modules: seq[(string, string)], package, dir: string,
-           origin = orSrc) =
-    for (name, code) in modules:
-      list.add Source(name: name, code: code, package: package, origin: origin,
-                      path: dir & "/" & name & ".gleam")
-  let d = c.data
-  result.add d["hex"].modulePairs, "hex", "build/packages/hex/src"
-  result.add d["dev_hex"].modulePairs, "dev_hex", "build/packages/dev_hex/src"
-  result.add d["indirect_hex"].modulePairs, "indirect_hex", "build/packages/indirect_hex/src"
-  for p in d["packages"]:
-    let package = p[0].getStr
-    result.add p[1].modulePairs, package, "build/packages/" & package & "/src"
-  result.add d["dep"].modulePairs, "dep", "dep/src"
-  result.add d["modules"].modulePairs, rootPackage, "src"
-  result.add @[(rootPackage, c.src)], rootPackage, "src"
-  result.add d["test_modules"].modulePairs, rootPackage, "test", orTest
-  result.add d["dev"].modulePairs, rootPackage, "dev", orDev
-
-proc hexDeps(c: Case): HashSet[string] =
-  ## Upstream reads them from the manifest: `hex`, and every package added
-  ## with `add_package_module`.
-  result.incl "hex"
-  for p in c.data["packages"]: result.incl p[0].getStr
-
-proc compileProject*(c: Case, errors: var seq[string]): LspProject =
-  var sources = c.sources
-  var kept: seq[Source]
-  for s in sources.mitems:
-    var warnings: ParserWarnings
-    let parsed = parseModule(s.code, warnings)
-    if not parsed.isOk:
-      errors.add s.name & ": syntax error"
-      continue
-    s.module = parsed.value.module
-    s.module.name = s.name
-    s.extra = parsed.value.extra
-    kept.add s
-  sources = kept
-
-  # Packages in the order above, modules of a package in import order.
-  var byName = initTable[string, int]()
-  for i, s in sources: byName[s.name] = i
-  var state = newSeq[int](sources.len)
-  var order: seq[int]
-  proc visit(i: int) =
-    if state[i] != 0: return
-    state[i] = 1
-    for (dep, _) in sources[i].module.dependencies(tgErlang):
-      if dep in byName: visit(byName[dep])
-    state[i] = 2
-    order.add i
-  for i in 0 ..< sources.len: visit(i)
-
-  let ids = newUniqueIdGenerator()
-  result.importableModules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
-  result.hexDeps = c.hexDeps
-  # Upstream's `build_engine` puts in the config the packages of the
-  # manifest (`hex`, and each added package), `dep`, and `dev_hex` as a dev
-  # dependency.
-  result.packageName = rootPackage
-  result.dependencies = c.hexDeps
-  result.dependencies.incl "dep"
-  result.devDependencies.incl "dev_hex"
-  let sink: WarningSink = proc (warning: Warning) = discard
-  for i in order:
-    let s = sources[i]
-    let lineNumbers = initLineNumbers(s.code)
-    try:
-      let outcome = ModuleAnalyzerConstructor(
-        target: tgErlang, ids: ids, origin: s.origin,
-        importableModules: result.importableModules,
-        warnings: sink, targetSupport: tsEnforced,
-        packageConfig: AnalysedPackage(name: s.package),
-      ).inferModule(s.module, lineNumbers, s.path)
-      var typed: Option[TypedModule]
-      case outcome.kind
-      of ocOk: typed = some(outcome.vOk)
-      of ocPartialFailure:
-        errors.add s.name & ": " & $outcome.errors[0].kind
-        result.errors[s.name] = outcome.errors
-        typed = some(outcome.partial)
-      of ocTotalFailure:
-        errors.add s.name & ": " & $outcome.vTotalFailure[0].kind
-      if typed.isSome:
-        # Upstream `Module::attach_doc_and_module_comments` (build.rs, with the
-        # package compiler): the module comments become the documentation.
-        # Doc comments of definitions are already in place from the parser.
-        var ast = typed.get
-        ast.documentation = s.extra.moduleComments.mapIt(initComment(it, s.code).content)
-        ast.typeInfo.documentation = ast.documentation
-        typed = some(ast)
-        result.importableModules[s.name] = typed.get.typeInfo
-        result.modules[s.name] = LspModule(name: s.name, code: s.code, path: s.path, package: s.package,
-          origin: s.origin, ast: typed.get, lineNumbers: lineNumbers,
-          extra: s.extra)
-    except AssertionDefect as defect:
-      errors.add s.name & ": unported: " & defect.msg.splitLines[0]
 
 # -- Printing the answers as upstream's tests do ----------------------------------
 
@@ -295,7 +188,7 @@ proc displayRename(c: Case, modules: Table[string, string],
     result.add modules.getOrDefault(name, src) & "\n\n"
   result.add "-- app.gleam\n" & modules.getOrDefault(rootPackage, c.src)
 
-proc showComplete(code: string, position: Position): string =
+proc showComplete*(code: string, position: Position): string =
   ## Upstream `tests::completion::show_complete`.
   for lineNumber, line in code.rustLines:
     if lineNumber == position.line:
@@ -305,7 +198,7 @@ proc showComplete(code: string, position: Position): string =
       result.add line
     result.add '\n'
 
-proc formatCompletionResults(completions: seq[CompletionItem]): string =
+proc formatCompletionResults*(completions: seq[CompletionItem]): string =
   ## Upstream `tests::completion::format_completion_results`.
   proc edit(buffer: var string, e: TextEdit) =
     buffer.add "\n    [" & $e.range.start.line & ":" & $e.range.start.character & "-" &
@@ -664,9 +557,25 @@ proc isChecked*(c: Case): bool =
     if not ported: return false
   true
 
+proc testProject*(c: Case): TestProject =
+  ## The case's project, as its test built it.
+  let d = c.data
+  result = TestProject(src: c.src, rootPackageModules: d["modules"].modulePairs,
+    dependencyModules: d["dep"].modulePairs, testModules: d["test_modules"].modulePairs,
+    devModules: d["dev"].modulePairs, hexModules: d["hex"].modulePairs,
+    devHexModules: d["dev_hex"].modulePairs, indirectHexModules: d["indirect_hex"].modulePairs)
+  for p in d["packages"]: result.packageModules.add (p[0].getStr, p[1].modulePairs)
+
+proc engineProject*(c: Case, errors: var seq[string]): LspProject =
+  ## The project compiled by the language server's engine, as upstream's
+  ## `positioned_with_io` compiles it.
+  let (engine, _) = c.testProject.positionedWithIo()
+  if engine.error.isSome: errors.add "compile: " & $engine.error.get.kind
+  engine.project
+
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
-  let project = compileProject(c, result.errors)
+  let project = engineProject(c, result.errors)
   let got = answer(c, project)
   result.got = if got.isSome: got.get.normal else: "(none)"
   result.want = if c.expected.isSome: c.expected.get else: "(none)"
