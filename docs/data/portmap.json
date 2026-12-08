@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 86,
-      "code": 51152
+      "files": 84,
+      "code": 50063
     },
     "draft": {
       "files": 24,
       "code": 18819
     },
     "verified": {
-      "files": 7,
-      "code": 7714
+      "files": 9,
+      "code": 8803
     },
     "conformant": {
       "files": 22,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 26578,
+      "todo": 25489,
       "draft": 16900,
-      "verified": 7714,
+      "verified": 8803,
       "conformant": 18836,
       "skip": 0
     },
@@ -811,8 +811,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/build/package_compiler.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build/package_compiler/tests.rs",
@@ -934,8 +936,10 @@
       "test": false,
       "snaps": 2,
       "cases": 1,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/codegen.nim"
+      ]
     },
     {
       "path": "compiler-core/src/config.rs",
@@ -3877,8 +3881,10 @@
       "test": true,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/package_compiler_harness.nim"
+      ]
     },
     {
       "path": "test-package-compiler/src/tests.rs",
@@ -3890,8 +3896,10 @@
       "test": true,
       "snaps": 41,
       "cases": 41,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_package_compiler.nim"
+      ]
     },
     {
       "path": "test-project-compiler/build.rs",
