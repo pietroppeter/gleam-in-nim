@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 77,
-      "code": 36937
+      "files": 73,
+      "code": 35992
     },
     "draft": {
-      "files": 30,
-      "code": 31530
+      "files": 34,
+      "code": 32475
     },
     "verified": {
       "files": 10,
@@ -38,16 +38,16 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 7319,
-      "draft": 117,
+      "todo": 7039,
+      "draft": 397,
       "verified": 0,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 23415,
-      "draft": 18559,
+      "todo": 22750,
+      "draft": 19224,
       "verified": 9218,
       "conformant": 18836,
       "skip": 0
@@ -188,8 +188,10 @@
       "test": false,
       "snaps": 0,
       "cases": 3,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/beam_compiler.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/build.rs",
@@ -214,8 +216,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/build_lock.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/cli.rs",
@@ -748,8 +752,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/build/elixir_libraries.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build/module_loader.rs",
@@ -875,8 +881,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/build/project_compiler.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build/telemetry.rs",
@@ -3955,8 +3963,10 @@
       "test": true,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_project_compiler.nim"
+      ]
     }
   ]
 }

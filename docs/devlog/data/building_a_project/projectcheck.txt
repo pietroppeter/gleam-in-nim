@@ -1,0 +1,6 @@
+slowest: alii__arc__aot erlang: reference 3.79s, port 380.90s
+slowest: alii__arc__arc erlang: reference 2.76s, port 258.05s
+slowest: alii__arc__spark erlang: reference 1.77s, port 173.39s
+slowest: CrowdHailer__eyg-lang__packages_gleam_cli javascript: reference 1.55s, port 61.40s
+slowest: CrowdHailer__eyg-lang__packages_website javascript: reference 1.56s, port 36.35s
+projectcheck: 522/522 builds identical, 0 different; time of the identical successful builds: reference 118.4s, port 2183.3s
