@@ -159,8 +159,6 @@ proc compileProject*(c: Case, errors: var seq[string]): LspProject =
 
 # -- Printing the answers as upstream's tests do ----------------------------------
 
-func `<=`(a, b: Position): bool = (a.line, a.character) <= (b.line, b.character)
-func `<`(a, b: Position): bool = (a.line, a.character) < (b.line, b.character)
 
 proc rustLines(code: string): seq[string] =
   ## Rust's `str::lines`: no last empty line, and a `\r` before `\n` dropped.
@@ -409,6 +407,62 @@ proc completionAnswer(c: Case, project: LspProject): Option[string] =
   some(showComplete(src, shownAt) & "\n\n----- Completion content -----\n" &
     formatCompletionResults(completions))
 
+proc srcFromOriginAndModuleName(c: Case, origin, name: string): Option[string] =
+  ## Upstream `TestProject::src_from_origin_and_module_name`.
+  let key = case origin
+    of "test": "test_modules"
+    of "dev": "dev"
+    else: "modules"
+  if origin == "src" and name == rootPackage: return some(c.src)
+  for (n, code) in c.data[key].modulePairs:
+    if n == name: return some(code)
+
+proc actionAnswer(c: Case, project: LspProject): Option[string] =
+  ## Upstream's `assert_code_action!` and `assert_no_code_actions!`.
+  let extra = c.data["extra"]
+  let r = parseJson(extra["range"].getStr)
+  let range = Range(start: Position(line: r[0].getInt, character: r[1].getInt),
+                    stop: Position(line: r[2].getInt, character: r[3].getInt))
+  var titles: seq[string]
+  for t in parseJson(extra["titles"].getStr): titles.add t.getStr
+  let module = c.data{"module"}.getStr(rootPackage)
+  let origin = c.data{"origin"}.getStr("src")
+  var actions: seq[CodeAction]
+  for action in project.codeActions(module, range).get(@[]):
+    if action.title in titles: actions.add action
+  # A test without a snapshot asserts that there are no such actions.
+  if actions.len == 0: return
+  let src = c.srcFromOriginAndModuleName(origin, module)
+  if src.isNone: return some("no module " & module)
+  # The changes of the last action with the title, applied.
+  var changed: seq[(string, string)]
+  if actions[^1].changes.isSome:
+    for path, change in actions[^1].changes.get:
+      let code = c.srcFromPath(path)
+      if code.isNone: return some("no src for " & path)
+      changed.add (path, applyCodeEdit(code.get, change))
+  proc formatCode(path, code: string): string =
+    "// --- Edits applied to module '" & moduleNameFromPath(path) & "'\n" & code
+  var updated = ""
+  if changed.len == 1:
+    updated = if moduleNameFromPath(changed[0][0]) == rootPackage: changed[0][1]
+              else: formatCode(changed[0][0], changed[0][1])
+  else:
+    changed.sort(proc (a, b: (string, string)): int = cmp(a[0], b[0]))
+    updated = changed.mapIt(formatCode(it[0], it[1])).join("\n")
+  var fileOperations: seq[string]
+  for action in actions:
+    if action.documentChanges.isSome:
+      for op in action.documentChanges.get:
+        case op.kind
+        of dcCreateFile: fileOperations.add "- Create /" & op.path
+        of dcRenameFile: fileOperations.add "- Rename /" & op.path & " to /" & op.newPath
+        of dcDeleteFile: fileOperations.add "- Delete /" & op.path
+  result = some("----- BEFORE ACTION\n" & showHover(src.get, range, range.stop) &
+                "\n\n----- AFTER ACTION\n" & updated)
+  if fileOperations.len > 0:
+    result = some(result.get & "\n----- FILE OPERATIONS -----\n" & fileOperations.join("\n"))
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -478,6 +532,8 @@ proc answer*(c: Case, project: LspProject): Option[string] =
                        initTable[string, string](), range))
   of "completion":
     completionAnswer(c, project)
+  of "action":
+    actionAnswer(c, project)
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -513,7 +569,29 @@ proc snapshotBody(path: string): Option[string] =
   some(text[second + 5 .. ^1].normal)
 
 const checkedKinds* = ["hover", "definition", "type_definition", "reference",
-                       "document_highlight", "signature_help", "rename", "completion"]
+                       "document_highlight", "signature_help", "rename", "completion", "action"]
+
+const portedActions* = [
+  # The code actions ported so far, by the start of their title (the
+  # roadmap step lsp-code-actions goes family by family).
+  "Remove unused imports", "Use `", "Replace with `", "Remove opaque from private type",
+  "Assign unused Result value to `_`", "Use label shorthand syntax",
+  "Remove all `echo`s from this module", "Discard unused variable", "Add extra parentheses",
+  "Convert to documentation comment", "Convert to regular comment", "Convert to `0",
+  "Convert to `-", "Convert to `1", "Convert to `2", "Convert to `3", "Convert to `4",
+  "Convert to `5", "Convert to `6", "Convert to `7", "Convert to `8", "Convert to `9"]
+
+proc isChecked*(c: Case): bool =
+  ## Whether the port answers this case: its feature is ported, and for a code
+  ## action, every action it asks for.
+  if c.kind notin checkedKinds: return false
+  if c.kind != "action": return true
+  for title in parseJson(c.data["extra"]["titles"].getStr):
+    var ported = false
+    for prefix in portedActions:
+      if title.getStr.startsWith(prefix): ported = true
+    if not ported: return false
+  true
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
@@ -551,7 +629,12 @@ when isMainModule:
     var output = ""
     for test in order:
       let parts = test.split("::")
-      let body = snapshotBody(snaps / ("gleam_language_server__" & parts.join("__") & ".snap"))
+      var body = snapshotBody(snaps / ("gleam_language_server__" & parts.join("__") & ".snap"))
+      if body.isNone and parts[^1].startsWith("test_"):
+        # insta names a snapshot after its test without the `test_` prefix.
+        var short = parts
+        short[^1] = short[^1]["test_".len .. ^1]
+        body = snapshotBody(snaps / ("gleam_language_server__" & short.join("__") & ".snap"))
       for d in cases[test]:
         if test in extras: d["extra"] = extras[test]
         d["expected"] = if body.isSome: %body.get else: newJNull()
@@ -562,7 +645,7 @@ when isMainModule:
     let filter = if args.len > 1: args[1] else: ""
     var identical, different, skipped = 0
     for c in readCases():
-      if c.kind notin checkedKinds or filter notin c.test:
+      if not c.isChecked or filter notin c.test:
         inc skipped
         continue
       let (gotText, wantText, errors) = run(c)
