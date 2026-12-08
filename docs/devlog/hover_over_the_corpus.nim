@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZP | Hover over the corpus | A side quest after the language server: the reference `gleam lsp` and the port's server open real projects of the corpus, and an editor that never tires asks both what every name is and where it was defined. They give the same answers, every time. The port was fifty times slower at it, though, for a reason the port had met before, and the hunt for it went down to the parser.
+## devlog: 8 Dec 2026 ZS | Hover over the corpus | A side quest after the language server: the reference `gleam lsp` and the port's server open real projects of the corpus, and an editor that never tires asks both what every name is and where it was defined. They give the same answers, every time. The port was nearly fifty times slower at it, though, for a reason the port had met before, and the hunt for it went down to the parser.
 ## kind: side
 import std/[algorithm, json, math, strutils]
 import nimib
@@ -120,7 +120,7 @@ under the cursor, and the printing of types.
 
 nbText: """
 Upstream's tests of hover and definition are a few hundred small modules written to test one
-thing each ([Hover, definitions, references](../hover-definitions-references/) replayed them).
+thing each ([What hover knows](../what-hover-knows/) replayed them).
 The corpus is the other end: code nobody wrote for a test, with records, `use`, pipelines,
 opaque types, externals and generics all mixed, so the two kinds of test fail on different
 bugs. This time neither found one.
@@ -148,7 +148,7 @@ nbFold("Every project, with the seconds each server took"):
     nbTable e
 
 nbText: """
-## Fifty times slower
+## Nearly fifty times slower
 
 The answers were right from the first run. The time was not: the port took tens of seconds on
 a project where the reference took one. The language server is the place where that matters

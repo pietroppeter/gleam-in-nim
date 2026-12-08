@@ -1,0 +1,27 @@
+{
+ "before": {
+  "alii__arc": 26.8,
+  "gleam-lang__website": 2.79,
+  "zwubs__betamine": 2.51
+ },
+ "interfaces": {
+  "alii__arc": 10.27,
+  "gleam-lang__website": 2.79,
+  "zwubs__betamine": 2.04
+ },
+ "module": {
+  "alii__arc": 28.6,
+  "gleam-lang__website": 2.53,
+  "zwubs__betamine": 2.12
+ },
+ "reference": {
+  "alii__arc": 2.65,
+  "gleam-lang__website": 0.87,
+  "zwubs__betamine": 0.59
+ },
+ "view": {
+  "alii__arc": 25.67,
+  "gleam-lang__website": 2.97,
+  "zwubs__betamine": 2.48
+ }
+}
