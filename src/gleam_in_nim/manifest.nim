@@ -1,5 +1,5 @@
-## port-part-of: compiler-core/src/manifest.rs
-## (the types and their reading from TOML; writing a manifest is not ported yet)
+## port-of: compiler-core/src/manifest.rs
+## port-status: verified
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 The Gleam contributors
 #
@@ -13,8 +13,8 @@
 
 ## The lock file of a project, `manifest.toml`: the versions resolved for
 ## every package.
-import std/[algorithm, json, options, tables, unicode]
-import toml, toml_de, config, requirement, rust_debug, rust_enum
+import std/[algorithm, json, options, strutils, tables, unicode]
+import toml, toml_de, config, requirement, rust_debug, rust_enum, io
 import hexpm/version
 
 type
@@ -234,3 +234,150 @@ proc toJson*(m: Manifest): JsonNode =
   var packages = newJArray()
   for p in m.packages.sorted(cmp): packages.add p.toJson
   %*{"requirements": requirements, "packages": packages}
+
+# --- writing manifest.toml ------------------------------------------------------
+
+func base16EncodedString*(self: Base16Checksum): string = encodeUpper(self.bytes)
+
+func isHex*(self: ManifestPackage): bool = self.source.kind == mpsHex
+func isLocal*(self: ManifestPackage): bool = self.source.kind == mpsLocal
+func isGit*(self: ManifestPackage): bool = self.source.kind == mpsGit
+
+const manifestHeader = """# Do not manually edit this file, it is managed by Gleam.
+#
+# This file locks the dependency versions used, to make your build
+# deterministic and to prevent unexpected versions from being included
+# in your application.
+#
+# You should check this file into your source control repository.
+
+"""
+
+proc quotedList(items: openArray[string]): string =
+  for i, item in items:
+    if i != 0: result.add ", "
+    result.add '"'
+    result.add item
+    result.add '"'
+
+proc toToml*(self: Manifest, rootPath: string): string =
+  ## `Manifest::to_toml`: written by hand, one line per package, so that
+  ## merge conflicts stay small.
+  var buffer = manifestHeader
+  buffer.add "packages = [\n"
+  let packages = self.packages.sorted(proc (a, b: ManifestPackage): int = cmp(a.name, b.name))
+  for p in packages:
+    buffer.add "  { name = \""
+    buffer.add p.name
+    buffer.add "\", version = \""
+    buffer.add $p.version
+    buffer.add "\", build_tools = ["
+    buffer.add quotedList(p.buildTools)
+    buffer.add "], requirements = ["
+    buffer.add quotedList(p.requirements.sorted())
+    buffer.add ']'
+    if p.otpApp.isSome:
+      buffer.add ", otp_app = \""
+      buffer.add p.otpApp.get
+      buffer.add '"'
+    case p.source.kind
+    of mpsHex:
+      buffer.add ", source = \"hex\", outer_checksum = \""
+      buffer.add p.source.vHex.outerChecksum.base16EncodedString
+      buffer.add '"'
+    of mpsGit:
+      buffer.add ", source = \"git\", repo = \""
+      buffer.add p.source.vGit.repo
+      buffer.add "\", commit = \""
+      buffer.add p.source.vGit.commit
+      buffer.add '"'
+      if p.source.vGit.path.isSome:
+        buffer.add ", path = \""
+        buffer.add p.source.vGit.path.get.replace('\\', '/')
+        buffer.add '"'
+    of mpsLocal:
+      buffer.add ", source = \"local\", path = \""
+      buffer.add makeRelative(rootPath, p.source.vLocal.path).replace('\\', '/')
+      buffer.add '"'
+    buffer.add " },\n"
+  buffer.add "]\n\n"
+  buffer.add "[requirements]\n"
+  var names: seq[string]
+  for name in self.requirements.keys: names.add name
+  for name in names.sorted():
+    buffer.add name
+    buffer.add " = "
+    buffer.add self.requirements[name].toToml(rootPath)
+    buffer.add '\n'
+  buffer
+
+# --- what changed between two manifests ----------------------------------------
+
+type
+  Changed* = object
+    name*: string
+    old*: Version
+    new*: Version
+
+  ChangedGit* = object
+    name*: string
+    oldHash*: string
+    newHash*: string
+
+  PackageChanges* = object
+    added*: seq[(string, Version)]
+    changed*: seq[Changed]
+    ## A git dependency can move to a newer commit without changing the
+    ## version in its `gleam.toml`: such a change is recorded here.
+    changedGit*: seq[ChangedGit]
+    removed*: seq[string]
+
+  Resolved* = object
+    manifest*: Manifest
+    packageChanges*: PackageChanges
+    requirementsChanged*: bool
+
+proc `==`*(a, b: Changed): bool =
+  a.name == b.name and a.old == b.old and a.new == b.new
+
+proc anyChanges*(self: PackageChanges): bool =
+  self.added.len > 0 or self.changed.len > 0 or self.changedGit.len > 0 or
+    self.removed.len > 0
+
+proc anyChanges*(self: Resolved): bool =
+  self.requirementsChanged or self.packageChanges.anyChanges
+
+proc allAdded*(T: typedesc[Resolved], manifest: Manifest): Resolved =
+  var added: seq[(string, Version)]
+  for p in manifest.packages: added.add (p.name, p.version)
+  Resolved(manifest: manifest, requirementsChanged: true,
+           packageChanges: PackageChanges(added: added))
+
+proc noChange*(T: typedesc[Resolved], manifest: Manifest): Resolved =
+  Resolved(manifest: manifest, requirementsChanged: false)
+
+proc betweenManifests*(T: typedesc[PackageChanges], old, new: Manifest): PackageChanges =
+  ## The packages added, changed and removed from `old` to `new`. Upstream
+  ## the removed ones come out of a `HashMap`, in no set order; here they
+  ## come in the order of `old`.
+  var remaining = initOrderedTable[string, ManifestPackage]()
+  for p in old.packages: remaining[p.name] = p
+  for n in new.packages:
+    if n.name notin remaining:
+      result.added.add (n.name, n.version)
+      continue
+    let o = remaining[n.name]
+    remaining.del n.name
+    if n.source.kind != o.source.kind:
+      # a package whose kind of source changed has nothing to do with the old one
+      result.removed.add o.name
+      result.added.add (n.name, n.version)
+    elif o.version == n.version:
+      if o.source.kind == mpsGit and n.source.kind == mpsGit and
+          (o.source.vGit.commit != n.source.vGit.commit or
+           o.source.vGit.path != n.source.vGit.path):
+        result.changedGit.add ChangedGit(name: n.name, oldHash: o.source.vGit.commit,
+                                         newHash: n.source.vGit.commit)
+    else:
+      result.changed.add Changed(name: n.name, old: o.version, new: n.version)
+  for name in remaining.keys: result.removed.add name
