@@ -1,0 +1,7 @@
+{
+ "first_round": {"caught": 11, "survived": 7},
+ "second_round": {"caught": 16, "survived": 1},
+ "caught": 17,
+ "survived": 0,
+ "survivors": []
+}

@@ -36,3 +36,19 @@ src/gleam_in_nim/globset.nim translates the glob parser of the crate globset
 0.4.20 (https://github.com/BurntSushi/ripgrep/tree/master/crates/globset),
 Copyright (c) 2015 Andrew Gallant, under the MIT licence (the crate is
 "Unlicense OR MIT"; decision 0014). Its text is in LICENSES/MIT-globset.txt.
+
+src/gleam_in_nim/pulldown_cmark/ translates the Markdown parser of the crates
+pulldown-cmark 0.13.4 and pulldown-cmark-escape 0.11.0
+(https://github.com/pulldown-cmark/pulldown-cmark), Copyright 2015 Google Inc.,
+under the MIT licence (decision 0014). Its text is in
+LICENSES/MIT-pulldown-cmark.txt. Its tables include the Unicode case folding of
+the crate unicase 2.9.0 (https://github.com/seanmonstar/unicase), Copyright (c)
+2014-2026 Sean McArthur, MIT, in LICENSES/MIT-unicase.txt.
+
+src/gleam_in_nim/templates/documentation_*.html and the folders docs-css/,
+docs-js/ and docs-fonts/ there are Gleam's own files, copied unchanged from
+compiler-core/templates/ of the snapshot: the pages, styles, scripts and fonts
+that `gleam docs build` writes. As in Gleam, they carry the work of others
+under the licences Gleam distributes them with: highlight.js (BSD-3-Clause)
+and lunr.js (MIT) in docs-js/, the fonts Karla (SIL Open Font License 1.1) and
+Ubuntu Mono (Ubuntu Font Licence 1.0) in docs-fonts/.

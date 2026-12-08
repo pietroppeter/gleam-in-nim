@@ -30,6 +30,13 @@ jobs:
         with:
           node-version: "22"
 
+      # Deno and Bun, the other JavaScript runtimes `gleam run` can use: upstream's output tests
+      # (tests/test_output.nim) run every case on all three.
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: oven-sh/setup-bun@v2
+
       - uses: actions/cache@v4
         with:
           path: reference/bin
@@ -42,6 +49,8 @@ jobs:
         run: |
           erl -noshell -eval 'io:format("OTP ~s, erts ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
           node --version
+          deno --version
+          bun --version
           reference/bin/gleam --version
 
       - name: Smoke test
@@ -75,3 +84,8 @@ jobs:
       # (.abstr, .app and .beam) byte for byte the reference's.
       - name: test/language and gleam_stdlib's tests, built by the port, on the BEAM
         run: nim r -d:release tools/porttests.nim all --target erlang --compare
+
+      # `gleam run`, ported: upstream's test-output cases (echo and runtime errors), built and
+      # run by the port on the BEAM, Node, Deno and Bun, each run's stderr upstream's snapshot.
+      - name: Upstream's output tests, run by the port
+        run: nim r -d:release tests/test_output.nim

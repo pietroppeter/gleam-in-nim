@@ -136,6 +136,9 @@ method write*(self: InMemoryFileSystem, path: string, content: string) =
 
 method readBytes*(self: InMemoryFileSystem, path: string): seq[byte]
 
+method reader*(self: InMemoryFileSystem, path: string): seq[byte] =
+  raiseAssert "Memory reader unimplemented"
+
 method copy*(self: InMemoryFileSystem, src, dest: string) =
   self.writeBytes(dest, self.readBytes(src))
 

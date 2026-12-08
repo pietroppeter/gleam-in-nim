@@ -31,6 +31,16 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   first of a Nim `HashSet`, which is always the same. (`typ/pattern.nim`,
   `inferAlternativeMultiPattern`; the post *Typing a case*.)
 
+- **Which alias names an internal type that two modules re-export.** When two public modules
+  each alias the same internal type (`pub type Fragment = internal.Fragment`), a signature that
+  uses the type shows one of the aliases, and it links to that alias's page. Upstream records
+  the aliases while walking its importable modules, an `imbl::HashMap` whose order changes from
+  run to run, and the last one wins: `gleam docs build` of the same package gives one alias in
+  some runs and the other in the rest (the same for the type printer of errors and hovers). The
+  port walks a Nim `Table`, in an order that is always the same, so it always gives one of
+  upstream's answers. `tools/docscheck.nim` asks the reference again when the pages differ.
+  (`typ/environment.nim`, the names of a module; the post *The documentation pages*.)
+
 - **The order of the conflicting packages in the last-resort error.** When upstream cannot
   explain a failed resolution as paths from the project to a package, it lists the packages
   involved from an `imbl::HashSet`, in an order that changes from run to run. The port sorts

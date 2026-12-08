@@ -1,0 +1,14 @@
+  Resolving versions
+  Compiling panic_stack_trace
+   Compiled in 0.29s
+    Running main.main
+[31;1mruntime error[39m: panic[0m
+
+`panic` expression evaluated.
+
+stacktrace:
+  module_two.panics_on_line_5[90m src/module_two.gleam:5[0m
+  module_one.panics_on_line_9[90m src/module_one.gleam:9[0m
+  main.main[90m src/main.gleam:13[0m
+
+exit 1

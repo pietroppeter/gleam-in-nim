@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 62,
-      "code": 33469
+      "files": 58,
+      "code": 31598
     },
     "draft": {
-      "files": 43,
-      "code": 34658
+      "files": 44,
+      "code": 34992
     },
     "verified": {
-      "files": 12,
-      "code": 9558
+      "files": 15,
+      "code": 11095
     },
     "conformant": {
       "files": 22,
@@ -38,17 +38,17 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 6991,
-      "draft": 445,
+      "todo": 6657,
+      "draft": 779,
       "verified": 0,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 22750,
+      "todo": 21213,
       "draft": 19224,
-      "verified": 9218,
+      "verified": 10755,
       "conformant": 18836,
       "skip": 0
     },
@@ -534,8 +534,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/run.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/shell.rs",
@@ -1059,8 +1061,10 @@
       "test": false,
       "snaps": 2,
       "cases": 10,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/docs.nim"
+      ]
     },
     {
       "path": "compiler-core/src/docs/printer.rs",
@@ -1072,8 +1076,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/docs/printer.nim"
+      ]
     },
     {
       "path": "compiler-core/src/docs/source_links.rs",
@@ -1085,8 +1091,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/docs/source_links.nim"
+      ]
     },
     {
       "path": "compiler-core/src/docs/tests.rs",
@@ -1098,8 +1106,10 @@
       "test": true,
       "snaps": 47,
       "cases": 57,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "tests/test_docs.nim"
+      ]
     },
     {
       "path": "compiler-core/src/encryption.rs",
@@ -3924,8 +3934,10 @@
       "test": true,
       "snaps": 23,
       "cases": 32,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_output.nim"
+      ]
     },
     {
       "path": "test-package-compiler/src/lib.rs",

@@ -9,6 +9,7 @@ import test_config
 import test_dep_tree
 import test_dependency
 import test_diagnostic
+import test_docs
 import test_erlang
 import test_erlang_generation
 import test_erlang_term_format
@@ -57,5 +58,6 @@ import test_pubgrub
 import test_dependency
 import test_crypto
 import test_hexpm_registry
+import test_hex_downloader
 import test_wasm
 import test_no_copies

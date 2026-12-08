@@ -117,6 +117,19 @@ proc readBytes*(path: string): seq[byte] =
   result = newSeq[byte](text.len)
   if text.len > 0: copyMem(addr result[0], unsafeAddr text[0], text.len)
 
+proc reader*(path: string): seq[byte] =
+  ## Upstream opens the file (an `Open` error) and wraps it in a reader whose
+  ## errors are `Read` ones; here the file is read whole.
+  var file: File
+  fileIo(fkFile, action(fiaOpen), path):
+    if not open(file, path, fmRead): raiseOSError(osLastError())
+  defer: file.close
+  var text: string
+  fileIo(fkFile, action(fiaRead), path):
+    text = file.readAll
+  result = newSeq[byte](text.len)
+  if text.len > 0: copyMem(addr result[0], addr text[0], text.len)
+
 proc canonicalise*(path: string): string =
   fileIo(fkFile, action(fiaCanonicalise), path):
     if not (fileExists(path) or dirExists(path)): raiseOSError(OSErrorCode(2))
@@ -158,6 +171,7 @@ proc isSameFile*(left, right: string): bool =
 method readDir*(self: ProjectIO, path: string): seq[string] = readDir(path)
 method read*(self: ProjectIO, path: string): string = read(path)
 method readBytes*(self: ProjectIO, path: string): seq[byte] = readBytes(path)
+method reader*(self: ProjectIO, path: string): seq[byte] = reader(path)
 method isFile*(self: ProjectIO, path: string): bool = fileExists(path)
 method isDirectory*(self: ProjectIO, path: string): bool = dirExists(path)
 method modificationTime*(self: ProjectIO, path: string): Time = modificationTime(path)
@@ -208,6 +222,18 @@ method compileBeam*(self: ProjectIO, outDir, lib: string, modules: HashSet[strin
   if self.beamCompiler[].isNone:
     self.beamCompiler[] = some(newBeamCompilerInstance(self))
   self.beamCompiler[].get.compile(outDir, lib, modules, stdio)
+
+proc getProjectRoot*(originalPath: string): string =
+  ## The nearest folder, from `originalPath` up, that holds a `gleam.toml`.
+  ## Raises `CompileFailure` (`UnableToFindProjectRoot`) when there is none.
+  var path = originalPath
+  while true:
+    if fileExists(path / "gleam.toml"): return path
+    let parent = path.parentDir
+    if parent.len == 0 or parent == path:
+      raise compileFailure(crateerror.Error(kind: ekUnableToFindProjectRoot,
+        vUnableToFindProjectRoot: originalPath))
+    path = parent
 
 proc moduleCachesPaths*(path: string): seq[string] =
   ## The `.cache` files of a directory.

@@ -63,9 +63,9 @@
       "rust_code": 9518,
       "rust_tests": 2931,
       "status": "started",
-      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/lsp.nim; tools/gleamc.nim",
-      "post": "building-a-project",
-      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). Not yet: downloading dependencies, every other command."
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim (Untar), cli/lsp.nim, cli/run.nim, cli/config.nim; tools/gleamc.nim",
+      "post": "running-the-program",
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). Not yet: downloading dependencies, every other command."
     },
     {
       "module": "compiler-core/(lib)",
@@ -202,10 +202,10 @@
       "stage": "build",
       "rust_code": 1849,
       "rust_tests": 1448,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/docs.nim",
+      "post": "the-documentation-pages",
+      "notes": "With docs/printer.nim, docs/source_links.nim, docs/askama.nim (an interpreter for the three askama templates, copied unchanged) and pulldown_cmark/ (the Markdown renderer, a translation of the crate). The 47 snapshots of docs/tests.rs reproduce; tools/docscheck.nim compares `gleamc docs build` with `gleam docs build` on the corpus."
     },
     {
       "module": "compiler-core/encryption",
@@ -252,10 +252,10 @@
       "stage": "build",
       "rust_code": 454,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/hex.nim; tar.nim (a port of the tar crate, decision 0020)",
+      "post": "unpacking-a-package",
+      "notes": "The Downloader: tarballs into the global cache, sources into build/packages. Identical to gleam-core on 306 real Hex packages, 600 broken and 27 crafted (files on disk and the error printed). Publishing, owners, retiring and API keys are not ported yet."
     },
     {
       "module": "compiler-core/io",
@@ -263,7 +263,7 @@
       "rust_code": 1067,
       "rust_tests": 0,
       "status": "started",
-      "nim": "src/gleam_in_nim/io.nim, io/memory.nim, error/file_io.nim",
+      "nim": "src/gleam_in_nim/io.nim, io/memory.nim, error/file_io.nim, io/tar_http.nim",
       "post": "loading-a-module",
       "notes": "The file system traits (one ref object with methods), the camino path functions the build uses, the in-memory file system with its tests. The real file system comes with the command line."
     },
