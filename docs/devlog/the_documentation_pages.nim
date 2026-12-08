@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZP | The documentation pages | `gleam docs build` turns doc comments into a small website. The port now writes the same website, byte for byte: a Markdown renderer translated from Rust, a tiny interpreter for Gleam's page templates, and a printer that links every type to its page.
+## devlog: 8 Dec 2026 ZQ | The documentation pages | `gleam docs build` turns doc comments into a small website. The port now writes the same website, byte for byte: a Markdown renderer translated from Rust, a tiny interpreter for Gleam's page templates, and a printer that links every type to its page.
 ## kind: port
 import std/[json, os, sequtils, strformat, strutils, tables]
 import nimib
@@ -134,7 +134,7 @@ nbCode:
   try:
     discard renderMarkdown(">=\no\n> {}\n>=", msStandalone)
     echo "rendered"
-  except IndexDefect as defect:
+  except Defect as defect:
     echo "the port fails as the crate does: ", defect.msg
 
 nbText: """

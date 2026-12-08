@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/build/telemetry.rs
-## (the trait `Telemetry` as far as the build calls it, and `NullTelemetry`; not yet the calls of dependency resolution and downloads)
+## (the trait `Telemetry` as far as the build calls it, and `NullTelemetry`; of dependency resolution and downloads only `resolving_package_versions`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -19,6 +19,7 @@ method compilingPackage*(self: Telemetry, name: string) {.base.} = discard
 method checkingPackage*(self: Telemetry, name: string) {.base.} = discard
 method waitingForBuildDirectoryLock*(self: Telemetry) {.base.} = discard
 method running*(self: Telemetry, name: string) {.base.} = discard
+method resolvingPackageVersions*(self: Telemetry) {.base.} = discard
 method compiledPackage*(self: Telemetry, duration: Duration) {.base.} = discard
 method checkedPackage*(self: Telemetry, duration: Duration) {.base.} = discard
 

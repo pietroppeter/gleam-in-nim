@@ -63,9 +63,9 @@
       "rust_code": 9518,
       "rust_tests": 2931,
       "status": "started",
-      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/lsp.nim; tools/gleamc.nim",
-      "post": "building-a-project",
-      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). Not yet: downloading dependencies, every other command."
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/lsp.nim, cli/run.nim, cli/config.nim; tools/gleamc.nim",
+      "post": "running-the-program",
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). Not yet: downloading dependencies, every other command."
     },
     {
       "module": "compiler-core/(lib)",

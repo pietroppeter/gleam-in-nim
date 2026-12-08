@@ -71,9 +71,12 @@ proc printChecked*(duration: Duration) =
 
 proc printRunning*(text: string) = printColourfulPrefix("Running", text)
 
+proc printResolvingVersions() = printColourfulPrefix("Resolving", "versions")
+
 method compiledPackage*(self: Reporter, duration: Duration) = printCompiled(duration)
 method compilingPackage*(self: Reporter, name: string) = printCompiling(name)
 method checkedPackage*(self: Reporter, duration: Duration) = printChecked(duration)
 method checkingPackage*(self: Reporter, name: string) = printChecking(name)
 method running*(self: Reporter, name: string) = printRunning(name)
+method resolvingPackageVersions*(self: Reporter) = printResolvingVersions()
 method waitingForBuildDirectoryLock*(self: Reporter) = printWaitingForBuildDirectoryLock()

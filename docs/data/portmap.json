@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 59,
-      "code": 31932
+      "files": 58,
+      "code": 31598
     },
     "draft": {
-      "files": 43,
-      "code": 34658
+      "files": 44,
+      "code": 34992
     },
     "verified": {
       "files": 15,
@@ -38,8 +38,8 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 6991,
-      "draft": 445,
+      "todo": 6657,
+      "draft": 779,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -534,8 +534,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/run.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/shell.rs",
@@ -3932,8 +3934,10 @@
       "test": true,
       "snaps": 23,
       "cases": 32,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_output.nim"
+      ]
     },
     {
       "path": "test-package-compiler/src/lib.rs",

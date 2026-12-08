@@ -9,9 +9,8 @@
 ## `gleam docs build`: check the project (no code generation), then write
 ## its HTML documentation to build/dev/docs/NAME.
 ##
-## Upstream first calls `download_dependencies`; until the step hex-client
-## ports it, `build` takes the manifest as an argument, as `gleamc build`
-## does, and expects the packages to be in build/packages already.
+## `download_dependencies` is still the stand-in of `cli/build.nim` (the step
+## hex-client): the packages must be in build/packages already.
 ##
 ## Errors: `CompileFailure` is raised, as in `build.nim`.
 
@@ -53,8 +52,7 @@ proc buildDocumentation*(paths: ProjectPaths, config: PackageConfig,
     vText: fromPackage(compiled.config, compiled.modules, compiled.cachedModuleNames,
                        cachedModules[]).toPrettyJson))
 
-proc build*(paths: ProjectPaths, options: BuildOptions, manifest: Manifest,
-            renderingTimestamp = getTime()) =
+proc build*(paths: ProjectPaths, options: BuildOptions, renderingTimestamp = getTime()) =
   let config = readRootConfig(paths)
 
   # Reset the build directory for the root package so that's recompiled and
@@ -66,6 +64,8 @@ proc build*(paths: ProjectPaths, options: BuildOptions, manifest: Manifest,
                                                  config.name))
 
   let output = paths.buildDocumentationDirectory(config.name)
+
+  let manifest = downloadDependencies(paths, newReporter())
 
   var dependencies = initTable[string, Dependency]()
   for package in manifest.packages:
