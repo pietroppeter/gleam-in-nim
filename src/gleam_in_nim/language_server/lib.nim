@@ -11,6 +11,7 @@
 
 import ../[ast, build, io, manifest, paths, src_span]
 import ../typ/module_interface
+import ../build/module as build_module
 import ../parse/extra
 
 export extra, src_span
@@ -49,20 +50,26 @@ type
     newText*: string
 
   LspModule* = ref object
-    ## The parts of upstream `build::Module` the engine reads.
+    ## The parts of upstream `build::Module` the engine reads. The module
+    ## itself is shared with the compiler (`ast`, `code` and `extra` below
+    ## read it), not copied each time the engine's view is built.
     name*: string
-    code*: string
     path*: string ## Relative to the root of the project, as in a URI.
     package*: string ## The package the module belongs to.
     origin*: Origin
-    ast*: TypedModule
     lineNumbers*: LineNumbers
-    extra*: ModuleExtra ## The comments and empty lines of the module.
+    build*: ref BuildModule
 
   TextEdits* = object
     ## A little wrapper around LineNumbers to make it easier to build text edits.
     lineNumbers*: LineNumbers
     edits*: seq[TextEdit]
+
+template ast*(self: LspModule): TypedModule = self.build.ast
+template code*(self: LspModule): string = self.build.code
+template extra*(self: LspModule): ModuleExtra =
+  ## The comments and empty lines of the module.
+  self.build.extra
 
 func srcSpanToLspRange*(location: SrcSpan, lineNumbers: LineNumbers): Range =
   let start = lineNumbers.lineAndUtf16ColumnNumber(location.start)
