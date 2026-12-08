@@ -35,8 +35,14 @@ import ./rust_debug
 export imports.JavaScriptCodegenTarget
 
 const ECHO_TEMPLATE* = staticRead("templates/echo.mjs")
-  ## Upstream's `templates/echo.mjs`, copied unchanged. (`PRELUDE` and
-  ## `PRELUDE_TS_DEF` wait for the build tool, which writes them.)
+  ## Upstream's `templates/echo.mjs`, copied unchanged.
+const PRELUDE* = staticRead("templates/prelude.mjs")
+  ## Upstream's `templates/prelude.mjs`, copied unchanged: the module every
+  ## generated JavaScript module imports. The build tool writes it as
+  ## `build/<mode>/javascript/prelude.mjs`.
+const PRELUDE_TS_DEF* = staticRead("templates/prelude.d.mts")
+  ## Upstream's `templates/prelude.d.mts`, copied unchanged: its TypeScript
+  ## declarations.
 
 type
   TypedModule = Module[ModuleInterface, TypedDefinitions]

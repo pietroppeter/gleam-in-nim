@@ -63,3 +63,9 @@ jobs:
         run: |
           nim r tools/corpus.nim fetch stdlib
           bash tools/abstrcheck.sh
+
+      # Milestone M5: Gleam's own tests, compiled by the port and run on Node. test/language
+      # (from the pinned source) and gleam_stdlib's tests (at the corpus commit) must pass, and
+      # every generated file must be the reference's, byte for byte (--compare).
+      - name: test/language and gleam_stdlib's tests, compiled by the port, on Node
+        run: nim r -d:release tools/porttests.nim all --compare

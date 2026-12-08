@@ -712,7 +712,7 @@
         {
           "id": "m4-run-on-beam",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M4: run it on the BEAM",
           "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP.",
           "done_when": "Both test suites pass.",
@@ -721,7 +721,8 @@
             "build"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
@@ -819,15 +820,15 @@
         {
           "id": "m5-js-parity",
           "kind": "tooling",
-          "status": "started",
+          "status": "done",
           "title": "Milestone M5: JavaScript parity",
-          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus).",
+          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus). The running half: test/language (489 tests) and gleam_stdlib's tests (1540) compiled by the port pass on Node, every generated file identical to the reference's; tools/porttests.nim, in the Smoke workflow.",
           "done_when": "Byte identical output; tests pass.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": "",
+          "post": "gleam-tests-on-node",
+          "pr": "100",
           "owner": "Set dev practices, port the parser"
         }
       ]
