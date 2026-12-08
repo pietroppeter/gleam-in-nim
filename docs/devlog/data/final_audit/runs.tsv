@@ -1,0 +1,9 @@
+command	what it compares	result
+nim r -d:release tests/all.nim	the port's test suite: upstream's snapshots, assert_* calls and goldens recorded from the reference	788 tests pass, 0 fail
+nim r -d:release tests/test_commands.nim	upstream's test-commands (Smoke workflow)	12 of 12 pass
+nim r -d:release tests/test_output.nim	upstream's test-output, on the BEAM and Node (Smoke workflow)	22 tests pass (the 20 cases and 2 checks)
+bash tools/erlgen.sh	the Erlang generator on the typed modules of upstream's tests, against upstream's generator	1,732 modules identical, 468 snapshots reproduced
+bash tools/jsgen.sh	the JavaScript generator and TypeScript declarations, the same way	2,075 modules and declaration files identical, 815 snapshots reproduced
+bash tools/errorcheck.sh	type errors and warnings of upstream's type checker tests, against the reference's messages	665 errors and 832 warnings identical; 971 snapshots hold the reference's messages
+bash tools/exhaustoracle.sh	exhaustiveness answers on upstream's modules	684 cases identical
+nim r tools/clicheck.nim	the command line: every help, wrong command lines, format, check, clean and export on a project	235 of 235 identical

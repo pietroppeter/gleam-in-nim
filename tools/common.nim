@@ -24,3 +24,12 @@ proc pinOf*(refDir: string): string =
       return line.split('"')[1]
 
 proc unixPath*(path: string): string = path.replace('\\', '/')
+
+proc auditNote*(kind, file, test: string) =
+  ## With `GLEAM_AUDIT_LOG` set, notes each upstream test a replay reads, for
+  ## `tools/audit.nim` (the final audit's ledger of upstream tests).
+  let log = getEnv("GLEAM_AUDIT_LOG")
+  if log.len > 0 and test.len > 0:
+    let f = open(log, fmAppend)
+    f.writeLine(kind & "\t" & file & "\t" & test)
+    f.close()
