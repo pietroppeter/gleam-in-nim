@@ -671,6 +671,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   actions.add interpolateString(module, lines, params)
   actions.add extractVariable(module, lines, params)
   actions.add extractConstant(module, lines, params)
+  actions.add generateFunction(module, self.modules, self.packageName, lines, params)
+  actions.add generateVariant(module, self.modules, self.packageName, lines, params)
   actions.add convertToPipe(module, lines, params)
   actions.add convertToFunctionCall(module, lines, params)
   actions.add patternMatchOnValue(module, lines, params, self.importableModules)

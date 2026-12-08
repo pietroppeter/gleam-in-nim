@@ -26,7 +26,7 @@ import ../parse/lexer
 import ../typ/[fields, printer, type_printer]
 import ../ast/visit
 import ../typ/[error, module_interface]
-import ./[lib, reference]
+import ./[edits, lib, reference]
 
 type
   CodeActionKind* = enum
@@ -3488,3 +3488,329 @@ proc replaceUnderscoreWithType*(module: LspModule, lines: LineNumbers,
   self.edits.replace(location, printer.printType(typ))
   newCodeActionBuilder("Replace `_` with type").kind(cakQuickFix)
     .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Generate a function ---------------------------------------------------------
+
+func labelsAreCorrect[A](arguments: seq[CallArg[A]]): bool =
+  ## No duplicate labels, and every labelled argument after the unlabelled ones.
+  var labelledFound = false
+  var used: HashSet[string]
+  for argument in arguments:
+    if argument.label.isSome:
+      if argument.label.get in used: return false
+      labelledFound = true
+      used.incl argument.label.get
+    elif labelledFound:
+      return false
+  true
+
+proc generateNameFromExpression(self: var NameGenerator,
+                                expression: TypedExpr): Option[string] =
+  case expression.kind
+  of teVar:
+    let variant = expression.vVar.constructor.variant
+    if variant.kind != vcRecord and not variant.isGeneratedVariable:
+      return some(self.renameToAvoidShadowing(expression.vVar.name))
+  of teRecordAccess:
+    return some(self.renameToAvoidShadowing(expression.vRecordAccess.label))
+  else: discard
+
+proc generateLabelAndName(self: var NameGenerator, callArgument: Option[CallArg[TypedExpr]],
+                          argumentType: Type): (Option[string], string) =
+  let label = if callArgument.isSome: callArgument.get.label else: none(string)
+  var name = none(string)
+  if callArgument.isSome: name = self.generateNameFromExpression(callArgument.get.value)
+  if name.isNone and label.isSome: name = some(self.renameToAvoidShadowing(label.get))
+  if name.isNone: name = some(self.generateNameFromType(argumentType))
+  (label, name.get)
+
+type
+  FunctionToGenerate = object
+    module: Option[string]
+    name: string
+    argumentsTypes: seq[Type]
+    givenArguments: Option[seq[CallArg[TypedExpr]]]
+    returnType: Type
+    previousDefinitionEnd: Option[int]
+
+  GenerateFunction = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    lastVisitedDefinitionEnd: Option[int]
+    functionToGenerate: Option[FunctionToGenerate]
+
+proc trySaveFunctionToGenerate(self: GenerateFunction, name: string, functionType: Type,
+                               givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone: return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd))
+
+proc trySaveFunctionFromOtherModule(self: GenerateFunction, module, name: string,
+                                    functionType: Type,
+                                    givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone or not isValidLowercaseName(name): return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd,
+    module: some(module)))
+
+proc saveFromInvalid(self: GenerateFunction, info: InvalidExpression, typ: Type,
+                     givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  case info.kind
+  of ieModuleSelect:
+    self.trySaveFunctionFromOtherModule(info.vModuleSelect.moduleName,
+      info.vModuleSelect.label, typ, givenArguments)
+  of ieUnknownVariable:
+    self.trySaveFunctionToGenerate(info.vUnknownVariable.name, typ, givenArguments)
+
+method visitTypedFunction*(self: GenerateFunction, fun: TypedFunction) =
+  self.lastVisitedDefinitionEnd = some(fun.endPosition)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedModuleConstant*(self: GenerateFunction, constant: TypedModuleConstant) =
+  self.lastVisitedDefinitionEnd = some(constant.value[].location.stop)
+  procCall Visit(self).visitTypedModuleConstant(constant)
+
+method visitTypedExprInvalid*(self: GenerateFunction, node: TypedExprInvalid) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)) and
+     node.extraInformation.isSome:
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedConstantInvalid*(self: GenerateFunction, node: ConstantInvalid[Type]) =
+  if node.extraInformation.isSome and
+     within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+
+method visitTypedExprCall*(self: GenerateFunction, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, self.edits.srcSpanToLspRange(fun.location)):
+    if not labelsAreCorrect(node.arguments): return
+    if fun.kind == teInvalid and fun.vInvalid.extraInformation.isSome:
+      self.saveFromInvalid(fun.vInvalid.extraInformation.get, fun.vInvalid.typ,
+                           some(node.arguments))
+      return
+  procCall Visit(self).visitTypedExprCall(node)
+
+proc generateFunctionIn(self: GenerateFunction, module: LspModule, public: bool,
+                        function: FunctionToGenerate, insertAt: int): seq[CodeAction] =
+  # A name that is not a valid function name may be a variant: "Generate
+  # variant" is offered instead.
+  if not isValidLowercaseName(function.name): return
+  # Labels and arguments live in different namespaces.
+  var labelNames, argumentNames: NameGenerator
+  var printer = newPrinterWithoutTypeVariables(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in function.argumentsTypes:
+    var callArgument = none(CallArg[TypedExpr])
+    if function.givenArguments.isSome and index < function.givenArguments.get.len:
+      callArgument = some(function.givenArguments.get[index])
+    let (label, name) = argumentNames.generateLabelAndName(callArgument, argumentType)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome:
+      arguments.add labelNames.renameToAvoidShadowing(label.get) & " " & name & ": " & prettyType
+    else:
+      arguments.add name & ": " & prettyType
+  let returnType = printer.printType(function.returnType)
+  let publicity = if public: "pub " else: ""
+  # The line numbers of the module that is edited, which may not be the one
+  # where the action was asked for.
+  self.edits.lineNumbers = initLineNumbers(module.code)
+  self.edits.insert(insertAt, "\n\n" & publicity & "fn " & function.name & "(" &
+    arguments.join(", ") & ") -> " & returnType & " {\n  todo\n}")
+  newCodeActionBuilder("Generate function").kind(cakQuickFix)
+    .changes(module.path, self.edits.edits).preferred(true).pushTo(result)
+
+proc generateFunction*(module: LspModule, modules: Table[string, LspModule],
+                       rootPackage: string, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  ## `modules` are all the modules with source; upstream the compiler keeps
+  ## only those of the root package.
+  let self = GenerateFunction(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.functionToGenerate.isNone: return
+  let function = self.functionToGenerate.get
+  if function.previousDefinitionEnd.isNone: return
+  if function.module.isSome:
+    if function.module.get notin modules: return
+    let other = modules[function.module.get]
+    if other.package != rootPackage: return
+    self.generateFunctionIn(other, true, function, other.code.len)
+  else:
+    self.generateFunctionIn(module, false, function, function.previousDefinitionEnd.get)
+
+# -- Generate a variant ----------------------------------------------------------
+
+func isValidUppercaseName(name: string): bool =
+  if name.len == 0 or name[0] notin {'A'..'Z'}: return false
+  for c in name:
+    if c notin {'A'..'Z', 'a'..'z', '0'..'9'}: return false
+  true
+
+type
+  VariantArgumentsKind = enum vaExpressions, vaPatterns
+  VariantArguments = object
+    ## Upstream `Arguments`: of a call, or of a constructor pattern.
+    case kind: VariantArgumentsKind
+    of vaExpressions: expressions: seq[CallArg[TypedExpr]]
+    of vaPatterns: patterns: seq[CallArg[Pattern[Type]]]
+
+  VariantToGenerate = object
+    name: string
+    argumentsTypes: seq[Type]
+    variantStart: int
+    isQualified: bool
+    endPosition: int
+    constructorNames: HashSet[string]
+    hasBraces: bool
+    moduleName: string
+    typ: Type
+    givenArguments: Option[VariantArguments]
+
+  GenerateVariant = ref object of Visit
+    module: LspModule
+    modules: ptr Table[string, LspModule]
+    rootPackage: string
+    params: CodeActionParams
+    lines: LineNumbers
+    variantToGenerate: Option[VariantToGenerate]
+
+func len(self: VariantArguments): int =
+  case self.kind
+  of vaExpressions: self.expressions.len
+  of vaPatterns: self.patterns.len
+
+func label(self: VariantArguments, index: int): Option[string] =
+  case self.kind
+  of vaExpressions: self.expressions[index].label
+  of vaPatterns: self.patterns[index].label
+
+func types(self: VariantArguments): seq[Type] =
+  case self.kind
+  of vaExpressions:
+    for a in self.expressions: result.add a.value.typ
+  of vaPatterns:
+    for a in self.patterns: result.add a.value.typ
+
+proc findVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                           typ: Type, givenArguments: Option[VariantArguments]):
+                           Option[VariantToGenerate] =
+  let name = codeAt(self.module.code, nameLocation)
+  if not isValidUppercaseName(name): return
+  var argumentsTypes: seq[Type]
+  var customType = typ
+  let fnTypes = typ.fnTypes
+  if fnTypes.isSome:
+    (argumentsTypes, customType) = fnTypes.get
+  elif givenArguments.isSome:
+    argumentsTypes = givenArguments.get.types
+  let info = customType.namedTypeInformation
+  if info.isNone: return
+  let (moduleName, typeName, _) = info.get
+  if moduleName notin self.modules[] or
+     self.modules[][moduleName].package != self.rootPackage: return
+  for definition in self.modules[][moduleName].ast.definitions.customTypes:
+    if definition.name != typeName: continue
+    var names: HashSet[string]
+    for constructor in definition.constructors: names.incl constructor.name
+    # Never a second variant with the same name.
+    if name in names: continue
+    return some(VariantToGenerate(
+      name: name, argumentsTypes: argumentsTypes, variantStart: nameLocation.start,
+      isQualified: isQualified, endPosition: definition.endPosition,
+      constructorNames: names, hasBraces: definition.endPosition != definition.location.stop,
+      moduleName: moduleName, typ: customType, givenArguments: givenArguments))
+
+proc trySaveVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                              typ: Type, givenArguments: Option[VariantArguments]) =
+  let found = self.findVariantToGenerate(isQualified, nameLocation, typ, givenArguments)
+  if found.isSome: self.variantToGenerate = found
+
+method visitTypedExprInvalid*(self: GenerateVariant, node: TypedExprInvalid) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedExprCall*(self: GenerateVariant, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, srcSpanToLspRange(fun.location, self.lines)) and fun.isInvalid:
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(fun.isModuleSelect, fun.location, fun.typ,
+        some(VariantArguments(kind: vaExpressions, expressions: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedExprCall(node)
+
+method visitTypedPatternInvalid*(self: GenerateVariant, node: PatternInvalid[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedPatternInvalid(node)
+
+method visitTypedPatternConstructor*(self: GenerateVariant,
+                                     node: PatternConstructorFields[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(node.module.isSome, node.nameLocation, node.typ,
+        some(VariantArguments(kind: vaPatterns, patterns: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedPatternConstructor(node)
+
+proc generateVariant*(module: LspModule, modules: Table[string, LspModule],
+                      rootPackage: string, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = GenerateVariant(module: module, modules: unsafeAddr modules,
+                             rootPackage: rootPackage, params: params, lines: lines)
+  self.visitTypedModule(module.ast.definitions)
+  if self.variantToGenerate.isNone: return
+  let variant = self.variantToGenerate.get
+  let variantModule = modules[variant.moduleName]
+  let inCurrentModule = variant.moduleName == module.name
+  var currentEdits = initTextEdits(initLineNumbers(module.code))
+  var variantEdits = initTextEdits(initLineNumbers(variantModule.code))
+
+  # The new variant.
+  var labelNames: NameGenerator
+  var printer = newPrinter(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in variant.argumentsTypes:
+    var label = none(string)
+    if variant.givenArguments.isSome and index < variant.givenArguments.get.len:
+      label = variant.givenArguments.get.label(index)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome: arguments.add labelNames.renameToAvoidShadowing(label.get) & ": " & prettyType
+    else: arguments.add prettyType
+  let text = if arguments.len == 0: variant.name
+             else: variant.name & "(" & arguments.join(", ") & ")"
+  let (newText, insertAt) =
+    if variant.hasBraces: ("  " & text & "\n", variant.endPosition - 1)
+    else: (" {\n  " & text & "\n}", variant.endPosition)
+  if inCurrentModule: currentEdits.insert(insertAt, newText)
+  else: variantEdits.insert(insertAt, newText)
+
+  # From another module, the new variant is imported as its siblings are:
+  # unqualified if any of them is, otherwise qualified where it is used.
+  if not variant.isQualified and not inCurrentModule:
+    for i in module.ast.definitions.imports:
+      if i.module != variant.moduleName: continue
+      var unqualified = false
+      for value in i.unqualifiedValues:
+        if value.name in variant.constructorNames: unqualified = true
+      if unqualified:
+        let (position, importText) = insertUnqualifiedImport(i, module.code, variant.name)
+        currentEdits.insert(position, importText)
+      else:
+        currentEdits.insert(variant.variantStart, variant.moduleName & ".")
+      break
+
+  var titlePrinter = newPrinter(module.ast.names)
+  var builder = newCodeActionBuilder("Generate `" & titlePrinter.printType(variant.typ) &
+                                     "` variant")
+    .kind(cakQuickFix).preferred(true)
+  if inCurrentModule:
+    builder = builder.changes(params.path, currentEdits.edits)
+  else:
+    if currentEdits.edits.len > 0: builder = builder.changes(params.path, currentEdits.edits)
+    builder = builder.changes(variantModule.path, variantEdits.edits)
+  builder.pushTo(result)
