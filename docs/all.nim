@@ -104,3 +104,4 @@ import devlog/shipping_a_program
 import devlog/publishing_a_package
 import devlog/final_audit_part_one
 import devlog/final_audit_part_two
+import devlog/final_audit_part_three

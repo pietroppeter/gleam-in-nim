@@ -44,6 +44,7 @@ import test_lsp
 import test_lsp_compilation
 import test_lsp_router
 import test_lsp_sessions
+import test_main_function
 import test_manifest
 import test_manifest_errors
 import test_manifest_writing
@@ -68,9 +69,11 @@ import test_requirement
 import test_rust_debug
 import test_source_maps
 import test_src_span
+import test_target_implementations
 import test_toml
 import test_toml_parser
 import test_tools
 import test_typ
 import test_typ_error
+import test_version_inference
 import test_wasm
