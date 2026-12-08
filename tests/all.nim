@@ -58,4 +58,7 @@ import test_dependency
 import test_crypto
 import test_hexpm_registry
 import test_hex_downloader
+import test_hex_release
+import test_manifest_writing
+import test_dependencies
 import test_wasm

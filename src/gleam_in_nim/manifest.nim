@@ -165,6 +165,13 @@ proc cmp(a, b: ManifestPackageSource): int =
     if result == 0: result = cmp(a.vGit.path, b.vGit.path)
   of mpsLocal: result = cmp(a.vLocal.path, b.vLocal.path)
 
+proc `==`*(a, b: ManifestPackageSource): bool = cmp(a, b) == 0
+
+proc `==`*(a, b: ManifestPackage): bool =
+  ## `#[derive(PartialEq)]`
+  a.name == b.name and a.version == b.version and a.buildTools == b.buildTools and
+    a.otpApp == b.otpApp and a.requirements == b.requirements and a.source == b.source
+
 proc cmp*(a, b: ManifestPackage): int =
   result = cmp(a.name, b.name)
   if result == 0: result = cmp(a.version, b.version)

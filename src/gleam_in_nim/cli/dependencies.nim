@@ -63,6 +63,10 @@ proc readEnvReadonlyApiKey*(): Option[Credentials] =
 
 proc fail(error: Error) {.noreturn.} = raise compileFailure(error)
 
+func join(base, path: string): string =
+  ## `Utf8Path::join`: an absolute `path` replaces `base`.
+  if path.isAbsolute: path else: base / path
+
 proc fileIoFailure(kind: FileKind, act: FileIoActionKind, path, cause: string) {.noreturn.} =
   fail Error(kind: ekFileIo, vFileIo: FileIoError(kind: kind, action: action(act), path: path,
                                                   cause: other(cause)))
@@ -186,8 +190,8 @@ proc sameRequirements(requirement1: Requirement, requirement2: Option[Requiremen
   if requirement2.isNone: return false
   let requirement2 = requirement2.get
   if requirement1.kind == rkPath and requirement2.kind == rkPath:
-    let left = withFileIo(fs.canonicalise(rootPath / requirement1.vPath.path))
-    let right = withFileIo(fs.canonicalise(rootPath / requirement2.vPath.path))
+    let left = withFileIo(fs.canonicalise(rootPath.join(requirement1.vPath.path)))
+    let right = withFileIo(fs.canonicalise(rootPath.join(requirement2.vPath.path)))
     return left == right
   requirement1 == requirement2
 
@@ -235,20 +239,20 @@ proc pathDependencyConfigsUnchanged*(requirements: OrderedTable[string, Requirem
 # --- Packages provided by path (and, later, git) -------------------------------------------
 
 type
-  ProvidedPackageSourceKind = enum
+  ProvidedPackageSourceKind* = enum
     ppsGit, ppsLocal
-  ProvidedPackageSource = object
-    case kind: ProvidedPackageSourceKind
+  ProvidedPackageSource* = object
+    case kind*: ProvidedPackageSourceKind
     of ppsGit:
-      repo, commit: string
-      gitPath: Option[string]
+      repo*, commit*: string
+      gitPath*: Option[string]
     of ppsLocal:
-      path: string
+      path*: string
 
-  ProvidedPackage = object
-    version: Version
-    source: ProvidedPackageSource
-    requirements: OrderedTable[string, Range]
+  ProvidedPackage* = object
+    version*: Version
+    source*: ProvidedPackageSource
+    requirements*: OrderedTable[string, Range]
 
 proc `==`(a, b: ProvidedPackageSource): bool =
   ## Two local sources are the same when they are the same directory.
@@ -276,14 +280,14 @@ proc toManifestPackageSource(self: ProvidedPackageSource): ManifestPackageSource
   of ppsLocal:
     ManifestPackageSource(kind: mpsLocal, vLocal: ManifestPackageSourceLocal(path: self.path))
 
-proc toHexPackage(self: ProvidedPackage, name: string): Package =
+proc toHexPackage*(self: ProvidedPackage, name: string): Package =
   var requirements: Table[string, Dependency]
   for dependency, range in self.requirements:
     requirements[dependency] = Dependency(requirement: range, optional: false)
   Package(name: name, repository: "local", releases: @[
     Release(version: self.version, requirements: requirements)])
 
-proc toManifestPackage(self: ProvidedPackage, name: string): ManifestPackage =
+proc toManifestPackage*(self: ProvidedPackage, name: string): ManifestPackage =
   result = ManifestPackage(name: name, version: self.version, buildTools: @["gleam"],
                            source: self.source.toManifestPackageSource)
   for dependency in self.requirements.keys: result.requirements.add dependency
@@ -299,11 +303,11 @@ proc gitNotPorted(name: string) {.noreturn.} =
     reason: ShellCommandFailureReason(kind: scfrShellCommandError,
       vShellCommandError: "The port does not download git dependencies yet (" & name & ")\n")))
 
-proc provideLocalPackage(packageName, packagePath, parentPath: string, projectPaths: ProjectPaths,
+proc provideLocalPackage*(packageName, packagePath, parentPath: string, projectPaths: ProjectPaths,
                          provided: var OrderedTable[string, ProvidedPackage],
                          parents: var seq[string]): Range
 
-proc providePackage(packageName, packagePath: string, source: ProvidedPackageSource,
+proc providePackage*(packageName, packagePath: string, source: ProvidedPackageSource,
                     projectPaths: ProjectPaths,
                     provided: var OrderedTable[string, ProvidedPackage],
                     parents: var seq[string]): Range =
@@ -347,12 +351,12 @@ proc providePackage(packageName, packagePath: string, source: ProvidedPackageSou
                                           requirements: requirements)
   exactRange(config.version)
 
-proc provideLocalPackage(packageName, packagePath, parentPath: string, projectPaths: ProjectPaths,
+proc provideLocalPackage*(packageName, packagePath, parentPath: string, projectPaths: ProjectPaths,
                          provided: var OrderedTable[string, ProvidedPackage],
                          parents: var seq[string]): Range =
   let packagePath =
     if packagePath.isAbsolute: packagePath
-    else: withFileIo(fs.canonicalise(parentPath / packagePath))
+    else: withFileIo(fs.canonicalise(parentPath.join(packagePath)))
   providePackage(packageName, packagePath, ProvidedPackageSource(kind: ppsLocal, path: packagePath),
                  projectPaths, provided, parents)
 
@@ -419,16 +423,16 @@ proc newPackageFetcher*(http: HttpClient, credentials: Option[Credentials]): Pac
       raise fetchError(error.msg)
     cache[package] = result
 
-type VerifiedRelease = object
+type VerifiedRelease* = object
   ## What the signed registry says about a resolved Hex release.
-  outerChecksum: seq[uint8]
-  requirements: seq[string]
+  outerChecksum*: seq[uint8]
+  requirements*: seq[string]
 
 proc resolutionError(message: string) {.noreturn.} =
   fail Error(kind: ekDependencyResolution, vDependencyResolution: DependencyError(
     kind: deDependencyResolutionError, vDependencyResolutionError: message))
 
-proc verifiedReleases(packageFetcher: PackageFetcher, resolved: seq[(string, Version)],
+proc verifiedReleases*(packageFetcher: PackageFetcher, resolved: seq[(string, Version)],
                       provided: OrderedTable[string, ProvidedPackage]): Table[string, VerifiedRelease] =
   ## The checksum and requirements of each resolved Hex release, from the
   ## registry records whose signatures were checked while resolving.
@@ -453,7 +457,7 @@ proc verifiedReleases(packageFetcher: PackageFetcher, resolved: seq[(string, Ver
       resolutionError("The signed registry metadata for " & name &
                       " did not include the release " & $version)
 
-proc hexManifestPackage(name: string, version: Version, verified: VerifiedRelease,
+proc hexManifestPackage*(name: string, version: Version, verified: VerifiedRelease,
                         meta: ReleaseMeta): ManifestPackage =
   ManifestPackage(name: name, version: version, otpApp: some(meta.app),
     buildTools: meta.buildTools, requirements: verified.requirements,
@@ -464,6 +468,20 @@ proc lookupHexPackage(name: string, version: Version, verified: VerifiedRelease,
                       credentials: Option[Credentials], http: HttpClient): ManifestPackage =
   let release = getPackageRelease(name, version, credentials, newConfig(), http)
   hexManifestPackage(name, version, verified, release.meta)
+
+# --- Printing versions -------------------------------------------------------------------
+
+proc formatVersions(versions: PackageVersionDiffs): seq[seq[string]] =
+  for name, (current, latest) in versions: result.add @[name, $current, $latest]
+  result.sort(proc (a, b: seq[string]): int =
+    for i in 0 ..< min(a.len, b.len):
+      result = cmp(a[i], b[i])
+      if result != 0: return
+    result = cmp(a.len, b.len))
+
+proc prettyPrintMajorVersionsAvailable*(versions: PackageVersionDiffs): string =
+  "\nThe following dependencies have new major versions available:\n\n" &
+    spaceTable(["Package", "Current", "Latest"], formatVersions(versions))
 
 # --- The dependency manager (dependency_manager.rs) ----------------------------------------
 
@@ -583,7 +601,7 @@ proc resolveVersions*(self: DependencyManager, paths: ProjectPaths, config: Pack
   Resolved(packageChanges: PackageChanges.betweenManifests(existingManifest, newManifest),
            manifest: newManifest, requirementsChanged: requirementsChanged)
 
-proc removeUnusedGitClones(paths: ProjectPaths, manifest: Manifest)
+proc removeUnusedGitClones*(paths: ProjectPaths, manifest: Manifest)
 
 proc gitRepoDirName*(repo: string): string =
   ## The directory of a repository's clone in `build/git`: its name and a hash.
@@ -620,7 +638,7 @@ proc removeExtraPackages*(paths: ProjectPaths, local: LocalPackages, manifest: M
           withFileIo(fs.deleteDirectory(path))
   removeUnusedGitClones(paths, manifest)
 
-proc removeUnusedGitClones(paths: ProjectPaths, manifest: Manifest) =
+proc removeUnusedGitClones*(paths: ProjectPaths, manifest: Manifest) =
   let gitDirectory = paths.buildGitDirectory
   if not dirExists(gitDirectory): return
   var expected: HashSet[string]
@@ -702,16 +720,7 @@ proc resolveAndDownloadVersions*(self: DependencyManager, paths: ProjectPaths,
   if self.checkMajorVersions == cmvYes:
     let available = checkForMajorVersionUpdates(resolved.manifest, self.packageFetcher)
     if available.len > 0:
-      var rows: seq[seq[string]]
-      for name, (current, latest) in available: rows.add @[name, $current, $latest]
-      rows.sort(proc (a, b: seq[string]): int =
-        for i in 0 ..< min(a.len, b.len):
-          result = cmp(a[i], b[i])
-          if result != 0: return
-        result = cmp(a.len, b.len))
-      # `pretty_print_major_versions_available`
-      stderr.write "\nThe following dependencies have new major versions available:\n\n" &
-        spaceTable(["Package", "Current", "Latest"], rows) & "\n"
+      stderr.write prettyPrintMajorVersionsAvailable(available) & "\n"
   resolved.manifest
 
 # --- The commands -------------------------------------------------------------------------
@@ -741,7 +750,7 @@ proc update*(paths: ProjectPaths, packages: seq[string], telemetry: Telemetry) =
   discard resolveAndDownload(paths, telemetry, none((seq[(string, Requirement)], bool)),
     packages, DependencyManagerConfig(useManifest: useManifest, checkMajorVersions: cmvYes))
 
-proc removeExtraRequirements(config: PackageConfig, manifest: var Manifest) =
+proc removeExtraRequirements*(config: PackageConfig, manifest: var Manifest) =
   ## Drops from the manifest the requirements gleam.toml no longer has, and
   ## the packages only they needed.
   proc isExtra(name: string): bool =

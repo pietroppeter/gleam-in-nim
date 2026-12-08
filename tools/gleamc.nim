@@ -8,6 +8,8 @@
 ##   gleamc test [--target T] [--runtime R] [ARGS...]
 ##   gleamc dev [--target T] [--runtime R] [--no-print-progress] [ARGS...]
 ##   gleamc lsp
+##   gleamc deps download
+##   gleamc deps update [PACKAGES...]   (and `gleamc update [PACKAGES...]`)
 ##
 ## `build` runs in the current directory, which must be the root of the
 ## project; `run`, `test` and `dev` look for it in the parent directories too,
@@ -20,15 +22,16 @@
 ## is printed to stderr as the reference prints it, and the exit code is 1.
 ## The rest of the command line is the step everyday-commands.
 import std/[options, os, strutils, tables]
-import gleam_in_nim/[build, error, paths]
+import gleam_in_nim/[build, error, paths, requirement]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
-import gleam_in_nim/cli/[build as clibuild, cli, compile_package, fs, lsp, run]
+import gleam_in_nim/cli/[build as clibuild, cli, compile_package, dependencies, fs, lsp, run]
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
   stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
   stderr.writeLine "usage: gleamc lsp"
+  stderr.writeLine "usage: gleamc deps download | deps update [PACKAGES] | update [PACKAGES]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
 
@@ -135,6 +138,23 @@ proc main() =
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
+  if args.len > 0 and args[0] in ["deps", "update"]:
+    # lib.rs: `deps download`, `deps update` and `update`
+    try:
+      let paths = newProjectPaths(getProjectRoot(getCurrentDir()))
+      if args[0] == "update":
+        dependencies.update(paths, args[1 .. ^1], newReporter())
+      elif args.len == 2 and args[1] == "download":
+        discard resolveAndDownload(paths, newReporter(),
+          none((seq[(string, Requirement)], bool)), @[],
+          DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo))
+      elif args.len >= 2 and args[1] == "update":
+        dependencies.update(paths, args[2 .. ^1], newReporter())
+      else: usage()
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1

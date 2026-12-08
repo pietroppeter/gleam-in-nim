@@ -1,0 +1,249 @@
+## depscheck: resolving and downloading dependencies, the port against the reference.
+##
+##   nim r -d:release tools/depscheck.nim [--keep] [--json:FILE] [WORD ...]
+##
+## Each scenario is a small project and a few steps: write or delete some files (gleam.toml,
+## a path dependency's gleam.toml, build/packages/packages.toml), then run one command:
+## `deps download`, `update [PACKAGES]`, `deps update`, `build --target javascript`. Every step
+## runs twice, in two copies of the project: with the reference `gleam` ($GLEAM_BIN, or
+## reference/bin/gleam) and with the port's `build/gleamc` (build it first:
+## `nim c -d:release -o:build/gleamc tools/gleamc.nim`). After each step these must be equal:
+##
+## - the exit code, stdout and stderr (the timings and the project's directory taken out);
+## - `manifest.toml`, and `build/packages/packages.toml` with the lines of each table sorted (the
+##   reference writes them in hash order);
+## - every file under `build/packages` (but the lock file `gleam.lock`), its path and bytes.
+##
+## It asks Hex for real, so it needs the network. Both compilers share the global package
+## cache, so a package is downloaded at most once. WORDs pick the scenarios whose name contains
+## one of them. Prints one `ERROR ...` line per difference and a summary last; `--json:FILE`
+## writes the results for a post; `--keep` keeps the projects in build/depscheck.
+import std/[algorithm, json, os, osproc, re, sequtils, sets, streams, strutils, tables, times]
+
+const
+  root = currentSourcePath().parentDir.parentDir
+  workDir = root / "build" / "depscheck"
+
+type
+  Step = object
+    write: seq[(string, string)]   ## files to write, relative to the project
+    delete: seq[string]            ## files or directories to delete
+    command: seq[string]           ## the command line, after `gleam`
+  Scenario = object
+    name, about: string
+    steps: seq[Step]
+
+proc toml(name: string, deps: openArray[(string, string)],
+          devDeps: openArray[(string, string)] = []): string =
+  result = "name = \"" & name & "\"\nversion = \"1.0.0\"\ntarget = \"javascript\"\n\n" &
+    "[dependencies]\n"
+  for (dep, req) in deps: result.add dep & " = " & req & "\n"
+  result.add "\n[dev-dependencies]\n"
+  for (dep, req) in devDeps: result.add dep & " = " & req & "\n"
+
+const
+  stdlib = "\">= 0.44.0 and < 2.0.0\""
+  stdlibOld = "\">= 0.44.0 and < 0.45.0\""
+  gleamJson = "\">= 1.0.0 and < 4.0.0\""
+  gleeunit = "\">= 1.0.0 and < 2.0.0\""
+  mainSource = "pub fn main() {\n  Nil\n}\n"
+
+proc step(command: openArray[string], write: openArray[(string, string)] = [],
+          delete: openArray[string] = []): Step =
+  Step(command: @command, write: @write, delete: @delete)
+
+proc scenarios(): seq[Scenario] =
+  let download = ["deps", "download"]
+  result.add Scenario(name: "fresh", about: "a new project with Hex dependencies, twice",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib,
+        "gleam_json": gleamJson}, {"gleeunit": gleeunit}), "src/app.gleam": mainSource}),
+      step(download)])
+  result.add Scenario(name: "no-dependencies", about: "a project with no dependencies",
+    steps: @[step(download, write = {"gleam.toml": toml("app", []),
+                                     "src/app.gleam": mainSource})])
+  result.add Scenario(name: "locked", about: "a requirement widened, its dependants keep it locked",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlibOld,
+        "gleam_json": gleamJson})}),
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib,
+        "gleam_json": gleamJson})}),
+      step(["update", "gleam_json"]),
+      step(["update"])])
+  result.add Scenario(name: "major-versions", about: "update says which majors are held back",
+    steps: @[
+      step(["deps", "update"], write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlibOld})})])
+  result.add Scenario(name: "removed", about: "a dependency taken out of gleam.toml",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib,
+        "gleam_json": gleamJson})}),
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib})})])
+  result.add Scenario(name: "dev-added", about: "a dev dependency added, then moved",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib})}),
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib},
+        {"gleeunit": gleeunit})}),
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib,
+        "gleeunit": gleeunit})})])
+  result.add Scenario(name: "path", about: "a path dependency, then its own gleam.toml changes",
+    steps: @[
+      step(download, write = {
+        "gleam.toml": toml("app", {"gleam_stdlib": stdlib,
+                                   "local_lib": "{ path = \"vendor/local_lib\" }"}),
+        "vendor/local_lib/gleam.toml": toml("local_lib", {"gleam_stdlib": stdlib}),
+        "vendor/local_lib/src/local_lib.gleam": mainSource}),
+      step(download),
+      step(download, write = {"vendor/local_lib/gleam.toml": toml("local_lib",
+        {"gleam_stdlib": stdlib, "gleam_json": gleamJson})})])
+  result.add Scenario(name: "path-wrong-name", about: "a path dependency with another name",
+    steps: @[step(download, write = {
+      "gleam.toml": toml("app", {"wibble": "{ path = \"vendor/local_lib\" }"}),
+      "vendor/local_lib/gleam.toml": toml("local_lib", [])})])
+  result.add Scenario(name: "path-cycle", about: "two path dependencies that need each other",
+    steps: @[step(download, write = {
+      "gleam.toml": toml("app", {"one": "{ path = \"vendor/one\" }"}),
+      "vendor/one/gleam.toml": toml("one", {"two": "{ path = \"../two\" }"}),
+      "vendor/two/gleam.toml": toml("two", {"one": "{ path = \"../one\" }"})})])
+  result.add Scenario(name: "no-solution", about: "a requirement no version satisfies",
+    steps: @[step(download, write = {"gleam.toml": toml("app",
+      {"gleam_stdlib": "\">= 99.0.0\""})})])
+  result.add Scenario(name: "conflict", about: "two requirements that cannot both hold",
+    steps: @[step(download, write = {"gleam.toml": toml("app",
+      {"gleam_stdlib": stdlibOld, "gleam_json": "\">= 3.0.0 and < 4.0.0\""})})])
+  result.add Scenario(name: "unknown-package", about: "a package Hex does not have",
+    steps: @[step(download, write = {"gleam.toml": toml("app",
+      {"no_such_package_in_hex_zz": "\">= 1.0.0\""})})])
+  result.add Scenario(name: "duplicate", about: "the same package in both sections",
+    steps: @[step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib},
+      {"gleam_stdlib": stdlib})})])
+  result.add Scenario(name: "update-unknown", about: "update a package that is not there",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib})}),
+      step(["update", "gleam_json"])])
+  result.add Scenario(name: "packages-toml-gone", about: "build/packages/packages.toml deleted",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib})}),
+      step(download, delete = ["build/packages/packages.toml"])])
+  result.add Scenario(name: "packages-toml-broken", about: "a package name that is not one",
+    steps: @[
+      step(download, write = {"gleam.toml": toml("app", {"gleam_stdlib": stdlib})}),
+      step(download, write = {"build/packages/packages.toml":
+        "[packages]\n\"../../stuff\" = \"1.1.0\"\n"})])
+  result.add Scenario(name: "build", about: "gleam build downloads first",
+    steps: @[step(["build", "--target", "javascript"], write = {
+      "gleam.toml": toml("app", {"gleam_stdlib": stdlib}),
+      "src/app.gleam": "import gleam/io\n\npub fn main() {\n  io.println(\"hi\")\n}\n"})])
+
+proc referenceBinary(): string =
+  result = getEnv("GLEAM_BIN")
+  if result.len == 0: result = root / "reference" / "bin" / "gleam"
+  if not fileExists(result): result = findExe("gleam")
+
+proc normalise(text, dir: string): string =
+  result = text.replace(dir, "<project>")
+  result = result.replacef(re"in \d+\.\d\ds", "in <time>")
+
+proc sortedSections(toml: string): string =
+  ## packages.toml with the lines of each table sorted: the reference writes
+  ## them from a `HashMap`, in no set order (docs/divergences.md).
+  var section: seq[string]
+  for line in toml.splitLines:
+    if line.startsWith('[') or line.len == 0:
+      result.add section.sorted.join("\n")
+      if section.len > 0: result.add "\n"
+      section = @[]
+      result.add line & "\n"
+    else: section.add line
+  result.add section.sorted.join("\n")
+
+proc snapshot(dir: string): Table[string, string] =
+  ## The files the step is judged on.
+  if fileExists(dir / "manifest.toml"): result["manifest.toml"] = readFile(dir / "manifest.toml")
+  let packagesToml = "build/packages/packages.toml"
+  if fileExists(dir / packagesToml):
+    result[packagesToml] = sortedSections(readFile(dir / packagesToml))
+  if dirExists(dir / "build" / "packages"):
+    for path in walkDirRec(dir / "build" / "packages", yieldFilter = {pcFile, pcLinkToFile}):
+      let rel = path.relativePath(dir)
+      if rel.endsWith("gleam.lock") or rel == packagesToml: continue
+      result[rel] = readFile(path)
+
+proc run(binary, dir: string, command: seq[string]): (int, string, string) =
+  let p = startProcess(binary, workingDir = dir, args = command, options = {})
+  let stdout = p.outputStream.readAll
+  let stderr = p.errorStream.readAll
+  let code = p.waitForExit
+  p.close
+  (code, normalise(stdout, dir), normalise(stderr, dir))
+
+proc apply(dir: string, s: Step) =
+  for path in s.delete:
+    if dirExists(dir / path): removeDir(dir / path)
+    elif fileExists(dir / path): removeFile(dir / path)
+  for (path, content) in s.write:
+    createDir((dir / path).parentDir)
+    writeFile(dir / path, content)
+
+proc main() =
+  var keep = false
+  var jsonOut = ""
+  var words: seq[string]
+  for arg in commandLineParams():
+    if arg == "--keep": keep = true
+    elif arg.startsWith("--json:"): jsonOut = arg["--json:".len .. ^1]
+    else: words.add arg
+  let reference = referenceBinary()
+  let candidate = root / "build" / "gleamc"
+  if reference.len == 0: quit "ERROR no reference gleam: set GLEAM_BIN", 2
+  if not fileExists(candidate):
+    quit "ERROR no build/gleamc: nim c -d:release -o:build/gleamc tools/gleamc.nim", 2
+  removeDir(workDir)
+  var steps, identical, errors = 0
+  var results = newJArray()
+  for scenario in scenarios():
+    if words.len > 0 and not words.anyIt(it in scenario.name): continue
+    let refDir = workDir / "reference" / scenario.name
+    let portDir = workDir / "port" / scenario.name
+    createDir(refDir)
+    createDir(portDir)
+    var same = 0
+    var outputs: seq[string]
+    for i, s in scenario.steps:
+      inc steps
+      refDir.apply(s)
+      portDir.apply(s)
+      let (refCode, refOut, refErr) = run(reference, refDir, s.command)
+      let (portCode, portOut, portErr) = run(candidate, portDir, s.command)
+      var problems: seq[string]
+      if refCode != portCode: problems.add "exit code " & $refCode & " vs " & $portCode
+      if refOut != portOut: problems.add "stdout:\n" & refOut & "---\n" & portOut
+      if refErr != portErr: problems.add "stderr:\n" & refErr & "---\n" & portErr
+      let refFiles = snapshot(refDir)
+      let portFiles = snapshot(portDir)
+      var names = toHashSet(toSeq(refFiles.keys)) + toHashSet(toSeq(portFiles.keys))
+      for name in names.toSeq.sorted:
+        if name notin refFiles: problems.add "only the port wrote " & name
+        elif name notin portFiles: problems.add "only the reference wrote " & name
+        elif refFiles[name] != portFiles[name]: problems.add "different " & name
+      let label = scenario.name & " step " & $(i + 1) & " (gleam " & s.command.join(" ") & ")"
+      if problems.len == 0:
+        inc identical
+        inc same
+      else:
+        for problem in problems:
+          inc errors
+          echo "ERROR ", label, ": ", problem
+      outputs.add refErr & refOut
+    results.add %*{"scenario": scenario.name, "about": scenario.about,
+                   "steps": scenario.steps.len, "identical": same,
+                   "commands": scenario.steps.mapIt(it.command.join(" ")),
+                   "output": outputs}
+    echo scenario.name, ": ", same, "/", scenario.steps.len, " steps identical"
+  if jsonOut.len > 0:
+    writeFile(jsonOut, pretty(%*{"date": now().format("yyyy-MM-dd"), "steps": steps,
+                                 "identical": identical, "scenarios": results}) & "\n")
+  if not keep: removeDir(workDir)
+  echo "depscheck: ", identical, "/", steps, " steps identical, ", errors, " differences"
+  if errors > 0: quit 1
+
+main()
