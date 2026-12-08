@@ -10,8 +10,9 @@
 
 import ../[ast, build, src_span]
 import ../typ/module_interface
+import ../parse/extra
 
-export src_span
+export extra, src_span
 
 type
   Range* = object
@@ -32,6 +33,7 @@ type
     origin*: Origin
     ast*: TypedModule
     lineNumbers*: LineNumbers
+    extra*: ModuleExtra ## The comments and empty lines of the module.
 
   TextEdits* = object
     ## A little wrapper around LineNumbers to make it easier to build text edits.

@@ -1,6 +1,7 @@
-## Replays upstream's language server tests for hover, go to definition and go
-## to type definition against the port, and compares the answers with
-## upstream's snapshots.
+## Replays upstream's language server tests (hover, go to definition and type
+## definition, references, document highlight, signature help, rename and
+## completion) against the port, and compares the answers with upstream's
+## snapshots.
 ##
 ##   nim r tools/lspcheck.nim join CASES.jsonl   # add each case's snapshot (needs reference/gleam)
 ##   nim r tools/lspcheck.nim check [FILTER]     # replay tests/golden/lsp/cases.jsonl
@@ -115,6 +116,13 @@ proc compileProject*(c: Case, errors: var seq[string]): LspProject =
   let ids = newUniqueIdGenerator()
   result.importableModules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
   result.hexDeps = c.hexDeps
+  # Upstream's `build_engine` puts in the config the packages of the
+  # manifest (`hex`, and each added package), `dep`, and `dev_hex` as a dev
+  # dependency.
+  result.packageName = rootPackage
+  result.dependencies = c.hexDeps
+  result.dependencies.incl "dep"
+  result.devDependencies.incl "dev_hex"
   let sink: WarningSink = proc (warning: Warning) = discard
   for i in order:
     let s = sources[i]
@@ -144,7 +152,8 @@ proc compileProject*(c: Case, errors: var seq[string]): LspProject =
         typed = some(ast)
         result.importableModules[s.name] = typed.get.typeInfo
         result.modules[s.name] = LspModule(name: s.name, code: s.code, path: s.path,
-          origin: s.origin, ast: typed.get, lineNumbers: lineNumbers)
+          origin: s.origin, ast: typed.get, lineNumbers: lineNumbers,
+          extra: s.extra)
     except AssertionDefect as defect:
       errors.add s.name & ": unported: " & defect.msg.splitLines[0]
 
@@ -287,6 +296,119 @@ proc displayRename(c: Case, modules: Table[string, string],
     result.add modules.getOrDefault(name, src) & "\n\n"
   result.add "-- app.gleam\n" & modules.getOrDefault(rootPackage, c.src)
 
+proc showComplete(code: string, position: Position): string =
+  ## Upstream `tests::completion::show_complete`.
+  for lineNumber, line in code.rustLines:
+    if lineNumber == position.line:
+      let at = min(position.character, line.len)
+      result.add line[0 ..< at] & "|" & line[at .. ^1]
+    else:
+      result.add line
+    result.add '\n'
+
+proc formatCompletionResults(completions: seq[CompletionItem]): string =
+  ## Upstream `tests::completion::format_completion_results`.
+  proc edit(buffer: var string, e: TextEdit) =
+    buffer.add "\n    [" & $e.range.start.line & ":" & $e.range.start.character & "-" &
+      $e.range.stop.line & ":" & $e.range.stop.character & "]: " & debugRepr(e.newText)
+  for item in completions:
+    result.add item.label
+    if item.kind.isSome: result.add "\n  kind:   " & $item.kind.get
+    if item.detail.isSome: result.add "\n  detail: " & item.detail.get
+    if item.sortText.isSome: result.add "\n  sort:   " & item.sortText.get
+    if item.description.isSome: result.add "\n  desc:   " & item.description.get
+    if item.documentation.isSome: result.add "\n  docs:   " & debugRepr(item.documentation.get)
+    if item.textEdit.isSome:
+      result.add "\n  edits:"
+      result.edit item.textEdit.get
+    if item.additionalTextEdits.isSome:
+      for e in item.additionalTextEdits.get: result.edit e
+    result.add '\n'
+
+proc debugCompletions(completions: seq[CompletionItem]): string =
+  ## Rust's pretty `Debug` of a `Vec<CompletionItem>` (`assert_debug_snapshot!`),
+  ## for the items import completion makes: a label, a kind and a text edit.
+  proc opt(value: Option[string], indent: string): string =
+    if value.isNone: "None" else: "Some(\n" & indent & "    " & debugRepr(value.get) & ",\n" & indent & ")"
+  proc position(p: Position, indent: string): string =
+    "Position {\n" & indent & "    line: " & $p.line & ",\n" & indent & "    character: " &
+      $p.character & ",\n" & indent & "}"
+  if completions.len == 0: return "[]"
+  result = "[\n"
+  for item in completions:
+    let i = "        "
+    result.add "    CompletionItem {\n"
+    result.add i & "label: " & debugRepr(item.label) & ",\n"
+    result.add i & "label_details: None,\n"
+    result.add i & "kind: " & (if item.kind.isSome: "Some(\n" & i & "    " & $item.kind.get & ",\n" & i & ")" else: "None") & ",\n"
+    result.add i & "tags: None,\n"
+    result.add i & "detail: " & opt(item.detail, i) & ",\n"
+    result.add i & "documentation: None,\n"
+    result.add i & "deprecated: None,\n"
+    result.add i & "preselect: None,\n"
+    result.add i & "sort_text: " & opt(item.sortText, i) & ",\n"
+    result.add i & "filter_text: None,\n"
+    result.add i & "insert_text: None,\n"
+    result.add i & "insert_text_format: None,\n"
+    result.add i & "insert_text_mode: None,\n"
+    if item.textEdit.isSome:
+      let e = item.textEdit.get
+      let j = i & "            "
+      result.add i & "text_edit: Some(\n" & i & "    TextEdit(\n" & i & "        TextEdit {\n"
+      result.add j & "range: Range {\n"
+      result.add j & "    start: " & position(e.range.start, j & "    ") & ",\n"
+      result.add j & "    end: " & position(e.range.stop, j & "    ") & ",\n"
+      result.add j & "},\n"
+      result.add j & "new_text: " & debugRepr(e.newText) & ",\n"
+      result.add i & "        },\n" & i & "    ),\n" & i & "),\n"
+    else:
+      result.add i & "text_edit: None,\n"
+    result.add i & "text_edit_text: None,\n"
+    result.add i & "additional_text_edits: None,\n"
+    result.add i & "commit_characters: None,\n"
+    result.add i & "command: None,\n"
+    result.add i & "data: None,\n"
+    result.add "    },\n"
+  result.add "]"
+
+proc completionAnswer(c: Case, project: LspProject): Option[string] =
+  ## Upstream's `assert_completion!`, `assert_completion_with_prefix!` and
+  ## `assert_apply_completion!`.
+  let extra = c.data{"extra"}
+  var src = c.src
+  var shownAt = c.position
+  let module = c.data{"module"}.getStr(rootPackage)
+  var completions = project.completion(module, c.position, c.src).get(@[])
+  completions = completions.sortedByIt(it.label)
+  if extra != nil and extra.hasKey("prefix"):
+    # `completion_with_prefix` compiled the code after a prefix and a
+    # function to type in.
+    let prefix = extra["prefix"].getStr & "fn typing_in_here() {\n  0\n}\n "
+    src = c.src[prefix.len .. ^1]
+    completions = completions.filterIt(it.label != "typing_in_here")
+    # `assert_completion!` without a position (an empty prefix) shows the
+    # cursor at the start; `assert_completion_with_prefix!` where it typed.
+    if extra["prefix"].getStr.len == 0: shownAt = Position(line: 0, character: 0)
+  if extra != nil and extra.hasKey("apply"):
+    let value = extra["apply"].getStr
+    var edits: seq[TextEdit]
+    var found = false
+    for item in completions:
+      if item.label == value:
+        found = true
+        if item.textEdit.isSome: edits.add item.textEdit.get
+        break
+    if not found: return some("no completion with value `" & value & "`")
+    return some(showComplete(src, shownAt) & "\n\n----- After applying completion -----\n" &
+      applyCodeEdit(src, edits))
+  # Two tests snapshot the items as Rust debugs them.
+  if c.expected.isSome and c.expected.get.startsWith("["):
+    return some(debugCompletions(completions))
+  # A test without a snapshot asserts that there are no completions.
+  if c.expected.isNone and completions.len == 0: return
+  some(showComplete(src, shownAt) & "\n\n----- Completion content -----\n" &
+    formatCompletionResults(completions))
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -354,6 +476,8 @@ proc answer*(c: Case, project: LspProject): Option[string] =
     if outcome.edit.isNone: return
     some(displayRename(c, c.applyWorkspaceEdit(outcome.edit.get),
                        initTable[string, string](), range))
+  of "completion":
+    completionAnswer(c, project)
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -389,7 +513,7 @@ proc snapshotBody(path: string): Option[string] =
   some(text[second + 5 .. ^1].normal)
 
 const checkedKinds* = ["hover", "definition", "type_definition", "reference",
-                       "document_highlight", "signature_help", "rename"]
+                       "document_highlight", "signature_help", "rename", "completion"]
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
