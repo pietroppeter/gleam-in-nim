@@ -60,6 +60,7 @@ pub fn module(
     src: &str,
     deps: &[(String, String, String, Origin)],
     target: Target,
+    gleam_version: Option<(u32, u32, u32)>,
 ) -> Recorded {
     let mut recorded = Recorded::default();
     let ids = UniqueIdGenerator::new();
@@ -113,6 +114,12 @@ pub fn module(
     ast.name = module_name.into();
     let mut config = PackageConfig::default();
     config.name = "thepackage".into();
+    // `assert_warnings_with_gleam_version!`: the range `>= version`.
+    config.gleam_version = gleam_version.map(|(major, minor, patch)| {
+        crate::config::GleamVersion::from_pubgrub(pubgrub::Range::higher_than(
+            hexpm::version::Version::new(major, minor, patch),
+        ))
+    });
     let warnings = TypeWarningEmitter::new("/src/warning/wrn.gleam".into(), src.into(), emitter);
     let outcome = crate::analyse::ModuleAnalyzerConstructor::<()> {
         target,
@@ -186,4 +193,24 @@ pub fn statements(src: &str) -> Recorded {
         recorded.pretty = Some(failed(errors, environment.names, src).pretty_string());
     }
     recorded
+}
+
+/// The warnings of the build, which no test of the type checker gives:
+/// `EmptyModule` and `InvalidSource`, made directly.
+pub fn build_warnings(name: &str) -> Recorded {
+    let path = Utf8PathBuf::from(format!("/src/{name}.gleam"));
+    let warnings = [
+        crate::warning::Warning::EmptyModule {
+            path: path.clone(),
+            name: name.into(),
+        },
+        crate::warning::Warning::InvalidSource { path },
+    ];
+    Recorded {
+        warnings: warnings
+            .iter()
+            .map(|warning| (format!("{warning:#?}"), warning.to_pretty_string()))
+            .collect(),
+        ..Recorded::default()
+    }
 }

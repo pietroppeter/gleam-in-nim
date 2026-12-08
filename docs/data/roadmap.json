@@ -424,7 +424,7 @@
         {
           "id": "infer-custom-types",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: custom types and records",
           "what": "Type and value constructors, labelled arguments, field access, record update, variant inference.",
           "done_when": "Custom type and accessor tests pass.",
@@ -433,7 +433,8 @@
             "analyse"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Plan the compiler port"
         },
         {
           "id": "infer-patterns",
@@ -465,7 +466,7 @@
         {
           "id": "module-analysis",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Module analysis",
           "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, multi module projects, target support.",
           "done_when": "assert_module_infer tests and multi module tests pass.",
@@ -473,7 +474,8 @@
             "analyse"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Plan the compiler port"
         },
         {
           "id": "exhaustiveness",
@@ -518,7 +520,7 @@
         {
           "id": "warnings",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Warnings and reference tracking",
           "what": "Unused code, deprecations, dead code detection, version inference, and their messages.",
           "done_when": "The warning snapshots reproduce.",
@@ -526,7 +528,7 @@
             "errors",
             "analyse"
           ],
-          "post": "",
+          "post": "warning-messages",
           "pr": "",
           "owner": "Set dev practices, port the parser"
         },

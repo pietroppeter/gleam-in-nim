@@ -36,7 +36,10 @@ import ./[ast, typ, warning] # `typ` for what `Deprecation` can do
 import ./error/wrap as core_error
 import ./parse/[error, extra, lexer, token]
 
-export error, extra, warning
+export error, extra
+# The parser's warnings travel with it; the compiler-wide `Warning` would
+# clash with the type checker's `Warning` (typ/error.nim) wherever both are seen.
+export warning except Warning
 
 type
   Parsed* = object

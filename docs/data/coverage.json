@@ -412,10 +412,10 @@
       "stage": "errors",
       "rust_code": 1646,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/warning.nim",
+      "post": "warning-messages",
+      "notes": "The Warning enum and every message (to_diagnostic, pretty): identical to the reference on all 832 recorded warnings and the 348 warning snapshots (tools/errorcheck.sh). Left: the emitters, which come with the build. Finding the warnings is the type checker's work (the infer steps)."
     },
     {
       "module": "compiler-wasm",

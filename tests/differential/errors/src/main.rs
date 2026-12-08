@@ -11,10 +11,14 @@
 //!   js_module         `assert_js_module_error!`, `assert_js_warning!`
 //!   internal_module   `assert_internal_module_error!`
 //!   statements        `assert_error!`: statements, typed alone
+//!   build_warnings    the warnings of the build (`EmptyModule`, `InvalidSource`),
+//!                     made directly for a module named `src`
 //!
-//! Optional fields, for cases written by hand: `module` (the module's name,
-//! `themodule` by default), `origin` (`src`, `test` or `dev`, of the module)
-//! and a fourth field of a dependency, its origin.
+//! Optional fields: `gleam_version`, a version V for the tests that give the
+//! package the Gleam version range `>= V` (`assert_warnings_with_gleam_version!`);
+//! and, for cases written by hand, `module` (the module's name, `themodule` by
+//! default), `origin` (`src`, `test` or `dev`, of the module) and a fourth
+//! field of a dependency, its origin.
 //!
 //! For each line it prints one JSON object with the name and, when there are
 //! type errors, `errors` (`{:#?}` of them), `names` (the names they are printed
@@ -54,10 +58,21 @@ fn main() {
             .unwrap_or_default();
         let module_name = case["module"].as_str().unwrap_or("themodule");
         let module_origin = origin(&case["origin"]);
+        let gleam_version = case["gleam_version"].as_str().map(|version| {
+            let parts: Vec<u32> = version.split('.').map(|part| part.parse().expect("version")).collect();
+            (parts[0], parts[1], parts[2])
+        });
         let run = || -> Recorded {
             match case["kind"].as_str().expect("kind") {
                 "module" => {
-                    errors_oracle::module(module_name, module_origin, src, &deps, Target::Erlang)
+                    errors_oracle::module(
+                    module_name,
+                    module_origin,
+                    src,
+                    &deps,
+                    Target::Erlang,
+                    gleam_version.clone(),
+                )
                 }
                 "js_module" => errors_oracle::module(
                     module_name,
@@ -65,6 +80,7 @@ fn main() {
                     src,
                     &deps,
                     Target::JavaScript,
+                    gleam_version.clone(),
                 ),
                 "internal_module" => errors_oracle::module(
                     "thepackage/internal/themodule",
@@ -72,8 +88,10 @@ fn main() {
                     src,
                     &deps,
                     Target::Erlang,
+                    None,
                 ),
                 "statements" => errors_oracle::statements(src),
+                "build_warnings" => errors_oracle::build_warnings(src),
                 other => panic!("unknown kind {other}"),
             }
         };

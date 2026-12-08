@@ -7,3 +7,6 @@
 {"name": "extra: external missing return annotation", "kind": "module", "src": "@external(erlang, \"wibble\", \"wobble\")\npub fn main(x: Int)\n", "deps": []}
 {"name": "extra: invalid javascript module", "kind": "js_module", "src": "@external(javascript, \"\", \"wobble\")\npub fn main() -> Int\n", "deps": []}
 {"name": "extra: unsupported public function target", "kind": "js_module", "src": "@external(erlang, \"wibble\", \"wobble\")\npub fn main() -> Int\n", "deps": []}
+{"name": "extra: unused imported value", "kind": "module", "src": "import wibble.{x}\npub fn main() { wibble.y }\n", "deps": [["thepackage", "wibble", "pub const x = 1\npub const y = 2\n"]]}
+{"name": "extra: transitive dependency imported", "kind": "module", "src": "import wibble\npub fn main() { wibble.x }\n", "deps": [["non-dependency-package", "wibble", "pub const x = 1\n"]]}
+{"name": "extra: build warnings", "kind": "build_warnings", "src": "wibble/wobble", "deps": []}
