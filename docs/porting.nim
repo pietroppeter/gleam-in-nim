@@ -250,7 +250,11 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   a `sink` parameter in Nim, and the caller writes `move` at the last use. From
   [Where the time goes, part two](../devlog/where-the-time-goes-part-two/), which also found
   that callgrind's inclusive cost misleads on a recursive function: look at what the copies'
-  callers are (`callgrind_annotate --tree=caller`), not at the biggest inclusive number.
+  callers are (`callgrind_annotate --tree=caller`), not at the biggest inclusive number. A copy of
+  a value that grows, inside the loop that grows it, is a square, not a constant: the parser
+  copied a pipeline at each of its steps. And a stand-in for a crate keeps the crate's costs
+  as well as its behaviour: `bimap.nim` first dropped the index of the right side and made
+  each insert a scan. From [Where the time goes, part three](../devlog/where-the-time-goes-part-three/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and
@@ -296,6 +300,9 @@ found:
   compile. A sentinel is `high(int)`.
 - **No `ref seq`**: the backend cannot dereference it. Wrap the `seq` in a `ref object`.
 - **No `stdout` or `stderr`**: `echo` works on both.
+- **No `move` of a call's result** (`move(opt.get)`, `move deque[i]`): the backend resets the
+  moved location by assigning to it, and `get(opt) = ...` is not JavaScript (a `ReferenceError`
+  when it runs). Write `take(opt.get)` of `reinterpret.nim`: a move on C, a copy on JavaScript.
 - **`toOpenArray` copies.** On JavaScript it is a `slice`, and std/unicode's procs on a
   `string` (`runeLenAt`, `runeAt`) call their `openArray` twins through it: the whole string,
   copied at each call. Inside a loop over a source, read the bytes (`runeLenAt` over every

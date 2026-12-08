@@ -1,0 +1,5 @@
+{
+ "note": "valgrind --tool=callgrind on gleamc lsp opening alii__arc and asking one hover (the session of part two; open.json measures it in seconds), instructions (Ir), inclusive. before: main after part two (PR 134); after: this pull request. typeChecking is analyse::inferModule, parser parse::parseModule, caseChecker exhaustiveness::compile(CaseToCompile, ...), buildView the language server's view of the compiled modules.",
+ "before": {"total": 25149824252, "typeChecking": 13488019940, "parser": 4704954281, "caseChecker": 2164375512, "buildView": 605200459},
+ "after": {"total": 21026231988, "typeChecking": 11442006532, "parser": 3848782661, "caseChecker": 1914663462, "buildView": 618695902}
+}

@@ -251,9 +251,9 @@ type OracleEnvironment = ref object of CaseEnvironment
   constructors: Table[(string, string), TypeVariantConstructors]
 
 method getConstructorsForType*(
-    self: OracleEnvironment, module, name: string): Option[TypeVariantConstructors] =
-  if (module, name) in self.constructors: some(self.constructors[(module, name)])
-  else: none(TypeVariantConstructors)
+    self: OracleEnvironment, module, name: string): ptr TypeVariantConstructors =
+  if (module, name) in self.constructors: addr self.constructors[(module, name)]
+  else: nil
 
 proc environmentFromJson(record: JsonNode): OracleEnvironment =
   result = OracleEnvironment(currentModule: record["current_module"].getStr, names: initNames())

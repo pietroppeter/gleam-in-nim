@@ -1149,7 +1149,7 @@ proc inferFunction(
       doAssert name in self.hydrators, "Could not find hydrator for fn"
       discard self.hydrators.pop(name, exprTyper.hydrator)
 
-      let (arguments, typedBody) = exprTyper.inferFnWithKnownTypes(
+      var (arguments, typedBody) = exprTyper.inferFnWithKnownTypes(
         some(name), typedArguments, f.body, some(preregReturnType))
       var argumentsTypes: seq[Type]
       for a in arguments:
@@ -1177,7 +1177,7 @@ proc inferFunction(
           exprTyper.purity
 
       typ = fnType(argumentsTypes, returnType)
-      body = typedBody
+      body = move typedBody  # upstream moves the body into the function
       implementations = exprTyper.implementations
       requiredVersion = exprTyper.minimumRequiredVersion
       0
@@ -1291,7 +1291,7 @@ proc generaliseModuleConstant(
   result.typ = typ
 
 proc generaliseFunction(
-    function: TypedFunction, environment: Environment, moduleName: string
+    function: sink TypedFunction, environment: Environment, moduleName: string
 ): TypedFunction =
   doAssert function.name.isSome, "Function in a definition must be named"
   let name = function.name.get[1]
@@ -1417,19 +1417,19 @@ proc inferModule(
         workingConstants.add self.inferModuleConstant(definition.vModuleConstant, env)
 
     # Now that the entire group has been inferred, generalise their types.
-    for inferredConstant in workingConstants:
-      typedConstants.add generaliseModuleConstant(inferredConstant, env)
+    for i in 0 ..< workingConstants.len:
+      typedConstants.add generaliseModuleConstant(move workingConstants[i], env)
     workingConstants.setLen 0
-    for inferredFunction in workingFunctions:
-      typedFunctions.add generaliseFunction(inferredFunction, env, self.moduleName)
+    for i in 0 ..< workingFunctions.len:
+      typedFunctions.add generaliseFunction(move workingFunctions[i], env, self.moduleName)
     workingFunctions.setLen 0
 
-  let typedDefinitions = TypedDefinitions(
-    imports: typedImports,
-    constants: typedConstants,
-    customTypes: typedCustomTypes,
-    typeAliases: typedTypeAliases,
-    functions: typedFunctions,
+  var typedDefinitions = TypedDefinitions(
+    imports: move typedImports,
+    constants: move typedConstants,
+    customTypes: move typedCustomTypes,
+    typeAliases: move typedTypeAliases,
+    functions: move typedFunctions,
   )
 
   # Generate warnings for unused items
@@ -1473,7 +1473,7 @@ proc inferModule(
   let typedModule = TypedModule(
     documentation: documentation,
     name: self.moduleName,
-    definitions: typedDefinitions,
+    definitions: move typedDefinitions,
     names: env.names,
     unusedDefinitionPositions: unusedDefinitionPositions,
     typeInfo: ModuleInterface(

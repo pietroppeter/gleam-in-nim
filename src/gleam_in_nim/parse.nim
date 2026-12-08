@@ -32,7 +32,7 @@
 ##   "no token" (`None`).
 
 import std/[deques, options, sets, strutils]
-import ./[ast, typ, warning] # `typ` for what `Deprecation` can do
+import ./[ast, reinterpret, typ, warning] # `typ` for what `Deprecation` can do
 import ./error/wrap as core_error
 import ./parse/[error, extra, lexer, token]
 
@@ -361,10 +361,10 @@ proc seriesOfHasTrailingSeparator[A](
   var results: seq[A]
   var finalSeparator = none((int, int))
   while true:
-    let item = parser(p)
+    var item = parser(p)
     if item.isNone:
       break
-    results.add item.get
+    results.add take(item.get)  # each item moved, not copied
     if sep != tkNone:
       let separator = p.maybeOne(sep)
       if separator.isSome:
@@ -389,7 +389,8 @@ proc seriesOf[A](
   p: var Parser, parser: proc(p: var Parser): Option[A], sep: TokenKind
 ): seq[A] =
   ## Parse a series by repeating a parser, and possibly a separator
-  p.seriesOfHasTrailingSeparator(parser, sep)[0]
+  var series = p.seriesOfHasTrailingSeparator(parser, sep)
+  move series[0]
 
 proc maybeName(p: var Parser): Option[(int, string, int)] =
   ## If next token is a Name, consume it and return relevant info, otherwise, return none
@@ -633,12 +634,15 @@ func tokenToBitArraySizeOperator(t: Token): Option[IntOperator] =
   of tkPercent: some(ioRemainder)
   else: none(IntOperator)
 
-func expressionOperatorReduction(operator: Spanned, left, right: UntypedExpr): UntypedExpr =
+func expressionOperatorReduction(operator: Spanned, left, right: sink UntypedExpr): UntypedExpr =
+  # `sink` and `move`, as upstream moves both sides: a copy here copied a
+  # whole pipeline for each of its steps.
+  var left = left
   let (tokenStart, token, _) = operator
   if token.kind == tkPipe:
     var expressions: seq[UntypedExpr]
     if left.kind == uePipeline:
-      expressions = left.vPipeline.expressions
+      expressions = move left.vPipeline.expressions
       expressions.add right
     else:
       expressions = @[left, right]
@@ -646,10 +650,11 @@ func expressionOperatorReduction(operator: Spanned, left, right: UntypedExpr): U
   else:
     let binop = tokenToBinop(token)
     doAssert binop.isSome, "Token could not be converted to binop."
+    let location = sp(left.location.start, right.location.stop)
     UntypedExpr(
       kind: ueBinOp,
       vBinOp: UntypedExprBinOp(
-        location: sp(left.location.start, right.location.stop),
+        location: location,
         operator: binop.get,
         operatorStart: tokenStart,
         left: box(left),
@@ -664,14 +669,15 @@ proc doReduceExpression(operator: Spanned, estack: var seq[UntypedExpr]) =
   let left = estack.pop()
   estack.add expressionOperatorReduction(operator, left, right)
 
-func clauseGuardReduction(operator: Spanned, left, right: UntypedClauseGuard): UntypedClauseGuard =
+func clauseGuardReduction(operator: Spanned, left, right: sink UntypedClauseGuard): UntypedClauseGuard =
   let (start, token, _) = operator
   let binop = tokenToBinop(token)
   doAssert binop.isSome, "Token could not be converted to binop."
+  let location = sp(left.location.start, right.location.stop)
   UntypedClauseGuard(
     kind: cgBinaryOperator,
     vBinaryOperator: ClauseGuardBinaryOperator[Unit](
-      location: sp(left.location.start, right.location.stop),
+      location: location,
       operator: binop.get,
       operatorStart: start,
       left: box(left),
@@ -861,10 +867,10 @@ proc parseBitArraySegment[A](
   ## that's why these functions take functions
   ##
   ## pattern (: option)?
-  let parsed = valueParser(p)
+  var parsed = valueParser(p)
   if parsed.isNone:
     return none(BitArraySegment[A, Unit])
-  let value = parsed.get
+  var value = take(parsed.get)
   var options: seq[BitArrayOption[A]]
   if p.maybeOne(tkColon).isSome:
     options = p.seriesOf(
@@ -1034,10 +1040,10 @@ proc parseExpressionInner(p: var Parser, isLetBinding: bool): Option[UntypedExpr
   var expressionUnitContext = Other
 
   while true:
-    let unit = p.parseExpressionUnit(expressionUnitContext)
+    var unit = p.parseExpressionUnit(expressionUnitContext)
     if unit.isSome:
       p.postProcessExpressionUnit(unit.get, isLetBinding)
-      estack.add unit.get
+      estack.add take(unit.get)
     elif estack.len == 0:
       return none(UntypedExpr)
     else:

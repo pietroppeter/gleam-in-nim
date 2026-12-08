@@ -1207,7 +1207,7 @@
       {
         "id": "side-speed-part-three",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes, part three",
         "what": "Found by the side quest where-the-time-goes-part-two: after its fixes, opening alii__arc still takes the port about three times the reference's time, and the profile shows the package compiler copying its BuildModules, the parser copying clauses and statements as it builds them, and typed statements copied after inference. None is in the check of exhaustiveness. Remove the copies the Rust moves or borrows (decision 0021) and measure on the same session.",
         "done_when": "The post measures alii__arc before and after against profile.json of part two, every test still passes, and its lessons are carried out or filed.",
@@ -1215,9 +1215,23 @@
           "parser",
           "build"
         ],
-        "post": "",
-        "pr": "",
+        "post": "where-the-time-goes-part-three",
+        "pr": "138",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-speed-part-four",
+        "kind": "side",
+        "status": "planned",
+        "title": "Where the time goes, part four",
+        "what": "Found by the side quest where-the-time-goes-part-three: the language server's buildView still copies every typed module into its view once per compile (a ref, as LspModule is, would share it), and the parser is now the largest part after the type checker. Profile the same alii__arc session, remove what the Rust moves or borrows (decision 0021), measure.",
+        "done_when": "The post measures alii__arc before and after against profile.json of part three, every test and the corpus outputs are unchanged, and its lessons are carried out or filed.",
+        "components": [
+          "lsp",
+          "parser"
+        ],
+        "post": "",
+        "pr": ""
       }
     ]
   }
