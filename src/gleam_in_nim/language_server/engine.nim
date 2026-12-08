@@ -20,15 +20,10 @@ import std/[options, sequtils, sets, strutils, tables]
 import ../[ast, located, rust_enum, src_span, typ]
 
 import ../typ/[error, module_interface, type_printer]
-import ./[reference, signature_help]
-export signature_help
+import ./[lib, reference, rename, signature_help]
+export lib, rename, signature_help
 
 type
-  Range* = object
-    ## `lsp_types::Range`.
-    start*: Position
-    stop*: Position
-
   Hover* = object
     ## `lsp_types::Hover`. Every hover of the engine is Markdown, written as one
     ## string (a `MarkedString::String` or a `MarkupContent`).
@@ -41,25 +36,10 @@ type
     path*: string
     range*: Range
 
-  LspModule* = object
-    ## The parts of upstream `build::Module` the engine reads.
-    name*: string
-    code*: string
-    path*: string ## Relative to the root of the project, as in a URI.
-    origin*: Origin
-    ast*: TypedModule
-    lineNumbers*: LineNumbers
-
   LspProject* = object
     modules*: Table[string, LspModule] ## Every compiled module with source.
     importableModules*: Table[string, ModuleInterface]
     hexDeps*: HashSet[string]
-
-func srcSpanToLspRange*(location: SrcSpan, lineNumbers: LineNumbers): Range =
-  let start = lineNumbers.lineAndUtf16ColumnNumber(location.start)
-  let stop = lineNumbers.lineAndUtf16ColumnNumber(location.stop)
-  Range(start: Position(line: start.line - 1, character: start.column - 1),
-        stop: Position(line: stop.line - 1, character: stop.column - 1))
 
 func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
   Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
@@ -454,3 +434,114 @@ proc signatureHelp*(self: LspProject, moduleName: string,
   case node.kind
   of loExpression: forExpression(node.vExpression.expression, module.ast)
   else: none(SignatureHelp)
+
+# -- Rename --------------------------------------------------------------------------
+
+func isSamePackage(self: LspProject, currentModule: LspModule, moduleName: string): bool =
+  # We can't rename values from other packages if we are not aliasing an unqualified import.
+  if moduleName notin self.importableModules: return false
+  self.importableModules[moduleName].package == currentModule.ast.typeInfo.package
+
+proc prepareRename*(self: LspProject, moduleName: string, position: Position): Option[Range] =
+  ## Upstream answers a `PrepareRenameResult::Range`.
+  let found = self.nodeAtPosition(moduleName, position)
+  if found.isNone: return
+  let (lines, node, currentModule) = found.get
+  let byteIndex = lines.byteIndex(position)
+  let referenced = referenceForAstNode(node, currentModule.name)
+  if referenced.isNone: return
+  let r = referenced.get
+  template success(location: SrcSpan): Option[Range] = some(srcSpanToLspRange(location, lines))
+
+  case r.kind
+  of rfLocalVariable:
+    let v = r.vLocalVariable
+    if not v.location.contains(byteIndex): return
+    if v.origin.isNone: return success(v.location)
+    let syntax = v.origin.get.syntax
+    case syntax.kind
+    of vsGenerated: none(Range)
+    of vsVariable:
+      success(initSrcSpan(v.location.start, v.location.start + syntax.vVariable.len))
+    of vsLabelShorthand:
+      success(initSrcSpan(v.location.start, v.location.start + syntax.vLabelShorthand.len))
+    of vsAssignmentPattern: success(v.location)
+  of rfModuleValue, rfModuleType:
+    let (module, location, nameStart, targetKind) =
+      if r.kind == rfModuleValue:
+        (r.vModuleValue.module, r.vModuleValue.location, r.vModuleValue.nameStart,
+         r.vModuleValue.targetKind)
+      else:
+        (r.vModuleType.module, r.vModuleType.location, r.vModuleType.nameStart,
+         r.vModuleType.targetKind)
+    if not location.contains(byteIndex): return
+    # We can't rename types or values from other packages if we are not aliasing an unqualified import.
+    let renameAllowed =
+      case targetKind
+      of rtQualified: self.isSamePackage(currentModule, module)
+      of rtUnqualified, rtDefinition: true
+    # The location field is sometimes larger than the location of the
+    # actual name: in `import m.{type Wibble as Wobble}`, location covers
+    # `type Wibble as Wobble` but the name is just `Wobble`. In every case
+    # the name is at the very end of the location span.
+    if renameAllowed: success(initSrcSpan(nameStart, location.stop)) else: none(Range)
+  of rfModuleName:
+    let m = r.vModuleName
+    # Since the location contains the full module name (e.g. `wibble/wobble/woo`),
+    # we just want to include the last segment so we get a rename of the string
+    # `woo`, as that's the being referenced in module access expressions.
+    success(initSrcSpan(m.location.stop - m.moduleAlias.len, m.location.stop))
+  of rfTypeVariable: success(r.vTypeVariable.location)
+  of rfLabel:
+    # For a label written using the shorthand syntax the location spans the
+    # whole `label:`, so we trim it down to just the label.
+    let l = r.vLabel
+    if not self.isSamePackage(currentModule, l.owner.module): return
+    success(initSrcSpan(l.location.start, l.location.start + l.label.len))
+
+proc rename*(self: LspProject, moduleName: string, position: Position,
+             newName: string): RenameResult =
+  let found = self.nodeAtPosition(moduleName, position)
+  if found.isNone: return RenameOutcome(kind: roNoRenames).intoResult
+  let (lines, node, module) = found.get
+  let referenced = referenceForAstNode(node, module.name)
+  if referenced.isNone: return RenameOutcome(kind: roNoRenames).intoResult
+  let r = referenced.get
+  let path = module.path
+
+  case r.kind
+  of rfLocalVariable:
+    let v = r.vLocalVariable
+    var renameKind = vrVariable
+    if v.origin.isSome:
+      case v.origin.get.syntax.kind
+      of vsGenerated: return RenameOutcome(kind: roNoRenames).intoResult
+      of vsLabelShorthand: renameKind = vrLabelShorthand
+      of vsAssignmentPattern, vsVariable: discard
+    renameLocalVariable(module, lines, path, newName, v.definitionLocation, v.name,
+                        renameKind).intoResult
+  of rfModuleValue:
+    let v = r.vModuleValue
+    renameModuleEntity(path, newName, module, self.importableModules, self.sources,
+      Renamed(moduleName: v.module, name: v.name, nameKind: v.nameKind,
+              targetKind: v.targetKind, layer: laValue)).intoResult
+  of rfModuleType:
+    let t = r.vModuleType
+    renameModuleEntity(path, newName, module, self.importableModules, self.sources,
+      Renamed(moduleName: t.module, name: t.name, nameKind: nmType,
+              targetKind: t.targetKind, layer: laType)).intoResult
+  of rfModuleName:
+    renameModuleAlias(module, lines, path, newName, r.vModuleName.moduleName).intoResult
+  of rfTypeVariable:
+    let t = r.vTypeVariable
+    renameTypeVariable(module, lines, path, newName, t.location, t.name).intoResult
+  of rfLabel:
+    let l = r.vLabel
+    renameLabel(newName, l.owner, l.label, self.importableModules, self.sources).intoResult
+
+proc renameFiles*(self: LspProject, renames: seq[(string, string)]): WorkspaceEdit =
+  ## Triggers after the renaming of one or more `.gleam` files, updating any
+  ## imports to those modules. Here a rename is given by the module names.
+  for (oldName, newName) in renames:
+    renameModuleOccurrences(oldName, newName, self.importableModules, self.sources,
+                            result.changes)

@@ -253,6 +253,40 @@ proc prettySignatureHelp(help: SignatureHelp): string =
     label = label & "\n" & " ".repeat(p.start) & "▔".repeat(p.stop - p.start)
   label & "\n\n" & documentation
 
+proc applyCodeEdit(src: string, change: seq[TextEdit]): string =
+  ## Upstream `tests::apply_code_edit`: the edits sorted by their start, then
+  ## applied one by one with a running offset.
+  result = src
+  let lineNumbers = initLineNumbers(src)
+  var offset = 0
+  let sorted = change.sortedByIt((it.range.start.line, it.range.start.character))
+  for edit in sorted:
+    let start = lineNumbers.byteIndex(edit.range.start) - offset
+    let stop = lineNumbers.byteIndex(edit.range.stop) - offset
+    offset += stop - start
+    offset -= edit.newText.len
+    result = result[0 ..< start] & edit.newText & result[stop .. ^1]
+
+proc applyWorkspaceEdit(c: Case, edit: WorkspaceEdit): Table[string, string] =
+  ## Upstream `tests::rename::apply_code_edit`: each module's code, edited.
+  for path, change in edit.changes:
+    let code = c.srcFromPath(path)
+    if code.isNone: continue
+    result[moduleNameFromPath(path)] = applyCodeEdit(code.get, change)
+
+proc displayRename(c: Case, modules: Table[string, string],
+                   renamed: Table[string, string], range: Option[Range]): string =
+  ## Upstream `tests::rename::display_result`.
+  result = "----- BEFORE RENAME\n"
+  for (name, src) in c.data["modules"].modulePairs:
+    result.add "-- " & name & ".gleam\n" & src & "\n\n"
+  let before = if range.isSome: showHover(c.src, range.get, range.get.start) else: c.src
+  result.add "-- app.gleam\n" & before & "\n\n----- AFTER RENAME\n"
+  for (name, src) in c.data["modules"].modulePairs:
+    result.add "-- " & renamed.getOrDefault(name, name) & ".gleam\n"
+    result.add modules.getOrDefault(name, src) & "\n\n"
+  result.add "-- app.gleam\n" & modules.getOrDefault(rootPackage, c.src)
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -301,6 +335,25 @@ proc answer*(c: Case, project: LspProject): Option[string] =
     some(showHover(c.src, Range(start: Position(line: 1, character: 1),
                                 stop: Position(line: 0, character: 0)), c.position) &
          "\n\n----- Signature help -----\n" & prettySignatureHelp(help.get))
+  of "rename":
+    let extra = c.data{"extra"}
+    if extra != nil and extra.hasKey("renames"):
+      var renames: seq[(string, string)]
+      var renamed = initTable[string, string]()
+      let pairs = if extra["renames"].kind == JString: parseJson(extra["renames"].getStr)
+                  else: extra["renames"]
+      for pair in pairs:
+        renames.add (pair[0].getStr, pair[1].getStr)
+        renamed[pair[0].getStr] = pair[1].getStr
+      let edit = project.renameFiles(renames)
+      return some(displayRename(c, c.applyWorkspaceEdit(edit), renamed, none(Range)))
+    let range = project.prepareRename(rootPackage, c.position)
+    if range.isNone: return
+    let outcome = project.rename(rootPackage, c.position, extra["new_name"].getStr)
+    if outcome.error.isSome: return some("Error response message:\n\n" & outcome.error.get)
+    if outcome.edit.isNone: return
+    some(displayRename(c, c.applyWorkspaceEdit(outcome.edit.get),
+                       initTable[string, string](), range))
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -336,7 +389,7 @@ proc snapshotBody(path: string): Option[string] =
   some(text[second + 5 .. ^1].normal)
 
 const checkedKinds* = ["hover", "definition", "type_definition", "reference",
-                       "document_highlight", "signature_help"]
+                       "document_highlight", "signature_help", "rename"]
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
