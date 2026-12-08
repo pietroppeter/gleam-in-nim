@@ -858,7 +858,7 @@
           "kind": "port",
           "status": "planned",
           "title": "build, check, run, test, clean, export",
-          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
+          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included. Found by the side quest how-much-is-erlang: no build here has run a rebar3 or mix dependency, with either compiler; run one (with rebar3 and Elixir installed) and compare.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
@@ -1104,7 +1104,7 @@
       {
         "id": "side-beam-share",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "How much of a build is Erlang's?",
         "what": "After M4 the port runs the whole gleam build to .beam files. Time each stage of a real build (parsing and typing, code generation, writing files, and the Erlang compiler the escript runs) for the reference and the port, on gleam_stdlib, test/language and the corpus: how much of `gleam build` is erlc rather than Gleam?",
         "done_when": "The post measures both compilers' stages from a committed data file, and its lessons are carried out or filed.",
@@ -1112,7 +1112,7 @@
           "build",
           "erlang"
         ],
-        "post": "",
+        "post": "how-much-is-erlang",
         "pr": "",
         "owner": "Set dev practices, port the parser"
       }

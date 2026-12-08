@@ -91,7 +91,13 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `nim r -d:release tools/speed.nim NAME=BINARY ...` times compilers (the reference and builds
   of the port's `tools/gleamc.nim`) on gleam_stdlib, or with `--cases:FILE` on the corpus. Run it
   before and after a change meant to make the port faster, and profile with valgrind's
-  callgrind on a build with `--debugger:native`.
+  callgrind on a build with `--debugger:native`. A clean `gleam build --target erlang` is mostly
+  the Erlang compiler's time (side quest *How much of a build is Erlang's?*), so measure a
+  speed-up where the BEAM is not involved: `compile-package`, check, the language server, the
+  JavaScript target, cached builds.
+- `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
+  clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
+  waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).
 - The compiler (`src/`) needs Nim's standard library and one package, `bigints`, for integer
   literals of any size. nimib and tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun

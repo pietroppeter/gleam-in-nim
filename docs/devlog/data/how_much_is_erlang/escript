@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# A stand-in for escript: runs the real one and logs, for each request line the
+# build tool sends, when it was sent and when the answer came back.
+import os, subprocess, sys, threading, time
+real = os.environ["REAL_ESCRIPT"]
+log = open(os.environ["BEAMSHARE_LOG"], "a")
+p = subprocess.Popen([real] + sys.argv[1:], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+log.write(f"spawn {time.time():.6f}\n"); log.flush()
+def pump_in():
+    for line in sys.stdin.buffer:
+        log.write(f"request {time.time():.6f} {line.count(b'.abstr') + line.count(b'.erl')}\n"); log.flush()
+        p.stdin.write(line); p.stdin.flush()
+    p.stdin.close()
+t = threading.Thread(target=pump_in, daemon=True); t.start()
+for line in p.stdout:
+    if line.startswith(b"gleam-compile-result"):
+        log.write(f"answer {time.time():.6f}\n"); log.flush()
+    sys.stdout.buffer.write(line); sys.stdout.buffer.flush()
+p.wait()
+log.write(f"exit {time.time():.6f}\n"); log.close()
+sys.exit(p.returncode)
