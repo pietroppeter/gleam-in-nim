@@ -1,0 +1,6 @@
+name = "mixed"
+version = "1.0.0"
+
+[dependencies]
+thoas = ">= 1.0.0 and < 2.0.0"
+decimal = ">= 2.0.0 and < 3.0.0"

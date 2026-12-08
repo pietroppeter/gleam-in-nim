@@ -1100,7 +1100,7 @@ proc inferModuleAccess*(
       location = moduleLocation,
       suggestions = self.environment.suggestModules(
         moduleAlias, variant(Imported, im, Value, label)))
-  template module: untyped = self.environment.importedModules[moduleAlias][1]  # no copy
+  template module: untyped = self.environment.importedModule(moduleAlias)  # no copy
 
   var constructor: ValueConstructor
   if label in module.values and module.values[label].publicity.isImportable:
@@ -1174,45 +1174,24 @@ proc inferKnownRecordExpressionAccess(
     typ = accessor.typ,
     documentation = accessor.documentation)
 
-proc inferKnownRecordAccess*(
+proc inferRecordAccessWith(
     self: var ExprTyper,
+    accessorsMap: AccessorsMap,
+    inferredVariant: Option[int],
     recordType: Type,
     recordLocation: SrcSpan,
     usage: FieldAccessUsage,
     location: SrcSpan,
     label: string,
 ): RecordAccessor =
-  ## Raises `TypeFailure`.
-  if recordType.isUnbound:
-    fail variant(Error, er, RecordAccessUnknownType, location = recordLocation)
-
+  ## The second half of `inferKnownRecordAccess`, once the type's accessors
+  ## are found. Upstream holds them as an `Option<&AccessorsMap>`; a Nim
+  ## `Option[AccessorsMap]` would copy every accessor of the type, so the
+  ## map is passed down instead.
   template unknownField(fields: seq[string]): Error =
     self.unknownFieldError(fields, recordType, location, label, usage)
 
-  var accessorsMap: Option[AccessorsMap]
-  let collapsed = collapseLinks(recordType)
-  case collapsed.kind
-  of tpNamed:
-    let n = collapsed.vNamed
-    if n.module == self.environment.currentModule:
-      # A type in the current module which may have fields
-      if n.name in self.environment.accessors:
-        accessorsMap = some(self.environment.accessors[n.name])
-    else:
-      # A type in another module which may have fields
-      if n.module in self.environment.importableModules:
-        template module: untyped = self.environment.importableModules[n.module]  # no copy
-        if n.name in module.accessors:
-          let a = module.accessors[n.name]
-          if a.publicity.isImportable or n.module == self.environment.currentModule:
-            accessorsMap = some(a)
-  of tpFn, tpVar, tpTuple:
-    # Non-named types do not have fields
-    fail unknownField(newSeq[string]())
-
-  if accessorsMap.isNone:
-    fail unknownField(newSeq[string]())
-  let variantAccessors = accessorsMap.get.accessorsForVariant(collapsed.vNamed.inferredVariant)
+  template variantAccessors: untyped = accessorsMap.accessorsForVariant(inferredVariant)  # no copy
 
   if label notin variantAccessors:
     var fields: seq[string]
@@ -1220,10 +1199,10 @@ proc inferKnownRecordAccess*(
     fail unknownField(fields)
   let found = variantAccessors[label]
 
-  let accessorRecordType = accessorsMap.get.typ
+  let accessorRecordType = accessorsMap.typ
 
   # If the accessor isn't shared across variants, this requires variant inference
-  if label notin accessorsMap.get.sharedAccessors:
+  if label notin accessorsMap.sharedAccessors:
     case usage
     of fauMethodCall, fauOther:
       self.trackFeatureUsage(fkRecordAccessVariantInference, location)
@@ -1241,6 +1220,45 @@ proc inferKnownRecordAccess*(
     fail convertUnifyError(error.get, recordLocation)
   RecordAccessor(index: found.index, label: found.label, typ: typ,
     documentation: found.documentation)
+
+proc inferKnownRecordAccess*(
+    self: var ExprTyper,
+    recordType: Type,
+    recordLocation: SrcSpan,
+    usage: FieldAccessUsage,
+    location: SrcSpan,
+    label: string,
+): RecordAccessor =
+  ## Raises `TypeFailure`.
+  if recordType.isUnbound:
+    fail variant(Error, er, RecordAccessUnknownType, location = recordLocation)
+
+  template unknownField(fields: seq[string]): Error =
+    self.unknownFieldError(fields, recordType, location, label, usage)
+
+  let collapsed = collapseLinks(recordType)
+  case collapsed.kind
+  of tpNamed:
+    let n = collapsed.vNamed
+    if n.module == self.environment.currentModule:
+      # A type in the current module which may have fields
+      if n.name in self.environment.accessors:
+        return self.inferRecordAccessWith(self.environment.accessors[n.name],
+          n.inferredVariant, recordType, recordLocation, usage, location, label)
+    else:
+      # A type in another module which may have fields
+      if n.module in self.environment.importableModules:
+        template module: untyped = self.environment.importableModules[n.module]  # no copy
+        if n.name in module.accessors:
+          template accessorsMap: untyped =  # no copy
+            self.environment.importableModules[n.module].accessors[n.name]
+          if accessorsMap.publicity.isImportable or n.module == self.environment.currentModule:
+            return self.inferRecordAccessWith(accessorsMap,
+              n.inferredVariant, recordType, recordLocation, usage, location, label)
+  of tpFn, tpVar, tpTuple:
+    # Non-named types do not have fields
+    discard
+  fail unknownField(newSeq[string]())
 
 proc unknownFieldError*(
     self: ExprTyper,
@@ -1495,7 +1513,7 @@ proc checkForInefficientEmptyListCheck(
   # Resolve the module against the imported modules we have available.
   if moduleAlias notin self.environment.importedModules:
     return
-  let listModule = self.environment.importedModules[moduleAlias][1]
+  template listModule: untyped = self.environment.importedModule(moduleAlias)  # no copy
 
   # Check that we're actually using `list.length` from the standard library.
   if listModule.package != StdlibPackageName:
@@ -2157,7 +2175,7 @@ proc inferRecordUpdateArguments(
         if n.module == self.environment.currentModule:
           # A type in the current module
           if n.name in self.environment.accessors:
-            let accessorsMap = self.environment.accessors[n.name]
+            template accessorsMap: untyped = self.environment.accessors[n.name]  # no copy
             let positional = accessorsMap.positionalAccessors(inferredVariant)
             if positional.isSome:
               found = some((accessorsMap.typ, positional.get))
@@ -2166,7 +2184,7 @@ proc inferRecordUpdateArguments(
           if n.module in self.environment.importableModules:
             template module: untyped = self.environment.importableModules[n.module]  # no copy
             if n.name in module.accessors:
-              let accessorsMap = module.accessors[n.name]
+              template accessorsMap: untyped = self.environment.importableModules[n.module].accessors[n.name]  # no copy
               if accessorsMap.publicity.isImportable or n.module == self.environment.currentModule:
                 let positional = accessorsMap.positionalAccessors(inferredVariant)
                 if positional.isSome:
@@ -2617,7 +2635,7 @@ proc doInferValueConstructor(
         name = moduleName,
         suggestions = self.environment.suggestModules(
           moduleName, variant(Imported, im, Value, name)))
-    template importedModule: untyped = self.environment.importedModules[moduleName][1]  # no copy
+    template importedModule: untyped = self.environment.importedModule(moduleName)  # no copy
 
     self.environment.references.registerModuleReferenceByAlias(moduleName)
 

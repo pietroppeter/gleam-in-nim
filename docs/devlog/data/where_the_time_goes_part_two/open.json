@@ -1,0 +1,17 @@
+{
+ "after": {
+  "alii__arc": 8.39,
+  "gleam-lang__website": 3.03,
+  "zwubs__betamine": 1.73
+ },
+ "before": {
+  "alii__arc": 11.1,
+  "gleam-lang__website": 2.84,
+  "zwubs__betamine": 2.06
+ },
+ "reference": {
+  "alii__arc": 3.01,
+  "gleam-lang__website": 1.17,
+  "zwubs__betamine": 1.06
+ }
+}

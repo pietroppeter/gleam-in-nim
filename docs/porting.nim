@@ -241,7 +241,16 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   meant: `LspModule` is one, from [Hover over the corpus](../devlog/hover-over-the-corpus/).
   `tests/test_no_copies.nim` fails on a `let` or `var` taken out of a table of module interfaces.
   A `let x = option.get.vVariant` copies as well: `move` it out of a `var` when it is not read
-  again (the parser's anonymous functions, from the same quest).
+  again (the parser's anonymous functions, from the same quest). A reference upstream keeps in
+  a struct or an `Option` (`&'a ModuleInterface`, `Option<&AccessorsMap>`) is a key, a
+  parameter or a `ptr`, never a copy
+  ([decision 0021](../decisions/#0021-a-reference-kept-in-a-struct-is-a-key-or-a-pointer-not-a-copy)).
+  `for i, x in aSeq` copies each element into the tuple `pairs` yields; `for x in aSeq` does
+  not. A Rust function that takes a value by value and passes it on (`compile(branches)`) takes
+  a `sink` parameter in Nim, and the caller writes `move` at the last use. From
+  [Where the time goes, part two](../devlog/where-the-time-goes-part-two/), which also found
+  that callgrind's inclusive cost misleads on a recursive function: look at what the copies'
+  callers are (`callgrind_annotate --tree=caller`), not at the biggest inclusive number.
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

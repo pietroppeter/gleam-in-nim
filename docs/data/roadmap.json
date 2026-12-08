@@ -856,15 +856,15 @@
         {
           "id": "everyday-commands",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "build, check, run, test, clean, export",
           "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included. Found by the side quest how-much-is-erlang: no build here has run a rebar3 or mix dependency, with either compiler; run one (with rebar3 and Elixir installed) and compare.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
           ],
-          "post": "",
-          "pr": "",
+          "post": "shipping-a-program",
+          "pr": "#119, #125, #131",
           "owner": "Set dev practices, port the parser"
         },
         {
@@ -971,10 +971,25 @@
         {
           "id": "remaining-commands",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Port the Hex client and dependency commands",
           "title": "shell, publish and the rest",
-          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix).",
+          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys.",
           "done_when": "The remaining commands of compiler-cli reproduce the reference on their tests.",
+          "components": [
+            "cli",
+            "deps"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
+          "id": "deflate",
+          "kind": "port",
+          "status": "planned",
+          "title": "A DEFLATE compressor, as Gleam's",
+          "what": "Port the compressor that Gleam's zip and tar.gz writers use (flate2, here with zlib-rs), so escripts, Hex tarballs and their checksums are the reference's byte for byte. Found by everyday-commands (post shipping-a-program): the port's escripts store their files, 20 to 40% larger, and run the same.",
+          "done_when": "gleam export escript writes the reference's file, byte for byte.",
           "components": [
             "cli",
             "deps"
@@ -1176,16 +1191,30 @@
       {
         "id": "side-exhaustiveness-speed",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes, part two",
         "what": "Found by the side quest hover-over-the-corpus: on alii__arc (over 100,000 lines) the port's first compile takes about four times the reference's, and almost three quarters of it is the exhaustiveness check, copying the branches it splits. Profile it there, find the copies the Rust shares, and bring the first compile closer to the reference's.",
         "done_when": "The post measures the first compile of alii__arc before and after from a committed data file, every exhaustiveness test still passes, and its lessons are carried out or filed.",
         "components": [
           "exhaustiveness"
         ],
-        "post": "",
-        "pr": "",
+        "post": "where-the-time-goes-part-two",
+        "pr": "134",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-speed-part-three",
+        "kind": "side",
+        "status": "planned",
+        "title": "Where the time goes, part three",
+        "what": "Found by the side quest where-the-time-goes-part-two: after its fixes, opening alii__arc still takes the port about three times the reference's time, and the profile shows the package compiler copying its BuildModules, the parser copying clauses and statements as it builds them, and typed statements copied after inference. None is in the check of exhaustiveness. Remove the copies the Rust moves or borrows (decision 0021) and measure on the same session.",
+        "done_when": "The post measures alii__arc before and after against profile.json of part two, every test still passes, and its lessons are carried out or filed.",
+        "components": [
+          "parser",
+          "build"
+        ],
+        "post": "",
+        "pr": ""
       }
     ]
   }

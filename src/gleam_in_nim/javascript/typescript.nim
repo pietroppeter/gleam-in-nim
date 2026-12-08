@@ -22,7 +22,9 @@
 
 type
   TypeScriptGenerator = ref object
-    module: TypedModule
+    module: ptr TypedModule
+      ## Upstream borrows the module (`&'a TypedModule`); a copy here copied
+      ## every function of it. The generator lives only inside `tsDeclaration`.
     aliasedModuleNames: Table[string, string]
     preludeUsed: bool
     currentModuleNameSegmentsCount: int
@@ -129,7 +131,7 @@ func argumentTypes(constructor: TypedRecordConstructor): seq[Type] =
   for argument in constructor.arguments: result.add argument.typ
 
 proc newTypeScriptGenerator(module: TypedModule): TypeScriptGenerator =
-  TypeScriptGenerator(module: module,
+  TypeScriptGenerator(module: addr module,
     currentModuleNameSegmentsCount: module.name.split('/').len)
 
 # -- Printing types -----------------------------------------------------------
@@ -501,7 +503,7 @@ proc customTypeDefinition(self: TypeScriptGenerator, customType: TypedCustomType
     semicolonDocument)
   # Generate getters for fields shared between variants
   if name in self.module.typeInfo.accessors:
-    let accessorsMap = self.module.typeInfo.accessors[name]
+    template accessorsMap: untyped = self.module.typeInfo.accessors[name]  # no copy
     if accessorsMap.sharedAccessors.len > 0 and
         # Don't bother generating shared getters when there's only one variant,
         # since the specific accessors can always be uses instead.

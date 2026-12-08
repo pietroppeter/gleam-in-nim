@@ -103,6 +103,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   whose dependencies are downloaded, asks hover and definition at every name, and compares the
   answers and the time. Run it after a change to the language server or to the locations of the
   typed tree.
+- `nim r tools/clicheck.nim` compares the command line of `build/gleamc` with the reference's
+  (every help, wrong command lines, then format, check, export and clean on a small project);
+  `nim r -d:release tests/test_commands.nim` runs upstream's test-commands (needs OTP 27 or
+  later). `docs/devlog/data/shipping_a_program/rebar_and_mix.sh` builds a project with a rebar3
+  and a mix dependency with both compilers and compares; it needs rebar3 and Elixir with Hex.
 - The compiler also builds with Nim's JavaScript backend, for the browser (`src/gleam_in_nim/wasm.nim`,
   the post *The compiler in the browser*): `nim js -d:nodejs -r tests/test_wasm.nim` runs upstream's
   tests there (CI does), and `nim r -d:release tools/browsercheck.nim` compiles the corpus on both
