@@ -17,6 +17,7 @@ import devlog/two_runtimes
 import devlog/loading_a_module
 import devlog/the_cache_of_a_module
 import devlog/compiling_a_package
+import devlog/compiling_the_corpus
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
