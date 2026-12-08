@@ -22,6 +22,7 @@ var identical = 0
 for line in lines(golden):
   if line.strip.len == 0: continue
   let c = parseJson(line)
+  if not c.hasKey("errors"): continue # a case with warnings only (the next step)
   cases[c["name"].getStr] = c
   for error in readDebug[seq[typerror.Error]](normalise(c["errors"].getStr)):
     kinds.inc(($error.kind)[2 .. ^1])

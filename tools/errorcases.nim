@@ -9,10 +9,12 @@
 ## `js_module`, `internal_module` or `statements`. A test of a module gives its
 ## last string as the module and its other arguments, `("name", "src")` or
 ## `("package", "name", "src")`, as the modules it imports, as in
-## tools/exhaustcases.nim. Tests whose arguments are not all strings and
-## modules (`assert_warnings_with_gleam_version!`, the two-argument
-## `assert_error!`) are counted as skipped.
-import std/[json, os, parseopt, strutils, tables]
+## tools/exhaustcases.nim. A test with a Gleam version range
+## (`assert_warnings_with_gleam_version!`) gives it as `gleam_version`, the V of
+## `Range::higher_than(Version::new(V))`. Tests whose arguments are not all
+## strings and modules (the two-argument `assert_error!`) are counted as
+## skipped.
+import std/[json, os, parseopt, re, strutils, tables]
 import common, harvest
 
 const kinds = {
@@ -22,6 +24,8 @@ const kinds = {
   "assert_js_warning": "js_module",
   "assert_internal_module_error": "internal_module",
   "assert_error": "statements",
+  "assert_warnings_with_gleam_version": "module",
+  "assert_js_warnings_with_gleam_version": "js_module",
 }.toTable
 
 proc dependency(code: string): seq[string] =
@@ -50,13 +54,23 @@ when isMainModule:
       let kind = kinds[c.macroName]
       var src = ""
       var deps: seq[seq[string]]
-      var ok = c.args.len > 0
+      var args = c.args
+      var gleamVersion = ""
+      if c.macroName.endsWith("_with_gleam_version"):
+        var parts: array[3, string]
+        if args.len == 0 or not args[0].text.strip.match(
+            re"^Range::higher_than\(Version::new\((\d+), (\d+), (\d+)\)\)$", parts):
+          inc skipped
+          continue
+        gleamVersion = parts.join(".")
+        args = args[1 .. ^1]
+      var ok = args.len > 0
       if kind == "statements":
-        ok = c.args.len == 1 and c.args[0].kind == akString
-        if ok: src = c.args[0].text
+        ok = args.len == 1 and args[0].kind == akString
+        if ok: src = args[0].text
       else:
         var strings: seq[string]
-        for arg in c.args:
+        for arg in args:
           if arg.kind == akString:
             strings.add arg.text
           else:
@@ -71,6 +85,8 @@ when isMainModule:
         inc skipped
         continue
       let name = file.extractFilename.changeFileExt("") & ":" & $c.line & " " & c.test
-      echo $(%*{"name": name, "kind": kind, "src": src, "deps": deps})
+      var line = %*{"name": name, "kind": kind, "src": src, "deps": deps}
+      if gleamVersion.len > 0: line["gleam_version"] = %gleamVersion
+      echo $line
       inc count
   stderr.writeLine "errorcases: " & $count & " tests, " & $skipped & " skipped"

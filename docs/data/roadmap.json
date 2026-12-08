@@ -520,7 +520,7 @@
         {
           "id": "warnings",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Warnings and reference tracking",
           "what": "Unused code, deprecations, dead code detection, version inference, and their messages.",
           "done_when": "The warning snapshots reproduce.",
@@ -528,7 +528,7 @@
             "errors",
             "analyse"
           ],
-          "post": "",
+          "post": "warning-messages",
           "pr": "",
           "owner": "Set dev practices, port the parser"
         },

@@ -47,3 +47,4 @@ import devlog/reading_manifest
 import devlog/exhaustiveness
 import devlog/inferring_expressions
 import devlog/type_error_messages
+import devlog/warning_messages
