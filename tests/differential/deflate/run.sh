@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The differential test of compressing: the same files gzipped by flate2 1.1.9
-# with miniz_oxide 0.8.9 (src/main.rs) and by src/gleam_in_nim/deflate.nim
-# (driver.nim), compared byte for byte. The files: every source of the
+# over zlib-rs 0.6.7 (src/main.rs) and by src/gleam_in_nim/gz_encoder.nim
+# (driver.nim), cut into the same writes, compared byte for byte. The files: every source of the
 # standard library and of the corpus when fetched, the tarballs of the tar
 # test, and made-up ones (empty, one byte, runs, random, text over 64 KiB),
 # also as tar archives of many files like the ones `gleam publish` makes.
@@ -29,6 +29,8 @@ put("run-ab", b"ab" * 70000)
 put("random-small", bytes(rng.randrange(256) for _ in range(1000)))
 put("random-large", bytes(rng.randrange(256) for _ in range(300000)))
 put("random-letters", bytes(rng.choice(b"abcdefgh \n") for _ in range(200000)))
+put("random-letters.cut", bytes(rng.choice(b"abcdefgh \n") for _ in range(400000)))
+put("run-a.cut", b"a" * 300000)
 sources = sorted(glob.glob(os.path.join(root, "**", "*.gleam"), recursive=True))
 sources += sorted(glob.glob(os.path.join(root, "src", "**", "*.nim"), recursive=True))
 sources = [s for s in sources if "/build/" not in s and "/deps/" not in s]
@@ -40,9 +42,10 @@ for n in range(40):
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.GNU_FORMAT) as t:
         for s in rng.sample(sources, min(len(sources), rng.randrange(1, 60))):
             t.add(s, arcname=os.path.relpath(s, root))
-    put("tar-%02d" % n, buf.getvalue())
+    put("tar-%02d.tar" % n, buf.getvalue())
+    if n % 4 == 0: put("tar-%02d.cut" % n, buf.getvalue())
 for t in sorted(glob.glob(os.path.join(root, "tests", "differential", "tar", "cache", "tarballs", "*")))[:50]:
-    with open(t, "rb") as f: put("hex-" + os.path.basename(t), f.read())
+    with open(t, "rb") as f: put("hex-" + os.path.basename(t) + ".tar", f.read())
 PY
 files=("$work"/in/*)
 printf '%s\0' "${files[@]}" | xargs -0 -n 200 target/release/deflate-driver

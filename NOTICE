@@ -52,3 +52,9 @@ that `gleam docs build` writes. As in Gleam, they carry the work of others
 under the licences Gleam distributes them with: highlight.js (BSD-3-Clause)
 and lunr.js (MIT) in docs-js/, the fonts Karla (SIL Open Font License 1.1) and
 Ubuntu Mono (Ubuntu Font Licence 1.0) in docs-fonts/.
+
+src/gleam_in_nim/zlib_rs/deflate.nim is an altered version, translated to Nim,
+of the compressor of the crate zlib-rs 0.6.7
+(https://github.com/trifectatechfoundation/zlib-rs), (C) 2024 Trifecta Tech
+Foundation, itself a port of zlib-ng, under the zlib licence (decision 0021).
+Its text is in LICENSES/Zlib-zlib-rs.txt.
