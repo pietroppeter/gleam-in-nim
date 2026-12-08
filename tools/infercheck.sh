@@ -8,6 +8,11 @@
 #   tools/infercheck.sh run MODE FILE   the oracle on FILE (one escaped source per line),
 #                                       MODE `statements` or `modules`, normalised by
 #                                       tools/debugsort.nim, on stdout
+#   tools/infercheck.sh compare FILE    the oracle and the Nim type checker (tools/inferdump.nim)
+#                                       on the statements of FILE, compared source by source
+#   tools/infercheck.sh gen COUNT SEED  the same on COUNT random statements (tools/parsefuzz.nim)
+#   tools/infercheck.sh mutate COUNT SEED FILE...
+#                                       the same on COUNT pieces of real files, a little broken
 #
 # Statements are typed as upstream's `assert_infer!` does, with the whole typed tree printed.
 # Modules print their values, types, errors and warnings; the typed tree of a module is long
@@ -49,6 +54,21 @@ case "$mode" in
     ;;
   run)
     oracle "$1" "$2"
+    ;;
+  compare | gen | mutate)
+    nim c --hints:off --verbosity:0 -d:release -o:"$out/inferdump" tools/inferdump.nim
+    nim c --hints:off --verbosity:0 -d:release -o:"$out/infercompare" tools/infercompare.nim
+    case "$mode" in
+      compare) file="$1" ;;
+      *)
+        nim c --hints:off --verbosity:0 -d:release -o:"$out/parsefuzz" tools/parsefuzz.nim
+        file="$out/$mode.txt"
+        "$out/parsefuzz" "$mode" statements "$@" > "$file"
+        ;;
+    esac
+    oracle statements "$file" > "$out/compare.reference"
+    "$out/inferdump" statements "$file" | "$out/debugsort" > "$out/compare.nim"
+    "$out/infercompare" "$out/compare.reference" "$out/compare.nim"
     ;;
   *)
     echo "unknown mode: $mode" >&2

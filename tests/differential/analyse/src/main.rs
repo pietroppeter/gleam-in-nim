@@ -32,6 +32,9 @@
 //! `-- statements` (`{:#?}` of the typed statements); after `error`, the
 //! section `-- errors`.
 //!
+//! A source on which the reference compiler itself panics prints `panic` and
+//! the first line of the panic's message, and the run goes on.
+//!
 //! `--only:values,errors` prints just those sections: a port of the type
 //! checker can be compared with the oracle on the types it infers long
 //! before it can print a whole typed tree.
@@ -67,7 +70,21 @@ fn unescape(s: &str) -> Vec<u8> {
     out
 }
 
+/// The first line of a panic's message.
+fn panic_message(payload: &Box<dyn std::any::Any + Send>) -> String {
+    let message = if let Some(s) = payload.downcast_ref::<&str>() {
+        s.to_string()
+    } else if let Some(s) = payload.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "(no message)".to_string()
+    };
+    message.lines().next().unwrap_or("").to_string()
+}
+
 fn main() {
+    // The panics of the reference are printed as a case's outcome, not on stderr.
+    std::panic::set_hook(Box::new(|_| {}));
     let mut target = Target::Erlang;
     let mut only: Option<HashSet<String>> = None;
     let mut file = None;
@@ -104,7 +121,17 @@ fn main() {
                 writeln!(out, "syntax-error").expect("write");
                 continue;
             }
-            match gleam_core::type_::oracle::compile_statement_sequence(&src) {
+            let outcome = std::panic::catch_unwind(|| {
+                gleam_core::type_::oracle::compile_statement_sequence(&src)
+            });
+            let outcome = match outcome {
+                Ok(outcome) => outcome,
+                Err(payload) => {
+                    writeln!(out, "panic\n{}", panic_message(&payload)).expect("write");
+                    continue;
+                }
+            };
+            match outcome {
                 Ok(typed) => {
                     writeln!(out, "ok").expect("write");
                     if wants("type") {
