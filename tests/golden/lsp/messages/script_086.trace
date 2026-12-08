@@ -1,0 +1,12 @@
+more
+handle
+  compile please
+  request 1696292463 DocumentHighlight
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request "id-7" PrepareRename
+more
+more

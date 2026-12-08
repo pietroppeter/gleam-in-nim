@@ -12,7 +12,8 @@
 ## errors of dependency resolution (`IncompatibleLockedVersion`,
 ## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
 ## `Error` enum with the variants the package compiler raises (file IO is in
-## error/file_io.nim), `Gzip`, and `skipped_files_diagnostics` (for the
+## error/file_io.nim), `Gzip`, `LspMessageSendFailed`,
+## `LspMessageReceiveFailed` and `skipped_files_diagnostics` (for the
 ## language server). Its other variants come with the stages that raise
 ## them.
 
@@ -145,6 +146,8 @@ type
     ekGleamModuleWouldOverwriteStandardErlangModule
     ekIncompatibleCompilerVersion
     ekGzip
+    ekLspMessageSendFailed
+    ekLspMessageReceiveFailed
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -202,6 +205,8 @@ type
     of ekIncompatibleCompilerVersion:
       vIncompatibleCompilerVersion*: ErrorIncompatibleCompilerVersion
     of ekGzip: vGzip*: string ## The gzip library's error.
+    of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
+    of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -314,6 +319,21 @@ By default Erlang includes a module with the same name so if we were to compile 
     @[Diagnostic(title: "Gzip compression failure",
       text: "There was a problem when applying gzip compression.\n\n" &
         "This was error from the gzip library:\n\n    " & self.vGzip,
+      level: Level.Error)]
+
+  of ekLspMessageSendFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to send a message to the client:\n\n    " & self.vLspMessageSendFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+  of ekLspMessageReceiveFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to receive a message from the client:\n\n    " &
+        self.vLspMessageReceiveFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
       level: Level.Error)]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =

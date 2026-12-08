@@ -1,0 +1,34 @@
+handle
+  compile please
+  request 1442592690 Format
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request "id-7" GoToTypeDefinition
+handle
+  compile please
+  request 902534082 RenameFiles
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  compile please
+  request 1987194840 GoToDefinition
+more
+handle
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+more
+more
+more
+handle
+  opened "/home/user/project/src/split.gleam" "// tab\there, quote \" and backslash \\\n"
+  closed "/home/user/project/gleam.toml"
+  compile please
+  request "id-7" RenameFiles
+more
+more
+stop
+sent "Content-Length: 47\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1018342488,\"result\":null}"

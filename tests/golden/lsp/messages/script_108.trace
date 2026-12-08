@@ -1,0 +1,25 @@
+handle
+  compile please
+  request 117136245 Hover
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+more
+handle
+  compile please
+  request 1156253449 Rename
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  changed "/home/user/project/test/app_test.gleam" "// tab\there, quote \" and backslash \\\n"
+  opened "/c|/Users/me/src/app.gleam" ""
+  compile please
+handle
+  compile please
+  request 602782521 GoToDefinition
+panic

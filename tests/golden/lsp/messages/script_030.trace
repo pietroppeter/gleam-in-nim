@@ -1,0 +1,32 @@
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+  request 613941722 FoldingRange
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  opened "/home/user/project/" "emoji 😀 and è"
+  compile please
+more
+more
+more
+handle
+  compile please
+  request 1478569727 CodeAction
+handle
+  compile please
+  request "id-7" GoToDefinition
+more
+handle
+  compile please
+  request 1726273325 Rename
+handle
+  compile please
+  request "abc" PrepareRename
+more
+handle
+  opened "/C:/Users/me/project/src/app.gleam" ""
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

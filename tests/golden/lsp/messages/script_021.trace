@@ -1,0 +1,27 @@
+more
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request "a b" Completion
+more
+more
+handle
+  opened "/home/user/project/src/app/router.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+more
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+more
+handle
+  compile please
+  request 1159275935 Format
+more
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":572425728,\"result\":null}"

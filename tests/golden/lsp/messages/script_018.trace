@@ -1,0 +1,7 @@
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request 1354478464 GoToTypeDefinition
+more
+more

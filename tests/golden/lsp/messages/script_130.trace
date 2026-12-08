@@ -1,0 +1,54 @@
+handle
+  compile please
+  request 321076431 GoToDefinition
+more
+handle
+  opened "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request "a b" PrepareRename
+more
+more
+more
+handle
+  opened "/home/user/project/src/odd name {1}.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 773336459 CodeAction
+handle
+  compile please
+  request "abc" Rename
+more
+more
+handle
+  compile please
+  request 1424885175 PrepareRename
+more
+handle
+  changed "/C:/share/app.gleam" "emoji 😀 and è"
+  compile please
+handle
+  compile please
+  request 999615907 PrepareRename
+more
+handle
+  saved "/C:/share/app.gleam"
+  compile please
+  request "abc" Hover
+more
+handle
+  opened "/home/user/project/src/a/b.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+more
+handle
+  compile please
+  request "abc" Hover
+handle
+  compile please
+  request 536599255 FindReferences
+handle
+  compile please
+  request 1154440070 PrepareRename
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+  request 1152628896 Format

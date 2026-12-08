@@ -1,0 +1,27 @@
+more
+more
+more
+handle
+  changed "/home/user/project/" "pub fn main() {\n  1\n}\n"
+  changed "/home/user/project/src/app.gleam" "emoji 😀 and è"
+  compile please
+  request 1136798243 GoToDefinition
+more
+more
+handle
+  config changed "/home/user/project/src/app/router.gleam"
+  compile please
+more
+handle
+  config changed "/home/user/project/gleam.toml"
+  compile please
+  request 61395345 DocumentSymbol
+more
+handle
+  compile please
+  request 132169967 GoToTypeDefinition
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

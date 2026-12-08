@@ -1,0 +1,27 @@
+more
+more
+handle
+  opened "/C:/Users/me/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+  request 1723286572 CodeAction
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 1233622225 Completion
+more
+handle
+  saved "/home/user/café/src/menu.gleam"
+  compile please
+more
+handle
+  compile please
+  request "92" FindReferences
+more
+more
+handle
+  compile please
+  request "a b" DocumentHighlight
+handle
+  compile please
+  request 316892702 GoToDefinition

@@ -1,0 +1,15 @@
+more
+handle
+  compile please
+  request 6930002 Format
+more
+more
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "emoji 😀 and è"
+  compile please
+  request 964474825 DocumentHighlight
+stop
+sent "Content-Length: 47\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1001660881,\"result\":null}"

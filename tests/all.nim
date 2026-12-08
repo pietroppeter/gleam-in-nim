@@ -27,6 +27,7 @@ import test_lexer_golden
 import test_locate
 import test_lsp
 import test_manifest
+import test_messages
 import test_metadata
 import test_module_loader
 import test_native_file_copier

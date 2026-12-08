@@ -1,0 +1,13 @@
+more
+more
+handle
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+  request 1136640576 Hover
+handle
+  compile please
+  request "a b" CodeAction
+more
+handle
+  saved "/home/user/project/test/app_test.gleam"
+  compile please

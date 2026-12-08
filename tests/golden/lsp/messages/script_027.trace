@@ -1,0 +1,22 @@
+handle
+  compile please
+  request 1906110609 PrepareRename
+handle
+  compile please
+  request 321227870 FindReferences
+more
+handle
+  changed "/home/user/project/gleam.toml" "emoji 😀 and è"
+  compile please
+  request "id-7" SignatureHelp
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 1024384766 GoToDefinition
+handle
+  compile please
+  request 678959676 FindReferences
+more
+panic
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

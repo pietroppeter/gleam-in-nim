@@ -1,0 +1,24 @@
+more
+more
+more
+handle
+  saved "/home/user/project/src/a/b.gleam"
+  changed "/home/user/project/" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request 1532661445 Rename
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 786322141 DocumentSymbol
+more
+more
+more
+handle
+  compile please
+  request 1520569956 FindReferences
+handle
+  compile please
+  request "abc" Completion
+more
+panic
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"

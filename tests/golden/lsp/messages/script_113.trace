@@ -1,0 +1,25 @@
+more
+more
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "emoji 😀 and è"
+  closed "/home/user/project/src/app.gleam"
+  saved "/home/user/café/src/menu.gleam"
+  compile please
+  request 279850074 Rename
+more
+handle
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+handle
+  compile please
+  request "a b" Hover
+more
+more
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  opened "/home/user/project/src/app.gleam" "emoji 😀 and è"
+  compile please
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":332314612,\"result\":null}"

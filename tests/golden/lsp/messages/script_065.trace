@@ -1,0 +1,12 @@
+more
+handle
+  compile please
+  request "abc" GoToTypeDefinition
+more
+handle
+  compile please
+  request "a b" SignatureHelp
+more
+more
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":289987318,\"result\":null}"

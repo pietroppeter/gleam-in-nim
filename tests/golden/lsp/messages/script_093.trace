@@ -1,0 +1,42 @@
+more
+more
+more
+handle
+  changed "/home/user/project/" ""
+  changed "/home/user/café/src/menu.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 565476128 GoToTypeDefinition
+more
+handle
+  compile please
+  request "abc" SignatureHelp
+more
+handle
+  compile please
+  request 598637777 Format
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  saved "/home/user/project/gleam.toml"
+  compile please
+  request "id-7" Rename
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request "a b" PrepareRename
+handle
+  compile please
+  request 971082535 DocumentSymbol
