@@ -22,6 +22,9 @@ import test_parse_extra
 import test_pretty
 import test_reference_tracker
 import test_hydrator
+import test_io
+import test_module_loader
+import test_cache_metadata
 import test_javascript
 import test_rust_debug
 import test_source_maps
