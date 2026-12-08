@@ -1,0 +1,152 @@
+== big_numbers erlang
+project/test/my/mod.gleam:2
+4503599627370496
+project/test/my/mod.gleam:3
+9007199254740993
+project/test/my/mod.gleam:4
+18446744073709551616
+project/test/my/mod.gleam:5
+15511210043330985984000000
+project/test/my/mod.gleam:6
+0
+project/test/my/mod.gleam:7
+0
+project/test/my/mod.gleam:8
+-3
+project/test/my/mod.gleam:9
+-1
+project/test/my/mod.gleam:10
+0.0
+project/test/my/mod.gleam:11
+0.30000000000000004
+== big_numbers javascript
+src/module.gleam:2
+4503599627370496
+src/module.gleam:3
+9007199254740992.0
+src/module.gleam:4
+18446744073709552000.0
+src/module.gleam:5
+1.5511210043330986e25
+src/module.gleam:6
+0
+src/module.gleam:7
+0
+src/module.gleam:8
+-3
+src/module.gleam:9
+-1
+src/module.gleam:10
+0
+src/module.gleam:11
+0.30000000000000004
+== bits_and_strings erlang
+project/test/my/mod.gleam:3
+"ciao \x{1F30D}"
+project/test/my/mod.gleam:4
+"ciao \x{1F30D}"
+project/test/my/mod.gleam:5
+<<1, 2, 3:size(4)>>
+project/test/my/mod.gleam:6
+<<1, 44, 255>>
+project/test/my/mod.gleam:7
+#("ciao \x{1F30D}", 1, 2.5, True, Nil)
+project/test/my/mod.gleam:8
+Ok(200)
+project/test/my/mod.gleam:9
+True
+project/test/my/mod.gleam:10
+False
+== bits_and_strings javascript
+src/module.gleam:3
+"ciao 🌍"
+src/module.gleam:4
+<<99, 105, 97, 111, 32, 240, 159, 140, 141>>
+src/module.gleam:5
+<<1, 2, 3:size(4)>>
+src/module.gleam:6
+<<1, 44, 255>>
+src/module.gleam:7
+#("ciao 🌍", 1, 2.5, True, Nil)
+src/module.gleam:8
+Ok(200)
+src/module.gleam:9
+True
+src/module.gleam:10
+False
+== fizzbuzz erlang
+project/test/my/mod.gleam:9
+"1"
+project/test/my/mod.gleam:9
+"2"
+project/test/my/mod.gleam:9
+"Fizz"
+project/test/my/mod.gleam:9
+"4"
+project/test/my/mod.gleam:9
+"Buzz"
+project/test/my/mod.gleam:9
+"Fizz"
+project/test/my/mod.gleam:9
+"7"
+project/test/my/mod.gleam:9
+"8"
+project/test/my/mod.gleam:9
+"Fizz"
+project/test/my/mod.gleam:9
+"Buzz"
+project/test/my/mod.gleam:9
+"11"
+project/test/my/mod.gleam:9
+"Fizz"
+project/test/my/mod.gleam:9
+"13"
+project/test/my/mod.gleam:9
+"14"
+project/test/my/mod.gleam:9
+"FizzBuzz"
+== fizzbuzz javascript
+src/module.gleam:9
+"1"
+src/module.gleam:9
+"2"
+src/module.gleam:9
+"Fizz"
+src/module.gleam:9
+"4"
+src/module.gleam:9
+"Buzz"
+src/module.gleam:9
+"Fizz"
+src/module.gleam:9
+"7"
+src/module.gleam:9
+"8"
+src/module.gleam:9
+"Fizz"
+src/module.gleam:9
+"Buzz"
+src/module.gleam:9
+"11"
+src/module.gleam:9
+"Fizz"
+src/module.gleam:9
+"13"
+src/module.gleam:9
+"14"
+src/module.gleam:9
+"FizzBuzz"
+== shapes erlang
+project/test/my/mod.gleam:9
+[Circle(1.0), Rectangle(2.0, 3.5), Square(4.0)]
+project/test/my/mod.gleam:10
+26.14159
+project/test/my/mod.gleam:11
+Ok(Square(4.0))
+== shapes javascript
+src/module.gleam:9
+[Circle(radius: 1), Rectangle(width: 2, height: 3.5), Square(side: 4)]
+src/module.gleam:10
+26.14159
+src/module.gleam:11
+Ok(Square(side: 4))

@@ -439,7 +439,7 @@
         {
           "id": "infer-patterns",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Inference: patterns and case",
           "what": "Pattern typing, case clauses, alternative patterns, string prefix and bit array patterns, guards.",
           "done_when": "Pattern and guard tests pass.",
@@ -448,20 +448,22 @@
             "bitarray"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "infer-rest",
           "kind": "port",
-          "status": "planned",
-          "title": "Inference: pipes, use, constants, todo, panic, echo",
-          "what": "The remaining expression forms and module constants.",
-          "done_when": "Pipe, use and constant tests pass.",
+          "status": "started",
+          "title": "Inference: pipes, use, todo, panic, echo",
+          "what": "The remaining expression forms. Module constants (constant.rs) go with infer-patterns.",
+          "done_when": "Pipe and use tests pass, and no expression form is left unported.",
           "components": [
             "typer"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "module-analysis",
@@ -1033,7 +1035,7 @@
       {
         "id": "side-two-runtimes",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "One typed tree, two runtimes",
         "what": "Small Gleam programs typed by upstream, compiled by both of the port's generators, and run on the BEAM and on Node: do they print the same thing, and where do the two targets of Gleam really differ?",
         "done_when": "The post runs the port's generators on its page, the programs run on both runtimes, and its lessons are carried out or filed.",
@@ -1041,7 +1043,7 @@
           "erlang",
           "javascript"
         ],
-        "post": "",
+        "post": "two-runtimes",
         "pr": "",
         "owner": "Port the JavaScript backend"
       }
