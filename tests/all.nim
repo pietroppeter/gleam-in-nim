@@ -38,6 +38,7 @@ import test_parse
 import test_parse_errors
 import test_parse_extra
 import test_pretty
+import test_project_compiler
 import test_pubgrub
 import test_reference_tracker
 import test_rust_debug

@@ -18,8 +18,10 @@
 ## them.
 
 import std/[options, strformat, strutils, tables]
-import ./[diagnostic, rust_enum, src_span, termcolor]
+import ./[diagnostic, rust_debug, rust_enum, src_span, termcolor]
 import std/algorithm
+when defined(posix):
+  import std/posix
 import ./error/[file_io, type_errors, wrap]
 import ./parse/error as parse_error
 import ./[dependency, derivation_tree]
@@ -145,6 +147,12 @@ type
     ekFileIo
     ekGleamModuleWouldOverwriteStandardErlangModule
     ekIncompatibleCompilerVersion
+    ekPackageCycle
+    ekShellCommand
+    ekForbiddenWarnings
+    ekUnsupportedBuildTool
+    ekShellProgramNotFound
+    ekCouldNotCreateTempFile
     ekGzip
     ekLspMessageSendFailed
     ekLspMessageReceiveFailed
@@ -186,6 +194,47 @@ type
     requiredVersion*: string
     gleamVersion*: string
 
+  ShellCommandFailureReasonKind* = enum
+    scfrUnknown ## When we don't have any context about the failure
+    scfrIoError ## When the actual running of the command failed for some reason.
+    scfrShellCommandError ## When the shell command returned an error status
+
+  ShellCommandFailureReason* = object
+    case kind*: ShellCommandFailureReasonKind
+    of scfrUnknown: discard
+    of scfrIoError: vIoError*: string
+      ## upstream holds a `std::io::ErrorKind`; here, the text
+      ## `std_io_error_kind_text` gives for it
+    of scfrShellCommandError: vShellCommandError*: string
+
+  ErrorShellCommand* = object of StructVariant
+    program*: string
+    reason*: ShellCommandFailureReason
+
+  Distro* = enum
+    dsUbuntu
+    dsDebian
+    dsOther
+
+  OSKind* = enum
+    osLinux
+    osMacOS
+    osWindows
+    osOther
+
+  OS* = object
+    case kind*: OSKind
+    of osLinux: vLinux*: Distro
+    else: discard
+
+  ErrorShellProgramNotFound* = object of StructVariant
+    program*: string
+    os*: OS
+
+  ErrorUnsupportedBuildTool* = object of StructVariant
+    package*: string
+    buildTools*: seq[string]
+
   Error* = object
     ## The compiler's errors. Only the variants of the build are here so far.
     case kind*: ErrorKind
@@ -204,6 +253,12 @@ type
         ErrorGleamModuleWouldOverwriteStandardErlangModule
     of ekIncompatibleCompilerVersion:
       vIncompatibleCompilerVersion*: ErrorIncompatibleCompilerVersion
+    of ekPackageCycle: vPackageCycle*: seq[string] ## its `packages`
+    of ekShellCommand: vShellCommand*: ErrorShellCommand
+    of ekForbiddenWarnings: vForbiddenWarnings*: int ## its `count`
+    of ekUnsupportedBuildTool: vUnsupportedBuildTool*: ErrorUnsupportedBuildTool
+    of ekShellProgramNotFound: vShellProgramNotFound*: ErrorShellProgramNotFound
+    of ekCouldNotCreateTempFile: vCouldNotCreateTempFile*: string ## its `error`
     of ekGzip: vGzip*: string ## The gzip library's error.
     of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
     of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
@@ -314,6 +369,112 @@ By default Erlang includes a module with the same name so if we were to compile 
       text: "The package `" & e.package & "` requires a Gleam version satisfying " &
         e.requiredVersion & " but you are using v" & e.gleamVersion & ".",
       level: Level.Error)]
+  of ekPackageCycle:
+    var text = "The dependencies for these packages form a cycle:\n"
+    writeCycle(text, self.vPackageCycle)
+    text.add wrap("Gleam doesn't support dependency cycles like these, " &
+      "please break the cycle to continue.")
+    @[Diagnostic(title: "Dependency cycle", text: text, level: Level.Error)]
+  of ekShellCommand:
+    let e = self.vShellCommand
+    let text =
+      case e.reason.kind
+      of scfrUnknown:
+        &"There was a problem when running the shell command `{e.program}`."
+      of scfrIoError:
+        &"""There was a problem when running the shell command `{e.program}`.
+
+The error from the shell command library was:
+
+    {e.reason.vIoError}"""
+      of scfrShellCommandError:
+        &"""There was a problem when running the shell command `{e.program}`.
+
+The error from the shell command was:
+
+    {e.reason.vShellCommandError}"""
+    @[Diagnostic(title: "Shell command failure", text: text, level: Level.Error)]
+  of ekForbiddenWarnings:
+    let count = self.vForbiddenWarnings
+    let wordWarning = if count == 1: "warning" else: "warnings"
+    @[Diagnostic(title: &"{count} {wordWarning} generated.",
+      text: "Your project was compiled with the `--warnings-as-errors` flag.\n" &
+        "Fix the warnings and try again.",
+      level: Level.Error)]
+  of ekUnsupportedBuildTool:
+    let e = self.vUnsupportedBuildTool
+    var tools = "["
+    for i, tool in e.buildTools:
+      if i > 0: tools.add ", "
+      tools.add rustString(tool)
+    tools.add "]"
+    @[Diagnostic(title: "Unsupported build tool",
+      text: wrap(&"""The package `{e.package}` cannot be built as it does not use a build tool supported by Gleam. It uses {tools}.
+
+If you would like us to support this package please let us know by opening an issue in our tracker: https://github.com/gleam-lang/gleam/issues"""),
+      level: Level.Error)]
+
+  of ekShellProgramNotFound:
+    let program = self.vShellProgramNotFound.program
+    let os = self.vShellProgramNotFound.os
+    var text = &"The program `{program}` was not found. Is it installed?"
+
+    case os.kind
+    of osMacOS:
+      func brewInstall(name, pkg: string): string =
+        &"\n\nYou can install {name} via homebrew: brew install {pkg}"
+      case program
+      of "erl", "erlc", "escript": text.add brewInstall("Erlang", "erlang")
+      of "rebar3": text.add brewInstall("Rebar3", "rebar3")
+      of "deno": text.add brewInstall("Deno", "deno")
+      of "elixir": text.add brewInstall("Elixir", "elixir")
+      of "node": text.add brewInstall("Node.js", "node")
+      of "bun": text.add brewInstall("Bun", "oven-sh/bun/bun")
+      of "git": text.add brewInstall("Git", "git")
+      else: discard
+    of osLinux:
+      func aptInstall(name, pkg: string): string =
+        &"\n\nYou can install {name} via apt: sudo apt install {pkg}"
+      case os.vLinux
+      of dsUbuntu, dsDebian:
+        case program
+        of "elixir": text.add aptInstall("Elixir", "elixir")
+        of "git": text.add aptInstall("Git", "git")
+        else: discard
+      of dsOther: discard
+    of osWindows, osOther: discard
+
+    text.add '\n'
+
+    case program
+    of "erl", "erlc", "escript": text.add """
+Documentation for installing Erlang can be viewed here:
+https://gleam.run/getting-started/installing/"""
+    of "rebar3": text.add """
+Documentation for installing Rebar3 can be viewed here:
+https://rebar3.org/docs/getting-started/"""
+    of "deno": text.add """
+Documentation for installing Deno can be viewed here:
+https://docs.deno.com/runtime/getting_started/installation/"""
+    of "elixir": text.add """
+Documentation for installing Elixir can be viewed here:
+https://elixir-lang.org/install.html"""
+    of "node": text.add """
+Documentation for installing Node.js via package manager can be viewed here:
+https://nodejs.org/en/download/package-manager/all/"""
+    of "bun": text.add """
+Documentation for installing Bun can be viewed here:
+https://bun.sh/docs/installation/"""
+    of "git": text.add """
+Documentation for installing Git can be viewed here:
+https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
+    else: discard
+
+    @[Diagnostic(title: "Program not found", text: text, level: Level.Error)]
+  of ekCouldNotCreateTempFile:
+    @[Diagnostic(title: "File IO failure",
+      text: wrap("Could not create temporary file:\n\n\t" & self.vCouldNotCreateTempFile),
+      level: Level.Error)]
 
   of ekGzip:
     @[Diagnostic(title: "Gzip compression failure",
@@ -363,6 +524,42 @@ proc prettyString*(self: Error): string =
   let buffer = Buffer.noColor
   self.pretty(buffer)
   buffer.asString
+
+func parseLinuxDistribution*(distro: string): Distro =
+  case distro
+  of "ubuntu": dsUbuntu
+  of "debian": dsDebian
+  else: dsOther
+
+func parseOs*(os, distro: string): OS =
+  case os
+  of "macos": OS(kind: osMacOS)
+  of "windows": OS(kind: osWindows)
+  of "linux": OS(kind: osLinux, vLinux: parseLinuxDistribution(distro))
+  else: OS(kind: osOther)
+
+func stdIoErrorKindText*(errno: int32): string =
+  ## `std_io_error_kind_text`, from the `errno` that Rust's `std::io::ErrorKind`
+  ## is decoded from on Unix.
+  when defined(posix):
+    case errno
+    of ENOENT: "Could not find the stdio stream"
+    of EPERM, EACCES: "Permission was denied"
+    of ECONNREFUSED: "Connection was refused"
+    of ECONNRESET: "Connection was reset"
+    of ECONNABORTED: "Connection was aborted"
+    of ENOTCONN: "Was not connected"
+    of EADDRINUSE: "The stream was already in use"
+    of EADDRNOTAVAIL: "The stream was not available"
+    of EPIPE: "The pipe was broken"
+    of EEXIST: "A handle to the stream already exists"
+    of EAGAIN: "This operation would block when it was requested not to"
+    of EINVAL: "Some parameter was invalid"
+    of ETIMEDOUT: "The operation timed out"
+    of EINTR: "The operation was interrupted"
+    else: "An unknown error occurred"
+  else:
+    "An unknown error occurred"
 
 proc compileFailure*(error: Error): ref CompileFailure =
   (ref CompileFailure)(msg: $error.kind, error: error)

@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/build/telemetry.rs
-## (the trait `Telemetry` as far as the package compiler calls it, and `NullTelemetry`)
+## (the trait `Telemetry` as far as the build calls it, and `NullTelemetry`; not yet the calls of dependency resolution and downloads)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -9,11 +9,17 @@
 ## What the build tells the person running it while it works ("Compiling
 ## wibble"). A trait upstream; here an object with methods, as `io.nim` does.
 
+import std/times
+
 type
   Telemetry* = ref object of RootObj
   NullTelemetry* = ref object of Telemetry
 
 method compilingPackage*(self: Telemetry, name: string) {.base.} = discard
 method checkingPackage*(self: Telemetry, name: string) {.base.} = discard
+method waitingForBuildDirectoryLock*(self: Telemetry) {.base.} = discard
+method running*(self: Telemetry, name: string) {.base.} = discard
+method compiledPackage*(self: Telemetry, duration: Duration) {.base.} = discard
+method checkedPackage*(self: Telemetry, duration: Duration) {.base.} = discard
 
 proc nullTelemetry*(): Telemetry = NullTelemetry()

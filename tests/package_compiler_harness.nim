@@ -13,6 +13,7 @@ import std/[algorithm, options, os, sets, strutils, tables]
 import ../src/gleam_in_nim/[build, error, io, uid, warning]
 import ../src/gleam_in_nim/build/[module, package_compiler, package_loader]
 import ../src/gleam_in_nim/io/memory
+import ../src/gleam_in_nim/javascript
 import ../src/gleam_in_nim/typ/module_interface
 import ../tools/snapshots
 
@@ -27,7 +28,7 @@ proc snapshot*(name: string): string =
 
 # -- test-helpers-rs ------------------------------------------------------------
 
-proc toInMemoryFilesystem(root: string): InMemoryFileSystem =
+proc toInMemoryFilesystem*(root: string): InMemoryFileSystem =
   let fs = newInMemoryFileSystem()
   for path in walkDirRec(root, relative = true):
     let extension = path.splitFile.ext
@@ -37,7 +38,7 @@ proc toInMemoryFilesystem(root: string): InMemoryFileSystem =
     fs.writeBytes(path, content.toOpenArrayByte(0, content.high))
   fs
 
-proc normaliseDiagnostic(text: string): string =
+proc normaliseDiagnostic*(text: string): string =
   ## There is an extra ^ on Windows in some error messages' code snippets:
   ## upstream squashes every run of `^` into one.
   var i = 0
@@ -58,15 +59,27 @@ proc pathCmp(a, b: string): int =
     if c != 0: return c
   cmp(x.len, y.len)
 
-proc asOverviewText(files: Table[string, Content], warnings: seq[Warning]): string =
+proc normalisePath(path: string): string =
+  ## A path under a `cases` directory is shown from the directory of its case.
+  if "cases" in path:
+    let parts = path.split("cases")
+    parts[1 .. ^1].join("").replace('\\', '/').split('/')[1 .. ^1].join("/")
+  else:
+    path.replace('\\', '/')
+
+proc asOverviewText*(files: Table[string, Content], warnings: seq[Warning]): string =
   var paths: seq[string]
   for path in files.keys: paths.add path
   paths.sort(pathCmp)
   for path in paths:
     let content = files[path]
-    result.add "//// " & path & "\n"
+    result.add "//// " & normalisePath(path) & "\n"
     if path.endsWith(".cache"):
       result.add "<.cache binary>"
+    elif content.kind == ckText and content.vText == PRELUDE:
+      result.add "<javascript prelude>"
+    elif content.kind == ckText and content.vText == PRELUDE_TS_DEF:
+      result.add "<typescript prelude>"
     elif content.kind == ckBinary:
       result.add "<" & $content.vBinary.len & " byte binary>"
     elif path.endsWith("@@main.erl"):
