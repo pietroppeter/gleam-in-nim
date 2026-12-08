@@ -72,7 +72,7 @@ proc escriptCompile(package: string): string =
   let escriptPath = workingDirectory / package
   fs.deleteFile(escriptPath)
   fs.deleteFile(escriptPath.changeFileExt("cmd"))
-  # The port does not download dependencies yet (the step hex-client).
+  # Fetched ahead (tools/hexfetch.nim), as upstream's test does with `gleam deps download`.
   if fileExists(workingDirectory / "manifest.toml"):
     hexDependencies(workingDirectory)
   runCommand(@["export", "escript"], absolutePath(workingDirectory))
