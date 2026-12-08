@@ -686,7 +686,7 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: the server loop",
-          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Part 1 (post folding-and-symbols): folding ranges and document symbols, now captured; 1,720 of 1,720 recorded language server tests identical. Part 2 (what-the-editor-is-told): feedback.rs (the book keeper of diagnostics) and files.rs (the file system that sees unsaved edits), whole, with upstream's 11 feedback tests. Part 3 (talking-to-the-editor): messages.rs and progress.rs, the crate lsp-server (framing, channels, handshake, standard input and output) and file URLs (crate url); 150 of 150 generated message streams and 1,907 of 1,907 URLs as upstream. Part 4 (the-compiler-in-the-loop): compiler.rs on the project compiler, the engine's new and compile_please, upstream's 6 compilation tests. Left: router and server (router tests), the request tests moved from the stand-in compile onto the engine, and the completion test that needs the last good compile.",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Part 1 (post folding-and-symbols): folding ranges and document symbols, now captured; 1,720 of 1,720 recorded language server tests identical. Part 2 (what-the-editor-is-told): feedback.rs (the book keeper of diagnostics) and files.rs (the file system that sees unsaved edits), whole, with upstream's 11 feedback tests. Part 3 (talking-to-the-editor): messages.rs and progress.rs, the crate lsp-server (framing, channels, handshake, standard input and output) and file URLs (crate url); 150 of 150 generated message streams and 1,907 of 1,907 URLs as upstream. Part 4 (the-compiler-in-the-loop): compiler.rs on the project compiler, the engine's new and compile_please, upstream's 6 compilation tests. Part 5 (one-engine-per-project): router.rs, one engine per project, with upstream's 12 router tests. Part 6 (the-tests-meet-the-real-compiler): the 1,720 recorded request tests compiled by the engine with the project compiler (TestProject of tests.rs), and the completion test that needs the last good compile. Left: server.rs (the loop).",
           "done_when": "The language server's compilation and router tests reproduce.",
           "components": [
             "lsp"
@@ -856,15 +856,16 @@
         {
           "id": "everyday-commands",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "build, check, run, test, clean, export",
-          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
+          "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included. Found by the side quest how-much-is-erlang: no build here has run a rebar3 or mix dependency, with either compiler; run one (with rebar3 and Elixir installed) and compare.",
           "done_when": "test-commands and test-output cases reproduce.",
           "components": [
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "erlang-term-format",
@@ -991,7 +992,8 @@
         {
           "id": "browser",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Run the compiler in a browser",
           "title": "The compiler in the browser",
           "what": "Upstream ships a WebAssembly build; ours can come from Nim's JavaScript backend.",
           "done_when": "The compiler runs in a web page.",
@@ -1103,7 +1105,7 @@
       {
         "id": "side-beam-share",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "How much of a build is Erlang's?",
         "what": "After M4 the port runs the whole gleam build to .beam files. Time each stage of a real build (parsing and typing, code generation, writing files, and the Erlang compiler the escript runs) for the reference and the port, on gleam_stdlib, test/language and the corpus: how much of `gleam build` is erlc rather than Gleam?",
         "done_when": "The post measures both compilers' stages from a committed data file, and its lessons are carried out or filed.",
@@ -1111,7 +1113,7 @@
           "build",
           "erlang"
         ],
-        "post": "",
+        "post": "how-much-is-erlang",
         "pr": "",
         "owner": "Set dev practices, port the parser"
       }

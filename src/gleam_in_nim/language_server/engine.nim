@@ -46,6 +46,9 @@ type
     errors*: Table[string, seq[Error]]
       ## The type errors of each module that failed in the last compile
       ## (upstream the compile's `Error::Type`).
+    sources*: Table[string, ModuleSourceInformation]
+      ## Upstream `LspProjectCompiler::sources`: where every module of the
+      ## project and its dependencies is, and its line numbers.
 
 func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
   Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
@@ -72,8 +75,8 @@ func definitionLocationToLspLocation(self: LspProject, lineNumbers: LineNumbers,
     return some(Location(path: current.path,
                          range: srcSpanToLspRange(location.span, lineNumbers)))
   let name = location.module.get
-  if name notin self.modules: return
-  let module = self.modules[name]
+  if name notin self.sources: return
+  let module = self.sources[name]
   some(Location(path: module.path, range: srcSpanToLspRange(location.span, module.lineNumbers)))
 
 func gotoDefinition*(self: LspProject, module: string, position: Position): Option[Location] =
@@ -352,10 +355,6 @@ type FindReferencesSearchScope* = enum
   fsAllModules
   fsCurrentModule
 
-func sources(self: LspProject): Table[string, ModuleSourceInformation] =
-  ## Upstream `LspProjectCompiler::sources`.
-  for name, module in self.modules:
-    result[name] = ModuleSourceInformation(path: module.path, lineNumbers: module.lineNumbers)
 
 func toLocation(location: SpanLocation): Location =
   Location(path: location.path, range: srcSpanToLspRange(location.span, location.lineNumbers))
@@ -913,6 +912,8 @@ proc foldingRange*(self: LspProject, moduleName: string): seq[FoldingRange] =
 
 from ../error as crateerror import nil
 import ../[build, config, manifest, paths, warning]
+import ../build/project_compiler
+from std/os import relativePath, isAbsolute
 import ./[compiler, feedback, files, progress]
 export compiler, feedback
 
@@ -1016,3 +1017,31 @@ proc respond[T](self: LanguageServerEngine, error: Option[crateerror.Error], val
 proc compilePlease*(self: LanguageServerEngine): Response[Unit] =
   let error = self.compile()
   self.respond(error, Unit())
+
+proc relativeToRoot(self: LanguageServerEngine, path: string): string =
+  ## A path of the project as the answers write it: relative to the root, the
+  ## part of a URI after the root.
+  if path.isAbsolute: relativePath(path, self.paths.root) else: path
+
+proc project*(self: LanguageServerEngine): LspProject =
+  ## What the answers of the engine read, taken from the compiler: the modules
+  ## of the root package, where every module is, the interfaces, and the
+  ## type errors of the last compile (upstream these are fields of the
+  ## engine and of its `LspProjectCompiler`).
+  let compiler = self.compiler.projectCompiler
+  let package = compiler.config.name
+  for name, module in self.compiler.modules:
+    result.modules[name] = LspModule(name: name, code: module.code,
+      path: self.relativeToRoot(module.inputPath), package: package, origin: module.origin,
+      ast: module.ast, lineNumbers: initLineNumbers(module.code), extra: module.extra)
+  for name, source in self.compiler.sources:
+    result.sources[name] = ModuleSourceInformation(path: self.relativeToRoot(source.path),
+                                                   lineNumbers: source.lineNumbers)
+  result.importableModules = compiler.getImportableModules()[]
+  result.hexDeps = self.hexDeps
+  result.packageName = package
+  for name in compiler.config.dependencies.keys: result.dependencies.incl name
+  for name in compiler.config.devDependencies.keys: result.devDependencies.incl name
+  if self.error.isSome and self.error.get.kind == crateerror.ekType:
+    for name, failed in self.error.get.vType.failedModules:
+      result.errors[name] = failed.errors

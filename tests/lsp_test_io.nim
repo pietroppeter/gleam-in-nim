@@ -1,8 +1,8 @@
 ## port-part-of: language-server/src/tests.rs
 ## port-status: draft
 ## (the test IO that records actions, `setup_engine`, `add_path_dep` and the
-## functions under it; the `TestProject` of the request tests is
-## tools/lspcheck.nim's stand-in until it moves here)
+## functions under it, `TestProject` and its `build_engine`; the rest of the
+## request tests is tools/lspcheck.nim)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2023 The Gleam contributors
@@ -44,6 +44,8 @@ proc newLanguageServerTestIO*(): LanguageServerTestIO =
                        paths: atFilesystemRoot(), manifest: Manifest())
 
 proc intoActions*(self: LanguageServerTestIO): seq[Action] = self.actions.list
+
+proc clearActions*(self: LanguageServerTestIO) = self.actions.list.setLen 0
 
 proc record(self: LanguageServerTestIO, action: Action) = self.actions.list.add action
 
@@ -161,3 +163,65 @@ proc setupEngine*(io: LanguageServerTestIO): LanguageServerEngine =
   var config = defaultPackageConfig()
   config.name = lspTestRootPackageName
   newLanguageServerEngine(config, io.reporter, newFileSystemProxy(io), io.paths)
+
+proc hexManifestPackage(name: string): ManifestPackage =
+  ManifestPackage(name: name, version: Version.new(1, 0, 0), buildTools: @["gleam"],
+    source: ManifestPackageSource(kind: mpsHex, vHex: ManifestPackageSourceHex()))
+
+proc addHexPackage*(self: LanguageServerTestIO, name: string) =
+  self.manifest.packages.add hexManifestPackage(name)
+
+# -- `TestProject`: the project of a request test ------------------------------------
+
+type
+  TestProject* = object
+    ## The modules of a test's project; `src` is the module `app`, where the
+    ## cursor is.
+    src*: string
+    rootPackageModules*, dependencyModules*, testModules*, devModules*: seq[(string, string)]
+    hexModules*, devHexModules*, indirectHexModules*: seq[(string, string)]
+    packageModules*: seq[(string, seq[(string, string)])]
+      ## Upstream a `HashMap`, so its order is not fixed; here the order the
+      ## test added them in.
+
+proc buildEngine*(self: TestProject, io: LanguageServerTestIO): LanguageServerEngine =
+  io.addHexPackage("hex")
+  for (name, code) in self.hexModules: discard io.hexDepModule("hex", name, code)
+  for (name, code) in self.devHexModules: discard io.hexDepModule("dev_hex", name, code)
+  for (name, code) in self.indirectHexModules: discard io.hexDepModule("indirect_hex", name, code)
+  for (package, modules) in self.packageModules:
+    io.addHexPackage(package)
+    for (name, code) in modules: discard io.hexDepModule(package, name, code)
+
+  result = setupEngine(io)
+
+  # Add an external dependency and all its modules
+  addPathDep(result, "dep")
+  for (name, code) in self.dependencyModules: discard io.pathDepModule("dep", name, code)
+  # Add all the modules belonging to the root package
+  for (name, code) in self.rootPackageModules: discard io.srcModule(name, code)
+  # Add all the test modules
+  for (name, code) in self.testModules: discard io.testModule(name, code)
+  # Add all the dev modules
+  for (name, code) in self.devModules: discard io.devModule(name, code)
+
+  for package in io.manifest.packages:
+    let tomlPath = result.paths.buildPackagesPackageConfig(package.name)
+    addPackageFromManifest(result, tomlPath, package)
+
+  # Add an indirect dependency manifest
+  writeTomlFromManifest(result, result.paths.buildPackagesPackageConfig("indirect_hex"),
+                        hexManifestPackage("indirect_hex"))
+  # Add a dev dependency
+  addDevPackageFromManifest(result, result.paths.buildPackagesPackageConfig("dev_hex"),
+                            hexManifestPackage("dev_hex"))
+
+proc positionedWithIo*(self: TestProject): (LanguageServerEngine, LanguageServerTestIO) =
+  ## Upstream `positioned_with_io`, without the position: the engine after the
+  ## first compile, with the module `app` written last.
+  let io = newLanguageServerTestIO()
+  let engine = self.buildEngine(io)
+  # Add the final module we're going to be positioning the cursor in.
+  discard io.srcModule(lspTestRootPackageName, self.src)
+  discard engine.compilePlease()
+  (engine, io)
