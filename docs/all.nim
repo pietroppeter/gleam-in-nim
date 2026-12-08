@@ -92,6 +92,7 @@ import devlog/the_tests_meet_the_real_compiler
 import devlog/reading_the_hex_registry
 import devlog/unpacking_a_package
 import devlog/downloading_the_dependencies
+import devlog/git_add_remove_and_a_tree
 import devlog/compiler_in_the_browser
 import devlog/the_server_whole
 import devlog/hover_over_the_corpus

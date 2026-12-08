@@ -928,16 +928,16 @@
         {
           "id": "deps-commands",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the Hex client and dependency commands",
           "title": "Git dependencies and the other dependency commands",
-          "what": "Split from hex-client once a project with Hex dependencies built from scratch: git dependencies (clone, staged checkouts, path dependencies inside a repository), `gleam add`, `gleam remove` (editing gleam.toml), `gleam deps list`, `deps tree`, `deps outdated`.",
+          "what": "Split from hex-client once a project with Hex dependencies built from scratch: git dependencies (clone, staged checkouts, path dependencies inside a repository), `gleam add`, `gleam remove` (editing gleam.toml), `gleam deps list`, `deps tree`, `deps outdated`. Done (git-add-remove-and-a-tree): 59 of 59 commands of tools/depscheck.nim identical to the reference, git, add, remove, list, tree and outdated included.",
           "done_when": "Upstream's tests of dependencies.rs, add.rs and remove.rs pass, and tools/depscheck.nim scenarios with git dependencies and every command are identical to the reference.",
           "components": [
             "deps",
             "cli"
           ],
-          "post": "",
+          "post": "git-add-remove-and-a-tree",
           "pr": ""
         },
         {
