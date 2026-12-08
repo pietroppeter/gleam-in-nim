@@ -578,7 +578,9 @@ func `<`(a, b: ModuleSuggestion): bool =
 
 proc suggestModules*(self: Environment, module: string, imported: Imported): seq[ModuleSuggestion] =
   var suggestions: seq[ModuleSuggestion]
-  for importable, moduleInfo in self.importableModules:
+  for importable in self.importableModules.keys:
+    # `pairs` would copy every interface.
+    template moduleInfo: untyped = self.importableModules[importable]
     if moduleInfo.isInternal and moduleInfo.package != self.currentPackage:
       continue
     # Don't suggest importing modules if they are already imported
@@ -642,7 +644,7 @@ proc getTypeConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imType, vType: name)),
       ),
     ))
-  let moduleInterface = self.importedModules[moduleName][1]
+  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
 
   if name in moduleInterface.types:
@@ -692,7 +694,7 @@ proc getConstructorsForTypeOrFail*(
         name: name, suggestions: self.suggestModules(m, Imported(kind: imType, vType: name))
       ),
     ))
-  let moduleInterface = self.importableModules[m]
+  template moduleInterface: untyped = self.importableModules[m]  # no copy
   if name notin moduleInterface.typesValueConstructors:
     failWith(UnknownTypeConstructorError(
       kind: utcModuleType,
@@ -764,7 +766,7 @@ proc getValueConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imValue, vValue: name)),
       ),
     ))
-  let moduleInterface = self.importedModules[moduleName][1]
+  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
   let value = moduleInterface.getImportableValue(name)
   if value.isNone:
