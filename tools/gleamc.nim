@@ -7,6 +7,7 @@
 ##   gleamc run [--target T] [--runtime nodejs|deno|bun] [--module M] [--no-print-progress] [ARGS...]
 ##   gleamc test [--target T] [--runtime R] [ARGS...]
 ##   gleamc dev [--target T] [--runtime R] [--no-print-progress] [ARGS...]
+##   gleamc lsp
 ##
 ## `build` runs in the current directory, which must be the root of the
 ## project; `run`, `test` and `dev` look for it in the parent directories too,
@@ -22,11 +23,12 @@ import std/[options, os, strutils, tables]
 import gleam_in_nim/[build, error, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
-import gleam_in_nim/cli/[build as clibuild, compile_package, fs, run]
+import gleam_in_nim/cli/[build as clibuild, compile_package, fs, lsp, run]
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
   stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
+  stderr.writeLine "usage: gleamc lsp"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
 
@@ -132,6 +134,13 @@ proc main() =
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
+  if args.len > 0 and args[0] == "lsp":
+    try:
+      lsp.main()
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1

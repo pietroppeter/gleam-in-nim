@@ -3,12 +3,12 @@
   "code": 105584,
   "totals": {
     "todo": {
-      "files": 64,
-      "code": 33925
+      "files": 62,
+      "code": 33187
     },
     "draft": {
-      "files": 42,
-      "code": 34254
+      "files": 44,
+      "code": 34992
     },
     "verified": {
       "files": 12,
@@ -38,8 +38,8 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 6705,
-      "draft": 731,
+      "todo": 6657,
+      "draft": 779,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 2877,
-      "draft": 13859,
+      "todo": 2187,
+      "draft": 14549,
       "verified": 340,
       "conformant": 0,
       "skip": 0
@@ -441,8 +441,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/lsp.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/new.rs",
@@ -3624,8 +3626,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/server.nim"
+      ]
     },
     {
       "path": "language-server/src/signature_help.rs",

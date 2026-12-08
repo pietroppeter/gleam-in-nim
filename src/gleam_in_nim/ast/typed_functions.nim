@@ -361,8 +361,6 @@ func recordConstructorArity*(self: TypedExpr): Option[int] =
     self.vCall.fun[].recordConstructorArity
   elif self.kind == teVar and self.vVar.constructor.variant.kind == vcRecord:
     some(self.vVar.constructor.variant.vRecord.arity)
-  elif self.kind == teModuleSelect and self.vModuleSelect.constructor.kind == mvRecord:
-    some(self.vModuleSelect.constructor.vRecord.arity)
   else:
     none(int)
 
