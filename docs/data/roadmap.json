@@ -819,7 +819,7 @@
         {
           "id": "m5-js-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M5: JavaScript parity",
           "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus).",
           "done_when": "Byte identical output; tests pass.",
@@ -827,7 +827,8 @@
             "javascript"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
@@ -1081,6 +1082,21 @@
         "post": "types-in-the-wild",
         "pr": "",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-where-time-goes",
+        "kind": "side",
+        "status": "started",
+        "title": "Where the time goes",
+        "what": "After M3 the port writes the same files as gleam, about eight times slower on gleam_stdlib. Profile both compilers on the same packages, find where the port spends its time and why (Nim value semantics, copies, allocation), and see how Rust's compiler avoids it.",
+        "done_when": "The post measures both compilers on its page or from a committed data file, names the hot spots with a profile, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "typer"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Plan the compiler port"
       }
     ]
   }
