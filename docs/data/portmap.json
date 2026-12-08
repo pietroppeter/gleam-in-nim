@@ -1,10 +1,10 @@
 {
   "pin": "1.19.2",
-  "code": 105584,
+  "code": 105534,
   "totals": {
     "todo": {
-      "files": 79,
-      "code": 37089
+      "files": 78,
+      "code": 37037
     },
     "draft": {
       "files": 29,
@@ -12,7 +12,7 @@
     },
     "verified": {
       "files": 10,
-      "code": 9216
+      "code": 9218
     },
     "conformant": {
       "files": 22,
@@ -46,9 +46,9 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 23567,
+      "todo": 23515,
       "draft": 18459,
-      "verified": 9216,
+      "verified": 9218,
       "conformant": 18836,
       "skip": 0
     },
@@ -2163,8 +2163,8 @@
       "path": "compiler-core/src/parse.rs",
       "crate": "compiler-core",
       "component": "parse",
-      "lines": 5542,
-      "code": 4594,
+      "lines": 5544,
+      "code": 4596,
       "fns": 126,
       "test": false,
       "snaps": 0,
@@ -2318,8 +2318,8 @@
       "path": "compiler-core/src/type_.rs",
       "crate": "compiler-core",
       "component": "type_",
-      "lines": 1851,
-      "code": 1446,
+      "lines": 1850,
+      "code": 1445,
       "fns": 104,
       "test": false,
       "snaps": 0,
@@ -2429,19 +2429,6 @@
       "nim": [
         "src/gleam_in_nim/typ/hydrator.nim"
       ]
-    },
-    {
-      "path": "compiler-core/src/type_/oracle.rs",
-      "crate": "compiler-core",
-      "component": "type_",
-      "lines": 59,
-      "code": 51,
-      "fns": 1,
-      "test": false,
-      "snaps": 0,
-      "cases": 0,
-      "status": "todo",
-      "nim": []
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
