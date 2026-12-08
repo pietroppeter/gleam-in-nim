@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 V | What a package offers | The port writes a package's public face as JSON, as `gleam export package-interface` does, and checks it against the reference on every package of the corpus; then it checks the warnings and errors of whole builds, and finds two bugs on the way.
+## devlog: 8 Dec 2026 W | What a package offers | The port writes a package's public face as JSON, as `gleam export package-interface` does, and checks it against the reference on every package of the corpus; then it checks the warnings and errors of whole builds, and finds two bugs on the way.
 ## kind: port
 import std/[os, sequtils, strutils, tables]
 import nimib
