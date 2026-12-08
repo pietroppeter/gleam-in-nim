@@ -1,0 +1,14 @@
+# The Rust half of the differential test of reading Hex's registry: a driver
+# over the hexpm crate of the pinned checkout (reference/gleam/hexpm). See
+# run.sh.
+[package]
+name = "hexpm-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+hexpm = { path = "../../../reference/gleam/hexpm" }
+http = "1"
+
+[workspace]

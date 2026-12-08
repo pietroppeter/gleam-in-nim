@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZL | The compiler in the browser | The port, built with Nim's JavaScript backend, compiles and runs Gleam in this page. Getting there took seven small changes, one of them around a bug of the backend, and a trick to make it quick.
+## devlog: 8 Dec 2026 ZM | The compiler in the browser | The port, built with Nim's JavaScript backend, compiles and runs Gleam in this page. Getting there took seven small changes, one of them around a bug of the backend, and a trick to make it quick.
 ## kind: port
 import std/[json, os, osproc, strutils]
 import nimib
