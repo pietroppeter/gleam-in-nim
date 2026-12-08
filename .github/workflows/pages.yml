@@ -26,7 +26,7 @@ jobs:
 
       - name: No committed HTML
         run: |
-          html=$(git ls-files '*.html')
+          html=$(git ls-files '*.html' ':!src/gleam_in_nim/templates/')   # the docs generator's templates are sources, copied from Gleam
           if [ -n "$html" ]; then
             for f in $html; do echo "::error file=$f::generated page committed: CI builds it, remove it with git rm --cached $f"; done
             exit 1

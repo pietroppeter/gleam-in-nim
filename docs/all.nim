@@ -93,3 +93,4 @@ import devlog/reading_the_hex_registry
 import devlog/unpacking_a_package
 import devlog/compiler_in_the_browser
 import devlog/the_server_whole
+import devlog/the_documentation_pages

@@ -179,7 +179,9 @@ proc main() =
     if arg.startsWith("--candidate:"): candidate = absolutePath(arg["--candidate:".len .. ^1])
     elif arg == "--list": list = true
     elif arg == "--verbose": verbose = true
-  let reference = getEnv("GLEAM_BIN", findExe("gleam"))
+  var reference = getEnv("GLEAM_BIN", findExe("gleam"))
+  # The runs happen in another folder: a relative path would not be found.
+  if reference.len > 0: reference = absolutePath(reference)
   if list:
     for c in cases(): echo c.join(" ")
     return
@@ -187,6 +189,13 @@ proc main() =
     quit "ERROR no reference binary: set GLEAM_BIN"
   let dir = getTempDir() / "clicheck"
   createDir(dir)
+  # clap names the program by its file: both are run as `gleam`.
+  for (name, path) in [("reference", reference), ("candidate", candidate)]:
+    let copy = getTempDir() / "clicheck-bin" / name / "gleam"
+    createDir(copy.parentDir)
+    copyFileWithPermissions(path, copy)
+  reference = getTempDir() / "clicheck-bin" / "reference" / "gleam"
+  candidate = getTempDir() / "clicheck-bin" / "candidate" / "gleam"
   var same, different = 0
   for args in cases():
     let want = runOne(reference, args, dir)

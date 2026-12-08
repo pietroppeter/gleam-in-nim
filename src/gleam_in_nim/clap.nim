@@ -488,10 +488,12 @@ proc matchValue(arg: Arg, value: string, cmd: Cmd, binName: string): string =
   output.add "\n\nFor more information, try '--help'.\n"
   raise (ref ClapError)(kind: ceInvalidValue, output: output, exitCode: 2, msg: output)
 
-proc parse*(root: Cmd, argv: seq[string]): Matches =
-  ## `Command::try_get_matches_from`, without the program name.
+proc parse*(root: Cmd, argv: seq[string], binName = ""): Matches =
+  ## `Command::try_get_matches_from`, without the program name. The usage
+  ## lines name the program as it was called (`binName`, the file name of
+  ## argv[0]), the command's name when there is none.
   var cmd = root
-  var binName = root.name
+  var binName = if binName.len > 0: binName else: root.name
   var i = 0
   var positionalIndex = 0
   var trailing = false

@@ -170,6 +170,7 @@ type
     ekInvalidRuntime
     ekFormat
     ekStandardIo
+    ekDocumentationPageOutsidePackage
 
   ErrorDownloadPackageError* = object of StructVariant
     packageName*: string
@@ -331,6 +332,8 @@ type
     of ekInvalidRuntime: vInvalidRuntime*: ErrorInvalidRuntime
     of ekFormat: vFormat*: seq[Unformatted] ## its `problem_files`
     of ekStandardIo: vStandardIo*: ErrorStandardIo
+    of ekDocumentationPageOutsidePackage:
+      vDocumentationPageOutsidePackage*: string ## its `path`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -669,6 +672,14 @@ forward slash and must not end with a slash.""",
       of siaWrite: "write to"
     @[Diagnostic(title: "Standard IO failure",
       text: "An error occurred while trying to " & action & ":\n\n" & err,
+      level: Level.Error)]
+
+  of ekDocumentationPageOutsidePackage:
+    @[Diagnostic(title: "Documentation page outside package directory",
+      text: wrap("This documentation page source path falls outside " &
+        "the package directory, so it could not be read.\n\n    " &
+        self.vDocumentationPageOutsidePackage &
+        "\n\nAll documentation pages files must be inside the package itself."),
       level: Level.Error)]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =

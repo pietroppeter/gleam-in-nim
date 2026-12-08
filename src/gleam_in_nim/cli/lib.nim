@@ -25,6 +25,7 @@ import ../analyse/inferred
 import ../typ/module_interface
 import ../build/[module, project_compiler, telemetry]
 import ./[cli, compile_package, format, fs, lsp, run]
+import ./docs as clidocs
 import ./build as clibuild
 
 const CompilerVersion* = "1.19.2"
@@ -463,7 +464,7 @@ proc notPorted(name: string) {.noreturn.} =
   stderr.write "error: `gleam " & name & "` is not in the port yet\n"
   quit 1
 
-const portedCommands* = ["build", "check", "format", "run", "test", "dev", "compile-package",
+const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export javascript-prelude",
                          "export typescript-prelude", "export package-interface"]
   ## The commands `run` can do so far, by their path of subcommands.
@@ -478,6 +479,10 @@ proc run*(m: Matches, directory: string) =
                  m.has("warnings_as_errors"), m.has("no_print_progress"))
   of "check":
     commandCheck(findProjectPaths(directory), m.optionalTarget)
+  of "docs build":
+    # `--open` is accepted; opening a browser is not ported (cli/docs.nim).
+    clidocs.build(findProjectPaths(directory),
+                  clidocs.BuildOptions(open: m.has("open"), target: m.optionalTarget))
   of "format":
     format.run(m.has("stdin"), m.has("check"), m.getAll("files"))
   of "run", "test", "dev":
@@ -511,12 +516,12 @@ proc run*(m: Matches, directory: string) =
   else:
     notPorted(name)
 
-proc parseArgs*(argv: seq[string]): Matches =
+proc parseArgs*(argv: seq[string], binName = "gleam"): Matches =
   ## `Command::parse`: the matches, or the help, the version or the error
   ## printed as clap prints them, and the exit.
   let command = gleamCommand()
   try:
-    result = command.parse(argv)
+    result = command.parse(argv, binName)
   except ClapError as e:
     if e.toStdout: stdout.write e.output
     else: stderr.write e.output
@@ -533,7 +538,8 @@ proc parseArgs*(argv: seq[string]): Matches =
 proc main*() =
   ## `main`: run the command; an error is printed to stderr and the exit
   ## code is 1.
-  let matches = parseArgs(commandLineParams())
+  # clap names the program by the file it was started from.
+  let matches = parseArgs(commandLineParams(), extractFilename(paramStr(0)))
   try:
     run(matches, getCurrentDir())
   except CompileFailure as failure:

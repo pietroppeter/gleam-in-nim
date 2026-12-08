@@ -14,7 +14,7 @@
 # `globset::Glob` is `Glob` of `globset.nim`, ports of those crates.
 
 ## A package's configuration, `gleam.toml`.
-import std/[algorithm, json, options, tables]
+import std/[algorithm, json, options, strutils, tables]
 import toml, toml_de, io, rust_debug, rust_enum, build, requirement, spdx, http_uri, globset
 import hexpm/version
 import error/[type_errors, wrap]
@@ -490,6 +490,27 @@ func tagForVersion*(self: PackageConfig, version: Version): string =
       of rpGitHub, rpGitLab, rpBitBucket, rpCodeberg, rpGitea, rpForgejo, rpSourceHut,
          rpTangled: r.vHosted.tagPrefix
   (if prefix.isSome: prefix.get else: "") & "v" & $version
+
+func url*(self: Repository): string =
+  ## `Repository::url`: the address of the repository's home page.
+  case self.kind
+  of rpGitHub: "https://github.com/" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpGitLab: "https://gitlab.com/" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpBitBucket: "https://bitbucket.com/" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpCodeberg: "https://codeberg.org/" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpSourceHut: "https://git.sr.ht/~" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpTangled: "https://tangled.org/" & self.vHosted.user & "/" & self.vHosted.repo
+  of rpGitea, rpForgejo:
+    ($self.vHosted.host).strip(leading = false, chars = {'/'}) & "/" & self.vHosted.user &
+      "/" & self.vHosted.repo
+  of rpCustom: self.vCustom.url
+
+func path*(self: Repository): Option[string] =
+  ## `Repository::path`: where the package is inside the repository.
+  case self.kind
+  of rpCustom: none(string)
+  of rpGitHub, rpGitLab, rpBitBucket, rpCodeberg, rpGitea, rpForgejo, rpSourceHut,
+     rpTangled: self.vHosted.path
 
 # --- to JSON, as serde_json writes the Serialize impls ------------------------------
 
