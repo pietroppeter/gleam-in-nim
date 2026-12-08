@@ -1,18 +1,18 @@
 {
   "pin": "1.19.2",
-  "code": 105534,
+  "code": 105584,
   "totals": {
     "todo": {
       "files": 54,
-      "code": 30260
+      "code": 30094
     },
     "draft": {
-      "files": 46,
-      "code": 35793
+      "files": 47,
+      "code": 36011
     },
     "verified": {
       "files": 17,
-      "code": 11632
+      "code": 11630
     },
     "conformant": {
       "files": 22,
@@ -38,17 +38,17 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 5319,
-      "draft": 1580,
+      "todo": 5101,
+      "draft": 1798,
       "verified": 537,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 21213,
+      "todo": 21265,
       "draft": 19224,
-      "verified": 10755,
+      "verified": 10753,
       "conformant": 18836,
       "skip": 0
     },
@@ -324,8 +324,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/exports.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/fix.rs",
@@ -2196,8 +2198,8 @@
       "path": "compiler-core/src/parse.rs",
       "crate": "compiler-core",
       "component": "parse",
-      "lines": 5544,
-      "code": 4596,
+      "lines": 5542,
+      "code": 4594,
       "fns": 126,
       "test": false,
       "snaps": 0,
@@ -2351,8 +2353,8 @@
       "path": "compiler-core/src/type_.rs",
       "crate": "compiler-core",
       "component": "type_",
-      "lines": 1850,
-      "code": 1445,
+      "lines": 1851,
+      "code": 1446,
       "fns": 104,
       "test": false,
       "snaps": 0,
@@ -2462,6 +2464,19 @@
       "nim": [
         "src/gleam_in_nim/typ/hydrator.nim"
       ]
+    },
+    {
+      "path": "compiler-core/src/type_/oracle.rs",
+      "crate": "compiler-core",
+      "component": "type_",
+      "lines": 59,
+      "code": 51,
+      "fns": 1,
+      "test": false,
+      "snaps": 0,
+      "cases": 0,
+      "status": "todo",
+      "nim": []
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
@@ -3893,8 +3908,10 @@
       "test": true,
       "snaps": 6,
       "cases": 9,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_commands.nim"
+      ]
     },
     {
       "path": "test-helpers-rs/src/lib.rs",
