@@ -65,3 +65,5 @@ import test_manifest_writing
 import test_dependencies
 import test_wasm
 import test_no_copies
+import test_new
+import test_fix
