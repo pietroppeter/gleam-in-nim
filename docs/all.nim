@@ -12,6 +12,7 @@ import devlog/the_same_calls_in_bytes
 import devlog/what_a_type_knows
 import devlog/types_meet
 import devlog/the_erlang_generator
+import devlog/the_javascript_generator
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites

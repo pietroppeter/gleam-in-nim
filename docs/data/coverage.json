@@ -272,10 +272,10 @@
       "stage": "javascript",
       "rust_code": 9771,
       "rust_tests": 12032,
-      "status": "started",
-      "nim": "src/gleam_in_nim/javascript/source_map.nim",
-      "post": "source-maps",
-      "notes": "Source maps only so far: the observer and the per-module builder (javascript/source_map.nim), the sourcemap crate (sourcemap.nim, BSD-3-Clause, decision 0014). The 20 source map snapshots reproduce from the reference's JavaScript and maps."
+      "status": "done",
+      "nim": "src/gleam_in_nim/javascript.nim, javascript/expression.nim, javascript/decision.nim, javascript/typescript.nim, javascript/imports.nim, javascript/source_map.nim",
+      "post": "the-javascript-generator",
+      "notes": "The whole generator and the TypeScript declarations: modules, imports, functions, expressions, custom types, case and let assert from decision trees, bit arrays, echo, runtime errors, .d.mts files; and the source maps (javascript/source_map.nim, with the sourcemap crate in sourcemap.nim, BSD-3-Clause, decision 0014). Every JavaScript and TypeScript snapshot of compiler-core/src/javascript reproduces (815, and the 20 source map snapshots); on the 816 cases of assert_js! and assert_ts_def! and 1,259 modules of other upstream tests, the JavaScript and the declarations are identical to upstream's generator, run on the same typed tree (tools/jsgen.sh, oracle tests/differential/javascript)."
     },
     {
       "module": "compiler-core/manifest",
