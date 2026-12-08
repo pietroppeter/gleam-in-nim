@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 110,
-      "code": 70252
+      "files": 107,
+      "code": 68667
     },
     "draft": {
-      "files": 9,
-      "code": 10123
+      "files": 12,
+      "code": 11708
     },
     "verified": {
       "files": 3,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 43916,
-      "draft": 9966,
+      "todo": 42331,
+      "draft": 11551,
       "verified": 5086,
       "conformant": 11060,
       "skip": 0
@@ -712,8 +712,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/bit_array.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build.rs",
@@ -2283,8 +2285,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/constant.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/environment.rs",
@@ -2354,8 +2358,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/guard.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/hydrator.rs",
