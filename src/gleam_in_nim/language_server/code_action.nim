@@ -23,7 +23,7 @@ import std/[algorithm, options, sets, strutils, tables, unicode]
 import pkg/bigints
 import ../[ast, located, rust_enum, src_span, strings, typ]
 import ../parse/lexer
-import ../typ/printer
+import ../typ/[fields, printer]
 import ../ast/visit
 import ../typ/[error, module_interface]
 import ./[lib, reference]
@@ -1554,3 +1554,696 @@ proc patternMatchOnValue*(module: LspModule, lines: LineNumbers, params: CodeAct
   if self.edits.edits.len == 0: return
   newCodeActionBuilder(title).kind(cakQuickFix)
     .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Convert from `use` ---------------------------------------------------------
+
+type ConvertFromUse = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  selectedUse: Option[TypedUse]
+
+method visitTypedUse*(self: ConvertFromUse, use: TypedUse) =
+  # Only variables on the left of `<-`: a pattern cannot go in a function's head.
+  var allVariables = true
+  for assignment in use.assignments:
+    if not assignment.pattern.isVariable: allVariables = false
+  if within(self.params.range, self.edits.srcSpanToLspRange(use.location)) and allVariables:
+    self.selectedUse = some(use)
+  # The innermost `use` under the cursor wins.
+  self.visitTypedExpr(use.call[])
+
+proc convertFromUse*(module: LspModule, lines: LineNumbers,
+                     params: CodeActionParams): seq[CodeAction] =
+  let self = ConvertFromUse(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedUse.isNone: return
+  let use = self.selectedUse.get
+  if use.call[].kind != teCall: return
+  let arguments = use.call[].vCall.arguments
+  let fun = use.call[].vCall.fun[]
+
+  # With labels, the callback needs its label back (`with: fn(acc, item) {`).
+  var callbackLabel = ""
+  var anyLabel = false
+  for arg in arguments:
+    if arg.label.isSome: anyLabel = true
+  if anyLabel:
+    let fieldMap = fun.fieldMap
+    if fieldMap.isSome:
+      let missing = fieldMap.get.missingLabels(arguments)
+      if missing.len > 0: callbackLabel = missing[^1] & ": "
+
+  # The callback is not always the last argument.
+  var callback = none(CallArg[TypedExpr])
+  for arg in arguments:
+    if arg.isUseImplicitCallback:
+      callback = some(arg)
+      break
+  if callback.isNone or callback.get.implicit != some(icUse) or
+      callback.get.value.kind != teFn:
+    return
+  let body = callback.get.value.vFn.body
+  let fnType = callback.get.value.vFn.typ
+
+  let arity = fnType.fnArity
+  let assignments =
+    if arity.isSome and arity.get >= 1: module.code.codeAt(use.assignmentsLocation) else: ""
+
+  # Away goes everything left of the right hand side, arrow included.
+  self.edits.delete(initSrcSpan(use.location.start, use.rightHandSideLocation.start))
+
+  let useLineEnd = use.rightHandSideLocation.stop
+  var hasExplicitArguments = false
+  for arg in arguments:
+    if not arg.isUseImplicitCallback: hasExplicitArguments = true
+  let endsWithClosedParenthesis = useLineEnd >= 1 and module.code[useLineEnd - 1] == ')'
+  var lastArgEnd = useLineEnd - 1
+  for i in countdown(arguments.high, 0):
+    if not arguments[i].isImplicit:
+      lastArgEnd = arguments[i].location.stop
+      break
+  # From the end of the last argument to the `)`, excluded.
+  var textAfterLastArgument = none(string)
+  if lastArgEnd <= useLineEnd - 1 and useLineEnd - 1 <= module.code.len:
+    textAfterLastArgument = some(module.code[lastArgEnd ..< useLineEnd - 1])
+  let hasCommaAfterLastArgument =
+    textAfterLastArgument.isSome and ',' in textAfterLastArgument.get
+  let needsSpaceBeforeCallback = textAfterLastArgument.isSome and
+    textAfterLastArgument.get.len > 0 and not textAfterLastArgument.get.endsWith(' ')
+
+  if endsWithClosedParenthesis:
+    # The `)` moves after the callback.
+    let callbackStart = callbackLabel & "fn(" & assignments & ") {"
+    self.edits.replace(initSrcSpan(useLineEnd - 1, useLineEnd),
+      if hasExplicitArguments and not hasCommaAfterLastArgument: ", " & callbackStart
+      elif needsSpaceBeforeCallback: " " & callbackStart
+      else: callbackStart)
+  else:
+    self.edits.insert(useLineEnd, "(fn(" & assignments & ") {")
+
+  # The body moves in by two spaces.
+  let firstExpressionRange = self.edits.srcSpanToLspRange(body[0].location)
+  let useBodyRange = self.edits.srcSpanToLspRange(use.call[].location)
+  for line in firstExpressionRange.start.line .. useBodyRange.stop.line:
+    self.edits.edits.add TextEdit(range: Range(start: Position(line: line, character: 0),
+                                               stop: Position(line: line, character: 0)),
+                                  newText: "  ")
+  let finalLineIndentation = " ".repeat(useBodyRange.start.character)
+  self.edits.insert(use.call[].location.stop, "\n" & finalLineIndentation & "})")
+  newCodeActionBuilder("Convert from `use`").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Convert to `use` -----------------------------------------------------------
+
+type
+  CallLocations = object
+    callSpan: SrcSpan
+    calledFunctionSpan: SrcSpan
+    callbackArgumentsSpan: Option[SrcSpan]
+    argBeforeCallbackSpan: Option[SrcSpan]
+    callbackBodySpan: SrcSpan
+
+  ConvertToUse = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    selectedCall: Option[CallLocations]
+
+proc turnExpressionIntoUse(expr: TypedExpr): Option[CallLocations] =
+  if expr.kind != teCall: return
+  let call = expr.vCall
+  # The arguments in the order they are written, not the field map's.
+  var arguments = call.arguments
+  arguments.sort(proc (a, b: CallArg[TypedExpr]): int = cmp(a.location.start, b.location.start))
+  if arguments.len == 0: return
+  let last = arguments[^1]
+  if last.implicit.isSome or last.value.kind != teFn: return
+  let callbackArguments = last.value.vFn.arguments
+  let body = last.value.vFn.body
+  let callbackArgumentsSpan =
+    if callbackArguments.len > 0:
+      some(callbackArguments[0].location.merge(callbackArguments[^1].location))
+    else: none(SrcSpan)
+  let argBeforeCallbackSpan =
+    if arguments.len >= 2: some(arguments[^2].location) else: none(SrcSpan)
+  some(CallLocations(callSpan: call.location, calledFunctionSpan: call.fun[].location,
+    callbackArgumentsSpan: callbackArgumentsSpan, argBeforeCallbackSpan: argBeforeCallbackSpan,
+    callbackBodySpan: body[0].location.merge(body[^1].lastLocation)))
+
+proc turnStatementIntoUse(statement: TypedStatement): Option[CallLocations] =
+  if statement.kind == stExpression: turnExpressionIntoUse(statement.vExpression)
+  else: none(CallLocations)
+
+proc selectLast(self: ConvertToUse, statements: seq[TypedStatement]) =
+  ## Only the last statement of a body can become a `use`.
+  if statements.len == 0: return
+  let last = statements[^1]
+  if within(self.params.range, self.edits.srcSpanToLspRange(last.location)):
+    let call = turnStatementIntoUse(last)
+    if call.isSome: self.selectedCall = call
+
+method visitTypedFunction*(self: ConvertToUse, fun: TypedFunction) =
+  self.selectLast(fun.body)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedExprFn*(self: ConvertToUse, node: TypedExprFn) =
+  self.selectLast(node.body)
+  procCall Visit(self).visitTypedExprFn(node)
+
+method visitTypedExprBlock*(self: ConvertToUse, node: TypedExprBlock) =
+  if node.statements.len == 0: return
+  self.selectLast(node.statements)
+  procCall Visit(self).visitTypedExprBlock(node)
+
+proc convertToUse*(module: LspModule, lines: LineNumbers,
+                   params: CodeActionParams): seq[CodeAction] =
+  let self = ConvertToUse(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedCall.isNone: return
+  let c = self.selectedCall.get
+  let indentation = " ".repeat(self.edits.srcSpanToLspRange(c.callSpan).start.character)
+  # The callback's arguments move to the left of the call, after `use`.
+  let leftHandSide =
+    if c.callbackArgumentsSpan.isSome:
+      "use " & module.code.codeAt(c.callbackArgumentsSpan.get) & " <- "
+    else: "use <- "
+  self.edits.insert(c.callSpan.start, leftHandSide)
+  if c.argBeforeCallbackSpan.isNone:
+    # `wibble(fn(...) {` loses everything after `wibble`.
+    self.edits.replace(initSrcSpan(c.calledFunctionSpan.stop, c.callbackBodySpan.start),
+                       "\n" & indentation)
+  else:
+    # `wibble(1, fn(...) {` becomes `wibble(1)`.
+    self.edits.replace(initSrcSpan(c.argBeforeCallbackSpan.get.stop, c.callbackBodySpan.start),
+                       ")\n" & indentation)
+  # The body moves out by two spaces.
+  let bodyRange = self.edits.srcSpanToLspRange(c.callbackBodySpan)
+  for line in bodyRange.start.line + 1 .. bodyRange.stop.line:
+    self.edits.deleteRange(Range(start: Position(line: line, character: 0),
+                                 stop: Position(line: line, character: 2)))
+  # And the closing `}` and `)` go.
+  self.edits.delete(initSrcSpan(c.callbackBodySpan.stop, c.callSpan.stop))
+  newCodeActionBuilder("Convert to `use`").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Convert to function call ---------------------------------------------------
+
+type ConvertToFunctionCall = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  locations: Option[(SrcSpan, SrcSpan, PipelineAssignmentKind)]
+    ## The value piped, the call it goes into, and how.
+
+method visitTypedExprPipeline*(self: ConvertToFunctionCall, node: TypedExprPipeline) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  var all: seq[(SrcSpan, PipelineAssignmentKind)]
+  for (call, kind) in node.assignments: all.add (call.location, kind)
+  all.add (node.final[].location, node.finallyKind)
+  # Everything before the step under the cursor becomes its argument.
+  var accumulated = node.firstValue.location
+  var found = false
+  for (location, kind) in all:
+    if within(self.params.range, self.edits.srcSpanToLspRange(location)):
+      self.locations = some((accumulated, location, kind))
+      found = true
+      break
+    accumulated = accumulated.merge(location)
+  if not found:
+    # On the first value (or a single step): the first step.
+    self.locations = some((node.firstValue.location, all[0][0], all[0][1]))
+  procCall Visit(self).visitTypedExprPipeline(node)
+
+proc convertToFunctionCall*(module: LspModule, lines: LineNumbers,
+                            params: CodeActionParams): seq[CodeAction] =
+  let self = ConvertToFunctionCall(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.locations.isNone: return
+  let (firstValue, call, callKind) = self.locations.get
+  self.edits.delete(initSrcSpan(firstValue.start, call.start))
+  let text = module.code.codeAt(firstValue)
+  case callKind.kind
+  of pkHole: self.edits.replace(callKind.vHole.hole, text)
+  of pkFunctionCall: self.edits.insert(call.stop, "(" & text & ")")
+  of pkFirstArgument:
+    let second = callKind.vFirstArgument.secondArgument
+    if second.isSome: self.edits.insert(second.get.start, text & ", ")
+    else: self.edits.insert(call.stop - 1, text)
+  of pkEcho: self.edits.insert(call.stop, " " & text)
+  newCodeActionBuilder("Convert to function call").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Inline variable ------------------------------------------------------------
+
+type InlineVariable = ref object of Visit
+  module: LspModule
+  edits: TextEdits
+  params: CodeActionParams
+  actions: seq[CodeAction]
+
+proc maybeInline(self: InlineVariable, location: SrcSpan, name: string) =
+  let references = newFindVariableReferences(location, name).findInModule(self.module.ast)
+  if references.len != 1: return
+  var reference: VariableReference
+  for r in references: reference = r
+  let statement = self.module.ast.findStatement(location.start)
+  if statement.isNone or statement.get.kind != stAssignment: return
+  let assignment = statement.get.vAssignment[]
+  # Only `let name = value`, and only one written by hand.
+  if assignment.pattern.kind != paVariable: return
+  if assignment.kind.kind == akGenerated: return
+  let value = self.module.code.codeAt(assignment.value.location)
+  case reference.kind
+  of vrVariable: self.edits.replace(reference.location, value)
+  of vrLabelShorthand: self.edits.insert(reference.location.stop, " " & value)
+  var deleted = assignment.location
+  deleted.stop = nextNonwhitespace(self.module.code, deleted.stop)
+  self.edits.delete(deleted)
+  newCodeActionBuilder("Inline variable").kind(cakRefactorInline)
+    .changes(self.params.path, self.edits.edits).preferred(false).pushTo(self.actions)
+  self.edits.edits = @[]
+
+method visitTypedAssignment*(self: InlineVariable, assignment: TypedAssignment) =
+  if assignment.pattern.kind != paVariable:
+    procCall Visit(self).visitTypedAssignment(assignment)
+    return
+  let variable = assignment.pattern.vVariable
+  # From `let` to the name: the action works over the keyword too.
+  let range = self.edits.srcSpanToLspRange(
+    initSrcSpan(assignment.location.start, variable.location.stop))
+  if not within(self.params.range, range):
+    procCall Visit(self).visitTypedAssignment(assignment)
+    return
+  self.maybeInline(variable.location, variable.name)
+
+method visitTypedExprVar*(self: InlineVariable, node: TypedExprVar) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  if node.constructor.variant.kind != vcLocalVariable: return
+  let local = node.constructor.variant.vLocalVariable
+  # Only variables of a `let`.
+  if local.origin.declaration.kind != vdLetPattern: return
+  self.maybeInline(local.location, node.name)
+
+method visitTypedPatternVariable*(self: InlineVariable, node: PatternVariable[Type]) =
+  if node.origin.declaration.kind != vdLetPattern: return
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  self.maybeInline(node.location, node.name)
+
+proc inlineVariable*(module: LspModule, lines: LineNumbers,
+                     params: CodeActionParams): seq[CodeAction] =
+  let self = InlineVariable(module: module, edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  self.actions
+
+# -- Convert to pipe ------------------------------------------------------------
+
+type
+  VisitedItem = enum viRegularExpression, viUseRightHandSide, viPipelineFinalStep
+
+  ConvertToPipeArg = object
+    called: SrcSpan ## The called function.
+    call: SrcSpan ## The whole call.
+    position: int ## Of the argument, from 0.
+    arg: TypedCallArg ## The argument to pipe.
+    nextArg: Option[SrcSpan] ## The argument after it, if any.
+
+  ConvertToPipe = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    argumentToPipe: Option[ConvertToPipeArg]
+    visitedItem: VisitedItem
+
+method visitTypedExprCall*(self: ConvertToPipe, node: TypedExprCall) =
+  for arg in node.arguments:
+    if arg.isCaptureHole: return
+  # The call made by a `use` or by the last step of a pipeline: only its parts.
+  if self.visitedItem != viRegularExpression:
+    self.visitedItem = viRegularExpression
+    self.visitTypedExpr(node.fun[])
+    for arg in node.arguments: procCall Visit(self).visitTypedCallArg(arg)
+    return
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  # The argument under the cursor, or the first one when on the function.
+  var position = -1
+  for i, arg in node.arguments:
+    if within(self.params.range, self.edits.srcSpanToLspRange(arg.location)):
+      position = i
+      break
+  if position < 0 and node.arguments.len > 0: position = 0
+  if position < 0: return
+  self.argumentToPipe = some(ConvertToPipeArg(called: node.fun[].location,
+    call: node.location, position: position, arg: node.arguments[position],
+    nextArg: if position + 1 < node.arguments.len: some(node.arguments[position + 1].location)
+             else: none(SrcSpan)))
+  # A nested call under the cursor wins.
+  for arg in node.arguments: procCall Visit(self).visitTypedCallArg(arg)
+
+method visitTypedExprPipeline*(self: ConvertToPipe, node: TypedExprPipeline) =
+  # Only the first step of a pipeline can take the action.
+  procCall Visit(self).visitTypedPipelineAssignment(node.firstValue)
+  self.visitedItem = viPipelineFinalStep
+  self.visitTypedExpr(node.final[])
+
+method visitTypedUse*(self: ConvertToPipe, use: TypedUse) =
+  self.visitedItem = viUseRightHandSide
+  procCall Visit(self).visitTypedUse(use)
+
+proc convertToPipe*(module: LspModule, lines: LineNumbers,
+                    params: CodeActionParams): seq[CodeAction] =
+  let self = ConvertToPipe(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.argumentToPipe.isNone: return
+  let p = self.argumentToPipe.get
+  let arg = p.arg
+  let argLocation =
+    if arg.usesLabelShorthand: initSrcSpan(arg.location.start, arg.location.stop - 1)
+    elif arg.label.isSome: arg.value.location
+    else: arg.location
+  var argText = module.code.codeAt(argLocation)
+  # A binary operation binding looser than `|>` needs braces.
+  if arg.value.kind == teBinOp and arg.value.vBinOp.operator.precedence < PIPE_PRECEDENCE:
+    argText = "{ " & argText & " }"
+  if arg.usesLabelShorthand:
+    self.edits.insert(arg.location.stop, " _")
+  elif arg.label.isSome:
+    self.edits.replace(arg.value.location, "_")
+  elif p.nextArg.isSome and p.position == 0:
+    self.edits.delete(initSrcSpan(arg.location.start, p.nextArg.get.start))
+  elif p.nextArg.isNone and p.position == 0:
+    self.edits.delete(initSrcSpan(p.called.stop, p.call.stop))
+  else:
+    self.edits.replace(arg.location, "_")
+  self.edits.insert(p.call.start, argText & " |> ")
+  newCodeActionBuilder("Convert to pipe").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Interpolate string ---------------------------------------------------------
+
+type
+  StringLiteralPosition = enum slFirstPipelineStep, slOther
+
+  StringInterpolationKind = enum siInterpolateValue, siSplitString
+  StringInterpolation = object
+    kind: StringInterpolationKind
+    valueLocation: SrcSpan ## What to interpolate.
+    splitAt: int ## Where to split.
+
+  InterpolateString = ref object of Visit
+    module: LspModule
+    edits: TextEdits
+    params: CodeActionParams
+    stringInterpolation: Option[(SrcSpan, StringInterpolation)]
+    stringLiteralPosition: StringLiteralPosition
+
+proc visitLiteralString(self: InterpolateString, stringLocation: SrcSpan,
+                        position: StringLiteralPosition) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(stringLocation)): return
+  let selection = self.edits.lspRangeToSrcSpan(self.params.range)
+  # Not with a delimiting quote selected.
+  if selection.start == stringLocation.start or selection.stop == stringLocation.stop: return
+  let name = self.module.code[selection.start ..< selection.stop]
+  # A one-space selection (Helix, Kakoune) counts as no selection.
+  let interpolation =
+    if selection.start == selection.stop or
+        (selection.stop - selection.start == 1 and name == " "):
+      StringInterpolation(kind: siSplitString, splitAt: selection.start)
+    else:
+      StringInterpolation(kind: siInterpolateValue, valueLocation: selection)
+  self.stringInterpolation = some((stringLocation, interpolation))
+  self.stringLiteralPosition = position
+
+method visitTypedExprString*(self: InterpolateString, node: TypedExprString) =
+  self.visitLiteralString(node.location, slOther)
+
+method visitTypedExprPipeline*(self: InterpolateString, node: TypedExprPipeline) =
+  if node.firstValue.value[].isLiteralString:
+    self.visitLiteralString(node.firstValue.location, slFirstPipelineStep)
+  else:
+    procCall Visit(self).visitTypedPipelineAssignment(node.firstValue)
+  for (a, _) in node.assignments: procCall Visit(self).visitTypedPipelineAssignment(a)
+  self.visitTypedExpr(node.final[])
+
+proc interpolateString*(module: LspModule, lines: LineNumbers,
+                        params: CodeActionParams): seq[CodeAction] =
+  let self = InterpolateString(module: module, edits: initTextEdits(lines), params: params,
+                               stringLiteralPosition: slOther)
+  self.visitTypedModule(module.ast.definitions)
+  if self.stringInterpolation.isNone: return
+  let (stringLocation, interpolation) = self.stringInterpolation.get
+  let firstStep = self.stringLiteralPosition == slFirstPipelineStep
+  if firstStep: self.edits.insert(stringLocation.start, "{ ")
+  case interpolation.kind
+  of siInterpolateValue:
+    let value = interpolation.valueLocation
+    let name = module.code.codeAt(value)
+    if value.start == stringLocation.start + 1:
+      self.edits.insert(stringLocation.start, name & " <> ")
+    elif value.stop == stringLocation.stop - 1:
+      self.edits.insert(stringLocation.stop, " <> " & name)
+    else:
+      self.edits.insert(value.start, "\" <> " & name & " <> \"")
+    self.edits.delete(value)
+  of siSplitString:
+    let at = interpolation.splitAt
+    if at <= stringLocation.start + 1 or at >= stringLocation.stop - 1: return
+    self.edits.insert(at, "\" <> todo <> \"")
+  if firstStep: self.edits.insert(stringLocation.stop, " }")
+  newCodeActionBuilder("Interpolate string").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Variable names in some code ------------------------------------------------
+
+type VariablesNames = ref object of Visit
+  ## Upstream `VariablesNames`: every variable used in some code.
+  names: HashSet[string]
+
+method visitTypedExprVar*(self: VariablesNames, node: TypedExprVar) =
+  self.names.incl node.name
+
+proc variablesNamesFromStatements(statements: seq[TypedStatement]): HashSet[string] =
+  let v = VariablesNames()
+  for statement in statements: v.visitTypedStatement(statement)
+  v.names
+
+proc variablesNamesFromExpression(expression: TypedExpr): HashSet[string] =
+  let v = VariablesNames()
+  v.visitTypedExpr(expression)
+  v.names
+
+proc reserveVariableNames(self: var NameGenerator, names: HashSet[string]) =
+  for name in names: self.addUsedName(name)
+
+# -- Expand function capture ----------------------------------------------------
+
+type ExpandFunctionCapture = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  data: Option[(SrcSpan, SrcSpan, Type, HashSet[string])]
+    ## The capture, its hole, the hole's type, the names it uses.
+
+method visitTypedExprFn*(self: ExpandFunctionCapture, node: TypedExprFn) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)) and
+      node.kind.isCapture and node.arguments.len == 1:
+    self.data = some((node.location, node.arguments[0].location, node.arguments[0].typ,
+                      variablesNamesFromStatements(node.body)))
+  procCall Visit(self).visitTypedExprFn(node)
+
+proc expandFunctionCapture*(module: LspModule, lines: LineNumbers,
+                            params: CodeActionParams): seq[CodeAction] =
+  let self = ExpandFunctionCapture(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.data.isNone: return
+  let (functionSpan, holeSpan, holeType, reserved) = self.data.get
+  var names = NameGenerator()
+  names.reserveVariableNames(reserved)
+  let name = names.generateNameFromType(holeType)
+  self.edits.replace(holeSpan, name)
+  self.edits.insert(functionSpan.stop, " }")
+  self.edits.insert(functionSpan.start, "fn(" & name & ") { ")
+  newCodeActionBuilder("Expand function capture").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Wrap in block --------------------------------------------------------------
+
+type WrapInBlock = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  selectedExpression: Option[SrcSpan]
+
+method visitTypedAssignment*(self: WrapInBlock, assignment: TypedAssignment) =
+  self.visitTypedExpr(assignment.value)
+  if not within(self.params.range, self.edits.srcSpanToLspRange(assignment.value.location)):
+    return
+  # A block is not wrapped in another one.
+  if assignment.value.kind != teBlock:
+    self.selectedExpression = some(assignment.value.location)
+  procCall Visit(self).visitTypedAssignment(assignment)
+
+method visitTypedClause*(self: WrapInBlock, clause: TypedClause) =
+  procCall Visit(self).visitTypedClause(clause)
+  if not within(self.params.range, self.edits.srcSpanToLspRange(clause.then.location)): return
+  if clause.then.kind != teBlock:
+    self.selectedExpression = some(clause.then.location)
+  # Upstream visits the clause a second time here.
+  procCall Visit(self).visitTypedClause(clause)
+
+proc wrapInBlock*(module: LspModule, lines: LineNumbers,
+                  params: CodeActionParams): seq[CodeAction] =
+  let self = WrapInBlock(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedExpression.isNone: return
+  let span = self.selectedExpression.get
+  # The expression and the character after it.
+  if span.stop + 1 > module.code.len: return
+  let exprString = module.code[span.start ..< span.stop + 1]
+  let range = self.edits.srcSpanToLspRange(span)
+  let indentSize = countIndentation(module.code, lines, range.start.line)
+  let indent = " ".repeat(indentSize)
+  let innerIndent = " ".repeat(indentSize + 2)
+  self.edits.replace(span, "{\n" & innerIndent & exprString & indent & "}")
+  newCodeActionBuilder("Wrap in block").kind(cakRefactorExtract)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Remove block ---------------------------------------------------------------
+
+type
+  RemoveBlockPosition = enum rbInsideBinOp, rbOutsideBinOp
+
+  RemoveBlock = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    blockSpan: Option[SrcSpan]
+    position: RemoveBlockPosition
+
+method visitTypedExprBinOp*(self: RemoveBlock, node: TypedExprBinOp) =
+  let old = self.position
+  self.position = rbInsideBinOp
+  self.visitTypedExpr(node.left[])
+  self.position = rbInsideBinOp
+  self.visitTypedExpr(node.right[])
+  self.position = old
+
+method visitTypedExprBlock*(self: RemoveBlock, node: TypedExprBlock) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  if node.statements.len == 1:
+    let value = node.statements[0]
+    if value.kind != stExpression:
+      procCall Visit(self).visitTypedExprBlock(node)
+    elif value.vExpression.kind in {teBinOp, tePipeline}:
+      # `{ a + b } * c` keeps its braces.
+      if self.position == rbOutsideBinOp: self.blockSpan = some(node.location)
+    else:
+      self.blockSpan = some(node.location)
+  procCall Visit(self).visitTypedExprBlock(node)
+
+proc removeBlock*(module: LspModule, lines: LineNumbers,
+                  params: CodeActionParams): seq[CodeAction] =
+  let self = RemoveBlock(edits: initTextEdits(lines), params: params,
+                         position: rbOutsideBinOp)
+  self.visitTypedModule(module.ast.definitions)
+  if self.blockSpan.isNone: return
+  let span = self.blockSpan.get
+  self.edits.delete(initSrcSpan(span.start, span.start + 1))
+  self.edits.delete(initSrcSpan(span.stop - 1, span.stop))
+  newCodeActionBuilder("Remove block").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Wrap in an anonymous function ----------------------------------------------
+
+type WrapInAnonymousFunction = ref object of Visit
+  edits: TextEdits
+  params: CodeActionParams
+  functions: seq[(SrcSpan, seq[Type], HashSet[string])]
+    ## Each function to wrap, its arguments' types and the names it uses.
+
+method visitTypedExpr*(self: WrapInAnonymousFunction, expr: TypedExpr) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(expr.location)): return
+  let typ = expr.typ
+  # Not a function literal: it is already one.
+  if typ.kind == tpFn and expr.kind != teFn:
+    self.functions.add (expr.location, typ.vFn.arguments, variablesNamesFromExpression(expr))
+  procCall Visit(self).visitTypedExpr(expr)
+
+method visitTypedExprCall*(self: WrapInAnonymousFunction, node: TypedExprCall) =
+  # A function called explicitly is not offered; one called implicitly is.
+  var anyImplicit = false
+  for arg in node.arguments:
+    if arg.isImplicit: anyImplicit = true
+  if anyImplicit: self.visitTypedExpr(node.fun[])
+  else: procCall Visit(self).visitTypedExpr(node.fun[])
+  for arg in node.arguments: self.visitTypedCallArg(arg)
+
+method visitTypedExprRecordUpdate*(self: WrapInAnonymousFunction,
+                                   node: TypedExprRecordUpdate) =
+  # Not the constructor of a record update.
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.constructor[].location)) and
+      node.constructor[].isRecordConstructorFunction:
+    return
+  procCall Visit(self).visitTypedExprRecordUpdate(node)
+
+proc wrapInAnonymousFunction*(module: LspModule, lines: LineNumbers,
+                              params: CodeActionParams): seq[CodeAction] =
+  let self = WrapInAnonymousFunction(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  for (location, arguments, reserved) in self.functions:
+    var names = NameGenerator()
+    names.reserveVariableNames(reserved)
+    var parts: seq[string]
+    for typ in arguments: parts.add names.generateNameFromType(typ)
+    let args = parts.join(", ")
+    self.edits.insert(location.start, "fn(" & args & ") { ")
+    self.edits.insert(location.stop, "(" & args & ") }")
+    newCodeActionBuilder("Wrap in anonymous function").kind(cakRefactorRewrite)
+      .changes(params.path, self.edits.edits).pushTo(result)
+    self.edits.edits = @[]
+
+# -- Remove an anonymous function wrapper ---------------------------------------
+
+type UnwrapAnonymousFunction = ref object of Visit
+  code: string
+  edits: TextEdits
+  params: CodeActionParams
+  functions: seq[(SrcSpan, int, SrcSpan, int)]
+    ## The anonymous function, where its body starts, the inner call and
+    ## where its arguments start.
+
+proc registerFunction(self: UnwrapAnonymousFunction, node: TypedExprFn) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  if node.kind.kind != flAnonymous: return
+  let bodyStart = nextNonwhitespace(self.code, node.kind.vAnonymous.head.stop)
+  # A single call, with exactly the function's arguments, in order.
+  if node.body.len != 1 or node.body[0].kind != stExpression or
+      node.body[0].vExpression.kind != teCall:
+    return
+  let call = node.body[0].vExpression.vCall
+  if call.openParenthesis.isNone: return
+  var outer, inner: seq[Option[string]]
+  for a in node.arguments:
+    case a.names.kind
+    of agNamed: outer.add some(a.names.vNamed.name)
+    of agDiscard: outer.add none(string)
+    of agNamedLabelled, agLabelledDiscard: doAssert false, "unreachable"
+  for a in call.arguments:
+    if a.value.kind == teVar: inner.add some(a.value.vVar.name)
+    else: inner.add none(string)
+  if inner != outer: return
+  self.functions.add (node.location, bodyStart, call.location, call.openParenthesis.get)
+
+method visitTypedExprFn*(self: UnwrapAnonymousFunction, node: TypedExprFn) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  self.registerFunction(node)
+  procCall Visit(self).visitTypedExprFn(node)
+
+proc unwrapAnonymousFunction*(module: LspModule, lines: LineNumbers,
+                              params: CodeActionParams): seq[CodeAction] =
+  let self = UnwrapAnonymousFunction(code: module.code, edits: initTextEdits(lines),
+                                     params: params)
+  self.visitTypedModule(module.ast.definitions)
+  for (outer, bodyStart, inner, argumentsStart) in self.functions:
+    var edits = initTextEdits(lines)
+    # The head and the `{`, keeping comments before the call.
+    edits.delete(initSrcSpan(outer.start, nextNonwhitespace(module.code, bodyStart + 1)))
+    # The call's arguments.
+    edits.delete(initSrcSpan(argumentsStart, inner.stop))
+    # The `}` and the spaces before it.
+    edits.delete(initSrcSpan(previousNonwhitespace(module.code, outer.stop - 1), outer.stop))
+    newCodeActionBuilder("Remove anonymous function wrapper").kind(cakRefactorRewrite)
+      .changes(params.path, edits.edits).pushTo(result)

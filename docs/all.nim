@@ -17,6 +17,7 @@ import devlog/two_runtimes
 import devlog/loading_a_module
 import devlog/the_cache_of_a_module
 import devlog/compiling_a_package
+import devlog/compiling_the_corpus
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -68,4 +69,5 @@ import devlog/renaming_without_breaking
 import devlog/what_to_type_next
 import devlog/small_fixes_first
 import devlog/rewriting_a_case
+import devlog/same_code_another_shape
 import devlog/package_interface
