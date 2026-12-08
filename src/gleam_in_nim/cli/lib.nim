@@ -19,10 +19,7 @@
 
 import std/[options, os, strutils, tables]
 import ../[build, clap, error, io, paths, requirement]
-import ../javascript
-import ../package_interface
 import ../analyse/inferred
-import ../typ/module_interface
 import ../build/[module, project_compiler, telemetry]
 import ./[cli, compile_package, dependencies, format, fs, lsp, run]
 import ./new as clinew
@@ -30,6 +27,7 @@ import ./add as cliadd
 import ./remove as cliremove
 import ./fix as clifix
 import ./docs as clidocs
+import ./exports  # `export` is a keyword in Nim
 import ./build as clibuild
 
 const CompilerVersion* = "1.19.2"
@@ -433,44 +431,14 @@ proc commandBuild(paths: ProjectPaths, target: Option[Target],
 proc clean(paths: ProjectPaths) =
   fs.deleteDirectory(paths.buildDirectory)
 
-proc writePathOrStdout(output: Option[string], content: string) =
-  ## export.rs `write_path_or_stdout`.
-  if output.isSome: fs.write(output.get, content)
-  else: stdout.write content
-
-proc writeScopedPathOrStdout(paths: ProjectPaths, output: Option[string], content: string) =
-  ## export.rs `write_scoped_path_or_stdout`: a path relative to the project.
-  if output.isSome:
-    let path = os.joinPath(paths.root, output.get)
-    createDir(path.parentDir)
-    fs.write(path, content)
-  else: stdout.write content
-
-proc exportPackageInterface(paths: ProjectPaths, output: Option[string]) =
-  ## export.rs `package_interface`.
-  var built = clibuild.main(paths, Options(
-    mode: mdProd,
-    target: none(Target),
-    codegen: cgNone,
-    compile: cpAll,
-    warningsAsErrors: false,
-    rootTargetSupport: tsEnforced,
-    noPrintProgress: false,
-    erlangOutput: eoBinary), downloadDependencies(paths, newReporter()))
-  built.rootPackage.attachDocAndModuleComments()
-  var cached = initTable[string, ModuleInterface]()
-  for name, value in built.moduleInterfaces: cached[name] = value
-  let root = built.rootPackage
-  let packageInterface = fromPackage(root.config, root.modules, root.cachedModuleNames, cached)
-  writeScopedPathOrStdout(paths, output, packageInterface.toPrettyJson)
-
 proc notPorted(name: string) {.noreturn.} =
   stderr.write "error: `gleam " & name & "` is not in the port yet\n"
   quit 1
 
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
-                         "clean", "lsp", "export javascript-prelude",
-                         "export typescript-prelude", "export package-interface", "new", "fix",
+                         "clean", "lsp", "export escript", "export erlang-shipment",
+                         "export javascript-prelude", "export typescript-prelude",
+                         "export package-interface", "export package-information", "new", "fix",
                          "deps download", "deps update", "update", "add", "remove",
                          "deps list", "deps tree", "deps outdated"]
   ## The commands `run` can do so far, by their path of subcommands.
@@ -513,6 +481,10 @@ proc run*(m: Matches, directory: string) =
     clean(findProjectPaths(directory))
   of "lsp":
     lsp.main()
+  of "export escript":
+    exports.escript(findProjectPaths(directory))
+  of "export erlang-shipment":
+    exports.erlangShipment(findProjectPaths(directory))
   of "deps download":
     discard resolveAndDownload(findProjectPaths(directory), newReporter(),
       none((seq[(string, Requirement)], bool)), @[],
@@ -531,11 +503,13 @@ proc run*(m: Matches, directory: string) =
   of "deps update", "update":
     dependencies.update(findProjectPaths(directory), m.getAll("packages"), newReporter())
   of "export javascript-prelude":
-    writePathOrStdout(m.get("output"), PRELUDE)
+    exports.javascriptPrelude(m.get("output"))
   of "export typescript-prelude":
-    writePathOrStdout(m.get("output"), PRELUDE_TS_DEF)
+    exports.typescriptPrelude(m.get("output"))
   of "export package-interface":
-    exportPackageInterface(findProjectPaths(directory), m.get("output"))
+    exports.packageInterface(findProjectPaths(directory), m.get("output"))
+  of "export package-information":
+    exports.packageInformation(findProjectPaths(directory), m.get("output"))
   of "new":
     clinew.create(clinew.NewOptions(
       projectRoot: m.get("project_root").get,

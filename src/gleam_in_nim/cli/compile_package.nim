@@ -81,9 +81,12 @@ proc command*(options: CompilePackage) =
   let config = readConfig(paths.rootConfig)
 
   let io = newProjectIO()
-  # Upstream initialises the BEAM compiler here when it will be needed.
+  # Initialise the BEAM compiler instance eagerly, so we don't have to wait
+  # for it to boot when we come to use it for the first time.
   if options.target == tgErlang and not options.skipBeamCompilation:
-    raiseAssert "unported: compiling Erlang to BEAM (drop --no-beam only once beam_compiler.rs is ported)"
+    io.initialiseBeamCompiler()
+  # Upstream stops the compiler when `io` is dropped.
+  defer: io.close()
   let mode = if options.noDev: mdProd else: mdDev
   let appFile =
     if options.skipBeamCompilation: none(ErlangAppCodegenConfiguration)

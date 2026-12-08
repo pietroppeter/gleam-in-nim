@@ -1,0 +1,29 @@
+== gleam run, reference
+  Compiling decimal
+  Compiling thoas
+===> Analyzing applications...
+===> Compiling thoas
+  Compiling mixed
+   Compiled in TIME
+    Running mixed.main
+[90msrc/mixed.gleam:13[39m
+"[1,2,3]"
+[90msrc/mixed.gleam:14[39m
+"1.50"
+== gleam run, port
+  Compiling decimal
+  Compiling thoas
+===> Analyzing applications...
+===> Compiling thoas
+  Compiling mixed
+   Compiled in TIME
+    Running mixed.main
+[90msrc/mixed.gleam:13[39m
+"[1,2,3]"
+[90msrc/mixed.gleam:14[39m
+"1.50"
+run: same
+== build/dev files that differ (path, md5 reference, md5 port)
+./erlang/mixed/_gleam_artefacts/mixed.cache 2ba37fde 5e4ea68a
+./erlang/thoas/_build/prod/lib/.rebar3/rebar_compiler_erl/source.dag bb64fc8f 2a18b23d
+files: 23 reference, 23 port

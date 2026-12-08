@@ -267,3 +267,9 @@ proc gleamFiles*(dir: string): seq[string] =
   if dirExists(dir): walk(dir, all)
   for path in all:
     if isGleamPath(path, dir): result.add path
+
+proc makeExecutable*(path: string) =
+  ## `make_executable`: mode 0755.
+  fileIo(fkFile, action(fiaUpdatePermissions), path):
+    setFilePermissions(path, {fpUserRead, fpUserWrite, fpUserExec, fpGroupRead, fpGroupExec,
+                              fpOthersRead, fpOthersExec})

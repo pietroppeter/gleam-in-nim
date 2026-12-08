@@ -1,0 +1,12 @@
+[OK] escript_success
+[OK] escript_success_with_dependency
+[OK] escript_without_main_function
+[OK] escript_with_wrong_arity_main_function
+[OK] javascript_prelude
+[OK] typescript_prelude
+[OK] package_information
+[OK] package_interface
+[OK] compile_package_no_beam
+[OK] compile_package_beam
+[OK] compile_package_beam_no_dev
+[OK] docs_build_with_invalid_symlink

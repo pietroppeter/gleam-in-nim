@@ -116,6 +116,10 @@ const projectSteps: seq[(seq[string], string)] = @[
   (@["export", "typescript-prelude", "--out=prelude.d.mts"], ""),
   (@["export", "package-interface"], ""),
   (@["export", "package-interface", "--out", "out/interface.json"], ""),
+  (@["export", "package-information"], ""),
+  (@["export", "package-information", "--out", "out/information.json"], ""),
+  (@["export", "escript"], ""),
+  (@["export", "erlang-shipment"], ""),
   (@["clean"], ""),
   (@["clean"], ""),
   (@["build", "--target", "javascript"], ""),
@@ -138,6 +142,10 @@ proc tree(dir: string): string =
     # step hex-client ports it).
     if path.endsWith(".lock") or path.startsWith("build/packages/"): continue
     if path.startsWith("build/"): files.add path & " (build)"
+    elif path == "tidy":
+      # The escript: its archive is stored by the port, deflated by the
+      # reference (docs/divergences.md); the header is compared.
+      files.add path & "\n" & readFile(dir / path).splitLines()[0 .. 2].join("\n")
     else: files.add path & "\n" & readFile(dir / path)
   files.sort()
   files.join("\n---\n")
