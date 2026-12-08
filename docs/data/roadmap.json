@@ -827,7 +827,7 @@
             "javascript"
           ],
           "post": "gleam-tests-on-node",
-          "pr": "",
+          "pr": "100",
           "owner": "Set dev practices, port the parser"
         }
       ]
