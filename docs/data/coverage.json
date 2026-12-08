@@ -93,9 +93,9 @@
       "rust_code": 10201,
       "rust_tests": 1214,
       "status": "started",
-      "nim": "src/gleam_in_nim/ast.nim, ast/untyped.nim, ast/constant.nim, ast/typed.nim, ast/typed_functions.nim, ast/constant_typed.nim, ast/visit.nim",
+      "nim": "src/gleam_in_nim/ast.nim, ast/untyped.nim, ast/constant.nim, ast/typed.nim, ast/typed_functions.nim, ast/constant_typed.nim, ast/visit.nim, located.nim",
       "post": "the-syntax-tree",
-      "notes": "The untyped and the typed tree: every type, their functions, the visitor. find_node, find_statement and Located wait for the language server; TypedModule for the types step. Draft until the parser and the type checker build real trees to compare."
+      "notes": "The untyped and the typed tree: every type, their functions, the visitor. find_node, find_statement and Located are in located.nim (step lsp-engine, post under-the-cursor); TypedModule came with the types step. Draft until the parser and the type checker build real trees to compare."
     },
     {
       "module": "compiler-core/ast_folder",
@@ -482,10 +482,10 @@
       "stage": "lsp",
       "rust_code": 22647,
       "rust_tests": 31969,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/located.nim",
+      "post": "under-the-cursor",
+      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Next: hover and go to definition."
     },
     {
       "module": "pretty-arena",
