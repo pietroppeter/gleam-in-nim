@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 78,
-      "code": 37037
+      "files": 75,
+      "code": 36166
     },
     "draft": {
-      "files": 29,
-      "code": 31430
+      "files": 32,
+      "code": 32301
     },
     "verified": {
       "files": 10,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 23515,
-      "draft": 18459,
+      "todo": 23415,
+      "draft": 18559,
       "verified": 9218,
       "conformant": 18836,
       "skip": 0
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 4379,
-      "draft": 12697,
+      "todo": 3608,
+      "draft": 13468,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -597,8 +597,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/analyse/name.nim"
+      ]
     },
     {
       "path": "compiler-core/src/analyse/tests.rs",
@@ -3469,8 +3471,11 @@
       "test": false,
       "snaps": 0,
       "cases": 16,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/feedback.nim",
+        "tests/test_feedback.nim"
+      ]
     },
     {
       "path": "language-server/src/files.rs",
@@ -3482,8 +3487,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/files.nim"
+      ]
     },
     {
       "path": "language-server/src/lib.rs",

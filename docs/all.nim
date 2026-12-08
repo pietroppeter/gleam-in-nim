@@ -73,4 +73,9 @@ import devlog/same_code_another_shape
 import devlog/giving_it_a_name
 import devlog/package_interface
 import devlog/filling_in_the_blanks
+import devlog/gleam_tests_on_node
+import devlog/writing_it_for_you
+import devlog/names_and_imports
+import devlog/folding_and_symbols
+import devlog/what_the_editor_is_told
 import devlog/where_the_time_goes

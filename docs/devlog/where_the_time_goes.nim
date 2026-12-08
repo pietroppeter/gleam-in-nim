@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 Y | Where the time goes | A side quest after milestone M3: the port wrote the same files as gleam but took eight times as long on the standard library. A profiler shows where the time went, mostly into copying what Rust only lends, and three small fixes make it two to four times as fast, with the same output.
+## devlog: 8 Dec 2026 ZD | Where the time goes | A side quest after milestone M3: the port wrote the same files as gleam but took eight times as long on the standard library. A profiler shows where the time went, mostly into copying what Rust only lends, and three small fixes make it two to four times as fast, with the same output.
 ## kind: side
 import std/[algorithm, json, math, monotimes, os, strutils, tables, times]
 import nimib
@@ -392,10 +392,10 @@ Rust or only fast enough.
   every test give the same answers as before.
 - **One for the project compiler, already filed.** Sharing the importable modules is in the
   roadmap step *project-compiler*; the table above is its measurement, and its owner has it.
-- **Something unrelated, carried out here.** Picking this post's letter showed that 8 December
-  had reached Y. The devlog sorted letters as strings, so a 27th post, `AA`, would have sorted
-  before `B`. Posts are now sorted by the length of the letter first, and AGENTS.md says that
-  after Z come AA, AB and so on.
+- **Something unrelated, carried out here.** 8 December ran out of letters while this quest
+  was running. The threads that got past Z first chose ZA, ZB, ZC, which the devlog sorts
+  correctly as plain strings (AA would have sorted before B). AGENTS.md now says so, so that
+  the next busy day does not invent another scheme.
 
 ### Next side quests
 

@@ -123,8 +123,9 @@ docs/                  the site: every page is a nimib notebook
 - Its first line is `## devlog: 12 Nov 2026 A | Title | One-sentence lede.` The letter orders
   the posts of one day (A, B, C, in the order they were written, which is the order to read
   them in): take the next free one, also counting the posts of open pull requests. After Z
-  come AA, AB and so on. The devlog index and the home page find the post from this line and
-  show the letter; two posts of one day with the same letter fail the build.
+  come ZA, ZB and so on, which sort after Z as they are. The devlog index and the home page
+  find the post from this line and show the letter; two posts of one day with the same letter
+  fail the build.
 - Its second line is `## kind: research` (or `plan`, `port`, `tooling`, `side` for a side quest).
 - After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
   contents and the review mode. Then Markdown and blocks, then `nbSave`.
