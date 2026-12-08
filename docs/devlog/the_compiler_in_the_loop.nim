@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZG | The compiler in the loop | The language server keeps one project compiler alive and runs it again whenever you pause. Now that the port has a project compiler, the language server has it too, with upstream's six compilation tests.
+## devlog: 8 Dec 2026 ZH | The compiler in the loop | The language server keeps one project compiler alive and runs it again whenever you pause. Now that the port has a project compiler, the language server has it too, with upstream's six compilation tests.
 ## kind: port
 import std/[sequtils, tables]
 import nimib
