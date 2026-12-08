@@ -278,7 +278,7 @@ type
       ## from other modules. Used to prevent multiple imports using the same
       ## name and to check if an item has an import alias.
     unqualifiedImportedTypes*: Table[string, UnqualifiedImport]
-    importableModules*: Table[string, ModuleInterface]
+    importableModules*: ImportableModules
     importedModules*: Table[string, (SrcSpan, ModuleInterface)]
       ## Modules that have been imported by the current module, along with the
       ## location of the import statement where they were imported.
@@ -320,7 +320,7 @@ type
     gleamVersion*: Option[Ranges[Version]]
     currentModule*: string
     target*: Target
-    importableModules*: Table[string, ModuleInterface]
+    importableModules*: ImportableModules
     targetSupport*: TargetSupport
     currentOrigin*: Origin
     devDependencies*: HashSet[string]
@@ -362,7 +362,7 @@ proc failWith(error: UnknownTypeConstructorError) {.noreturn.} =
 proc failWith(error: MatchFunTypeError) {.noreturn.} =
   raise (ref MatchFunTypeFailure)(msg: "not the function expected", error: error)
 
-proc buildNames(prelude: ModuleInterface, importableModules: Table[string, ModuleInterface]): Names =
+proc buildNames(prelude: ModuleInterface, importableModules: ImportableModules): Names =
   result = initNames()
 
   # Insert prelude types and values into scope
