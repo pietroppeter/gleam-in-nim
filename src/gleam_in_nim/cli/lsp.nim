@@ -9,19 +9,16 @@
 ## `gleam lsp`: the language server over standard input and output, on the
 ## file system of the computer.
 ##
-## How this differs from the Rust: downloading dependencies waits for the step
-## hex-client (compiler-cli/src/dependencies.rs). Until then the server reads
-## `manifest.toml` as it is, and for a project without dependencies and
-## without a manifest writes the empty manifest upstream writes; any other
-## project fails with an error that says so (docs/divergences.md).
+## Dependencies are resolved and downloaded by cli/dependencies.nim, as
+## upstream's `ProjectIO` does (git dependencies are not ported yet).
 
-import std/[os, sets, tables, terminal, times]
-import ../[build, config, error, io, lsp_server, manifest, paths]
+import std/[options, os, sets, tables, terminal, times]
+import ../[build, config, error, io, lsp_server, manifest, paths, requirement]
 import ../build/telemetry
 import ../build/package_loader/gleam_file
 import ../error/file_io
 import ../language_server/[lib, server]
-import ./[build_lock, fs]
+import ./[build_lock, dependencies, fs]
 
 type
   LspLocker* = ref object of Locker
@@ -71,45 +68,11 @@ method compileBeam*(self: LspProjectIO, outDir, lib: string, modules: HashSet[st
 method makeLocker*(self: LspProjectIO, paths: ProjectPaths, target: Target): Locker =
   newLspLocker(paths, target)
 
-const emptyManifest = """# Do not manually edit this file, it is managed by Gleam.
-#
-# This file locks the dependency versions used, to make your build
-# deterministic and to prevent unexpected versions from being included
-# in your application.
-#
-# You should check this file into your source control repository.
-
-packages = [
-]
-
-[requirements]
-"""
-
-proc notDownloaded(path, why: string): ref CompileFailure =
-  compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-    action: action(fiaRead), path: path, cause: other(why))))
 
 method downloadDependencies*(self: LspProjectIO, paths: ProjectPaths): Manifest =
-  ## Stands in for `dependencies::resolve_and_download` (step hex-client):
-  ## the manifest as it is, or the empty one of a project without
-  ## dependencies.
-  let manifestPath = paths.manifest
-  if fileExists(manifestPath):
-    let parsed = parseManifest(readFile(manifestPath))
-    if not parsed.isOk:
-      raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-        action: action(fiaParse), path: manifestPath, cause: other($parsed.error))))
-    return parsed.value
-  let parsed = parsePackageConfig(withFileIo(self.io.read(paths.rootConfig)))
-  if not parsed.isOk:
-    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-      action: action(fiaParse), path: paths.rootConfig, cause: other($parsed.error))))
-  if parsed.value.dependencies.len > 0 or parsed.value.devDependencies.len > 0:
-    raise notDownloaded(manifestPath,
-      "the port does not download dependencies yet: run gleam deps download first")
-  withFileIo(self.io.write(manifestPath, emptyManifest))
-  withFileIo(self.io.write(paths.buildPackagesDirectory / "packages.toml", "[packages]\n\n[git]\n"))
-  Manifest()
+  ## fs.rs: resolve and download, quietly.
+  dependencies.resolveAndDownload(paths, nullTelemetry(), none((seq[(string, Requirement)], bool)),
+    @[], DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo))
 
 proc main*() =
   ## Raises `CompileFailure`.
