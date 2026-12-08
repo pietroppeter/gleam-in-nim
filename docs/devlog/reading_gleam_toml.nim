@@ -172,7 +172,9 @@ nbText: """
 ## What this changes for the port
 
 - `src/gleam_in_nim/config.nim` reads a `gleam.toml` as the reference compiler does. The package
-  compiler, which used a stand-in with the few fields it needed, can use it now.
+  compiler, which used a stand-in with the few fields it needed, uses it now (all 41 of its
+  upstream tests still pass), and a package that asks for another Gleam gets upstream's
+  *Incompatible Gleam version* error.
 - `spdx.nim`, `http_uri.nim` and `globset.nim` hold what Gleam uses of three Rust crates.
 - `tests/test_config.nim` replays upstream's tests and """ & goldens.len.thousands &
   """ documents recorded from the reference; `tests/differential/config/run.sh` compares the

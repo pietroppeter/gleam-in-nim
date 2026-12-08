@@ -123,6 +123,7 @@ type
     ekImportCycle
     ekFileIo
     ekGleamModuleWouldOverwriteStandardErlangModule
+    ekIncompatibleCompilerVersion
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -156,6 +157,11 @@ type
     name*: string
     path*: string
 
+  ErrorIncompatibleCompilerVersion* = object of StructVariant
+    package*: string
+    requiredVersion*: string
+    gleamVersion*: string
+
   Error* = object
     ## The compiler's errors. Only the variants of the build are here so far.
     case kind*: ErrorKind
@@ -172,6 +178,8 @@ type
     of ekGleamModuleWouldOverwriteStandardErlangModule:
       vGleamModuleWouldOverwriteStandardErlangModule*:
         ErrorGleamModuleWouldOverwriteStandardErlangModule
+    of ekIncompatibleCompilerVersion:
+      vIncompatibleCompilerVersion*: ErrorIncompatibleCompilerVersion
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -272,6 +280,13 @@ same name and extension, unintentionally overwriting the native file."""
 
 By default Erlang includes a module with the same name so if we were to compile and load your module it would overwrite the Erlang one, potentially causing confusing errors and crashes."""),
       level: Level.Error, hint: some("Rename this module and try again."))]
+
+  of ekIncompatibleCompilerVersion:
+    let e = self.vIncompatibleCompilerVersion
+    @[Diagnostic(title: "Incompatible Gleam version",
+      text: "The package `" & e.package & "` requires a Gleam version satisfying " &
+        e.requiredVersion & " but you are using v" & e.gleamVersion & ".",
+      level: Level.Error)]
 
 proc pretty*(self: Error, buffer: Buffer) =
   ## `Error::pretty`: each diagnostic, then an empty line.

@@ -17,7 +17,8 @@
 
 import std/[algorithm, options, sequtils, strutils, tables]
 import ./[build, erlang, erlang_generation, io, javascript, src_span, sourcemap]
-import ./build/[module, package_config_standin]
+import ./build/module
+import ./config
 import ./hexpm/version
 
 export TypeScriptDeclarations
