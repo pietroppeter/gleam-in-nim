@@ -1,5 +1,5 @@
 ## The language server (hover, definitions, references, highlight, signature help,
-## completion, rename, the code actions ported so far)
+## completion, rename, code actions, folding ranges, document symbols)
 ## (src/gleam_in_nim/language_server/engine.nim): upstream's language server
 ## tests, replayed on the projects they build (tests/golden/lsp, made by
 ## tests/differential/lsp/capture.sh), against upstream's snapshots.

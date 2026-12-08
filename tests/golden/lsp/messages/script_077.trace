@@ -1,0 +1,20 @@
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+  request 714556659 Completion
+more
+handle
+  compile please
+  request 345490426 DocumentHighlight
+more
+handle
+  closed "/home/user/project/src/app/router.gleam"
+  compile please
+  request 664361883 RenameFiles
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+panic

@@ -1,0 +1,49 @@
+more
+handle
+  opened "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request 974073481 GoToDefinition
+more
+more
+more
+handle
+  changed "/home/user/project/src/a/b.gleam" "emoji 😀 and è"
+  compile please
+  request 152695797 RenameFiles
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/%zz.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+handle
+  compile please
+  request 588055263 DocumentHighlight
+handle
+  compile please
+  request 1462781257 GoToTypeDefinition
+handle
+  compile please
+  request 197733617 CodeAction
+handle
+  compile please
+  request 1482197193 FoldingRange
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+handle
+  compile please
+  request 1655113657 SignatureHelp
+handle
+  compile please
+  request 1668430854 Completion
+more
+more
+handle
+  closed "/home/user/project/"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

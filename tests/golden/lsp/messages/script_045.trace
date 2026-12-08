@@ -1,0 +1,20 @@
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  opened "/home/user/café/src/menu.gleam" "fn wobble() { todo }"
+  compile please
+  request 1149921340 GoToDefinition
+handle
+  compile please
+  request "a b" Rename
+more
+more
+handle
+  closed "/C:/Users/me/project/src/app.gleam"
+  compile please
+more
+handle
+  compile please
+  request 1784940253 SignatureHelp
+more

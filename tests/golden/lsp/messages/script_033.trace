@@ -1,0 +1,9 @@
+more
+more
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  opened "/home/user/project/src/odd name {1}.gleam" "pub const name = \"café ☕\"\n"
+  opened "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please

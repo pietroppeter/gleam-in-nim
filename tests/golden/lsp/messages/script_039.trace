@@ -1,0 +1,37 @@
+handle
+  compile please
+  request 1974207900 Rename
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 1323912308 FindReferences
+handle
+  compile please
+  request 729398788 DocumentHighlight
+handle
+  compile please
+  request "92" Hover
+more
+handle
+  compile please
+  request 1246207060 RenameFiles
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  compile please
+  request 1932796093 Rename
+more
+more
+more
+handle
+  changed "/home/user/project/src/odd name {1}.gleam" "emoji 😀 and è"
+  compile please
+more
+more
+more
+handle
+  saved "/home/user/café/src/menu.gleam"
+  changed "/home/user/project/gleam.toml" "control \u0001\u001f end\r\n"
+  changed "/home/user/project/test/app_test.gleam" "control \u0001\u001f end\r\n"
+  compile please

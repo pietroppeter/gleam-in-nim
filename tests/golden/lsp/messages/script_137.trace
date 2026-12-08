@@ -1,0 +1,15 @@
+more
+more
+more
+more
+handle
+  changed "/c|/Users/me/src/app.gleam" "control \u0001\u001f end\r\n"
+  changed "/c|/Users/me/src/app.gleam" ""
+  compile please
+  request "abc" FoldingRange
+more
+more
+more
+more
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":906821076,\"result\":null}"

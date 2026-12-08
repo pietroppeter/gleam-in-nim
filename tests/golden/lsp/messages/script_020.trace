@@ -1,0 +1,52 @@
+more
+more
+more
+more
+more
+more
+handle
+  changed "/C:/Users/me/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+handle
+  compile please
+  request 488520663 DocumentSymbol
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  saved "/C:/share/app.gleam"
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+  request "a b" GoToTypeDefinition
+handle
+  compile please
+  request "a b" FoldingRange
+more
+handle
+  config changed "/home/user/project/gleam.toml"
+  compile please
+handle
+  compile please
+  request 202569363 Rename
+more
+more
+more
+handle
+  changed "/home/user/project/test/app_test.gleam" ""
+  compile please
+  request 1326336104 GoToDefinition
+more
+more
+handle
+  compile please
+  request 1586258700 GoToTypeDefinition
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":850356523,\"result\":null}"

@@ -1,0 +1,35 @@
+handle
+  compile please
+  request 146361961 Hover
+handle
+  compile please
+  request 1623583342 FindReferences
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+  request "92" FindReferences
+more
+handle
+  compile please
+  request "a b" FindReferences
+handle
+  compile please
+  request 512188973 Format
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "fn wobble() { todo }"
+  compile please
+more
+more
+handle
+  closed "/home/user/project/src/app/router.gleam"
+  compile please
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

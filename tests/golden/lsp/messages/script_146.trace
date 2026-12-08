@@ -1,0 +1,55 @@
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+  request 1781322502 Completion
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  compile please
+  request 682713315 RenameFiles
+handle
+  compile please
+  request 1607165748 RenameFiles
+more
+more
+handle
+  opened "/home/user/project/gleam.toml" "control \u0001\u001f end\r\n"
+  compile please
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  changed "/c|/Users/me/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request "id-7" DocumentHighlight
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 217782124 DocumentSymbol
+more
+handle
+  config changed "/C:/Users/me/project/src/app.gleam"
+  compile please
+more
+handle
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+  request "abc" DocumentSymbol
+more
+handle
+  compile please
+  request 1817136788 Rename
+more
+handle
+  opened "/home/user/project/gleam.toml" "emoji 😀 and è"
+  compile please
+  request 830201281 RenameFiles
+more
+more
+more
+stop
+sent "Content-Length: 47\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1656768091,\"result\":null}"

@@ -686,7 +686,7 @@
           "kind": "port",
           "status": "started",
           "title": "Language server: the server loop",
-          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Also the 24 snapshots the test capture does not record yet: folding ranges, document symbols and one completion test.",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Part 1 (post folding-and-symbols): folding ranges and document symbols, now captured; 1,720 of 1,720 recorded language server tests identical. Part 2 (what-the-editor-is-told): feedback.rs (the book keeper of diagnostics) and files.rs (the file system that sees unsaved edits), whole, with upstream's 11 feedback tests. Part 3 (talking-to-the-editor): messages.rs and progress.rs, the crate lsp-server (framing, channels, handshake, standard input and output) and file URLs (crate url); 150 of 150 generated message streams and 1,907 of 1,907 URLs as upstream. Left: one completion test that needs the engine to keep the last good compile, then compiler.rs (needs project-compiler), router and server.",
           "done_when": "The language server's compilation and router tests reproduce.",
           "components": [
             "lsp"
@@ -845,7 +845,7 @@
           "status": "started",
           "owner": "Port the project compiler",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module). Ported and checked (post building-a-project: every build of the corpus identical to the reference); the sharing of interfaces is the PR that remains.",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package). Ported and checked (post building-a-project: every build of the corpus identical to the reference); the sharing of interfaces is the PR that remains.",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"
@@ -1088,7 +1088,7 @@
       {
         "id": "side-where-time-goes",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes",
         "what": "After M3 the port writes the same files as gleam, about eight times slower on gleam_stdlib. Profile both compilers on the same packages, find where the port spends its time and why (Nim value semantics, copies, allocation), and see how Rust's compiler avoids it.",
         "done_when": "The post measures both compilers on its page or from a committed data file, names the hot spots with a profile, and its lessons are carried out or filed.",
@@ -1096,7 +1096,7 @@
           "build",
           "typer"
         ],
-        "post": "",
+        "post": "where-the-time-goes",
         "pr": "",
         "owner": "Plan the compiler port"
       }

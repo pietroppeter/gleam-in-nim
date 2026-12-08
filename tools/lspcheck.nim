@@ -464,6 +464,56 @@ proc actionAnswer(c: Case, project: LspProject): Option[string] =
   if fileOperations.len > 0:
     result = some(result.get & "\n----- FILE OPERATIONS -----\n" & fileOperations.join("\n"))
 
+
+proc debugRange(r: Range, indent: string): string =
+  ## A `Range` as `{:#?}` prints it, at the given indentation.
+  let i = indent
+  "Range {\n" & i & "    start: Position {\n" & i & "        line: " & $r.start.line & ",\n" &
+    i & "        character: " & $r.start.character & ",\n" & i & "    },\n" &
+    i & "    end: Position {\n" & i & "        line: " & $r.stop.line & ",\n" &
+    i & "        character: " & $r.stop.character & ",\n" & i & "    },\n" & i & "}"
+
+proc debugSymbols(symbols: seq[DocumentSymbol], indent: string): string =
+  ## `{:#?}` of a `Vec<DocumentSymbol>`.
+  result = "[\n"
+  for s in symbols:
+    let i = indent & "    "
+    let j = i & "    "
+    result.add i & "DocumentSymbol {\n"
+    result.add j & "name: " & rustString(s.name) & ",\n"
+    result.add j & "detail: " & (if s.detail.isSome: "Some(\n" & j & "    " &
+      rustString(s.detail.get) & ",\n" & j & ")" else: "None") & ",\n"
+    result.add j & "kind: " & $s.kind & ",\n"
+    result.add j & "tags: " & (if s.deprecatedTag: "Some(\n" & j & "    [\n" & j &
+      "        Deprecated,\n" & j & "    ],\n" & j & ")" else: "None") & ",\n"
+    result.add j & "deprecated: None,\n"
+    result.add j & "range: " & debugRange(s.range, j) & ",\n"
+    result.add j & "selection_range: " & debugRange(s.selectionRange, j) & ",\n"
+    result.add j & "children: " & (if s.children.isSome: "Some(\n" & j & "    " &
+      debugSymbols(s.children.get, j & "    ") & ",\n" & j & ")" else: "None") & ",\n"
+    result.add i & "},\n"
+  result.add indent & "]"
+
+proc foldingAnswer(c: Case, project: LspProject): Option[string] =
+  ## Upstream `tests::folding_range::pretty_folding_output`.
+  let ranges = project.foldingRange(rootPackage)
+  # A test without a snapshot asserts that there are no ranges.
+  if ranges.len == 0 and c.expected.isNone: return
+  let code = c.src
+  var output = "----- Code -----\n" & code & "\n\n----- Ranges -----\n"
+  if ranges.len == 0: return some(output & "(none)\n")
+  for index, r in ranges:
+    output.add $(index + 1) & ". lines " & $r.startLine & ".." & $r.endLine & " kind: " &
+      $r.kind & "\n"
+  for index, r in ranges:
+    var folded: seq[string]
+    for n, line in code.rustLines:
+      if n < r.startLine or n > r.endLine: folded.add line
+      elif n == r.startLine: folded.add line & " ..."
+    output.add "\n----- Fold " & $(index + 1) & " (lines " & $r.startLine & ".." & $r.endLine &
+      ") -----\n" & folded.join("\n") & "\n"
+  some(output)
+
 proc answer*(c: Case, project: LspProject): Option[string] =
   ## What upstream's test would put in its snapshot, or none when it finds
   ## nothing (a test that asserts there is no answer).
@@ -535,6 +585,10 @@ proc answer*(c: Case, project: LspProject): Option[string] =
     completionAnswer(c, project)
   of "action":
     actionAnswer(c, project)
+  of "folding_range":
+    foldingAnswer(c, project)
+  of "document_symbols":
+    some(debugSymbols(project.documentSymbol(rootPackage), ""))
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -570,7 +624,8 @@ proc snapshotBody(path: string): Option[string] =
   some(text[second + 5 .. ^1].normal)
 
 const checkedKinds* = ["hover", "definition", "type_definition", "reference",
-                       "document_highlight", "signature_help", "rename", "completion", "action"]
+                       "document_highlight", "signature_help", "rename", "completion", "action",
+                       "folding_range", "document_symbols"]
 
 const portedActions* = [
   # The code actions ported so far, by the start of their title (the

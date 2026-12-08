@@ -1,0 +1,34 @@
+handle
+  compile please
+  request 540581686 CodeAction
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  saved "/home/user/project/gleam.toml"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 331091803 GoToDefinition
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  opened "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+more
+more
+handle
+  compile please
+  request 1098778140 CodeAction
+more
+more
+more
+more
+more
+handle
+  closed "/home/user/project/"
+  compile please

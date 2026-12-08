@@ -1,0 +1,44 @@
+more
+handle
+  config changed "/home/user/café/src/menu.gleam"
+  compile please
+  request 423370765 Rename
+more
+handle
+  compile please
+  request 964962427 DocumentHighlight
+more
+handle
+  changed "/home/user/project/src/%zz.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  changed "/home/user/project/" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+handle
+  compile please
+  request 299034480 FoldingRange
+more
+handle
+  compile please
+  request 1218422722 FindReferences
+more
+handle
+  changed "/c|/Users/me/src/app.gleam" "emoji 😀 and è"
+  compile please
+more
+handle
+  compile please
+  request 1945132010 CodeAction
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+stop
+sent "Content-Length: 47\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1432101850,\"result\":null}"

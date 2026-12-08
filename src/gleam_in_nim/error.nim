@@ -12,7 +12,9 @@
 ## errors of dependency resolution (`IncompatibleLockedVersion`,
 ## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
 ## `Error` enum with the variants the package compiler raises (file IO is in
-## error/file_io.nim). Its other variants come with the stages that raise
+## error/file_io.nim), `Gzip`, `LspMessageSendFailed`,
+## `LspMessageReceiveFailed` and `skipped_files_diagnostics` (for the
+## language server). Its other variants come with the stages that raise
 ## them.
 
 import std/[options, strformat, strutils, tables]
@@ -151,6 +153,9 @@ type
     ekUnsupportedBuildTool
     ekShellProgramNotFound
     ekCouldNotCreateTempFile
+    ekGzip
+    ekLspMessageSendFailed
+    ekLspMessageReceiveFailed
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -254,6 +259,9 @@ type
     of ekUnsupportedBuildTool: vUnsupportedBuildTool*: ErrorUnsupportedBuildTool
     of ekShellProgramNotFound: vShellProgramNotFound*: ErrorShellProgramNotFound
     of ekCouldNotCreateTempFile: vCouldNotCreateTempFile*: string ## its `error`
+    of ekGzip: vGzip*: string ## The gzip library's error.
+    of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
+    of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -467,6 +475,44 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
     @[Diagnostic(title: "File IO failure",
       text: wrap("Could not create temporary file:\n\n\t" & self.vCouldNotCreateTempFile),
       level: Level.Error)]
+
+  of ekGzip:
+    @[Diagnostic(title: "Gzip compression failure",
+      text: "There was a problem when applying gzip compression.\n\n" &
+        "This was error from the gzip library:\n\n    " & self.vGzip,
+      level: Level.Error)]
+
+  of ekLspMessageSendFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to send a message to the client:\n\n    " & self.vLspMessageSendFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+  of ekLspMessageReceiveFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to receive a message from the client:\n\n    " &
+        self.vLspMessageReceiveFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
+  ## `Error::skipped_files_diagnostics`: for each module skipped because an
+  ## import has errors, a diagnostic on that import.
+  if self.kind != ekType: return
+  for skipped in self.vType.skippedModules:
+    let text = case skipped.reason.kind
+      of srDependencyHasError:
+        "The current module cannot be analysed because this imported module has errors."
+      of srDependencyWasSkipped:
+        "The current module cannot be analysed because this imported module depends on the `" &
+          skipped.reason.vDependencyWasSkipped.erroringModule & "` module, which has errors."
+    result[skipped.path] = Diagnostic(title: "Imported module with errors", text: wrap(text),
+      level: Level.Error,
+      location: some(Location(src: skipped.code, path: skipped.path,
+                              label: Label(text: none(string), span: skipped.location))),
+      hint: some("fix the errors in the `" & skipped.reason.erroringModule & "` module first."))
 
 proc pretty*(self: Error, buffer: Buffer) =
   ## `Error::pretty`: each diagnostic, then an empty line.

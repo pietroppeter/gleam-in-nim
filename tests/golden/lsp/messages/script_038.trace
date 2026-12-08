@@ -1,0 +1,7 @@
+more
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please

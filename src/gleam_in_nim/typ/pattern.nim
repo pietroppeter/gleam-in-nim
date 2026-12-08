@@ -178,7 +178,7 @@ proc insertVariable(
       let own = new TypeObj
       own[] = self.environment.scope[name].typ[]
       unifyConstructorVariants(own, typ)
-      self.environment.scope[name].typ = own
+      self.environment.scope.setType(name, own)
 
     # This variable was not defined in the Initial multi-pattern
     else:
@@ -273,7 +273,7 @@ proc setSubjectVariableVariant(self: var PatternTyper, name: string, variantInde
       doAssert name in self.environment.scope, "Variable already exists in the case subjects"
       var typ = self.environment.scope[name].typ
       typ.generaliseCustomTypeVariant()
-      self.environment.scope[name].typ = typ
+      self.environment.scope.setType(name, typ)
 
 proc inferPatternCallArguments(
     self: var PatternTyper,

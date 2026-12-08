@@ -1,0 +1,2 @@
+difftest erlang: 236 cases, 236 same, 0 different, 55.4s
+difftest javascript: 99 cases, 99 same, 0 different, 9.2s

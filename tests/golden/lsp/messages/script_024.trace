@@ -1,0 +1,15 @@
+more
+handle
+  compile please
+  request "92" GoToDefinition
+more
+more
+more
+more
+more
+handle
+  compile please
+  request 1088686622 SignatureHelp
+stop
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"a b\",\"result\":null}"

@@ -1,0 +1,9 @@
+handle
+  compile please
+  request "abc" PrepareRename
+more
+more
+handle
+  changed "/home/user/project/gleam.toml" "fn wobble() { todo }"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

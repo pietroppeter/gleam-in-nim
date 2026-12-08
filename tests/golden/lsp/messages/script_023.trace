@@ -1,0 +1,17 @@
+handle
+  compile please
+  request "id-7" FoldingRange
+handle
+  compile please
+  request 1499006791 FindReferences
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "emoji 😀 and è"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+more
+panic
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"

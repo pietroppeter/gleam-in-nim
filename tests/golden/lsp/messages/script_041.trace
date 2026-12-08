@@ -1,0 +1,23 @@
+more
+handle
+  closed "/home/user/project/src/%zz.gleam"
+  compile please
+  request 599079130 FoldingRange
+handle
+  compile please
+  request 1101233156 RenameFiles
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  saved "/home/user/project/src/%zz.gleam"
+  compile please
+  request 1997328608 PrepareRename
+more
+more
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":289139699,\"result\":null}"

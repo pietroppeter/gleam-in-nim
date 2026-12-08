@@ -1,0 +1,64 @@
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/" "pub const name = \"café ☕\"\n"
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+more
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  closed "/home/user/project/src/odd name {1}.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  config changed "/home/user/project/"
+  closed "/home/user/project/src/app.gleam"
+  compile please
+more
+more
+more
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "control \u0001\u001f end\r\n"
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request 537192402 FoldingRange
+handle
+  compile please
+  request "a b" Format
+handle
+  compile please
+  request 1822218307 PrepareRename
+more
+handle
+  compile please
+  request 342345705 Completion
+more
+handle
+  compile please
+  request 1513635811 DocumentHighlight
+more
+more
+handle
+  changed "/home/user/project/" ""
+  opened "/home/user/project/src/split.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request 903186759 Completion
+more
+more
+handle
+  config changed "/home/user/project/"
+  config changed "/home/user/project/src/a/b.gleam"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+stop
+sent "Content-Length: 43\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"id-7\",\"result\":null}"

@@ -1,0 +1,13 @@
+more
+handle
+  saved "/home/user/project/src/app/router.gleam"
+  compile please
+handle
+  compile please
+  request 1926407036 SignatureHelp
+handle
+  compile please
+  request 835666046 GoToTypeDefinition
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

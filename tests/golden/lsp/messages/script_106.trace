@@ -1,0 +1,19 @@
+more
+handle
+  saved "/home/user/project/"
+  compile please
+  request 487888444 GoToDefinition
+more
+more
+handle
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  compile please
+  request 914000197 DocumentSymbol
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
