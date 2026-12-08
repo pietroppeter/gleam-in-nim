@@ -168,6 +168,7 @@ type
     ekMainFunctionDoesNotSupportTarget
     ekUnableToFindProjectRoot
     ekInvalidRuntime
+    ekDocumentationPageOutsidePackage
 
   ErrorDownloadPackageError* = object of StructVariant
     packageName*: string
@@ -312,6 +313,8 @@ type
       vMainFunctionDoesNotSupportTarget*: ErrorMainFunctionDoesNotSupportTarget
     of ekUnableToFindProjectRoot: vUnableToFindProjectRoot*: string ## its `path`
     of ekInvalidRuntime: vInvalidRuntime*: ErrorInvalidRuntime
+    of ekDocumentationPageOutsidePackage:
+      vDocumentationPageOutsidePackage*: string ## its `path`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -632,6 +635,14 @@ forward slash and must not end with a slash.""",
       text: "Invalid runtime for " & e.target.asPresentableStr & " target: " &
         e.invalidRuntime.asPresentableStr,
       level: Level.Error, hint: some(hint))]
+
+  of ekDocumentationPageOutsidePackage:
+    @[Diagnostic(title: "Documentation page outside package directory",
+      text: wrap("This documentation page source path falls outside " &
+        "the package directory, so it could not be read.\n\n    " &
+        self.vDocumentationPageOutsidePackage &
+        "\n\nAll documentation pages files must be inside the package itself."),
+      level: Level.Error)]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
   ## `Error::skipped_files_diagnostics`: for each module skipped because an

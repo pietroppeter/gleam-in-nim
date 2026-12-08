@@ -8,6 +8,7 @@
 ##   gleamc test [--target T] [--runtime R] [ARGS...]
 ##   gleamc dev [--target T] [--runtime R] [--no-print-progress] [ARGS...]
 ##   gleamc lsp
+##   gleamc docs build [--target erlang|javascript]
 ##
 ## `build` runs in the current directory, which must be the root of the
 ## project; `run`, `test` and `dev` look for it in the parent directories too,
@@ -23,14 +24,40 @@ import std/[options, os, strutils, tables]
 import gleam_in_nim/[build, error, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
-import gleam_in_nim/cli/[build as clibuild, compile_package, fs, lsp, run]
+import gleam_in_nim/cli/[build as clibuild, compile_package, docs as clidocs, fs, lsp, run]
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
   stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
   stderr.writeLine "usage: gleamc lsp"
+  stderr.writeLine "usage: gleamc docs build [--target T]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
+
+proc commandDocsBuild(args: seq[string]) =
+  ## `gleam docs build` (compiler-cli/src/docs.rs `build`). `--open` needs a browser: not here.
+  var target = none(Target)
+  var i = 2
+  while i < args.len:
+    var arg = args[i]
+    var value = ""
+    if '=' in arg:
+      value = arg.split('=', 1)[1]
+      arg = arg.split('=', 1)[0]
+    case arg
+    of "--target", "-t":
+      if value.len == 0:
+        inc i
+        if i >= args.len: usage()
+        value = args[i]
+      case value.toLowerAscii
+      of "erlang", "erl": target = some(tgErlang)
+      of "javascript", "js": target = some(tgJavaScript)
+      else: usage()
+    else: usage()
+    inc i
+  let paths = newProjectPaths(getCurrentDir())
+  clidocs.build(paths, clidocs.BuildOptions(target: target))
 
 proc commandBuild(args: seq[string]) =
   ## `command_build` of compiler-cli/src/lib.rs.
@@ -131,6 +158,13 @@ proc main() =
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1
+  if args.len > 1 and args[0] == "docs" and args[1] == "build":
+    try:
+      commandDocsBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
