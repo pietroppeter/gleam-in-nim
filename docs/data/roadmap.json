@@ -1130,6 +1130,20 @@
         "post": "how-much-is-erlang",
         "pr": "",
         "owner": "Set dev practices, port the parser"
+      },
+      {
+        "id": "side-hover-corpus",
+        "kind": "side",
+        "status": "started",
+        "title": "Hover over the corpus",
+        "what": "Proposed by the side quest types-in-the-wild, possible since the language server is whole (the-server-whole): start the reference gleam lsp and the port's on real corpus projects, hover (and jump to the definition of) every name in every module, and compare the answers. A test of the typed tree's locations and of the server on code nobody wrote for a test.",
+        "done_when": "The post compares both servers on corpus projects from a committed data file, and its lessons are carried out or filed.",
+        "components": [
+          "lsp"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
       }
     ]
   }
