@@ -14,7 +14,7 @@
 ## step `infer-patterns` and stop with `raiseAssert` naming it.
 
 import std/[algorithm, options, sets, tables]
-import ../[ast, build, rust_enum, src_span]
+import ../[ast, bit_array, build, rust_enum, src_span]
 import ../hexpm/version
 import ../parse
 import ../analyse/name
@@ -282,6 +282,12 @@ proc inferPatternCallArguments(
     fieldMap: Option[FieldMap],
 ): seq[CallArg[TypedPattern]]
 
+proc bitArraySize(self: var PatternTyper, size: BitArraySize[Unit], typ: Type): TypedBitArraySize
+
+proc inferPatternBitArray(
+  self: var PatternTyper, segments: seq[BitArraySegment[UntypedPattern, Unit]], location: SrcSpan
+): TypedPattern
+
 
 proc inferMultiPattern*(
     self: var PatternTyper, multiPattern: UntypedMultiPattern, subjects: openArray[TypedExpr]
@@ -377,7 +383,13 @@ proc unify(
         typ = typ, name = v.name, location = v.location, origin = v.origin)
 
   of paBitArraySize:
-    raiseAssert "bit array patterns are typed in step infer-patterns"
+    let size = pattern.vBitArraySize
+    let location = size.location
+    try:
+      Pattern[Type](kind: paBitArraySize, vBitArraySize: self.bitArraySize(size, typ))
+    except TypeFailure as failure:
+      self.error(failure.error)
+      variant(Pattern[Type], pa, Invalid, location = location, typ = typ)
 
   of paStringPrefix:
     let v = pattern.vStringPrefix
@@ -523,7 +535,9 @@ proc unify(
       variant(Pattern[Type], pa, Invalid, location = v.location, typ = typ)
 
   of paBitArray:
-    raiseAssert "bit array patterns are typed in step infer-patterns"
+    let v = pattern.vBitArray
+    self.unifyTypes(typ, bitArrayType(), v.location)
+    self.inferPatternBitArray(v.segments, v.location)
 
   of paConstructor:
     let v = pattern.vConstructor
@@ -828,3 +842,256 @@ proc inferPatternCallArguments(
     let value = self.unify(arg.value, typ, none(string))
     result.add CallArg[TypedPattern](
       value: value, location: arg.location, implicit: arg.implicit, label: arg.label)
+
+proc checkPatternSegmentSizeExpression(
+    self: var PatternTyper, options: seq[BitArrayOption[TypedPattern]]
+) =
+  var sizeValue = none(TypedPattern)
+  for option in options:
+    if option.kind == baSize:
+      sizeValue = some(option.vSize.value[])
+      break
+  if sizeValue.isNone or sizeValue.get.kind != paBitArraySize:
+    return
+
+  let size = sizeValue.get.vBitArraySize
+  case size.kind
+  of bsInt, bsVariable:
+    discard
+  of bsBinaryOperator:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBinaryOperator.location)
+  of bsBlock:
+    self.trackFeatureUsage(fkExpressionInSegmentSize, size.vBlock.location)
+
+proc checkMatchedIntIsInJsBounds(self: var PatternTyper, segment: TypedPatternBitArraySegment) =
+  ## This raises a warning if we're on the js target and we're matching on
+  ## an int segment that has an explicit literal size over 52 bits.
+  ## That's the maximum size of ints on the JS target, matching on anything
+  ## bigger would result in the number being truncated.
+  # This only makes sense to check on the js target.
+  if self.environment.target != tgJavaScript:
+    return
+  # And if the current function doesn't have a JavaScript external.
+  if self.currentFunction.hasJavascriptExternal:
+    return
+  # And if the segment actually defines a variable that would end up
+  # being truncated and that is an int!
+  if not segment.typ.isInt:
+    return
+  if segment.value[].kind notin {paAssign, paVariable}:
+    return
+
+  # The size must be a compile time known number, otherwise there's not
+  # much we can tell about it.
+  let sizePattern = segment.size
+  if sizePattern.isNone or sizePattern.get[].kind != paBitArraySize:
+    return
+
+  # We need to check if there's an explicit size value for the segment.
+  let size = sizePattern.get[].vBitArraySize.compileTimeNumber
+  if size.isNone:
+    return
+
+  let unit = segment.unit
+  let bits = size.get * initBigInt(unit.int)
+
+  # If the size is above the JS limit we raise a warning.
+  if bits > initBigInt(52):
+    self.problems[].warning variant(Warning, wa, JavaScriptBitArrayUnsafeInt,
+      location = segment.location, size = bits)
+
+proc inferPatternSegment(
+    self: var PatternTyper, segment: BitArraySegment[UntypedPattern, Unit], isLastSegment: bool
+): TypedPatternBitArraySegment =
+  var segment = segment
+  # If the segment doesn't have an explicit type option we add a default
+  # one ourselves if the pattern is unambiguous: literal strings are
+  # implicitly considered utf-8 encoded strings, while floats are
+  # implicitly given the float type option.
+  if not segment.hasTypeOption:
+    let value = segment.valueUnwrappingAssign
+    case value.kind
+    of paString:
+      self.trackFeatureUsage(fkUnannotatedUtf8StringSegment, value.vString.location)
+      segment.options.add BitArrayOption[UntypedPattern](kind: baUtf8,
+        vUtf8: BitArrayOptionLocation(location: SrcSpan()))
+    of paFloat:
+      self.trackFeatureUsage(fkUnannotatedFloatSegment, value.vFloat.location)
+      segment.options.add BitArrayOption[UntypedPattern](kind: baFloat,
+        vFloat: BitArrayOptionLocation(location: SrcSpan()))
+    else:
+      discard
+
+  let hasNonUtf8StringOption = segment.hasUtf16Option or segment.hasUtf32Option
+
+  var options: seq[BitArrayOption[TypedPattern]]
+  for option in segment.options:
+    var size = none(TypedPattern)
+    if option.kind == baSize:
+      size = some(self.unify(option.vSize.value[], intType(), none(string)))
+    options.add option.withTypedSize(size)
+
+  self.checkPatternSegmentSizeExpression(options)
+
+  var segmentType: Type
+  try:
+    segmentType = typeOptionsForPattern(options, not isLastSegment, self.environment.target)
+  except BitArrayFailure as failure:
+    self.error variant(Error, er, BitArraySegmentError,
+      error = failure.error, location = failure.location)
+    segmentType = self.environment.newUnboundVar()
+
+  # Track usage of the unaligned bit arrays feature on JavaScript so that
+  # warnings can be emitted if the Gleam version constraint is too low
+  if self.environment.target == tgJavaScript and
+      not self.currentFunction.hasJavascriptExternal:
+    for option in options:
+      case option.kind
+      # Use of the `bits` segment type
+      of baBits:
+        self.trackFeatureUsage(fkJavaScriptUnalignedBitArray, option.vBits.location)
+      # Int segments that aren't a whole number of bytes
+      of baSize:
+        if segmentType.isInt:
+          let value = option.vSize.value[]
+          if value.kind == paBitArraySize and value.vBitArraySize.kind == bsInt and
+              value.vBitArraySize.vInt.intValue mod initBigInt(8) != initBigInt(0):
+            self.trackFeatureUsage(
+              fkJavaScriptUnalignedBitArray, value.vBitArraySize.vInt.location)
+      else:
+        discard
+
+  let value = segment.value[]
+  var typ = segmentType
+  if value.kind == paAssign and value.vAssign.pattern[].isDiscard and segmentType.isString:
+    self.error variant(Error, er, BitArraySegmentError,
+      error = ErrorType(kind: baeVariableUtfSegmentInPattern), location = segment.location)
+    typ = self.environment.newUnboundVar()
+  elif value.kind == paVariable and segmentType.isString:
+    self.error variant(Error, er, BitArraySegmentError,
+      error = ErrorType(kind: baeVariableUtfSegmentInPattern), location = segment.location)
+    typ = self.environment.newUnboundVar()
+
+  let typedValue = self.unify(value, typ, none(string))
+
+  if typedValue.kind == paAssign and typedValue.vAssign.pattern[].isVariable:
+    # It is tricky to generate code on Erlang for a pattern like
+    # `<<a as b>>`, since assignment patterns are not allowed in
+    # bit array patterns in Erlang. Since there is basically no
+    # reason to ever need to do this anyway, we simply emit an error
+    # here.
+    self.error variant(Error, er, DoubleVariableAssignmentInBitArray,
+      location = typedValue.vAssign.location)
+  elif typedValue.kind == paAssign and hasNonUtf8StringOption:
+    self.error variant(Error, er, NonUtf8StringAssignmentInBitArray,
+      location = typedValue.vAssign.location)
+  elif typedValue.kind == paString and typedValue.vString.value.len == 0:
+    self.problems[].warning variant(Warning, wa, EmptyStringBitArraySegment,
+      location = typedValue.vString.location)
+
+  let typedSegment = TypedPatternBitArraySegment(
+    location: segment.location,
+    value: box(typedValue),
+    options: options,
+    typ: typ,
+  )
+
+  self.checkMatchedIntIsInJsBounds(typedSegment)
+
+  typedSegment
+
+proc inferPatternBitArray(
+    self: var PatternTyper, segments: seq[BitArraySegment[UntypedPattern, Unit]], location: SrcSpan
+): TypedPattern =
+  # Any variables from other parts of the pattern are no longer in scope.
+  # Only variables from the bit array pattern itself can be used.
+  for name, variable in self.variables.mpairs:
+    variable.scope = scOtherPattern
+
+  var segments = segments
+  var typedSegments: seq[TypedPatternBitArraySegment]
+  if segments.len > 0:
+    let lastSegment = segments.pop()
+    for segment in segments:
+      typedSegments.add self.inferPatternSegment(segment, false)
+    typedSegments.add self.inferPatternSegment(lastSegment, true)
+
+  variant(Pattern[Type], pa, BitArray, location = location, segments = typedSegments)
+
+proc bitArraySize(self: var PatternTyper, size: BitArraySize[Unit], typ: Type): TypedBitArraySize =
+  ## Raises `TypeFailure`.
+  case size.kind
+  of bsInt:
+    let v = size.vInt
+    self.unifyTypes(typ, intType(), v.location)
+
+    if self.environment.target == tgJavaScript and
+        not self.currentFunction.hasJavascriptExternal:
+      checkJavascriptIntSafety(v.intValue, v.location, self.problems[])
+
+    TypedBitArraySize(kind: bsInt, vInt: v)
+
+  of bsVariable:
+    let name = size.vVariable.name
+    let location = size.vVariable.location
+    var constructor: ValueConstructor
+    if name in self.variables and self.variables[name].inScope:
+      # If we've bound a variable in the current bit array pattern,
+      # we want to use that.
+      self.variables[name].usage = usUsedInPattern
+      let variable = self.variables[name]
+      constructor = localVariable(variable.location, variable.origin, variable.typ)
+    else:
+      # Otherwise, we check the local scope.
+      let found = self.environment.getVariable(name)
+      if found.isNone:
+        let discarded = "_" & name
+        fail variant(Error, er, UnknownVariable,
+          location = location,
+          name = name,
+          variables = self.environment.localValueNames(),
+          discardedLocation =
+            (if discarded in self.environment.discardedNames:
+              some(self.environment.discardedNames[discarded])
+            else:
+              none(SrcSpan)),
+          typeWithNameInScope = name in self.environment.moduleTypes,
+          possibleModules = self.environment.getPossibleModulesWithValue(name))
+      constructor = found.get
+
+    case constructor.variant.kind
+    of vcLocalVariable:
+      discard
+    of vcModuleConstant:
+      let c = constructor.variant.vModuleConstant
+      self.environment.references.registerValueReference(
+        c.module, c.name, name, location, variant(ReferenceKind, rk, Unqualified))
+    of vcModuleFn:
+      let c = constructor.variant.vModuleFn
+      self.environment.references.registerValueReference(
+        c.module, c.name, name, location, variant(ReferenceKind, rk, Unqualified))
+    of vcRecord:
+      let c = constructor.variant.vRecord
+      self.environment.references.registerValueReference(
+        c.module, c.name, name, location, variant(ReferenceKind, rk, Unqualified))
+
+    self.environment.incrementUsage(name)
+    var ids = initTable[uint64, Type]()
+    let typ = self.environment.instantiate(constructor.typ, ids, self.hydrator)
+    self.unifyTypes(intType(), typ, location)
+
+    variant(BitArraySize[Type], bs, Variable,
+      name = name, location = location, constructor = some(box(constructor)), typ = typ)
+
+  of bsBinaryOperator:
+    let v = size.vBinaryOperator
+    variant(BitArraySize[Type], bs, BinaryOperator,
+      location = v.location,
+      operator = v.operator,
+      left = box(self.bitArraySize(v.left[], typ)),
+      right = box(self.bitArraySize(v.right[], typ)))
+
+  of bsBlock:
+    let v = size.vBlock
+    variant(BitArraySize[Type], bs, Block,
+      location = v.location, inner = box(self.bitArraySize(v.inner[], typ)))
