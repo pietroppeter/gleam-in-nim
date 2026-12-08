@@ -1071,7 +1071,7 @@
           "done_when": "Milestone M7 report published.",
           "components": [],
           "post": "final-audit-part-three",
-          "pr": "#136, #137, #140"
+          "pr": "#136, #137, #140, #142"
         }
       ]
     }
