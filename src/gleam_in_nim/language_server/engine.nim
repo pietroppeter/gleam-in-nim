@@ -20,7 +20,8 @@ import std/[options, sequtils, sets, strutils, tables]
 import ../[ast, located, rust_enum, src_span, typ]
 
 import ../typ/[error, module_interface, type_printer]
-import ./reference
+import ./[reference, signature_help]
+export signature_help
 
 type
   Range* = object
@@ -442,3 +443,14 @@ proc documentHighlight*(self: LspProject, moduleName: string,
   let references = self.findReferencesInScope(moduleName, position, fsCurrentModule)
   if references.isNone: return
   some(references.get.mapIt(it.range))
+
+# -- Signature help ---------------------------------------------------------------
+
+proc signatureHelp*(self: LspProject, moduleName: string,
+                    position: Position): Option[SignatureHelp] =
+  let found = self.nodeAtPosition(moduleName, position)
+  if found.isNone: return
+  let (_, node, module) = found.get
+  case node.kind
+  of loExpression: forExpression(node.vExpression.expression, module.ast)
+  else: none(SignatureHelp)

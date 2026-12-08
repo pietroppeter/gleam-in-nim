@@ -46,6 +46,23 @@ recorder = r'''
         writeln!(out, "{line}").unwrap();
     }
 '''
+extra = r'''
+/// Records a detail of the request a test makes (the name to rename to, the
+/// completion to apply, the prefix typed before the code): one JSON line with
+/// the test's name, joined to its case by tools/lspcheck.nim.
+pub fn record_extra(key: &str, value: &str) {
+    let Ok(file) = std::env::var("LSP_CASES") else { return };
+    let line = serde_json::json!({
+        "test": std::thread::current().name().unwrap_or("").to_string(),
+        "extra": { key: value },
+    });
+    use std::io::Write;
+    let mut out = std::fs::OpenOptions::new().create(true).append(true).open(file).unwrap();
+    writeln!(out, "{line}").unwrap();
+}
+'''
+src = src.replace("pub const LSP_TEST_ROOT_PACKAGE_NAME", extra + "\npub const LSP_TEST_ROOT_PACKAGE_NAME", 1)
+
 anchor = "impl<'a> TestProject<'a> {\n"
 assert anchor in src
 src = src.replace(anchor, anchor + recorder, 1)
@@ -61,3 +78,26 @@ for head, call in calls.items():
     j = src.index("{\n", src.index(") -> (", i)) + 2
     src = src[:j] + "        " + call + "\n" + src[j:]
 open(path, "w").write(src)
+
+# The test helpers whose arguments the snapshot does not show.
+import os
+tests_dir = os.path.join(os.path.dirname(path), "tests")
+helpers = {
+    "completion.rs": [
+        ("fn completion_with_prefix(tester: TestProject<'_>, prefix: &str) -> Vec<CompletionItem> {\n",
+         'super::record_extra("prefix", prefix);'),
+        ("fn apply_completion(src: &str, completions: Vec<CompletionItem>, value: &str) -> String {\n",
+         'super::record_extra("apply", value);'),
+    ],
+    "rename.rs": [
+        ("fn rename(\n    tester: &TestProject<'_>,\n    new_name: &str,\n    position: Position,\n) -> Result<Option<(Range, WorkspaceEdit)>, String> {\n",
+         'super::record_extra("new_name", new_name);'),
+    ],
+}
+for name, edits in helpers.items():
+    helper = os.path.join(tests_dir, name)
+    text = open(helper).read()
+    for head, call in edits:
+        assert head in text, (name, head)
+        text = text.replace(head, head + "    " + call + "\n", 1)
+    open(helper, "w").write(text)
