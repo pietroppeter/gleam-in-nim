@@ -2358,15 +2358,6 @@ proc inferValueConstructor*(
   self.doInferValueConstructor(
     module, name, location, valueUsage, ReferenceRegistration(kind: rrRegister))
 
-proc assertNoLabelledArguments[A](
-    arguments: seq[CallArg[A]], kind: UnexpectedLabelledArgKind
-) =
-  ## Upstream in `type_.rs`. Raises `TypeFailure`.
-  for argument in arguments:
-    if argument.label.isSome:
-      fail variant(Error, er, UnexpectedLabelledArg,
-        location = argument.location, label = argument.label.get, kind = kind)
-
 proc getFieldMap(self: var ExprTyper, constructor: TypedExpr): Option[FieldMap] =
   ## Raises `UnknownValueConstructorFailure` (upstream's
   ## `Err(UnknownValueConstructorError)`), from `getValueConstructor`.

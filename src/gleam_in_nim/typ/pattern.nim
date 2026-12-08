@@ -13,13 +13,13 @@
 ## variables a pattern binds. Constructor and bit array patterns belong to
 ## step `infer-patterns` and stop with `raiseAssert` naming it.
 
-import std/[options, sets, tables]
+import std/[algorithm, options, sets, tables]
 import ../[ast, build, rust_enum, src_span]
 import ../hexpm/version
 import ../parse
 import ../analyse/name
 import ../typ
-import ./[environment, error, hydrator]
+import ./[environment, error, fields, hydrator]
 
 type
   Usage = enum
@@ -219,6 +219,69 @@ proc registerVariables(self: var PatternTyper) =
 proc unify(
   self: var PatternTyper, pattern: UntypedPattern, typ: Type, subjectVariable: Option[string]
 ): TypedPattern
+
+proc assertNoLabelledArguments*[A](
+    arguments: seq[CallArg[A]], kind: UnexpectedLabelledArgKind
+) =
+  ## Upstream in `type_.rs`; here because both typers use it. Raises
+  ## `TypeFailure`.
+  for argument in arguments:
+    if argument.label.isSome:
+      fail variant(Error, er, UnexpectedLabelledArg,
+        location = argument.location, label = argument.label.get, kind = kind)
+
+proc setSubjectVariableVariant(self: var PatternTyper, name: string, variantIndex: int) =
+  case self.mode.kind
+  of pmInitial:
+    # If this name is reassigned in the pattern itself, we don't need to infer
+    # it, since it isn't accessible in this scope anymore.
+    if name in self.initialPatternVars:
+      return
+
+    doAssert name in self.environment.scope, "Variable already exists in the case subjects"
+    let variable = self.environment.scope[name]
+
+    # The type in this scope is now separate from the parent scope, so we
+    # remove any links to ensure that they aren't linked in any way and that
+    # we don't accidentally set the variant of the variable outside of this scope
+    var typ = collapseLinks(variable.typ)
+    typ.setCustomTypeVariant(variantIndex)
+    # Mark this variable as having been inferred
+    self.inferredVariantVariables[name] = variantIndex
+
+    let origin =
+      case variable.variant.kind
+      of vcLocalVariable: variable.variant.vLocalVariable.origin
+      of vcModuleConstant, vcModuleFn, vcRecord: VariableOrigin.generated()
+
+    # This variable is only inferred in this branch of the case expression
+    self.environment.insertLocalVariable(
+      name, variable.variant.definitionLocation, origin, typ)
+
+  of pmAlternative:
+    # If we haven't inferred this variable in all alternative patterns so far,
+    # we can't set its variant here
+    if name notin self.inferredVariantVariables:
+      return
+    let inferredVariant = self.inferredVariantVariables[name]
+
+    # If multiple variants are possible in this pattern, we can't infer it at all
+    # and we have to remove the variant index
+    if inferredVariant != variantIndex:
+      # This variable's variant is no longer known
+      self.inferredVariantVariables.del(name)
+      doAssert name in self.environment.scope, "Variable already exists in the case subjects"
+      var typ = self.environment.scope[name].typ
+      typ.generaliseCustomTypeVariant()
+      self.environment.scope[name].typ = typ
+
+proc inferPatternCallArguments(
+    self: var PatternTyper,
+    patternArguments: seq[CallArg[UntypedPattern]],
+    expectedTypes: openArray[Type],
+    fieldMap: Option[FieldMap],
+): seq[CallArg[TypedPattern]]
+
 
 proc inferMultiPattern*(
     self: var PatternTyper, multiPattern: UntypedMultiPattern, subjects: openArray[TypedExpr]
@@ -463,7 +526,265 @@ proc unify(
     raiseAssert "bit array patterns are typed in step infer-patterns"
 
   of paConstructor:
-    raiseAssert "constructor patterns are typed in step infer-patterns"
+    let v = pattern.vConstructor
+    let location = v.location
+    let module = v.module
+    let nameLocation = v.nameLocation
+    let name = v.name
+    let spread = v.spread
+    var patternArguments = v.arguments
+
+    # Register the value as seen for detection of unused values
+    self.environment.incrementUsage(name)
+
+    var constructor: ValueConstructor
+    try:
+      let moduleName = if module.isSome: some(module.get[0]) else: none(string)
+      constructor = self.environment.getValueConstructor(moduleName, name)
+    except UnknownValueConstructorFailure as failure:
+      let moduleLocation = if module.isSome: some(module.get[1]) else: none(SrcSpan)
+      self.error(convertGetValueConstructorError(failure.error, location, moduleLocation))
+
+      # If there's no constructor we still try and infer all
+      # the pattern arguments and produce an unknown constructor.
+      return Pattern[Type](kind: paConstructor, vConstructor: PatternConstructorFields[Type](
+        location: location,
+        nameLocation: nameLocation,
+        name: name,
+        arguments: self.inferPatternCallArguments(patternArguments, [], none(FieldMap)),
+        module: module,
+        constructor: Inferred[PatternConstructor](kind: inUnknown),
+        spread: spread,
+        typ: typ))
+
+    var incorrectArityError = false
+    let fieldMap = constructor.fieldMap
+    if fieldMap.isSome:
+      # The fun has a field map so labelled arguments may be present and need to be reordered.
+      let fieldMap = fieldMap.get
+      if spread.isSome:
+        let spreadLocation = spread.get
+        # Using the spread operator when you have already provided variables for all of the
+        # record's fields throws an error
+        if patternArguments.len == fieldMap.arity:
+          self.problems[].error variant(Error, er, UnnecessarySpreadOperator,
+            location = spreadLocation, arity = fieldMap.arity)
+          self.errorEncountered = true
+
+        # Insert discard variables to match the unspecified fields
+        # In order to support both positional and labelled arguments we have to insert
+        # them after all positional variables and before the labelled ones. This means
+        # we have calculate that index and then insert() the discards. It would be faster
+        # if we could put the discards anywhere which would let us use push().
+        # Potential future optimisation.
+        var indexOfFirstLabelledArg = patternArguments.len
+        for i, argument in patternArguments:
+          if argument.label.isSome:
+            indexOfFirstLabelledArg = i
+            break
+
+        # In Gleam we can pass in positional unlabelled args to a constructor
+        # even if the field was defined as labelled
+        #
+        #     pub type Wibble {
+        #       Wibble(Int, two: Int, three: Int, four: Int)
+        #     }
+        #     Wibble(1, 2, 3, 4)
+        #
+        # When using `..` to ignore some fields the compiler needs to add a
+        # placeholder implicit discard pattern for each one of the ignored
+        # arguments. To give those discards the proper missing label we need to
+        # know how many of the labelled fields were provided as unlabelled.
+        #
+        # That's why we want to keep track of the number of unlabelled argument
+        # that have been supplied to the pattern and all the labels that have
+        # been explicitly supplied.
+        #
+        #     Wibble(a, b, four: c, ..)
+        #            ┬───  ┬──────
+        #            │     ╰ We supplied 1 labelled arg
+        #            ╰ We supplied 2 unlabelled args
+        #
+        let suppliedUnlabelledArguments = indexOfFirstLabelledArg
+        var suppliedLabelledArguments = initHashSet[string]()
+        for argument in patternArguments:
+          if argument.label.isSome:
+            suppliedLabelledArguments.incl argument.label.get
+        let constructorUnlabelledArguments = fieldMap.arity - fieldMap.fields.len
+        let labelledArgumentsSuppliedAsUnlabelled =
+          max(suppliedUnlabelledArguments - constructorUnlabelledArguments, 0)
+
+        # We take the labels in order of definition in the constructor...
+        var byPosition: seq[(int, string)]
+        for label, position in fieldMap.fields:
+          byPosition.add (position, label)
+        byPosition.sort()
+        var missingLabels: seq[string]
+        for i, (_, label) in byPosition:
+          # ...and then remove the ones that were supplied as unlabelled
+          # positional arguments...
+          if i < labelledArgumentsSuppliedAsUnlabelled:
+            continue
+          # ... lastly we still need to remove all those labels that
+          # were explicitly supplied in the pattern.
+          if label notin suppliedLabelledArguments:
+            missingLabels.add label
+
+        var nextMissing = 0
+        while patternArguments.len < fieldMap.arity:
+          var label = none(string)
+          if nextMissing < missingLabels.len:
+            label = some(missingLabels[nextMissing])
+            inc nextMissing
+          let newCallArg = CallArg[UntypedPattern](
+            value: variant(Pattern[Unit], pa, Discard,
+              name = "_", location = spreadLocation, typ = Unit()),
+            location: spreadLocation,
+            label: label,
+            implicit: some(icPatternFieldSpread),
+          )
+          patternArguments.insert(newCallArg, indexOfFirstLabelledArg)
+
+      try:
+        fieldMap.reorder(patternArguments, location, iacPattern)
+      except TypeFailure as failure:
+        incorrectArityError = true
+        self.problems[].error(failure.error)
+        self.errorEncountered = true
+
+    else:
+      # The constructor has no field map and so we
+      # error if arguments have been labelled
+      try:
+        assertNoLabelledArguments(patternArguments, ulaRecordConstructorArgument)
+      except TypeFailure as failure:
+        self.problems[].error(failure.error)
+        self.errorEncountered = true
+
+      if spread.isSome and constructor.variant.kind == vcRecord:
+        let spreadLocation = spread.get
+        while patternArguments.len < constructor.variant.vRecord.arity:
+          patternArguments.add CallArg[UntypedPattern](
+            value: variant(Pattern[Unit], pa, Discard,
+              name = "_", location = spreadLocation, typ = Unit()),
+            location: spreadLocation,
+            label: none(string),
+            implicit: some(icPatternFieldSpread),
+          )
+
+    let constructorType = constructor.typ
+    let constructorDeprecation = constructor.deprecation
+    let constructorFieldMap = constructor.fieldMap
+    var patternConstructor: PatternConstructor
+    case constructor.variant.kind
+    of vcRecord:
+      let r = constructor.variant.vRecord
+      let constructorIndex = r.variantIndex
+      patternConstructor = PatternConstructor(
+        documentation: r.documentation,
+        name: r.name,
+        fieldMap: constructor.fieldMap,
+        module: r.module,
+        location: r.location,
+        constructorIndex: constructorIndex,
+      )
+      if subjectVariable.isSome:
+        self.setSubjectVariableVariant(subjectVariable.get, constructorIndex)
+    of vcLocalVariable, vcModuleConstant, vcModuleFn:
+      raiseAssert "Unexpected value constructor type for a constructor pattern."
+
+    case constructorDeprecation.kind
+    of dpNotDeprecated:
+      discard
+    of dpDeprecated:
+      self.problems[].warning variant(Warning, wa, DeprecatedItem,
+        location = location,
+        message = constructorDeprecation.vDeprecated.message,
+        layer = laValue)
+
+    let kind =
+      if module.isSome:
+        variant(ReferenceKind, rk, Qualified,
+          moduleAlias = module.get[0], moduleLocation = module.get[1])
+      else:
+        variant(ReferenceKind, rk, Unqualified)
+    self.environment.references.registerValueReference(
+      patternConstructor.module, patternConstructor.name, name, nameLocation, kind)
+
+    var ids = initTable[uint64, Type]()
+    let instantiatedConstructorType =
+      self.environment.instantiate(constructorType, ids, self.hydrator)
+    case instantiatedConstructorType.kind
+    of tpFn:
+      let arguments = instantiatedConstructorType.vFn.arguments
+      let returns = instantiatedConstructorType.vFn.returns
+      self.unifyTypes(typ, returns, location)
+
+      let inferredVariant = returns.customTypeInferredVariant
+      if subjectVariable.isSome and inferredVariant.isSome:
+        self.setSubjectVariableVariant(subjectVariable.get, inferredVariant.get)
+
+      # We're emitting the incorrect arity error only if we haven't emitted
+      # one already. This might happen when we can't reorder the field map
+      # of a constructor because there's not enough labels.
+      if arguments.len != patternArguments.len and not incorrectArityError:
+        self.error variant(Error, er, IncorrectArity,
+          labels = newSeq[string](),
+          location = location,
+          context = iacPattern,
+          expected = arguments.len,
+          given = patternArguments.len)
+
+      let typedArguments =
+        self.inferPatternCallArguments(patternArguments, arguments, constructorFieldMap)
+
+      let named = returns.namedTypeName
+      if named.isSome:
+        for argument in typedArguments:
+          let labelLocation = argument.labelLocation
+          if argument.label.isSome and labelLocation.isSome and not argument.isImplicit:
+            self.environment.references.registerLabelReference(
+              variant(LabelOwner, lo, Record, module = named.get[0], name = named.get[1]),
+              argument.label.get,
+              labelLocation.get,
+              argument.labelSyntax)
+
+      Pattern[Type](kind: paConstructor, vConstructor: PatternConstructorFields[Type](
+        location: location,
+        nameLocation: nameLocation,
+        name: name,
+        module: module,
+        constructor: Inferred[PatternConstructor](kind: inKnown, vKnown: patternConstructor),
+        arguments: typedArguments,
+        spread: spread,
+        typ: returns))
+
+    of tpNamed:
+      self.unifyTypes(typ, instantiatedConstructorType, location)
+
+      let inferredVariant = instantiatedConstructorType.vNamed.inferredVariant
+      if subjectVariable.isSome and inferredVariant.isSome:
+        self.setSubjectVariableVariant(subjectVariable.get, inferredVariant.get)
+
+      if patternArguments.len > 0:
+        self.error variant(Error, er, IncorrectArity,
+          labels = newSeq[string](),
+          location = location,
+          context = iacPattern,
+          expected = 0,
+          given = patternArguments.len)
+      Pattern[Type](kind: paConstructor, vConstructor: PatternConstructorFields[Type](
+        location: location,
+        nameLocation: nameLocation,
+        module: module,
+        name: name,
+        arguments: newSeq[CallArg[TypedPattern]](),
+        constructor: Inferred[PatternConstructor](kind: inKnown, vKnown: patternConstructor),
+        spread: spread,
+        typ: instantiatedConstructorType))
+
+    of tpVar, tpTuple:
+      raiseAssert "Unexpected constructor type for a constructor pattern."
 
 proc trackFeatureUsage(self: var PatternTyper, featureKind: FeatureKind, location: SrcSpan) =
   let minimumRequiredVersion = featureKind.requiredVersion
@@ -485,3 +806,25 @@ proc trackFeatureUsage(self: var PatternTyper, featureKind: FeatureKind, locatio
 
   if minimumRequiredVersion > self.minimumRequiredVersion:
     self.minimumRequiredVersion = minimumRequiredVersion
+
+proc inferPatternCallArguments(
+    self: var PatternTyper,
+    patternArguments: seq[CallArg[UntypedPattern]],
+    expectedTypes: openArray[Type],
+    fieldMap: Option[FieldMap],
+): seq[CallArg[TypedPattern]] =
+  for index, arg in patternArguments:
+    var index = index
+    if not arg.isImplicit and arg.usesLabelShorthand:
+      self.trackFeatureUsage(fkLabelShorthandSyntax, arg.location)
+
+      if fieldMap.isSome and arg.label.isSome and arg.label.get in fieldMap.get.fields:
+        index = fieldMap.get.fields[arg.label.get]
+
+    let typ =
+      if index < expectedTypes.len: expectedTypes[index]
+      else: self.environment.newUnboundVar()
+
+    let value = self.unify(arg.value, typ, none(string))
+    result.add CallArg[TypedPattern](
+      value: value, location: arg.location, implicit: arg.implicit, label: arg.label)
