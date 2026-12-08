@@ -33,5 +33,6 @@ import test_tools
 import test_typ
 import test_typ_error
 import test_infer
+import test_locate
 import test_pubgrub
 import test_dependency
