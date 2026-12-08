@@ -184,6 +184,39 @@ proc showHover*(code: string, range: Range, position: Position): string =
       result.add underline
     result.add '\n'
 
+proc showRanges*(code: string, position: Option[Position], ranges: seq[Range]): string =
+  ## Upstream `show_references` and `show_highlights` (one function, twice).
+  for lineNumber, line in code.rustLines:
+    var underline = ""
+    var underlineEmpty = true
+    var column = 0
+    for _ in line.runes:
+      let current = Position(line: lineNumber, character: column)
+      var inRange = false
+      for range in ranges:
+        if range.start <= current and current < range.stop: inRange = true
+      if position.isSome and current == position.get:
+        underlineEmpty = false
+        underline.add "↑"
+      elif inRange:
+        underlineEmpty = false
+        underline.add "▔"
+      else:
+        underline.add ' '
+      inc column
+    result.add line
+    if not underlineEmpty:
+      result.add '\n'
+      result.add underline
+    result.add '\n'
+
+proc moduleNameFromPath(path: string): string =
+  ## Upstream `TestProject::module_name_from_url`: the segments after `src`.
+  let parts = path.split('/')
+  let at = parts.find("src")
+  if at < 0: return ""
+  parts[at + 1 .. ^1].join("/").replace(".gleam", "")
+
 proc srcFromPath(c: Case, path: string): Option[string] =
   ## Upstream `TestProject::src_from_module_url`: the module named by the part
   ## of the path after `src`.
@@ -223,6 +256,31 @@ proc answer*(c: Case, project: LspProject): Option[string] =
   of "type_definition":
     let locations = project.gotoTypeDefinition(rootPackage, c.position)
     some("Jumping to type definition\n\n" & jumpLocationsToString(c, locations))
+  of "reference":
+    let locations = project.findReferences(rootPackage, c.position)
+    if locations.isNone: return
+    var byModule = initTable[string, seq[Range]]()
+    for location in locations.get:
+      byModule.mgetOrPut(moduleNameFromPath(location.path), @[]).add location.range
+    var output = ""
+    for (name, src) in c.data["modules"].modulePairs:
+      output.add "-- " & name & ".gleam\n"
+      output.add showRanges(src, none(Position), byModule.getOrDefault(name))
+      output.add "\n\n"
+    output.add "-- app.gleam\n"
+    output.add showRanges(c.src, some(c.position), byModule.getOrDefault(rootPackage))
+    some(output)
+  of "document_highlight":
+    let highlights = project.documentHighlight(rootPackage, c.position)
+    if highlights.isNone: return
+    var output = ""
+    for (name, src) in c.data["modules"].modulePairs:
+      output.add "-- " & name & ".gleam\n"
+      output.add showRanges(src, none(Position), @[])
+      output.add "\n\n"
+    output.add "-- app.gleam\n"
+    output.add showRanges(c.src, some(c.position), highlights.get)
+    some(output)
   else: none(string)
 
 # -- Cases ---------------------------------------------------------------------------
@@ -257,7 +315,8 @@ proc snapshotBody(path: string): Option[string] =
   let second = text.find("\n---\n", first + 3)
   some(text[second + 5 .. ^1].normal)
 
-const checkedKinds* = ["hover", "definition", "type_definition"]
+const checkedKinds* = ["hover", "definition", "type_definition", "reference",
+                       "document_highlight"]
 
 proc run*(c: Case): tuple[got, want: string, errors: seq[string]] =
   ## The port's answer for one case, and upstream's.
