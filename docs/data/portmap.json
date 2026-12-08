@@ -3,12 +3,12 @@
   "code": 105584,
   "totals": {
     "todo": {
-      "files": 49,
-      "code": 28744
+      "files": 47,
+      "code": 28563
     },
     "draft": {
-      "files": 50,
-      "code": 36270
+      "files": 52,
+      "code": 36451
     },
     "verified": {
       "files": 19,
@@ -38,8 +38,8 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 4941,
-      "draft": 1958,
+      "todo": 4760,
+      "draft": 2139,
       "verified": 537,
       "conformant": 0,
       "skip": 0
@@ -175,8 +175,11 @@
       "test": false,
       "snaps": 0,
       "cases": 2,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/add.nim",
+        "tests/test_add.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/beam_compiler.rs",
@@ -536,8 +539,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/remove.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/run.rs",
