@@ -45,6 +45,8 @@ proc newLanguageServerTestIO*(): LanguageServerTestIO =
 
 proc intoActions*(self: LanguageServerTestIO): seq[Action] = self.actions.list
 
+proc clearActions*(self: LanguageServerTestIO) = self.actions.list.setLen 0
+
 proc record(self: LanguageServerTestIO, action: Action) = self.actions.list.add action
 
 proc module(self: LanguageServerTestIO, path, code: string) =
