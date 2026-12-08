@@ -5,7 +5,7 @@
 ## `nim r tools/difftest.nim format --candidate:build/gleamfmt` runs the same
 ## comparison live, on the snapshots and on a corpus too.
 
-import std/[os, strutils, unittest]
+import std/[json, os, sequtils, strutils, unittest]
 import ../tools/lexdump
 import gleam_in_nim/format
 
@@ -42,3 +42,42 @@ suite "format: upstream's formatter tests, as the reference formats them":
     let source = "// a comment\nimport gleam/io\n\n\n\npub fn main(){let xs=[1,2,3]\n\n  io.println(\"hi\")}\n"
     check formatted(source) ==
       "// a comment\nimport gleam/io\n\npub fn main() {\n  let xs = [1, 2, 3]\n\n  io.println(\"hi\")\n}\n"
+
+# The upstream tests the recording does not see (their sources are `let`
+# statements changed by code), read from tests/golden/leftovers/cases.jsonl
+# (tests/differential/leftovers/record.nim): every string literal of each
+# test's body, in order.
+const leftovers = currentSourcePath().parentDir / "golden" / "leftovers" / "cases.jsonl"
+
+proc leftover(test: string): seq[string] =
+  for line in lines(leftovers):
+    let j = parseJson(line)
+    if j["test"].getStr == test:
+      for s in j["strings"]: result.add s.getStr
+      return
+  doAssert false, "no recorded test " & test
+
+proc emptyLinesTest(test: string): bool =
+  ## `assert_format!(expected)`, then `assert_format_rewrite!(src, expected)`
+  ## for the source with each line ending the test lists (none: as written).
+  let strings = leftover(test)
+  let (src, expected) = (strings[0], strings[1])
+  result = formatted(expected) == expected
+  let endings = if strings.len > 2: strings[2 .. ^1] else: @["\n"]
+  for ending in endings:
+    result = result and formatted(src.replace("\n", ending)) == expected
+
+suite "format: upstream's tests that the recording does not see":
+  test "empty_lines_work_with_trailing_space":
+    check emptyLinesTest("empty_lines_work_with_trailing_space")
+  test "empty_lines_work_with_eol_normalisation":
+    check emptyLinesTest("empty_lines_work_with_eol_normalisation")
+  test "empty_lines_work_with_trailing_space_and_eol_normalisation":
+    check emptyLinesTest("empty_lines_work_with_trailing_space_and_eol_normalisation")
+  test "can_format_big_list_without_stack_overflowing":
+    # `repeat_n("    1,", 10_000).join("\n")` inside the template of the test.
+    let strings = leftover("can_format_big_list_without_stack_overflowing")
+    let items = newSeqWith(10_000, strings[0]).join(strings[1])
+    let source = strings[2].replace("{{", "{").replace("}}", "}").replace("{items}", items)
+    check source.count("    1,") == 10_000
+    check formatted(source) == source

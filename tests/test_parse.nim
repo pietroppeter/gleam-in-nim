@@ -8,9 +8,9 @@
 ## and `tools/parsecheck.sh gen` or `mutate` run the same comparison live on
 ## as many sources as you like. The format is described in tools/parsedump.nim.
 
-import std/[unittest, strutils, os]
+import std/[json, options, unittest, strutils, os]
 import ../tools/[lexdump, parsedump]
-import gleam_in_nim/parse
+import gleam_in_nim/[ast, parse]
 
 const golden = currentSourcePath().parentDir / "golden" / "parser"
 
@@ -85,3 +85,53 @@ suite "parser: the entry points":
     check parseStatementSequence("let x = 1\nx").isOk
     check parseConstValue("[1, 2, 3]").isOk
     check not parseConstValue("[1, 2").isOk
+
+# The upstream tests the recorders do not see, read from
+# tests/golden/leftovers/cases.jsonl (tests/differential/leftovers/record.nim):
+# every string literal of each test's body, in order.
+const leftovers = currentSourcePath().parentDir / "golden" / "leftovers" / "cases.jsonl"
+
+proc leftover(test: string): seq[string] =
+  for line in lines(leftovers):
+    let j = parseJson(line)
+    if j["test"].getStr == test:
+      for s in j["strings"]: result.add s.getStr
+      return
+  doAssert false, "no recorded test " & test
+
+proc firstParsedDocstring(src: string): string =
+  ## Upstream's `first_parsed_docstring`: the doc of the module's first definition.
+  var warnings: ParserWarnings
+  let parsed = parseModule(src, warnings)
+  doAssert parsed.isOk, "should parse"
+  doAssert parsed.value.module.definitions.len > 0, "parsed a definition"
+  parsed.value.module.definitions[0].definition.getDoc.get
+
+proc docTest(test: string): bool =
+  let strings = leftover(test)  # the source, and the doc expected
+  firstParsedDocstring(strings[0]) == strings[1]
+
+suite "parser: upstream's tests that the goldens do not name":
+  test "bare_expression":
+    # `assert_parse!("1")`: the source is one of the recorded upstream
+    # statements, so its tree is compared with the reference parser's.
+    let source = leftover("bare_expression")[0]
+    let sources = readLines("upstream-statements.txt")
+    let index = sources.find(source)
+    check index >= 0
+    var expected = ""
+    var current = -1
+    for line in readLines("upstream-statements.expected"):
+      if line.startsWith("== "): current = parseInt(line[3 .. ^1]) - 1
+      elif current == index: expected.add line & "\n"
+    check expected.startsWith("ok\n")
+    check dumpSource("statements", unescapeBytes(source)) == expected
+
+  test "doc_comment_before_comment_is_not_attached_to_following_function":
+    check docTest("doc_comment_before_comment_is_not_attached_to_following_function")
+  test "doc_comment_before_comment_is_not_attached_to_following_type":
+    check docTest("doc_comment_before_comment_is_not_attached_to_following_type")
+  test "doc_comment_before_comment_is_not_attached_to_following_type_alias":
+    check docTest("doc_comment_before_comment_is_not_attached_to_following_type_alias")
+  test "doc_comment_before_comment_is_not_attached_to_following_constant":
+    check docTest("doc_comment_before_comment_is_not_attached_to_following_constant")
