@@ -19,14 +19,14 @@
 ## - The `assign unused Result` and `add extra parentheses` actions, which
 ##   upstream writes in `engine.rs`, are here with the others.
 
-import std/[algorithm, options, sets, strutils, tables, unicode]
+import std/[algorithm, options, sequtils, sets, strutils, tables, unicode]
 import pkg/bigints
 import ../[ast, located, rust_enum, src_span, strings, typ]
 import ../parse/lexer
 import ../typ/[fields, printer, type_printer]
 import ../ast/visit
 import ../typ/[error, module_interface]
-import ./[lib, reference]
+import ./[edits, lib, reference]
 
 type
   CodeActionKind* = enum
@@ -3488,3 +3488,804 @@ proc replaceUnderscoreWithType*(module: LspModule, lines: LineNumbers,
   self.edits.replace(location, printer.printType(typ))
   newCodeActionBuilder("Replace `_` with type").kind(cakQuickFix)
     .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Generate a function ---------------------------------------------------------
+
+func labelsAreCorrect[A](arguments: seq[CallArg[A]]): bool =
+  ## No duplicate labels, and every labelled argument after the unlabelled ones.
+  var labelledFound = false
+  var used: HashSet[string]
+  for argument in arguments:
+    if argument.label.isSome:
+      if argument.label.get in used: return false
+      labelledFound = true
+      used.incl argument.label.get
+    elif labelledFound:
+      return false
+  true
+
+proc generateNameFromExpression(self: var NameGenerator,
+                                expression: TypedExpr): Option[string] =
+  case expression.kind
+  of teVar:
+    let variant = expression.vVar.constructor.variant
+    if variant.kind != vcRecord and not variant.isGeneratedVariable:
+      return some(self.renameToAvoidShadowing(expression.vVar.name))
+  of teRecordAccess:
+    return some(self.renameToAvoidShadowing(expression.vRecordAccess.label))
+  else: discard
+
+proc generateLabelAndName(self: var NameGenerator, callArgument: Option[CallArg[TypedExpr]],
+                          argumentType: Type): (Option[string], string) =
+  let label = if callArgument.isSome: callArgument.get.label else: none(string)
+  var name = none(string)
+  if callArgument.isSome: name = self.generateNameFromExpression(callArgument.get.value)
+  if name.isNone and label.isSome: name = some(self.renameToAvoidShadowing(label.get))
+  if name.isNone: name = some(self.generateNameFromType(argumentType))
+  (label, name.get)
+
+type
+  FunctionToGenerate = object
+    module: Option[string]
+    name: string
+    argumentsTypes: seq[Type]
+    givenArguments: Option[seq[CallArg[TypedExpr]]]
+    returnType: Type
+    previousDefinitionEnd: Option[int]
+
+  GenerateFunction = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    lastVisitedDefinitionEnd: Option[int]
+    functionToGenerate: Option[FunctionToGenerate]
+
+proc trySaveFunctionToGenerate(self: GenerateFunction, name: string, functionType: Type,
+                               givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone: return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd))
+
+proc trySaveFunctionFromOtherModule(self: GenerateFunction, module, name: string,
+                                    functionType: Type,
+                                    givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  let fnTypes = functionType.fnTypes
+  if fnTypes.isNone or not isValidLowercaseName(name): return
+  self.functionToGenerate = some(FunctionToGenerate(
+    name: name, argumentsTypes: fnTypes.get[0], givenArguments: givenArguments,
+    returnType: fnTypes.get[1], previousDefinitionEnd: self.lastVisitedDefinitionEnd,
+    module: some(module)))
+
+proc saveFromInvalid(self: GenerateFunction, info: InvalidExpression, typ: Type,
+                     givenArguments: Option[seq[CallArg[TypedExpr]]]) =
+  case info.kind
+  of ieModuleSelect:
+    self.trySaveFunctionFromOtherModule(info.vModuleSelect.moduleName,
+      info.vModuleSelect.label, typ, givenArguments)
+  of ieUnknownVariable:
+    self.trySaveFunctionToGenerate(info.vUnknownVariable.name, typ, givenArguments)
+
+method visitTypedFunction*(self: GenerateFunction, fun: TypedFunction) =
+  self.lastVisitedDefinitionEnd = some(fun.endPosition)
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedModuleConstant*(self: GenerateFunction, constant: TypedModuleConstant) =
+  self.lastVisitedDefinitionEnd = some(constant.value[].location.stop)
+  procCall Visit(self).visitTypedModuleConstant(constant)
+
+method visitTypedExprInvalid*(self: GenerateFunction, node: TypedExprInvalid) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)) and
+     node.extraInformation.isSome:
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedConstantInvalid*(self: GenerateFunction, node: ConstantInvalid[Type]) =
+  if node.extraInformation.isSome and
+     within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.saveFromInvalid(node.extraInformation.get, node.typ, none(seq[CallArg[TypedExpr]]))
+
+method visitTypedExprCall*(self: GenerateFunction, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, self.edits.srcSpanToLspRange(fun.location)):
+    if not labelsAreCorrect(node.arguments): return
+    if fun.kind == teInvalid and fun.vInvalid.extraInformation.isSome:
+      self.saveFromInvalid(fun.vInvalid.extraInformation.get, fun.vInvalid.typ,
+                           some(node.arguments))
+      return
+  procCall Visit(self).visitTypedExprCall(node)
+
+proc generateFunctionIn(self: GenerateFunction, module: LspModule, public: bool,
+                        function: FunctionToGenerate, insertAt: int): seq[CodeAction] =
+  # A name that is not a valid function name may be a variant: "Generate
+  # variant" is offered instead.
+  if not isValidLowercaseName(function.name): return
+  # Labels and arguments live in different namespaces.
+  var labelNames, argumentNames: NameGenerator
+  var printer = newPrinterWithoutTypeVariables(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in function.argumentsTypes:
+    var callArgument = none(CallArg[TypedExpr])
+    if function.givenArguments.isSome and index < function.givenArguments.get.len:
+      callArgument = some(function.givenArguments.get[index])
+    let (label, name) = argumentNames.generateLabelAndName(callArgument, argumentType)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome:
+      arguments.add labelNames.renameToAvoidShadowing(label.get) & " " & name & ": " & prettyType
+    else:
+      arguments.add name & ": " & prettyType
+  let returnType = printer.printType(function.returnType)
+  let publicity = if public: "pub " else: ""
+  # The line numbers of the module that is edited, which may not be the one
+  # where the action was asked for.
+  self.edits.lineNumbers = initLineNumbers(module.code)
+  self.edits.insert(insertAt, "\n\n" & publicity & "fn " & function.name & "(" &
+    arguments.join(", ") & ") -> " & returnType & " {\n  todo\n}")
+  newCodeActionBuilder("Generate function").kind(cakQuickFix)
+    .changes(module.path, self.edits.edits).preferred(true).pushTo(result)
+
+proc generateFunction*(module: LspModule, modules: Table[string, LspModule],
+                       rootPackage: string, lines: LineNumbers,
+                       params: CodeActionParams): seq[CodeAction] =
+  ## `modules` are all the modules with source; upstream the compiler keeps
+  ## only those of the root package.
+  let self = GenerateFunction(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.functionToGenerate.isNone: return
+  let function = self.functionToGenerate.get
+  if function.previousDefinitionEnd.isNone: return
+  if function.module.isSome:
+    if function.module.get notin modules: return
+    let other = modules[function.module.get]
+    if other.package != rootPackage: return
+    self.generateFunctionIn(other, true, function, other.code.len)
+  else:
+    self.generateFunctionIn(module, false, function, function.previousDefinitionEnd.get)
+
+# -- Generate a variant ----------------------------------------------------------
+
+func isValidUppercaseName(name: string): bool =
+  if name.len == 0 or name[0] notin {'A'..'Z'}: return false
+  for c in name:
+    if c notin {'A'..'Z', 'a'..'z', '0'..'9'}: return false
+  true
+
+type
+  VariantArgumentsKind = enum vaExpressions, vaPatterns
+  VariantArguments = object
+    ## Upstream `Arguments`: of a call, or of a constructor pattern.
+    case kind: VariantArgumentsKind
+    of vaExpressions: expressions: seq[CallArg[TypedExpr]]
+    of vaPatterns: patterns: seq[CallArg[Pattern[Type]]]
+
+  VariantToGenerate = object
+    name: string
+    argumentsTypes: seq[Type]
+    variantStart: int
+    isQualified: bool
+    endPosition: int
+    constructorNames: HashSet[string]
+    hasBraces: bool
+    moduleName: string
+    typ: Type
+    givenArguments: Option[VariantArguments]
+
+  GenerateVariant = ref object of Visit
+    module: LspModule
+    modules: ptr Table[string, LspModule]
+    rootPackage: string
+    params: CodeActionParams
+    lines: LineNumbers
+    variantToGenerate: Option[VariantToGenerate]
+
+func len(self: VariantArguments): int =
+  case self.kind
+  of vaExpressions: self.expressions.len
+  of vaPatterns: self.patterns.len
+
+func label(self: VariantArguments, index: int): Option[string] =
+  case self.kind
+  of vaExpressions: self.expressions[index].label
+  of vaPatterns: self.patterns[index].label
+
+func types(self: VariantArguments): seq[Type] =
+  case self.kind
+  of vaExpressions:
+    for a in self.expressions: result.add a.value.typ
+  of vaPatterns:
+    for a in self.patterns: result.add a.value.typ
+
+proc findVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                           typ: Type, givenArguments: Option[VariantArguments]):
+                           Option[VariantToGenerate] =
+  let name = codeAt(self.module.code, nameLocation)
+  if not isValidUppercaseName(name): return
+  var argumentsTypes: seq[Type]
+  var customType = typ
+  let fnTypes = typ.fnTypes
+  if fnTypes.isSome:
+    (argumentsTypes, customType) = fnTypes.get
+  elif givenArguments.isSome:
+    argumentsTypes = givenArguments.get.types
+  let info = customType.namedTypeInformation
+  if info.isNone: return
+  let (moduleName, typeName, _) = info.get
+  if moduleName notin self.modules[] or
+     self.modules[][moduleName].package != self.rootPackage: return
+  for definition in self.modules[][moduleName].ast.definitions.customTypes:
+    if definition.name != typeName: continue
+    var names: HashSet[string]
+    for constructor in definition.constructors: names.incl constructor.name
+    # Never a second variant with the same name.
+    if name in names: continue
+    return some(VariantToGenerate(
+      name: name, argumentsTypes: argumentsTypes, variantStart: nameLocation.start,
+      isQualified: isQualified, endPosition: definition.endPosition,
+      constructorNames: names, hasBraces: definition.endPosition != definition.location.stop,
+      moduleName: moduleName, typ: customType, givenArguments: givenArguments))
+
+proc trySaveVariantToGenerate(self: GenerateVariant, isQualified: bool, nameLocation: SrcSpan,
+                              typ: Type, givenArguments: Option[VariantArguments]) =
+  let found = self.findVariantToGenerate(isQualified, nameLocation, typ, givenArguments)
+  if found.isSome: self.variantToGenerate = found
+
+method visitTypedExprInvalid*(self: GenerateVariant, node: TypedExprInvalid) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedExprInvalid(node)
+
+method visitTypedExprCall*(self: GenerateVariant, node: TypedExprCall) =
+  let fun = node.fun[]
+  if within(self.params.range, srcSpanToLspRange(fun.location, self.lines)) and fun.isInvalid:
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(fun.isModuleSelect, fun.location, fun.typ,
+        some(VariantArguments(kind: vaExpressions, expressions: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedExprCall(node)
+
+method visitTypedPatternInvalid*(self: GenerateVariant, node: PatternInvalid[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.trySaveVariantToGenerate(false, node.location, node.typ, none(VariantArguments))
+  procCall Visit(self).visitTypedPatternInvalid(node)
+
+method visitTypedPatternConstructor*(self: GenerateVariant,
+                                     node: PatternConstructorFields[Type]) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    if labelsAreCorrect(node.arguments):
+      self.trySaveVariantToGenerate(node.module.isSome, node.nameLocation, node.typ,
+        some(VariantArguments(kind: vaPatterns, patterns: node.arguments)))
+  else:
+    procCall Visit(self).visitTypedPatternConstructor(node)
+
+proc generateVariant*(module: LspModule, modules: Table[string, LspModule],
+                      rootPackage: string, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = GenerateVariant(module: module, modules: unsafeAddr modules,
+                             rootPackage: rootPackage, params: params, lines: lines)
+  self.visitTypedModule(module.ast.definitions)
+  if self.variantToGenerate.isNone: return
+  let variant = self.variantToGenerate.get
+  let variantModule = modules[variant.moduleName]
+  let inCurrentModule = variant.moduleName == module.name
+  var currentEdits = initTextEdits(initLineNumbers(module.code))
+  var variantEdits = initTextEdits(initLineNumbers(variantModule.code))
+
+  # The new variant.
+  var labelNames: NameGenerator
+  var printer = newPrinter(module.ast.names)
+  var arguments: seq[string]
+  for index, argumentType in variant.argumentsTypes:
+    var label = none(string)
+    if variant.givenArguments.isSome and index < variant.givenArguments.get.len:
+      label = variant.givenArguments.get.label(index)
+    let prettyType = printer.printType(argumentType)
+    if label.isSome: arguments.add labelNames.renameToAvoidShadowing(label.get) & ": " & prettyType
+    else: arguments.add prettyType
+  let text = if arguments.len == 0: variant.name
+             else: variant.name & "(" & arguments.join(", ") & ")"
+  let (newText, insertAt) =
+    if variant.hasBraces: ("  " & text & "\n", variant.endPosition - 1)
+    else: (" {\n  " & text & "\n}", variant.endPosition)
+  if inCurrentModule: currentEdits.insert(insertAt, newText)
+  else: variantEdits.insert(insertAt, newText)
+
+  # From another module, the new variant is imported as its siblings are:
+  # unqualified if any of them is, otherwise qualified where it is used.
+  if not variant.isQualified and not inCurrentModule:
+    for i in module.ast.definitions.imports:
+      if i.module != variant.moduleName: continue
+      var unqualified = false
+      for value in i.unqualifiedValues:
+        if value.name in variant.constructorNames: unqualified = true
+      if unqualified:
+        let (position, importText) = insertUnqualifiedImport(i, module.code, variant.name)
+        currentEdits.insert(position, importText)
+      else:
+        currentEdits.insert(variant.variantStart, variant.moduleName & ".")
+      break
+
+  var titlePrinter = newPrinter(module.ast.names)
+  var builder = newCodeActionBuilder("Generate `" & titlePrinter.printType(variant.typ) &
+                                     "` variant")
+    .kind(cakQuickFix).preferred(true)
+  if inCurrentModule:
+    builder = builder.changes(params.path, currentEdits.edits)
+  else:
+    if currentEdits.edits.len > 0: builder = builder.changes(params.path, currentEdits.edits)
+    builder = builder.changes(variantModule.path, variantEdits.edits)
+  builder.pushTo(result)
+
+# -- Generate a type -------------------------------------------------------------
+
+func definitionStartAndPublicityContaining(definitions: TypedDefinitions,
+                                           position: int): Option[(int, bool)] =
+  ## The start and publicity of the top level definition around `position`.
+  var spans: seq[(SrcSpan, bool)]
+  for f in definitions.functions: spans.add (f.fullLocation, f.publicity.isPublic)
+  for t in definitions.customTypes: spans.add (t.fullLocation, t.publicity.isPublic)
+  for a in definitions.typeAliases: spans.add (a.location, a.publicity.isPublic)
+  for c in definitions.constants: spans.add (c.location, c.publicity.isPublic)
+  for (span, public) in spans:
+    if span.start <= position and position <= span.stop: return some((span.start, public))
+
+proc codeActionGenerateType*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             errors: seq[Error], actions: var seq[CodeAction]) =
+  for error in errors:
+    if error.kind != erUnknownType: continue
+    let unknown = error.vUnknownType
+    if not within(params.range, srcSpanToLspRange(unknown.location, lines)): continue
+    # The stub goes just before the definition that uses it.
+    let (insertAt, public) = definitionStartAndPublicityContaining(
+      module.ast.definitions, unknown.location.start).get((module.code.len, false))
+    let insertRange = srcSpanToLspRange(initSrcSpan(insertAt, insertAt), lines)
+    let prefix = if public: "pub " else: ""
+    let newText =
+      if unknown.parameterNames.len == 0: prefix & "type " & unknown.name & "\n\n"
+      else: prefix & "type " & unknown.name & "(" & unknown.parameterNames.join(", ") & ")\n\n"
+    newCodeActionBuilder("Generate type").kind(cakQuickFix)
+      .changes(params.path, @[TextEdit(range: insertRange, newText: newText)])
+      .preferred(true).pushTo(actions)
+
+# -- Generate a decoder or a JSON encoder ----------------------------------------
+
+const
+  DECODE_MODULE = "gleam/dynamic/decode"
+  DYNAMIC_MODULE = "gleam/dynamic"
+  DICT_MODULE = "gleam/dict"
+  OPTION_MODULE = "gleam/option"
+  JSON_MODULE = "gleam/json"
+  JSON_PACKAGE_NAME = "gleam_json"
+  STDLIB_PACKAGE = "gleam_stdlib"
+
+type
+  EncodingMode = enum emPlainString, emObjectWithTypeTag, emObjectWithNoTypeTag
+
+  RecordLabelKind = enum rlLabeled, rlUnlabeled
+  RecordField = object
+    case kind: RecordLabelKind
+    of rlLabeled: label: string
+    of rlUnlabeled: index: int
+    typ: Type
+
+func encodingModeFor(customType: TypedCustomType): EncodingMode =
+  let constructors = customType.constructors
+  if constructors.len == 1:
+    if constructors[0].arguments.len == 0: emPlainString else: emObjectWithNoTypeTag
+  elif constructors.allIt(it.arguments.len == 0): emPlainString
+  else: emObjectWithTypeTag
+
+func fieldKey(self: RecordField): string =
+  case self.kind
+  of rlLabeled: "\"" & self.label & "\""
+  of rlUnlabeled: $self.index
+
+func variableName(self: RecordField): string =
+  case self.kind
+  of rlLabeled: result = self.label
+  of rlUnlabeled:
+    # 0 is a, 25 is z, 26 is aa.
+    var index = self.index
+    var characters: seq[char]
+    while true:
+      characters.add char(ord('a') + index mod 26)
+      index = index div 26
+      if index == 0: break
+      dec index
+    for i in countdown(characters.high, 0): result.add characters[i]
+
+func namedType(package, module, name: string): Type =
+  Type(kind: tpNamed, vNamed: TypeNamed(publicity: Publicity(kind: pbPublic),
+    package: package, module: module, name: name))
+
+proc maybeImport(edits: var TextEdits, module: LspModule, moduleName: string) =
+  ## Imports `moduleName` in `module` unless it is already imported, or it is
+  ## the module itself.
+  if module.ast.names.isImported(moduleName) or module.name == moduleName: return
+  let firstImportPos = positionOfFirstDefinitionIfImport(module.ast.definitions,
+                                                         edits.lineNumbers)
+  let importLocation = firstImportPos.get(Position())
+  let newlines = addNewlinesAfterImport(importLocation, firstImportPos.isSome,
+                                        edits.lineNumbers, module.code)
+  edits.edits.add getImportEdit(importLocation, moduleName, newlines)
+
+type
+  DecoderPrinter = object
+    typeName: string ## The type a decoder is printed for.
+    typeModule: string
+    modules: ptr Table[string, LspModule]
+    importableModules: ptr Table[string, ModuleInterface]
+
+proc decodeField(self: DecoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string
+
+proc decoderFor(self: DecoderPrinter, printer: var Printer, typ: Type, indent: int): string =
+  let m = printer.printModule(DECODE_MODULE)
+  if typ.isBitArray: return m & ".bit_array"
+  if typ.isBool: return m & ".bool"
+  if typ.isFloat: return m & ".float"
+  if typ.isInt: return m & ".int"
+  if typ.isString: return m & ".string"
+  if typ.isNilType: return m & ".success(Nil)"
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    var fields: seq[RecordField]
+    for index, t in elements.get: fields.add RecordField(kind: rlUnlabeled, index: index, typ: t)
+    let decoders = fields.mapIt(self.decodeField(printer, it, indent + 2)).join("\n")
+    let pad = " ".repeat(indent)
+    return "{\n" & decoders & "\n\n" & pad & "  " & m & ".success(#(" &
+      fields.mapIt(it.variableName).join(", ") & "))\n" & pad & "}"
+  let info = typ.namedTypeInformation
+  if info.isSome:
+    let (module, name, arguments) = info.get
+    if module == "gleam/dynamic" and name == "Dynamic": return m & ".dynamic"
+    if module == "gleam" and name == "List" and arguments.len == 1:
+      return m & ".list(" & self.decoderFor(printer, arguments[0], indent) & ")"
+    if module == "gleam/option" and name == "Option" and arguments.len == 1:
+      return m & ".optional(" & self.decoderFor(printer, arguments[0], indent) & ")"
+    if module == "gleam/dict" and name == "Dict" and arguments.len == 2:
+      let key = self.decoderFor(printer, arguments[0], indent)
+      return m & ".dict(" & key & ", " & self.decoderFor(printer, arguments[1], indent) & ")"
+    if module == self.typeModule and name == self.typeName:
+      return toSnakeCase(name) & "_decoder()"
+  "todo as \"Decoder for " & printer.printType(typ) & "\""
+
+proc decodeField(self: DecoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string =
+  let decoder = self.decoderFor(printer, field.typ, indent)
+  " ".repeat(indent) & "use " & field.variableName & " <- " &
+    printer.printModule(DECODE_MODULE) & ".field(" & field.fieldKey & ", " & decoder & ")"
+
+proc zeroValueForCustomType(self: DecoderPrinter, printer: var Printer,
+                            customTypeModule, customTypeName: string,
+                            path: var seq[(string, string)],
+                            modulesToImport: var seq[string]): Option[string]
+
+proc zeroValueForType(self: DecoderPrinter, printer: var Printer, typ: Type,
+                      path: var seq[(string, string)],
+                      modulesToImport: var seq[string]): Option[string] =
+  ## A best effort zero value of a type, used for a failing decoder.
+  if typ.isBitArray: return some("<<>>")
+  if typ.isBool: return some("False")
+  if typ.isFloat: return some("0.0")
+  if typ.isInt: return some("0")
+  if typ.isString: return some("\"\"")
+  if typ.isList: return some("[]")
+  if typ.isNilType: return some("Nil")
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    var zeroes: seq[string]
+    for t in elements.get:
+      let zero = self.zeroValueForType(printer, t, path, modulesToImport)
+      if zero.isNone: return
+      zeroes.add zero.get
+    return some("#(" & zeroes.join(", ") & ")")
+  let info = typ.namedTypeInformation
+  if info.isNone: return
+  let (module, name, _) = info.get
+  template needs(m: string) =
+    if m notin modulesToImport: modulesToImport.add m
+  if module == OPTION_MODULE and name == "Option":
+    needs OPTION_MODULE
+    return some(printer.printModule(OPTION_MODULE) & ".None")
+  if module == DYNAMIC_MODULE and name == "Dynamic":
+    needs DYNAMIC_MODULE
+    return some(printer.printModule(DYNAMIC_MODULE) & ".nil()")
+  if module == DICT_MODULE and name == "Dict":
+    needs DICT_MODULE
+    return some(printer.printModule(DICT_MODULE) & ".new()")
+  self.zeroValueForCustomType(printer, module, name, path, modulesToImport)
+
+proc zeroValueForConstructor(self: DecoderPrinter, printer: var Printer,
+                             customTypeModule, customTypeName: string,
+                             constructor: TypeValueConstructor, insideCurrentModule: bool,
+                             path: var seq[(string, string)],
+                             modulesToImport: var seq[string]): Option[string] =
+  path.add (customTypeModule, customTypeName)
+  var zeroParams: seq[string]
+  for parameter in constructor.parameters:
+    let zero = self.zeroValueForType(printer, parameter.typ, path, modulesToImport)
+    if zero.isNone: break
+    zeroParams.add(if parameter.label.isSome: parameter.label.get & ": " & zero.get
+                   else: zero.get)
+  discard path.pop
+  if zeroParams.len < constructor.parameters.len: return
+  var name = constructor.name
+  if not insideCurrentModule:
+    # Qualified, and maybe imported.
+    if customTypeModule notin modulesToImport: modulesToImport.add customTypeModule
+    name = printer.printModule(customTypeModule) & "." & constructor.name
+  if zeroParams.len == 0: some(name) else: some(name & "(" & zeroParams.join(", ") & ")")
+
+proc zeroValueForCustomType(self: DecoderPrinter, printer: var Printer,
+                            customTypeModule, customTypeName: string,
+                            path: var seq[(string, string)],
+                            modulesToImport: var seq[string]): Option[string] =
+  ## Only for types of the current package, and never in a loop.
+  if (customTypeModule, customTypeName) in path: return
+  let insideCurrentModule = self.typeModule == customTypeModule
+  if self.typeModule notin self.modules[]: return
+  let currentInterface = self.modules[][self.typeModule].ast.typeInfo
+  var typeInterface = currentInterface
+  if not insideCurrentModule:
+    if customTypeModule notin self.importableModules[]: return
+    typeInterface = self.importableModules[][customTypeModule]
+  if currentInterface.package != typeInterface.package: return
+  if customTypeName notin typeInterface.typesValueConstructors: return
+  let constructors = typeInterface.typesValueConstructors[customTypeName]
+  # An opaque type cannot be built outside of its module.
+  if not insideCurrentModule and constructors.opaque == opOpaque: return
+  # The constructor with the fewest fields that works.
+  let variants = constructors.variants.sortedByIt(it.parameters.len)
+  for constructor in variants:
+    let zero = self.zeroValueForConstructor(printer, customTypeModule, customTypeName,
+      constructor, insideCurrentModule, path, modulesToImport)
+    if zero.isSome: return zero
+
+type GenerateDynamicDecoder = ref object of Visit
+  module: LspModule
+  params: CodeActionParams
+  edits: TextEdits
+  printer: Printer
+  modules: ptr Table[string, LspModule]
+  importableModules: ptr Table[string, ModuleInterface]
+  actions: seq[CodeAction]
+
+proc decoderPrinter(self: GenerateDynamicDecoder, typeName: string): DecoderPrinter =
+  DecoderPrinter(typeName: typeName, typeModule: self.module.name, modules: self.modules,
+                 importableModules: self.importableModules)
+
+proc constructorDecoder(self: GenerateDynamicDecoder, mode: EncodingMode,
+                        customType: TypedCustomType, constructor: TypedRecordConstructor,
+                        nesting: int): Option[string] =
+  let decodeModule = self.printer.printModule(DECODE_MODULE)
+  # A variant encoded as a plain string has nothing else to decode.
+  if mode == emPlainString:
+    return some(decodeModule & ".success(" & constructor.name & ")")
+  var fields: seq[RecordField]
+  for argument in constructor.arguments:
+    if argument.label.isNone: return
+    fields.add RecordField(kind: rlLabeled, label: argument.label.get[1], typ: argument.typ)
+  let printer = self.decoderPrinter(customType.name)
+  var decoders: seq[string]
+  for field in fields: decoders.add printer.decodeField(self.printer, field, nesting + 2)
+  let indent = " ".repeat(nesting)
+  if decoders.len == 0:
+    return some(decodeModule & ".success(" & constructor.name & ")")
+  some("{\n" & decoders.join("\n") & "\n" & indent & "  " & decodeModule & ".success(" &
+    constructor.name & "(" & fields.mapIt(it.variableName & ":").join(", ") & "))\n" &
+    indent & "}")
+
+proc failureClause(self: GenerateDynamicDecoder, customType: TypedCustomType): string =
+  ## The `_ -> decode.failure(...)` clause, for an unknown `type` field.
+  let decodeModule = self.printer.printModule(DECODE_MODULE)
+  let typeName = customType.name
+  let printer = self.decoderPrinter(typeName)
+  var modulesToImport: seq[string]
+  var path: seq[(string, string)]
+  let zero = printer.zeroValueForCustomType(self.printer, self.module.name, typeName, path,
+                                            modulesToImport)
+  if zero.isSome:
+    for moduleName in modulesToImport: self.edits.maybeImport(self.module, moduleName)
+    "    _ -> " & decodeModule & ".failure(" & zero.get & ", \"" & typeName & "\")"
+  else:
+    "    _ -> " & decodeModule & ".failure(todo as \"Zero value for " & typeName & "\", \"" &
+      typeName & "\")"
+
+proc customTypeDecoderBody(self: GenerateDynamicDecoder,
+                           customType: TypedCustomType): Option[string] =
+  # An external type with no constructors has no decoder.
+  if customType.constructors.len == 0: return
+  let mode = encodingModeFor(customType)
+  # One constructor: no tag to tell the variants apart.
+  if customType.constructors.len == 1 and mode == emObjectWithNoTypeTag:
+    return self.constructorDecoder(mode, customType, customType.constructors[0], 0)
+  let module = self.printer.printModule(DECODE_MODULE)
+  let discriminant =
+    if mode == emPlainString: "use variant <- " & module & ".then(" & module & ".string)"
+    else: "use variant <- " & module & ".field(\"type\", " & module & ".string)"
+  var clauses: seq[string]
+  for constructor in customType.constructors:
+    let body = self.constructorDecoder(mode, customType, constructor, 4)
+    if body.isNone: return
+    clauses.add "    \"" & toSnakeCase(constructor.name) & "\" -> " & body.get
+  let failure = self.failureClause(customType)
+  some("{\n  " & discriminant & "\n  case variant {\n" & clauses.join("\n") & "\n" & failure &
+       "\n  }\n}")
+
+method visitTypedCustomType*(self: GenerateDynamicDecoder, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  let name = toSnakeCase(customType.name) & "_decoder"
+  let body = self.customTypeDecoderBody(customType)
+  if body.isNone: return
+  let parameters = if customType.parameters.len == 0: ""
+                   else: "(" & customType.parameters.mapIt(it[1]).join(", ") & ")"
+  let decoderType = self.printer.printType(namedType(STDLIB_PACKAGE, DECODE_MODULE, "Decoder"))
+  self.edits.insert(customType.endPosition, "\n\nfn " & name & "() -> " & decoderType & "(" &
+    customType.name & parameters & ") " & body.get)
+  self.edits.maybeImport(self.module, DECODE_MODULE)
+  newCodeActionBuilder("Generate dynamic decoder").kind(cakRefactor).preferred(false)
+    .changes(self.params.path, self.edits.edits).pushTo(self.actions)
+  self.edits.edits = @[]
+
+proc generateDynamicDecoder*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             modules: Table[string, LspModule],
+                             importableModules: Table[string, ModuleInterface],
+                             dependencies, devDependencies: HashSet[string],
+                             actions: var seq[CodeAction]) =
+  if STDLIB_PACKAGE notin dependencies and STDLIB_PACKAGE notin devDependencies: return
+  let self = GenerateDynamicDecoder(module: module, params: params,
+    edits: initTextEdits(lines), printer: newPrinterWithoutTypeVariables(module.ast.names),
+    modules: unsafeAddr modules, importableModules: unsafeAddr importableModules)
+  self.visitTypedModule(module.ast.definitions)
+  actions.add self.actions
+
+# The JSON encoder.
+
+func isNilLike(typ: Type): bool =
+  ## A field that is `Nil`, or a tuple of `Nil`s, is never needed to encode.
+  if typ.isNilType: return true
+  let elements = typ.tupleTypes
+  elements.isSome and elements.get.allIt(isNilLike(it))
+
+type JsonEncoderPrinter = object
+  typeName: string ## The type an encoder is printed for.
+  typeModule: string
+
+proc encoderFor(self: JsonEncoderPrinter, printer: var Printer, encodedValue: string,
+                typ: Type, indent: int): string =
+  let m = printer.printModule(JSON_MODULE)
+  let isCapture = encodedValue == "_"
+  proc maybeCapture(function: string): string =
+    if isCapture: function else: function & "(" & encodedValue & ")"
+  if typ.isBool: return maybeCapture(m & ".bool")
+  if typ.isFloat: return maybeCapture(m & ".float")
+  if typ.isInt: return maybeCapture(m & ".int")
+  if typ.isString: return maybeCapture(m & ".string")
+  if typ.isNilType:
+    return if isCapture: "fn(_) { " & m & ".null() }" else: m & ".null()"
+  let pad = " ".repeat(indent)
+  let elements = typ.tupleTypes
+  if elements.isSome:
+    let (value, newIndent) = if isCapture: ("value", indent + 4) else: (encodedValue, indent + 2)
+    var encoders: seq[string]
+    var allNil = true
+    for index, t in elements.get:
+      encoders.add self.encoderFor(printer, value & "." & $index, t, newIndent)
+      allNil = allNil and isNilLike(t)
+    let joined = encoders.join(",\n" & " ".repeat(newIndent))
+    if isCapture:
+      return "fn(" & (if allNil: "_" else: "value") & ") {\n" & pad & "  " & m &
+        ".preprocessed_array([\n" & pad & "    " & joined & ",\n" & pad & "  ])\n" & pad & "}"
+    return m & ".preprocessed_array([\n" & pad & "  " & joined & ",\n" & pad & "])"
+  let info = typ.namedTypeInformation
+  if info.isSome:
+    let (module, name, arguments) = info.get
+    if module == "gleam" and name == "List" and arguments.len == 1:
+      return m & ".array(" & encodedValue & ", " &
+        self.encoderFor(printer, "_", arguments[0], indent) & ")"
+    if module == "gleam/option" and name == "Option" and arguments.len == 1:
+      let none = printer.printConstructor("gleam/option", "None")
+      let some = printer.printConstructor("gleam/option", "Some")
+      let value = if isNilLike(arguments[0]): "_" else: "value"
+      let encoder = self.encoderFor(printer, "value", arguments[0], indent + 2)
+      return "case " & encodedValue & " {\n" & pad & "  " & none & " -> " & m & ".null()\n" &
+        pad & "  " & some & "(" & value & ") -> " & encoder & "\n" & pad & "}"
+    if module == "gleam/dict" and name == "Dict" and arguments.len == 2:
+      let keyInfo = arguments[0].namedTypeInformation
+      let stringify =
+        if keyInfo.isSome and keyInfo.get[0] == "gleam" and keyInfo.get[1] == "String" and
+           keyInfo.get[2].len == 0: "fn(string) { string }"
+        else: "todo as \"Function to stringify " & printer.printType(arguments[0]) & "\""
+      return m & ".dict(" & encodedValue & ", " & stringify & ", " &
+        self.encoderFor(printer, "_", arguments[1], indent) & ")"
+    if module == self.typeModule and name == self.typeName:
+      return maybeCapture(toSnakeCase(name) & "_to_json")
+  "todo as \"Encoder for " & printer.printType(typ) & "\""
+
+proc encodeField(self: JsonEncoderPrinter, printer: var Printer, field: RecordField,
+                 indent: int): string =
+  let name = field.variableName
+  " ".repeat(indent) & "#(\"" & name & "\", " &
+    self.encoderFor(printer, name, field.typ, indent) & ")"
+
+type GenerateJsonEncoder = ref object of Visit
+  module: LspModule
+  params: CodeActionParams
+  edits: TextEdits
+  printer: Printer
+  actions: seq[CodeAction]
+
+proc constructorEncoder(self: GenerateJsonEncoder, mode: EncodingMode,
+                        constructor: TypedRecordConstructor, typeName: string,
+                        nesting: int): Option[string] =
+  let json = self.printer.printModule(JSON_MODULE)
+  let tag = toSnakeCase(constructor.name)
+  let indent = " ".repeat(nesting)
+  if mode == emPlainString: return some(json & ".string(\"" & tag & "\")")
+  let printer = JsonEncoderPrinter(typeName: typeName, typeModule: self.module.name)
+  var fields: seq[string]
+  # The type tag is always the first field.
+  if mode == emObjectWithTypeTag:
+    fields.add indent & "  #(\"type\", " & json & ".string(\"" & tag & "\"))"
+  for argument in constructor.arguments:
+    if argument.label.isNone: return
+    let field = RecordField(kind: rlLabeled, label: argument.label.get[1], typ: argument.typ)
+    fields.add printer.encodeField(self.printer, field, nesting + 2)
+  some(json & ".object([\n" & fields.join(",\n") & ",\n" & indent & "])")
+
+proc customTypeEncoderBody(self: GenerateJsonEncoder, recordName: string,
+                           customType: TypedCustomType): Option[string] =
+  if customType.constructors.len == 0: return
+  let mode = encodingModeFor(customType)
+  let first = customType.constructors[0]
+  # One constructor: its fields are taken apart with a `let`.
+  if customType.constructors.len == 1:
+    let encoder = self.constructorEncoder(mode, first, customType.name, 2)
+    if encoder.isNone: return
+    var unpacking = ""
+    if first.arguments.len > 0:
+      var labels: seq[string]
+      for argument in first.arguments:
+        if argument.label.isSome: labels.add argument.label.get[1]
+      unpacking = "let " & first.name & "(" & labels.join(":, ") & ":) = " & recordName & "\n  "
+    return some(unpacking & encoder.get)
+  var clauses: seq[string]
+  for constructor in customType.constructors:
+    let encoder = self.constructorEncoder(mode, constructor, customType.name, 4)
+    if encoder.isNone: return
+    if constructor.arguments.len == 0:
+      clauses.add "    " & constructor.name & " -> " & encoder.get
+    else:
+      var unpacking: seq[string]
+      for argument in constructor.arguments:
+        if argument.label.isSome:
+          unpacking.add(argument.label.get[1] & (if isNilLike(argument.typ): ": _" else: ":"))
+      clauses.add "    " & constructor.name & "(" & unpacking.join(", ") & ") -> " & encoder.get
+  some("case " & recordName & " {\n" & clauses.join("\n") & "\n  }")
+
+method visitTypedCustomType*(self: GenerateJsonEncoder, customType: TypedCustomType) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(customType.fullLocation)):
+    return
+  let recordName = toSnakeCase(customType.name)
+  let name = recordName & "_to_json"
+  let encoder = self.customTypeEncoderBody(recordName, customType)
+  if encoder.isNone: return
+  let jsonType = self.printer.printType(namedType(JSON_PACKAGE_NAME, JSON_MODULE, "Json"))
+  let typ = if customType.parameters.len == 0: customType.name
+            else: customType.name & "(" & customType.parameters.mapIt(it[1]).join(", ") & ")"
+  self.edits.insert(customType.endPosition, "\n\nfn " & name & "(" & recordName & ": " & typ &
+    ") -> " & jsonType & " {\n  " & encoder.get & "\n}")
+  self.edits.maybeImport(self.module, JSON_MODULE)
+  newCodeActionBuilder("Generate to-JSON function").kind(cakRefactor).preferred(false)
+    .changes(self.params.path, self.edits.edits).pushTo(self.actions)
+  self.edits.edits = @[]
+
+proc generateJsonEncoder*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                          dependencies, devDependencies: HashSet[string],
+                          actions: var seq[CodeAction]) =
+  if JSON_PACKAGE_NAME notin dependencies and JSON_PACKAGE_NAME notin devDependencies: return
+  let self = GenerateJsonEncoder(module: module, params: params, edits: initTextEdits(lines),
+    printer: newPrinterWithoutTypeVariables(module.ast.names))
+  self.visitTypedModule(module.ast.definitions)
+  actions.add self.actions

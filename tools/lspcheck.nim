@@ -152,7 +152,7 @@ proc compileProject*(c: Case, errors: var seq[string]): LspProject =
         ast.typeInfo.documentation = ast.documentation
         typed = some(ast)
         result.importableModules[s.name] = typed.get.typeInfo
-        result.modules[s.name] = LspModule(name: s.name, code: s.code, path: s.path,
+        result.modules[s.name] = LspModule(name: s.name, code: s.code, path: s.path, package: s.package,
           origin: s.origin, ast: typed.get, lineNumbers: lineNumbers,
           extra: s.extra)
     except AssertionDefect as defect:
@@ -592,7 +592,9 @@ const portedActions* = [
   "Extract function",
   "Add type annotation", "Annotate all top level definitions", "Fill labels",
   "Fill unused fields", "Remove redundant record update", "Add omitted labels",
-  "Add missing type parameter", "Replace `_` with type"]
+  "Add missing type parameter", "Replace `_` with type",
+  "Generate function", "Generate `", "Generate type",
+  "Generate dynamic decoder", "Generate to-JSON function"]
 
 proc isChecked*(c: Case): bool =
   ## Whether the port answers this case: its feature is ported, and for a code

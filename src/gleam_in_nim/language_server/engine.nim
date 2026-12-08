@@ -646,6 +646,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   var actions: seq[CodeAction]
 
   actions.add removeUnusedImports(module, lines, params)
+  codeActionGenerateType(module, lines, params,
+                         self.errors.getOrDefault(module.name), actions)
   codeActionAddMissingPatterns(module, lines, params,
                                self.errors.getOrDefault(module.name), actions)
   actions.add removeUnreachableCaseClauses(module, lines, params)
@@ -671,6 +673,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   actions.add interpolateString(module, lines, params)
   actions.add extractVariable(module, lines, params)
   actions.add extractConstant(module, lines, params)
+  actions.add generateFunction(module, self.modules, self.packageName, lines, params)
+  actions.add generateVariant(module, self.modules, self.packageName, lines, params)
   actions.add convertToPipe(module, lines, params)
   actions.add convertToFunctionCall(module, lines, params)
   actions.add patternMatchOnValue(module, lines, params, self.importableModules)
@@ -679,8 +683,11 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   actions.add wrapInBlock(module, lines, params)
   actions.add removeBlock(module, lines, params)
   actions.add extractFunction(module, lines, params)
+  generateDynamicDecoder(module, lines, params, self.modules, self.importableModules,
+                         self.dependencies, self.devDependencies, actions)
   actions.add wrapInAnonymousFunction(module, lines, params)
   actions.add unwrapAnonymousFunction(module, lines, params)
+  generateJsonEncoder(module, lines, params, self.dependencies, self.devDependencies, actions)
   addAnnotations(module, lines, params, actions)
   actions.add annotateTopLevelDefinitions(module, lines, params)
   actions.add replaceUnderscoreWithType(module, lines, params)

@@ -30,6 +30,7 @@ type
     name*: string
     code*: string
     path*: string ## Relative to the root of the project, as in a URI.
+    package*: string ## The package the module belongs to.
     origin*: Origin
     ast*: TypedModule
     lineNumbers*: LineNumbers
