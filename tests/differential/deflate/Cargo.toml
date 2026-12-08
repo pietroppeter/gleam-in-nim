@@ -1,0 +1,13 @@
+# The Rust half of the differential test of compressing: flate2's GzEncoder
+# with Compression::default() (miniz_oxide), as publish.rs uses it. See run.sh.
+[package]
+name = "deflate-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+flate2 = "=1.1.9"
+miniz_oxide = "=0.8.9"
+
+[workspace]
