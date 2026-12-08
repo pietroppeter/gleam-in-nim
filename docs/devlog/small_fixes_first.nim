@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 P | Small fixes first | Code actions, the largest file of Gleam's language server, start with the small fixes: unused imports and variables, stray echos, comments and integers in another form. Every upstream test of the ported actions answers as upstream does.
+## devlog: 8 Dec 2026 R | Small fixes first | Code actions, the largest file of Gleam's language server, start with the small fixes: unused imports and variables, stray echos, comments and integers in another form. Every upstream test of the ported actions answers as upstream does.
 ## kind: port
 import std/[json, options, strutils, tables]
 import nimib
