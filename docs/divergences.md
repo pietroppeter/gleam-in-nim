@@ -30,3 +30,9 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   than one is missing (`a` in about half the runs, `b` in the other half). The port takes the
   first of a Nim `HashSet`, which is always the same. (`typ/pattern.nim`,
   `inferAlternativeMultiPattern`; the post *Typing a case*.)
+
+- **The order of the conflicting packages in the last-resort error.** When upstream cannot
+  explain a failed resolution as paths from the project to a package, it lists the packages
+  involved from an `imbl::HashSet`, in an order that changes from run to run. The port sorts
+  them by name. The differential test sorts upstream's list the same way before comparing.
+  (`derivation_tree.nim`, `fallbackExplanation`; the post *Why no version fits*.)

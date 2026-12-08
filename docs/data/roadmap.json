@@ -879,7 +879,7 @@
         {
           "id": "dependency-resolution",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Hex versions and dependency resolution",
           "what": "Version and requirement parsing, the PubGrub solver, the manifest.",
           "done_when": "Resolver tests pass.",
@@ -887,7 +887,7 @@
             "deps",
             "config"
           ],
-          "post": "",
+          "post": "why-no-version-fits",
           "pr": "",
           "owner": "Set up explainer workflow and repo"
         },
