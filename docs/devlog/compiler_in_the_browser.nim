@@ -67,7 +67,7 @@ The first press loads the standard library's interfaces; after that, a compile t
 fraction of a second. `echo` and `io.println` print under the buttons.
 """
 
-nbPlayground("""import gleam/int
+const example = """import gleam/int
 import gleam/io
 import gleam/list
 import gleam/string
@@ -83,11 +83,17 @@ pub fn main() {
   |> string.join(" in ")
   |> io.println
 
-  list.range(1, 5)
+  [1, 2, 3, 4, 5]
   |> list.map(fn(x) { x * x })
   |> echo
 }
-""", "app.js")
+"""
+
+# The example compiles: checked with the C build when the page is built.
+let exampleCompiled = newPlayground(library).compile([("main", example)], tgJavaScript)
+doAssert exampleCompiled.ok and exampleCompiled.warnings.len == 0, exampleCompiled.error
+
+nbPlayground(example, "app.js")
 
 nbText: """
 ## What upstream ships

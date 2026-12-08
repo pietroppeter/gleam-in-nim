@@ -211,6 +211,7 @@ details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bot
 .playground .state { margin: .5rem .8rem; color: var(--muted); font-size: .88rem; }
 .playground pre { margin: 0; padding: .6rem .8rem; border: 0; border-top: 1px solid var(--line); font: 400 12.5px/1.5 var(--mono); white-space: pre; }
 .playground pre:empty { display: none; }
+.playground pre[data-gin="output"] { max-height: 26rem; overflow: auto; }
 .playground pre.printed { background: var(--secondary-soft); }
 .pipeline { display: flex; flex-wrap: wrap; gap: .5rem .3rem; margin: 1.4rem 0; padding: 0; list-style: none; font: 500 .82rem var(--display); }
 .pipeline li { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
