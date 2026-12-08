@@ -56,7 +56,7 @@ type
     target*: Target
     ids*: UniqueIdGenerator
     origin*: Origin
-    importableModules*: Table[string, ModuleInterface]
+    importableModules*: ImportableModules
     warnings*: WarningSink
     directDependencies*: HashSet[string]
     devDependencies*: HashSet[string]
@@ -67,7 +67,7 @@ type
     target: Target
     ids: UniqueIdGenerator
     origin: Origin
-    importableModules: Table[string, ModuleInterface]
+    importableModules: ImportableModules
     warnings: WarningSink
     directDependencies: HashSet[string]
     devDependencies: HashSet[string]
