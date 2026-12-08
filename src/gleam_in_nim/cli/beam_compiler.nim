@@ -85,6 +85,15 @@ proc compile*(self: BeamCompilerInstance, output, lib: string, modules: HashSet[
 
   raise shellCommandFailure(ShellCommandFailureReason(kind: scfrUnknown))
 
+func extractDistroId*(osRelease: string): string =
+  ## compiler-cli/src/fs.rs `extract_distro_id`: the value of the first line
+  ## that starts with `ID=`, up to a next `=`, without quotes.
+  for line in osRelease.splitLines:
+    if line.startsWith("ID="):
+      let parts = line.split('=')
+      return (if parts.len > 1: parts[1] else: "").replace("\"", "")
+  ""
+
 proc getOs*(): OS =
   ## compiler-cli/src/fs.rs `get_os`.
   let os = when defined(macosx): "macos" elif defined(windows): "windows"
@@ -93,13 +102,7 @@ proc getOs*(): OS =
   when defined(linux):
     if fileExists("/etc/os-release"):
       try:
-        # extract_distro_id
-        distro = ""
-        for line in readFile("/etc/os-release").splitLines:
-          if line.startsWith("ID="):
-            let parts = line.split('=')
-            distro = (if parts.len > 1: parts[1] else: "").replace("\"", "")
-            break
+        distro = extractDistroId(readFile("/etc/os-release"))
       except IOError:
         distro = "other"
   parseOs(os, distro)

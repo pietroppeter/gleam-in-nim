@@ -538,3 +538,161 @@ suite "dependencies: list, tree and outdated":
     var versions: PackageVersionDiffs
     check prettyPrintOutdatedVersions(12, versions) ==
       "0 of 12 packages have newer versions available.\n"
+
+suite "dependencies: git sources":
+  const wibbleRepo = "https://github.com/gleam-lang/wibble.git"
+  const commit = "95cd2c2f45907e5571e9b5fcdfb27ff35cdcdd29"
+
+  proc gitSource(path: Option[string]): ProvidedPackageSource =
+    ProvidedPackageSource(kind: ppsGit, repo: wibbleRepo, commit: commit, gitPath: path)
+
+  test "provided_git_to_hex":
+    let provided = ProvidedPackage(version: v("1.0.0"),
+      source: ProvidedPackageSource(kind: ppsGit, repo: "https://github.com/gleam-lang/gleam.git",
+        commit: "bd9fe02f72250e6a136967917bcb1bdccaffa3c8", gitPath: none(string)),
+      requirements: {"req_1": range("~> 1.0.0"), "req_2": range("== 1.0.0")}.toOrderedTable)
+    let hex = provided.toHexPackage("package")
+    check hex.name == "package"
+    check hex.repository == "local"
+    check hex.releases.len == 1
+    check hex.releases[0].version == v("1.0.0")
+    check hex.releases[0].outerChecksum.len == 0
+    check hex.releases[0].requirements.len == 2
+    check hex.releases[0].requirements["req_1"] == Dependency(requirement: range("~> 1.0.0"))
+    check hex.releases[0].requirements["req_2"] == Dependency(requirement: range("== 1.0.0"))
+
+  test "provided_git_to_manifest":
+    let provided = ProvidedPackage(version: v("1.0.0"),
+      source: ProvidedPackageSource(kind: ppsGit, repo: "https://github.com/gleam-lang/gleam.git",
+        commit: "bd9fe02f72250e6a136967917bcb1bdccaffa3c8", gitPath: none(string)),
+      requirements: {"req_1": range("~> 1.0.0"), "req_2": range("== 1.0.0")}.toOrderedTable)
+    check provided.toManifestPackage("package") == ManifestPackage(name: "package",
+      version: v("1.0.0"), buildTools: @["gleam"], requirements: @["req_1", "req_2"],
+      source: ManifestPackageSource(kind: mpsGit, vGit: ManifestPackageSourceGit(
+        repo: "https://github.com/gleam-lang/gleam.git",
+        commit: "bd9fe02f72250e6a136967917bcb1bdccaffa3c8", path: none(string))))
+
+  test "provided_git_path_package_resolves_repo_relative_path":
+    # upstream's `./test` folder holds the fixture `hello_world`, as tests/data does
+    let repoRoot = expandFilename(fixtures)
+    check resolveGitPathPackage("hello_world", "../hello_world", wibbleRepo,
+      repoRoot / "hello_world", repoRoot) == (repoRoot / "hello_world", "hello_world")
+
+  test "provided_git_path_package_child_uses_canonical_parent_location":
+    inTempDir:
+      let repo = dir / "repo"
+      createDir(repo / "packages" / "package_a")
+      createDir(repo / "packages" / "package_b")
+      writeFile(repo / "packages" / "package_a" / "gleam.toml", "\nname = \"package_a\"\n" &
+        "version = \"0.1.0\"\n\n[dependencies]\npackage_b = { path = \"../package_b\" }\n")
+      writeFile(repo / "packages" / "package_b" / "gleam.toml",
+        "\nname = \"package_b\"\nversion = \"0.2.0\"\n")
+      var provided = initOrderedTable[string, ProvidedPackage]()
+      var parents = @["root"]
+      let repoRoot = expandFilename(repo)
+      check providePackage("package_a", expandFilename(repo / "packages" / "package_a"),
+        gitSource(some("packages/package_a")), newProjectPaths(getCurrentDir()), provided,
+        parents, repoRoot) == range("== 0.1.0")
+      let source = provided["package_b"].source
+      check source.kind == ppsGit and source.repo == wibbleRepo and source.commit == commit
+      check source.gitPath == some("packages/package_b")
+
+  test "provided_git_path_package_to_repo_root_has_no_path":
+    inTempDir:
+      let repo = dir / "repo"
+      createDir(repo / "backends" / "package_a")
+      writeFile(repo / "gleam.toml", "\nname = \"package_b\"\nversion = \"0.2.0\"\n")
+      writeFile(repo / "backends" / "package_a" / "gleam.toml", "\nname = \"package_a\"\n" &
+        "version = \"0.1.0\"\n\n[dependencies]\npackage_b = { path = \"../..\" }\n")
+      var provided = initOrderedTable[string, ProvidedPackage]()
+      var parents = @["root"]
+      let repoRoot = expandFilename(repo)
+      check providePackage("package_a", expandFilename(repo / "backends" / "package_a"),
+        gitSource(some("backends/package_a")), newProjectPaths(getCurrentDir()), provided,
+        parents, repoRoot) == range("== 0.1.0")
+      # a path dependency at the repository's root is the same as the git
+      # dependency with no path, or it would be reported as a conflict
+      let source = provided["package_b"].source
+      check source.kind == ppsGit and source.repo == wibbleRepo and source.commit == commit
+      check source.gitPath.isNone
+
+  proc notFound(package, path, parentPath, repoRoot: string): Error =
+    errorOf(proc () = discard resolveGitPathPackage(package, path, wibbleRepo, parentPath, repoRoot))
+
+  test "provided_git_path_package_rejects_missing_directory":
+    inTempDir:
+      createDir(dir / "repo" / "parent")
+      let repoRoot = expandFilename(dir / "repo")
+      let error = notFound("missing", "../missing", repoRoot / "parent", repoRoot)
+      check error.kind == ekGitDependencyPathNotFound
+      check error.vGitDependencyPathNotFound == ErrorGitDependencyPathNotFound(
+        package: "missing", path: "../missing", repo: wibbleRepo)
+
+  test "resolve_git_subdir_accepts_directory_inside_repo":
+    inTempDir:
+      let clone = dir / "clone"
+      createDir(clone / "sub")
+      check resolveGitSubdir(clone, "sub") == some(expandFilename(clone) / "sub")
+
+  test "resolve_git_subdir_rejects_missing_directory":
+    inTempDir:
+      createDir(dir / "clone")
+      check resolveGitSubdir(dir / "clone", "missing").isNone
+
+  test "resolve_git_subdir_rejects_symlink_escaping_repo":
+    inTempDir:
+      createDir(dir / "clone")
+      createDir(dir / "outside")
+      createSymlink(dir / "outside", dir / "clone" / "escape")
+      check resolveGitSubdir(dir / "clone", "escape").isNone
+
+  test "provided_git_path_package_rejects_escaping_path":
+    inTempDir:
+      createDir(dir / "repo" / "parent")
+      createDir(dir / "outside")
+      let repoRoot = expandFilename(dir / "repo")
+      let error = notFound("package_a", "../../outside", repoRoot / "parent", repoRoot)
+      check error.kind == ekGitDependencyPathNotFound
+      check error.vGitDependencyPathNotFound == ErrorGitDependencyPathNotFound(
+        package: "package_a", path: "../../outside", repo: wibbleRepo)
+
+  test "provided_git_path_package_rejects_symlink_escaping_repo":
+    inTempDir:
+      createDir(dir / "repo" / "parent")
+      createDir(dir / "outside")
+      createSymlink(dir / "outside", dir / "repo" / "escape")
+      let repoRoot = expandFilename(dir / "repo")
+      let error = notFound("escape", "../escape", repoRoot / "parent", repoRoot)
+      check error.kind == ekGitDependencyPathNotFound
+      check error.vGitDependencyPathNotFound == ErrorGitDependencyPathNotFound(
+        package: "escape", path: "../escape", repo: wibbleRepo)
+
+  test "git_staging_path_is_clone_path_with_staging_suffix":
+    let paths = newProjectPaths("/app")
+    let repo = "https://github.com/gleam-lang/gleam.git"
+    check paths.buildGitRepo(gitRepoDirName(repo)) == "/app/build/git/gleam-ea2aeaa3761e8bc6"
+    check gitStagingPath(paths, repo, "wibble") ==
+      "/app/build/git/gleam-ea2aeaa3761e8bc6-wibble-staging"
+
+  test "git_checkout_cleanup_deletes_staging_directory":
+    inTempDir:
+      let stagingPath = dir / "clone-staging"
+      createDir(stagingPath)
+      writeFile(stagingPath / "gleam.toml", "name = \"wibble\"")
+      GitCheckout(commit: commit, stagingPath: some(stagingPath)).cleanup()
+      check not dirExists(stagingPath)
+
+  test "git_checkout_cleanup_without_staging_is_noop":
+    GitCheckout(commit: commit).cleanup()
+
+  test "test_pretty_print_version_updates":
+    var versions: PackageVersionDiffs
+    versions["gleam_stdlib"] = (v("0.45.0"), v("0.46.0"))
+    versions["wisp"] = (v("2.1.0"), v("2.1.1"))
+    versions["very_long_package_name"] = (v("12.12.12"), v("120.12.12"))
+    check prettyPrintVersionUpdates(versions).strip(leading = false) == """
+Package                 Current   Latest
+-------                 -------   ------
+gleam_stdlib            0.45.0    0.46.0
+very_long_package_name  12.12.12  120.12.12
+wisp                    2.1.0     2.1.1"""
