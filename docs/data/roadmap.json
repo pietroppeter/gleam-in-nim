@@ -722,7 +722,7 @@
             "build"
           ],
           "post": "gleam-tests-on-the-beam",
-          "pr": "",
+          "pr": "109",
           "owner": "Set dev practices, port the parser"
         }
       ]
