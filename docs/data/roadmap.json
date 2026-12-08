@@ -424,7 +424,7 @@
         {
           "id": "infer-custom-types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Inference: custom types and records",
           "what": "Type and value constructors, labelled arguments, field access, record update, variant inference.",
           "done_when": "Custom type and accessor tests pass.",
@@ -432,8 +432,8 @@
             "typer",
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -468,15 +468,15 @@
         {
           "id": "module-analysis",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Module analysis",
-          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, multi module projects, target support.",
-          "done_when": "assert_module_infer tests and multi module tests pass.",
+          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, target support. Multi module projects moved to package-compiler.",
+          "done_when": "assert_module_infer tests pass (those of case and constants with infer-patterns).",
           "components": [
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {

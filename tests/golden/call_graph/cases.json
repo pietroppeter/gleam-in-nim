@@ -1,0 +1,1543 @@
+[
+ {
+  "test": "empty",
+  "functions": [],
+  "constants": [],
+  "expected": []
+ },
+ {
+  "test": "no_deps",
+  "functions": [
+   [
+    "a",
+    [],
+    "1"
+   ],
+   [
+    "b",
+    [],
+    "\"ok\""
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ],
+   [
+    "d",
+    [],
+    "1.0"
+   ],
+   [
+    "e",
+    [],
+    "todo"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ],
+   [
+    "c"
+   ],
+   [
+    "d"
+   ],
+   [
+    "e"
+   ]
+  ]
+ },
+ {
+  "test": "one_dep",
+  "functions": [
+   [
+    "a",
+    [],
+    "1"
+   ],
+   [
+    "b",
+    [],
+    "c"
+   ],
+   [
+    "c",
+    [],
+    "0"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "c"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "unknown_vars",
+  "functions": [
+   [
+    "a",
+    [],
+    "1"
+   ],
+   [
+    "b",
+    [],
+    "Nil"
+   ],
+   [
+    "c",
+    [],
+    "Ok"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "calling_function",
+  "functions": [
+   [
+    "a",
+    [],
+    "b()"
+   ],
+   [
+    "b",
+    [],
+    "c(1, 2)"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "ref_in_call_argument",
+  "functions": [
+   [
+    "a",
+    [],
+    "c(1, b())"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "c"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "sequence",
+  "functions": [
+   [
+    "a",
+    [],
+    "c({ 1 2 b })"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "c"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "tuple",
+  "functions": [
+   [
+    "a",
+    [],
+    "#(b, c, 1)"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pipeline",
+  "functions": [
+   [
+    "a",
+    [],
+    "1 |> b |> c"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "list",
+  "functions": [
+   [
+    "a",
+    [],
+    "[b, b, c, 1]"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "list_spread",
+  "functions": [
+   [
+    "a",
+    [],
+    "[b, b, ..c]"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "record_access",
+  "functions": [
+   [
+    "a",
+    [],
+    "1"
+   ],
+   [
+    "b",
+    [],
+    "b().wibble"
+   ],
+   [
+    "c",
+    [],
+    "123"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "binop",
+  "functions": [
+   [
+    "a",
+    [],
+    "1 + a() + 2 / b() * 4"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "bit_arrays",
+  "functions": [
+   [
+    "a",
+    [],
+    "<<b, c>>"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "tuple_index",
+  "functions": [
+   [
+    "a",
+    [],
+    "b.0"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "record_update",
+  "functions": [
+   [
+    "a",
+    [],
+    "Wibble(..b, wobble: c())"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "negate",
+  "functions": [
+   [
+    "a",
+    [],
+    "!c()"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "use_",
+  "functions": [
+   [
+    "a",
+    [],
+    "use x <- c"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "use_shadowing",
+  "functions": [
+   [
+    "a",
+    [],
+    "123"
+   ],
+   [
+    "b",
+    [],
+    "{ use c <- a c }"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "fn_argument_shadowing",
+  "functions": [
+   [
+    "a",
+    [],
+    "fn(b) { c b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "fn_argument_shadowing_then_not",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ fn(b) { c b } b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "c"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "let_var",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let c = b c }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_int",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let 1 = x }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_float",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let 1.0 = x }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_string",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let \"1.0\" = x }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_underscore",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let _ = x }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_concat",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let \"a\" <> c = b c }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_tuple",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let #(a, c) = b a c }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_list",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let [a, c] = b a c }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_list_spread",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let [a, ..c] = b a c }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_bit_array_segment_size_var_usage",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let <<y:size(b), _:unit(3)>> = c y }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "c"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_assign",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let 1 as b = c b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "pattern_constructor",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let Ok(b) = c b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "scope_reset",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let x = { let b = 1 b } b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "case_subject",
+  "functions": [
+   [
+    "a",
+    [],
+    "case b { _ -> 1 }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "case_subjects",
+  "functions": [
+   [
+    "a",
+    [],
+    "case b, c { _, _ -> 1 }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "case_pattern_shadow",
+  "functions": [
+   [
+    "a",
+    [],
+    "case 1 { b -> b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "case_use_in_clause",
+  "functions": [
+   [
+    "a",
+    [],
+    "case 1 { _ -> b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "case_clause_doesnt_shadow_later_clauses",
+  "functions": [
+   [
+    "a",
+    [],
+    "case 1 { b -> 1 _ -> b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "case_clause_doesnt_shadow_after",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ case 1 { b -> 1 } b }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "guard",
+  "functions": [
+   [
+    "a",
+    [],
+    "case 1 { _ if b -> 1 }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "big_guard",
+  "functions": [
+   [
+    "a",
+    [],
+    "case 1 { _ if 1 == 2 || x != #(Ok(b), 123) -> 1 }"
+   ],
+   [
+    "b",
+    [],
+    "123"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ]
+ },
+ {
+  "test": "duplicate_external_function_name",
+  "functions": [
+   [
+    "c",
+    [],
+    "1"
+   ],
+   [
+    "c",
+    [],
+    "1"
+   ]
+  ],
+  "constants": [],
+  "expected": "error"
+ },
+ {
+  "test": "duplicate_function_name",
+  "functions": [
+   [
+    "b",
+    [],
+    "123456"
+   ],
+   [
+    "b",
+    [],
+    "123456"
+   ]
+  ],
+  "constants": [],
+  "expected": "error"
+ },
+ {
+  "test": "more_complex_cycle",
+  "functions": [
+   [
+    "a1",
+    [],
+    "{ a2 }"
+   ],
+   [
+    "a2",
+    [],
+    "{ a3 a1 }"
+   ],
+   [
+    "a3",
+    [],
+    "{ a1 }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a3",
+    "a2",
+    "a1"
+   ]
+  ]
+ },
+ {
+  "test": "function_argument_shadowing",
+  "functions": [
+   [
+    "a",
+    [
+     "b"
+    ],
+    "b"
+   ],
+   [
+    "b",
+    [],
+    "Nil"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ]
+ },
+ {
+  "test": "constants_and_functions",
+  "functions": [
+   [
+    "a",
+    [
+     "b"
+    ],
+    "b"
+   ],
+   [
+    "b",
+    [],
+    "c"
+   ]
+  ],
+  "constants": [
+   [
+    "d",
+    "c"
+   ],
+   [
+    "c",
+    "a"
+   ]
+  ],
+  "expected": [
+   [
+    "a"
+   ],
+   [
+    "c"
+   ],
+   [
+    "b"
+   ],
+   [
+    "d"
+   ]
+  ]
+ },
+ {
+  "test": "bug_2275",
+  "functions": [
+   [
+    "one",
+    [],
+    "two one"
+   ],
+   [
+    "two",
+    [],
+    "two"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "two"
+   ],
+   [
+    "one"
+   ]
+  ]
+ },
+ {
+  "test": "let_assert_message",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ let assert True = False as b() }"
+   ],
+   [
+    "b",
+    [],
+    "a()"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b",
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "assert_subject",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ assert b() }"
+   ],
+   [
+    "b",
+    [],
+    "a()"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b",
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "assert_message",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ assert False as b() }"
+   ],
+   [
+    "b",
+    [],
+    "a()"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "b",
+    "a"
+   ]
+  ]
+ },
+ {
+  "test": "multiple_two_cycles",
+  "functions": [
+   [
+    "a",
+    [],
+    "{ b }"
+   ],
+   [
+    "b",
+    [],
+    "{ c1 }"
+   ],
+   [
+    "c1",
+    [],
+    "{ c2 }"
+   ],
+   [
+    "c2",
+    [],
+    "{ c1 d1 }"
+   ],
+   [
+    "d1",
+    [],
+    "{ d2 }"
+   ],
+   [
+    "d2",
+    [],
+    "{ d1 }"
+   ]
+  ],
+  "constants": [],
+  "expected": [
+   [
+    "d2",
+    "d1"
+   ],
+   [
+    "c2",
+    "c1"
+   ],
+   [
+    "b"
+   ],
+   [
+    "a"
+   ]
+  ]
+ }
+]

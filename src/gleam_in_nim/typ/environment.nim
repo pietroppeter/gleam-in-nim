@@ -45,7 +45,8 @@
 ##   them, as upstream does.
 
 import std/[algorithm, options, sets, tables, unicode]
-import ../[analyse, build, exhaustiveness, reference_tracker, src_span, typ, uid, version_ranges]
+import ../analyse/inferred
+import ../[build, exhaustiveness, reference_tracker, src_span, typ, uid, version_ranges]
 import ../hexpm/version
 import ../error/edit_distance
 import ./[error, module_interface, type_printer]
