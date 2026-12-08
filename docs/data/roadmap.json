@@ -1070,8 +1070,8 @@
           "what": "Run every upstream test, list every divergence, compare speed and binary size with the reference, ask Pietro whether to follow a newer Gleam release. In parts: part 1 audits what is ported now; the step closes after remaining-commands, lsp-server, project-compiler and io-config-metadata are done, with a last run.",
           "done_when": "Milestone M7 report published.",
           "components": [],
-          "post": "final-audit-part-one",
-          "pr": "#136, #137"
+          "post": "final-audit-part-two",
+          "pr": "#136, #137, #140"
         }
       ]
     }

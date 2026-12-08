@@ -12,6 +12,8 @@
 ##   `tools/harvest.nim` note them in `$GLEAM_AUDIT_LOG`), or
 ## - one of its Gleam sources (a string argument of its `assert_*!` calls, or the `SOURCE CODE`
 ##   of its snapshot) is an input recorded in the port's goldens, or
+## - its name is a test's name in the test file of the port that ports its Rust file
+##   (`## port-of:`; `block byteIndexTest:` counts for `byte_index`), or
 ## - its name is the name of a unit test of the port (`test \"name\":`), or in the port's goldens (`tests/golden/`, `tests/data/`), the outputs recorded
 ##   from the reference by patched copies of upstream's tests: a `"test"` or `"name"` field, the
 ##   first field of a line, a file or folder name.
@@ -24,11 +26,13 @@ from lexdump import unescapeBytes
 type
   UpTest = object
     file, name: string
+    windows: bool   ## `#[cfg(windows)]`: upstream runs it on Windows only
   FileRow = object
     file: string
     tests: seq[string]
     replayed: seq[string]
     missing: seq[string]
+    windows: seq[string]
 
 proc upstreamTests(refDir: string): seq[UpTest] =
   ## Every `#[test]` function, by file. Attributes between `#[test]` and `fn` are skipped.
@@ -41,14 +45,39 @@ proc upstreamTests(refDir: string): seq[UpTest] =
     while true:
       i = src.find("#[test]", i)
       if i < 0: break
-      let f = src.find(re"\bfn\s+([A-Za-z0-9_]+)", i + 7)
+      let f = src.find(re"\bfn\s+([$A-Za-z0-9_]+)", i + 7)
       if f < 0: break
+      if src[f + 2 .. ^1].strip(trailing = false).startsWith("$"):
+        i = f + 2   # a test inside `macro_rules!`: counted at each use, below
+        continue
       var j = f + 2
       while src[j] in Whitespace: inc j
       var k = j
       while k < src.len and src[k] in IdentChars: inc k
-      result.add UpTest(file: p, name: src[j ..< k])
+      # the attributes around `#[test]`, up to the `fn`
+      let before = src[max(0, i - 80) ..< i]
+      let attrs = before[(before.rfind('\n', before.len - 2) + 1) .. ^1] & src[i ..< f]
+      let windows = "cfg(windows)" in attrs or "target_os = \"windows\"" in attrs or
+        "cfg(windows)" in before.splitLines[^2 .. ^1].join("\n")
+      result.add UpTest(file: p, name: src[j ..< k], windows: windows)
       i = k
+    # macros that write a test: each use `name!(test_name, ...)` is one test
+    var m = 0
+    while true:
+      m = src.find("macro_rules!", m)
+      if m < 0: break
+      var a = m + "macro_rules!".len
+      while src[a] in Whitespace: inc a
+      var b = a
+      while src[b] in IdentChars: inc b
+      let macroName = src[a ..< b]
+      let stop = src.find("\n}\n", b)
+      let body = if stop < 0: src[b .. ^1] else: src[b .. stop]
+      m = b
+      if "#[test]" notin body: continue
+      for use in src.findAll(re("(?m)^\\s*" & macroName & "!\\(\\s*[A-Za-z0-9_]+")):
+        let name = use[use.find('(') + 1 .. ^1].strip
+        result.add UpTest(file: p, name: name)
 
 proc lastName(s: string): string =
   ## "tests:2121 some_test" -> "some_test"; "tests::action::x" -> "x"; "a:b:c" -> "c".
@@ -68,6 +97,39 @@ proc addNames(names: var HashSet[string], node: JsonNode) =
   of JArray:
     for v in node: names.addNames(v)
   else: discard
+
+proc snakeCase(s: string): string =
+  ## `byteIndexTest` -> `byte_index_test`; `compile please` -> `compile_please`.
+  for i, c in s:
+    if c in {'A'..'Z'}:
+      if i > 0 and result.len > 0 and result[^1] != '_': result.add '_'
+      result.add c.toLowerAscii
+    elif c in {' ', '-'}: result.add '_'
+    else: result.add c
+
+proc portedTestNames(): Table[string, HashSet[string]] =
+  ## The names of the tests in each test file of the port that ports a Rust file
+  ## (`## port-of:` or `## port-part-of:`): `block x:`, `test "x":`, `proc x`,
+  ## `template x`, in snake case, with and without a `_test` at the end.
+  for path in walkDirRec(repoDir / "tests", relative = true):
+    if not path.endsWith(".nim"): continue
+    let src = readFile(repoDir / "tests" / path)
+    var files: seq[string]
+    for line in src.splitLines:
+      for mark in ["## port-of: ", "## port-part-of: "]:
+        if line.startsWith(mark): files.add line[mark.len .. ^1].strip
+    if files.len == 0: continue
+    var names = initHashSet[string]()
+    for m in src.findAll(re"""\b(block|proc|template|func)\s+[A-Za-z0-9_]+|\btest\s+"[A-Za-z0-9_: ]+""""):
+      var name = m.split(Whitespace, maxsplit = 1)[1].strip(chars = {'"', ' ', ':'})
+      name = snakeCase(lastName(name))
+      names.incl name
+      if name.endsWith("_test"): names.incl name[0 ..< name.len - 5]
+    # names in a table of cases: `("invalid_module_name", "/src/One.gleam")`
+    for m in src.findAll(re"""\("[a-z0-9_]+"[,)]"""):
+      names.incl m[2 ..< m.len - 2]
+    for f in files:
+      result.mgetOrPut(f, initHashSet[string]()).incl names
 
 proc goldenNames(extra: seq[string]): HashSet[string] =
   # the names of the port's own unit tests, `test "name":`, when they are upstream's names
@@ -95,8 +157,13 @@ proc goldenNames(extra: seq[string]): HashSet[string] =
           except CatchableError: discard
       elif ext in [".txt", ".expected", ""]:
         for line in lines(full):
-          let first = line.split('\t', maxsplit = 1)[0]
-          if first.len > 0 and first.len < 200 and ' ' notin first: result.incl lastName(first)
+          # a name is the first field, or a later one written `group:name`
+          let fields = line.split('\t', maxsplit = 3)
+          for n, field in fields:
+            if n == 3: break
+            if field.len > 0 and field.len < 200 and ' ' notin field and
+                (n == 0 or ':' in field):
+              result.incl lastName(field)
 
 proc addStrings(strs: var HashSet[string], node: JsonNode) =
   case node.kind
@@ -171,16 +238,21 @@ proc main() =
   var testFiles = initHashSet[string]()
   for t in tests: testFiles.incl t.file
   let sources = upstreamSources(refDir, testFiles)
+  let ported = portedTestNames()
   for t in tests:
     let short = if t.name.startsWith("test_"): t.name[5 .. ^1] else: t.name
+    let own = ported.getOrDefault(t.file)
     var hit = (t.file, t.name) in read or (t.file, short) in read or
-      t.name in readAnyFile or t.name in golden or short in golden
+      t.name in readAnyFile or t.name in golden or short in golden or
+      t.name in own or short in own
     if not hit:
       for src in sources.getOrDefault((t.file, t.name)):
         if src in strs: (hit = true; break)
     if t.file notin rows: rows[t.file] = FileRow(file: t.file)
     rows[t.file].tests.add t.name
-    if hit: rows[t.file].replayed.add t.name else: rows[t.file].missing.add t.name
+    if hit: rows[t.file].replayed.add t.name
+    elif t.windows: rows[t.file].windows.add t.name
+    else: rows[t.file].missing.add t.name
   var files: seq[FileRow]
   for r in rows.values: files.add r
   files.sort(proc (a, b: FileRow): int = cmp(a.file, b.file))
@@ -192,17 +264,20 @@ proc main() =
     let crate = r.file.split('/')[0]
     var c = byCrate.getOrDefault(crate)
     byCrate[crate] = (c[0] + r.tests.len, c[1] + r.replayed.len)
-  var res = %*{"pin": pinOf(refDir), "tests": total, "replayed": replayed,
+  var windowsOnly = 0
+  for r in files: windowsOnly += r.windows.len
+  var res = %*{"pin": pinOf(refDir), "tests": total, "replayed": replayed, "windows": windowsOnly,
                "crates": newJObject(), "files": newJArray()}
   for crate, c in byCrate: res["crates"][crate] = %*{"tests": c[0], "replayed": c[1]}
   for r in files:
     res["files"].add %*{"file": r.file, "tests": r.tests.len, "replayed": r.replayed.len,
-                        "missing": r.missing}
+                        "missing": r.missing, "windows": r.windows}
   for crate, c in byCrate:
     echo crate.alignLeft(24), ($c[1]).align(6), " of ", ($c[0]).align(5)
   if args.len > 1:
     writeFile(args[1], res.pretty & "\n")
     echo "wrote ", args[1]
-  echo replayed, " of ", total, " upstream tests read by a replay of the port"
+  echo replayed, " of ", total, " upstream tests read by a replay of the port; ", windowsOnly,
+    " more run on Windows only"
 
 main()

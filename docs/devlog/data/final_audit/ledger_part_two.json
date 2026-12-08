@@ -1,0 +1,1519 @@
+{
+  "pin": "1.19.2",
+  "tests": 6294,
+  "replayed": 6052,
+  "windows": 7,
+  "crates": {
+    "compiler-cli": {
+      "tests": 126,
+      "replayed": 77
+    },
+    "compiler-core": {
+      "tests": 3578,
+      "replayed": 3445
+    },
+    "erlang-term-format": {
+      "tests": 21,
+      "replayed": 21
+    },
+    "format": {
+      "tests": 548,
+      "replayed": 544
+    },
+    "hexpm": {
+      "tests": 172,
+      "replayed": 121
+    },
+    "language-server": {
+      "tests": 1755,
+      "replayed": 1750
+    },
+    "src-span": {
+      "tests": 3,
+      "replayed": 3
+    },
+    "test-commands": {
+      "tests": 12,
+      "replayed": 12
+    },
+    "test-output": {
+      "tests": 20,
+      "replayed": 20
+    },
+    "test-package-compiler": {
+      "tests": 41,
+      "replayed": 41
+    },
+    "test-project-compiler": {
+      "tests": 18,
+      "replayed": 18
+    }
+  },
+  "files": [
+    {
+      "file": "compiler-cli/src/add.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/beam_compiler.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/build_lock.rs",
+      "tests": 7,
+      "replayed": 7,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/config.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/dependencies.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/dependencies/tests.rs",
+      "tests": 65,
+      "replayed": 50,
+      "missing": [
+        "provided_git_to_hex",
+        "provided_git_to_manifest",
+        "provided_git_path_package_resolves_repo_relative_path",
+        "provided_git_path_package_child_uses_canonical_parent_location",
+        "provided_git_path_package_to_repo_root_has_no_path",
+        "provided_git_path_package_rejects_missing_directory",
+        "resolve_git_subdir_accepts_directory_inside_repo",
+        "resolve_git_subdir_rejects_missing_directory",
+        "resolve_git_subdir_rejects_symlink_escaping_repo",
+        "provided_git_path_package_rejects_escaping_path",
+        "provided_git_path_package_rejects_symlink_escaping_repo",
+        "git_staging_path_is_clone_path_with_staging_suffix",
+        "git_checkout_cleanup_deletes_staging_directory",
+        "git_checkout_cleanup_without_staging_is_noop",
+        "test_pretty_print_version_updates"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/fs/tests.rs",
+      "tests": 11,
+      "replayed": 1,
+      "missing": [
+        "is_inside_git_work_tree_ok",
+        "git_init_success",
+        "git_init_already_in_git",
+        "exclude_build_dir",
+        "erlang_files_include_gitignored_files",
+        "is_gleam_path_test",
+        "extract_distro_id_test",
+        "hardlink_dir_empty_source_creates_empty_dest",
+        "hardlink_dir_skips_symlinks",
+        "create_tar_archive_sets_proper_permissions"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/hex/auth.rs",
+      "tests": 2,
+      "replayed": 0,
+      "missing": [
+        "api_key_credentials_trims_surrounding_whitespace",
+        "api_key_credentials_blank_is_none"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/lib.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/new/tests.rs",
+      "tests": 16,
+      "replayed": 4,
+      "missing": [
+        "new_with_default_template",
+        "new_with_javascript_template",
+        "new_with_skip_git",
+        "new_with_skip_github",
+        "new_with_skip_git_and_github",
+        "invalid_path",
+        "invalid_name",
+        "existing_directory_no_files",
+        "existing_directory_with_one_existing_file",
+        "existing_directory_with_non_generated_file",
+        "conflict_with_existing_files",
+        "skip_existing_git_files_when_skip_git_is_true"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/publish.rs",
+      "tests": 10,
+      "replayed": 0,
+      "missing": [
+        "add_to_tar_symlink_rejection_test",
+        "add_to_tar_accepts_file_inside_project_test",
+        "release_metadata_as_erlang",
+        "prevent_publish_local_dependency",
+        "prevent_publish_git_dependency",
+        "exported_project_files_test",
+        "find_git_repo_root_at_same_level",
+        "find_missing_git_repo_root_at_same_level",
+        "find_git_repo_root_at_lower_level",
+        "find_missing_git_repo_root_at_lower_level"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-cli/src/run.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/analyse/tests.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/ast.rs",
+      "tests": 4,
+      "replayed": 3,
+      "missing": [
+        "module_dependencies_test"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/ast/tests.rs",
+      "tests": 22,
+      "replayed": 0,
+      "missing": [
+        "find_node_todo",
+        "find_node_todo_with_string",
+        "find_node_string",
+        "find_node_float",
+        "find_node_int",
+        "find_node_var",
+        "find_node_sequence",
+        "find_node_list",
+        "find_node_tuple",
+        "find_node_binop",
+        "subtraction_is_left_associative_in_ast",
+        "find_node_tuple_index",
+        "find_node_module_select",
+        "find_node_fn",
+        "find_node_call",
+        "find_node_record_access",
+        "find_node_record_update",
+        "find_node_case",
+        "find_node_bool",
+        "find_node_statement_fn",
+        "find_node_statement_import",
+        "find_node_use"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build/module_loader/tests.rs",
+      "tests": 9,
+      "replayed": 9,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build/native_file_copier/tests.rs",
+      "tests": 53,
+      "replayed": 53,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build/package_compiler/tests.rs",
+      "tests": 2,
+      "replayed": 0,
+      "missing": [
+        "different_packages_defining_duplicate_module",
+        "same_package_defining_duplicate_module"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build/package_loader/tests.rs",
+      "tests": 17,
+      "replayed": 17,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/build/tests.rs",
+      "tests": 6,
+      "replayed": 6,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/call_graph/into_dependency_order_tests.rs",
+      "tests": 52,
+      "replayed": 52,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/codegen.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/config.rs",
+      "tests": 33,
+      "replayed": 28,
+      "missing": [],
+      "windows": [
+        "docs_windows_dot_dot_string_path",
+        "docs_prefix_windows_dot_dot_string_path",
+        "docs_windows_dot_dot_path_buf",
+        "docs_prefix_windows_dot_dot_path_buf",
+        "docs_absolute_source_windows"
+      ]
+    },
+    {
+      "file": "compiler-core/src/config/stale_package_remover.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/dep_tree.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/dependency.rs",
+      "tests": 29,
+      "replayed": 29,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/docs.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/docs/tests.rs",
+      "tests": 57,
+      "replayed": 53,
+      "missing": [
+        "doc_for_commented_definitions_is_not_included_in_next_constant",
+        "doc_for_commented_definitions_is_not_included_in_next_type",
+        "doc_for_commented_definitions_is_not_included_in_next_function",
+        "doc_for_commented_definitions_is_not_included_in_next_type_alias"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests.rs",
+      "tests": 67,
+      "replayed": 67,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/assert.rs",
+      "tests": 13,
+      "replayed": 13,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/binops.rs",
+      "tests": 28,
+      "replayed": 28,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/bit_arrays.rs",
+      "tests": 48,
+      "replayed": 48,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/case.rs",
+      "tests": 19,
+      "replayed": 19,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/conditional_compilation.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/consts.rs",
+      "tests": 29,
+      "replayed": 29,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/custom_types.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/documentation.rs",
+      "tests": 9,
+      "replayed": 9,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/echo.rs",
+      "tests": 15,
+      "replayed": 15,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/external_fn.rs",
+      "tests": 32,
+      "replayed": 23,
+      "missing": [
+        "no_type_annotation_for_parameter",
+        "no_type_annotation_for_return",
+        "hole_parameter_erlang",
+        "hole_return_erlang",
+        "hole_parameter_javascript",
+        "hole_return_javascript",
+        "no_body_or_implementation",
+        "no_gleam_impl_no_annotations_function_fault_tolerance",
+        "no_target_supported_function_fault_tolerance"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/functions.rs",
+      "tests": 13,
+      "replayed": 13,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/guards.rs",
+      "tests": 39,
+      "replayed": 39,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/let_assert.rs",
+      "tests": 27,
+      "replayed": 27,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/lists.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/numbers.rs",
+      "tests": 7,
+      "replayed": 7,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/panic.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/patterns.rs",
+      "tests": 10,
+      "replayed": 10,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/pipes.rs",
+      "tests": 11,
+      "replayed": 11,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/prelude.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/records.rs",
+      "tests": 30,
+      "replayed": 30,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/reserved.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/strings.rs",
+      "tests": 36,
+      "replayed": 36,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/todo.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/tuples.rs",
+      "tests": 6,
+      "replayed": 6,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/type_params.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/use_.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/erlang/tests/variables.rs",
+      "tests": 9,
+      "replayed": 9,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/error/tests.rs",
+      "tests": 23,
+      "replayed": 20,
+      "missing": [
+        "hex_session_revoked",
+        "hex_error_conversion"
+      ],
+      "windows": [
+        "io_link_file_error_windows"
+      ]
+    },
+    {
+      "file": "compiler-core/src/exhaustiveness.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/exhaustiveness/printer.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/hex.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/io/memory.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/import.rs",
+      "tests": 1,
+      "replayed": 0,
+      "missing": [
+        "into_doc"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/assert.rs",
+      "tests": 20,
+      "replayed": 20,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/assignments.rs",
+      "tests": 27,
+      "replayed": 27,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/bit_arrays.rs",
+      "tests": 229,
+      "replayed": 221,
+      "missing": [
+        "unaligned_int_expression_requires_v1_9",
+        "bits_expression_does_not_require_v1_9",
+        "sized_bits_expression_requires_v1_9",
+        "unaligned_int_pattern_requires_v1_9",
+        "bits_pattern_requires_v1_9",
+        "bytes_pattern_with_odd_size_does_not_require_v1_9",
+        "sized_bits_expression_with_javascript_external_does_not_require_v1_9",
+        "bits_pattern_with_javascript_external_does_not_require_v1_9"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/blocks.rs",
+      "tests": 22,
+      "replayed": 22,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/bools.rs",
+      "tests": 18,
+      "replayed": 18,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/case.rs",
+      "tests": 83,
+      "replayed": 83,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/case_clause_guards.rs",
+      "tests": 36,
+      "replayed": 36,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/consts.rs",
+      "tests": 18,
+      "replayed": 18,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/custom_types.rs",
+      "tests": 86,
+      "replayed": 86,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/echo.rs",
+      "tests": 15,
+      "replayed": 15,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/externals.rs",
+      "tests": 25,
+      "replayed": 23,
+      "missing": [
+        "no_module",
+        "inline_function"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/functions.rs",
+      "tests": 47,
+      "replayed": 47,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/generics.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/lists.rs",
+      "tests": 14,
+      "replayed": 14,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/modules.rs",
+      "tests": 18,
+      "replayed": 18,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/numbers.rs",
+      "tests": 53,
+      "replayed": 51,
+      "missing": [
+        "inf_float_case_statement",
+        "division_inf_by_inf_float"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/panic.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/prelude.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/records.rs",
+      "tests": 12,
+      "replayed": 12,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/recursion.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/results.rs",
+      "tests": 12,
+      "replayed": 12,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/sourcemaps.rs",
+      "tests": 20,
+      "replayed": 20,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/strings.rs",
+      "tests": 38,
+      "replayed": 38,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/todo.rs",
+      "tests": 7,
+      "replayed": 7,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/tuples.rs",
+      "tests": 11,
+      "replayed": 11,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/type_alias.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/typescript.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/javascript/tests/use_.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/manifest.rs",
+      "tests": 11,
+      "replayed": 10,
+      "missing": [],
+      "windows": [
+        "manifest_toml_format_with_unc"
+      ]
+    },
+    {
+      "file": "compiler-core/src/metadata/tests.rs",
+      "tests": 56,
+      "replayed": 56,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/package_interface/tests.rs",
+      "tests": 18,
+      "replayed": 18,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/parse/extra.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/parse/tests.rs",
+      "tests": 300,
+      "replayed": 295,
+      "missing": [
+        "bare_expression",
+        "doc_comment_before_comment_is_not_attached_to_following_function",
+        "doc_comment_before_comment_is_not_attached_to_following_type",
+        "doc_comment_before_comment_is_not_attached_to_following_type_alias",
+        "doc_comment_before_comment_is_not_attached_to_following_constant"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/paths.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/requirement.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/strings.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/tests.rs",
+      "tests": 3,
+      "replayed": 0,
+      "missing": [
+        "licence_files_exist_in_repo",
+        "rust_advisories_ignore_deadlines",
+        "all_files_have_copyright_notice"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/environment.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/error.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/pretty.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/printer.rs",
+      "tests": 15,
+      "replayed": 15,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests.rs",
+      "tests": 173,
+      "replayed": 159,
+      "missing": [
+        "field_map_reorder_test",
+        "infer_module_type_retention_test",
+        "variant_inference_for_imported_type",
+        "local_variable_variant_inference_for_imported_type",
+        "public_type_from_internal_module_has_internal_publicity",
+        "internal_type_from_internal_module_has_internal_publicity",
+        "private_type_from_internal_module_is_not_exposed_as_internal",
+        "assert_suitable_main_function_not_module_function",
+        "assert_suitable_main_function_wrong_arity",
+        "assert_suitable_main_function_ok",
+        "assert_suitable_main_function_erlang_not_supported",
+        "assert_suitable_main_function_javascript_not_supported",
+        "no_stack_overflow_for_nested_use",
+        "prepend_constant_list_from_other_module"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/accessors.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/assert.rs",
+      "tests": 12,
+      "replayed": 12,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/assignments.rs",
+      "tests": 27,
+      "replayed": 27,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/conditional_compilation.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/custom_types.rs",
+      "tests": 13,
+      "replayed": 13,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/dead_code_detection.rs",
+      "tests": 34,
+      "replayed": 34,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/echo.rs",
+      "tests": 5,
+      "replayed": 5,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/errors.rs",
+      "tests": 451,
+      "replayed": 450,
+      "missing": [
+        "functions_called_outside_module"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/exhaustiveness.rs",
+      "tests": 134,
+      "replayed": 134,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/externals.rs",
+      "tests": 18,
+      "replayed": 4,
+      "missing": [
+        "javascript_only_function_used_by_erlang_module",
+        "erlang_only_function_used_by_javascript_module",
+        "unused_erlang_only_function_is_not_rejected_on_javascript_target",
+        "erlang_only_function_with_javascript_external",
+        "javascript_only_function_with_erlang_external",
+        "javascript_only_function_with_javascript_external",
+        "erlang_only_function_with_erlang_external",
+        "erlang_targeted_function_cant_contain_javascript_only_function",
+        "javascript_targeted_function_cant_contain_erlang_only_function",
+        "public_javascript_external",
+        "public_erlang_external",
+        "supported_target_for_imported_value",
+        "javascript_mjs",
+        "javascript_cjs"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/functions.rs",
+      "tests": 38,
+      "replayed": 38,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/guards.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/imports.rs",
+      "tests": 27,
+      "replayed": 21,
+      "missing": [
+        "import_value_with_same_name_as_imported_module",
+        "imported_constant_record",
+        "import_type",
+        "deprecated_type_import_conflict",
+        "aliased_unqualified_type_and_value",
+        "deprecated_type_import_conflict_two_modules"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/let_assert.rs",
+      "tests": 20,
+      "replayed": 20,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/pipes.rs",
+      "tests": 10,
+      "replayed": 10,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/pretty.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/target_implementations.rs",
+      "tests": 13,
+      "replayed": 1,
+      "missing": [
+        "pure_gleam_function",
+        "erlang_only_function",
+        "externals_only_function",
+        "externals_with_pure_gleam_body",
+        "erlang_external_with_javascript_body",
+        "javascript_external_with_erlang_body",
+        "invalid_both_and_one_called_from_erlang",
+        "invalid_both_and_one_called_from_javascript",
+        "invalid_both_and_one_called_from_erlang_flipped",
+        "invalid_both_and_one_called_from_javascript_flipped",
+        "invalid_erlang_with_external",
+        "invalid_javascript_with_external"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/type_alias.rs",
+      "tests": 13,
+      "replayed": 12,
+      "missing": [
+        "alias_different_module"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/use_.rs",
+      "tests": 37,
+      "replayed": 37,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/version_inference.rs",
+      "tests": 33,
+      "replayed": 25,
+      "missing": [
+        "label_shorthand_in_record_update_requires_v1_4",
+        "const_record_update_requires_v1_14",
+        "inference_picks_the_bigger_of_two_versions",
+        "inference_picks_the_bigger_of_two_versions_2",
+        "expression_in_expression_segment_size_requires_v1_12",
+        "expression_in_pattern_segment_size_requires_v1_12",
+        "constant_list_prepending_requires_v1_16",
+        "constant_list_prepending_in_guard_requires_v1_16"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/type_/tests/warnings.rs",
+      "tests": 411,
+      "replayed": 402,
+      "missing": [
+        "importing_non_direct_dep_package",
+        "internal_type_in_public_function_return",
+        "type_from_internal_module_in_public_function_return",
+        "internal_type_in_public_function_argument",
+        "type_from_internal_module_in_public_function_argument",
+        "internal_type_in_public_constructor",
+        "type_from_internal_module_in_public_constructor",
+        "type_from_internal_module_dependency_in_public_constructor",
+        "javascript_unsafe_int_with_external_implementation"
+      ],
+      "windows": []
+    },
+    {
+      "file": "compiler-core/src/uid.rs",
+      "tests": 1,
+      "replayed": 1,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "erlang-term-format/src/tests.rs",
+      "tests": 21,
+      "replayed": 21,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests.rs",
+      "tests": 279,
+      "replayed": 275,
+      "missing": [
+        "empty_lines_work_with_trailing_space",
+        "empty_lines_work_with_eol_normalisation",
+        "empty_lines_work_with_trailing_space_and_eol_normalisation",
+        "can_format_big_list_without_stack_overflowing"
+      ],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/asignments.rs",
+      "tests": 2,
+      "replayed": 2,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/binary_operators.rs",
+      "tests": 22,
+      "replayed": 22,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/bit_array.rs",
+      "tests": 35,
+      "replayed": 35,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/blocks.rs",
+      "tests": 4,
+      "replayed": 4,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/cases.rs",
+      "tests": 16,
+      "replayed": 16,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/conditional_compilation.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/constant.rs",
+      "tests": 10,
+      "replayed": 10,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/custom_type.rs",
+      "tests": 28,
+      "replayed": 28,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/echo.rs",
+      "tests": 23,
+      "replayed": 23,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/external_fn.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/external_types.rs",
+      "tests": 6,
+      "replayed": 6,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/function.rs",
+      "tests": 26,
+      "replayed": 26,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/guards.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/imports.rs",
+      "tests": 14,
+      "replayed": 14,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/lists.rs",
+      "tests": 19,
+      "replayed": 19,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/pipeline.rs",
+      "tests": 9,
+      "replayed": 9,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/record_update.rs",
+      "tests": 7,
+      "replayed": 7,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/tuple.rs",
+      "tests": 8,
+      "replayed": 8,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "format/src/tests/use_.rs",
+      "tests": 21,
+      "replayed": 21,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "hexpm/src/tests.rs",
+      "tests": 66,
+      "replayed": 16,
+      "missing": [
+        "remove_docs_request",
+        "remove_docs_response_success",
+        "revert_release_request",
+        "revert_release_response_success",
+        "revert_release_response_too_old_error",
+        "add_owner_request",
+        "add_owner_response_success",
+        "transfer_owner_request",
+        "transfer_owner_response_success",
+        "remove_owner_request",
+        "remove_owner_response_success",
+        "remove_key_request",
+        "remove_key_response_success_204",
+        "remove_key_response_success_200",
+        "remove_docs_response_not_found",
+        "remove_docs_response_rate_limited",
+        "remove_docs_response_invalid_key",
+        "remove_docs_response_forbidden",
+        "remove_docs_bad_package_name",
+        "publish_docs_request",
+        "publish_docs_response_success",
+        "publish_docs_bad_package_name",
+        "publish_docs_bad_package_version",
+        "publish_docs_response_not_found",
+        "publish_docs_response_rate_limit",
+        "publish_docs_response_invalid_api_key",
+        "publish_docs_response_incorrect_totp_key",
+        "publish_docs_response_forbidden",
+        "publish_package_request",
+        "publish_package_request_replace",
+        "publish_package_response_success",
+        "modify_package_late",
+        "not_replacing",
+        "unknown_error_422",
+        "get_package_release_request",
+        "get_package_release_response_not_found",
+        "get_package_release_response_ok",
+        "oauth_device_authorisation_request",
+        "oauth_device_authorisation_response_success",
+        "oauth_device_authorisation_response_success_with_complete_uri",
+        "oauth_device_authorisation_response_default_interval",
+        "oauth_device_authorisation_response_rate_limited",
+        "oauth_device_authorisation_response_unexpected_status",
+        "poll_token_request",
+        "poll_token_response_success",
+        "poll_token_response_authorization_pending",
+        "poll_token_response_slow_down",
+        "poll_token_response_unexpected_status",
+        "get_package_release_response_requirement_invalid_app_name",
+        "get_package_release_response_meta_invalid_app_name"
+      ],
+      "windows": []
+    },
+    {
+      "file": "hexpm/src/version/lexer.rs",
+      "tests": 6,
+      "replayed": 6,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "hexpm/src/version/tests.rs",
+      "tests": 100,
+      "replayed": 99,
+      "missing": [
+        "manifest_toml"
+      ],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/feedback.rs",
+      "tests": 11,
+      "replayed": 11,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/router.rs",
+      "tests": 9,
+      "replayed": 9,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/action.rs",
+      "tests": 978,
+      "replayed": 974,
+      "missing": [
+        "test_remove_unused_qualified_action",
+        "test_remove_unused_qualified_partial_action",
+        "test_remove_unused_qualified_partial2_action",
+        "test_remove_unused_qualified_partial3_action"
+      ],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/compilation.rs",
+      "tests": 6,
+      "replayed": 6,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/completion.rs",
+      "tests": 152,
+      "replayed": 151,
+      "missing": [
+        "completions_for_type_import_completions_without_brackets"
+      ],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/definition.rs",
+      "tests": 55,
+      "replayed": 55,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/document_highlight.rs",
+      "tests": 53,
+      "replayed": 53,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/document_symbols.rs",
+      "tests": 10,
+      "replayed": 10,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/folding_range.rs",
+      "tests": 16,
+      "replayed": 16,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/hover.rs",
+      "tests": 142,
+      "replayed": 142,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/reference.rs",
+      "tests": 84,
+      "replayed": 84,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/rename.rs",
+      "tests": 210,
+      "replayed": 210,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/router.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "language-server/src/tests/signature_help.rs",
+      "tests": 26,
+      "replayed": 26,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "src-span/src/tests.rs",
+      "tests": 3,
+      "replayed": 3,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "test-commands/src/tests.rs",
+      "tests": 12,
+      "replayed": 12,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "test-output/src/tests/output.rs",
+      "tests": 20,
+      "replayed": 20,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "test-package-compiler/src/tests.rs",
+      "tests": 41,
+      "replayed": 41,
+      "missing": [],
+      "windows": []
+    },
+    {
+      "file": "test-project-compiler/src/generated_tests.rs",
+      "tests": 18,
+      "replayed": 18,
+      "missing": [],
+      "windows": []
+    }
+  ]
+}

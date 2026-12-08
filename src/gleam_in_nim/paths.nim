@@ -112,7 +112,7 @@ proc defaultGlobalGleamCache*(): string =
 proc globalHexpmCache(): string =
   defaultGlobalGleamCache().joinPath("hex").joinPath("hexpm")
 
-proc globalPackagesCache(): string = globalHexpmCache().joinPath("packages")
+proc globalPackagesCache*(): string = globalHexpmCache().joinPath("packages")
 
 proc globalPackageCachePackageTarball*(checksum: Base16Checksum): string =
   globalPackagesCache().joinPath(encodeUpper(checksum.bytes) & ".tar")
