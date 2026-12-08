@@ -24,9 +24,6 @@
 ## - The warning emitter is a callback; `nil` drops the warnings (they are in
 ##   the interface's `warnings` all the same).
 ## - `direct_dependencies` is a set: upstream only asks it `contains_key`.
-## - Module constants need `infer_const` (type_/constant.rs, step
-##   infer-patterns): until it lands, a module with a constant stops with
-##   `raiseAssert`.
 
 import std/[algorithm, options, sets, strutils, tables]
 import ./analyse/[inferred, imports, name]
@@ -1015,27 +1012,58 @@ proc inferModuleConstant(
 
   environment.references.beginConstant()
 
-  # `ExprTyper::infer_const` comes with type_/constant.rs. What follows it
-  # upstream, for the step that wires it in:
-  #
-  #   let definition = FunctionDefinition { has_body: true, has_erlang_external: false,
-  #                                         has_javascript_external: false };
-  #   let mut expr_typer = ExprTyper::new(environment, definition, &mut self.problems);
-  #   let typed_expr = expr_typer.infer_const(&annotation, *value);
-  #   let type_ = typed_expr.type_();
-  #   let implementations = expr_typer.implementations;
-  #   (raise self.minimum_required_version to expr_typer.minimum_required_version)
-  #   (track_feature_usage(InternalAnnotation, ..) for `@internal`: trackInternalAnnotation)
-  #   let variant = ValueConstructor { publicity, deprecation,
-  #     variant: ModuleConstant { documentation, location, literal: typed_expr, module,
-  #                               name, implementations }, type_ };
-  #   environment.insert_variable(name, variant.variant, type_, publicity, NotDeprecated);
-  #   environment.insert_module_value(name, variant);
-  #   environment.references.register_constant(name, location, publicity);
-  #   environment.references.register_value_reference(current_module, name, name,
-  #                                                   name_location, Definition);
-  #   ModuleConstant { .., value: Box::new(typed_expr), type_, implementations }
-  raiseAssert "module constants are typed in step infer-patterns (type_/constant.rs)"
+  let definition = FunctionDefinition(
+    hasBody: true, hasErlangExternal: false, hasJavascriptExternal: false)
+  var exprTyper = newExprTyper(environment, definition, self.problems)
+  let typedExpr = exprTyper.inferConst(c.annotation, c.value[])
+  let typ = typedExpr.typ
+  let implementations = exprTyper.implementations
+
+  let minimumRequiredVersion = exprTyper.minimumRequiredVersion
+  if minimumRequiredVersion > self.minimumRequiredVersion:
+    self.minimumRequiredVersion = minimumRequiredVersion
+
+  self.trackInternalAnnotation(c.publicity)
+
+  let variant = ValueConstructor(
+    publicity: c.publicity,
+    deprecation: c.deprecation,
+    variant: variant(ValueConstructorVariant, vc, ModuleConstant,
+      documentation = c.documentation.documentationText,
+      location = c.location,
+      literal = typedExpr,
+      module = self.moduleName,
+      name = c.name,
+      implementations = implementations),
+    typ: typ,
+  )
+
+  environment.insertVariable(
+    c.name, variant.variant, typ, c.publicity, Deprecation(kind: dpNotDeprecated))
+  environment.insertModuleValue(c.name, variant)
+
+  environment.references.registerConstant(c.name, c.location, c.publicity)
+
+  environment.references.registerValueReference(
+    environment.currentModule,
+    c.name,
+    c.name,
+    c.nameLocation,
+    ReferenceKind(kind: rkDefinition),
+  )
+
+  TypedModuleConstant(
+    documentation: c.documentation,
+    location: c.location,
+    name: c.name,
+    nameLocation: c.nameLocation,
+    annotation: c.annotation,
+    publicity: c.publicity,
+    value: box(typedExpr),
+    typ: typ,
+    deprecation: c.deprecation,
+    implementations: implementations,
+  )
 
 proc inferFunction(
     self: var ModuleAnalyzer, f: UntypedFunction, environment: Environment

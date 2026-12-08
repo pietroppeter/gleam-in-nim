@@ -18,12 +18,10 @@ import std/[unittest, strutils, os, tables]
 import ../tools/[lexdump, inferdump, debugsort]
 
 const golden = currentSourcePath().parentDir / "golden" / "infer"
-const stillUnported = 126
-  ## The sources that reach case expressions, bit arrays or constructor
-  ## patterns (step infer-patterns).
-const stillUnportedModules = 360
-  ## The modules that reach case expressions, constants, bit arrays or
-  ## constructor patterns (step infer-patterns).
+const stillUnported = 0
+  ## Every source of the goldens is ported.
+const stillUnportedModules = 0
+  ## Every module of the goldens is ported.
 
 proc expectedBlocks(name = "statements"): Table[int, string] =
   var current = -1

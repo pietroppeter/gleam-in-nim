@@ -65,8 +65,8 @@ nbText: """
   **""" & $identical & """ of them exactly the answer the Rust one gives**: the same types for
   every value, the same errors and the same warnings, byte for byte, with """ &
   (if different == 0: "**no difference**" else: "**" & $different & " differences**") &
-  """. The other """ & $unported & """ use `case`, constants or bit arrays, which the step on
-  patterns is porting now.
+  (if unported == 0: """, and none left out."""
+   else: """. The other """ & $unported & """ use something a later step ports.""") & """
 
 ## Where we are
 
@@ -289,7 +289,7 @@ nbCode:
   let t = tabella(rows, rownameCol = "outcome"):
     tabHeader "Upstream's module tests", "the Nim analyser against the Rust one"
     fmtInteger()
-    tabSourceNote "Unported: the module uses something a later step ports; all of it is in the step on patterns, case and constants."
+    tabSourceNote "Unported: the module uses something a later step ports."
     optCssTheme()
   nbTable t
 
@@ -314,11 +314,9 @@ for the port: a hook is only safe for a type whose every printer imports it.
 nbText: """
 ## What is still missing
 
-- **Constants.** A module constant is typed by `infer_const` (`type_/constant.rs`), which the
-  step on patterns is porting along with the guards of `case`. Until it lands, a module with a
-  constant stops with a note, and that is """ & $unportedBy.getOrDefault(
-    "module constants are typed in step infer-patterns (type_/constant.rs)") & """ of the
-  unported modules.
+- **Nothing of the type checker.** While this step was in review, the step on patterns
+  ([Typing a case](../typing-case/)) merged `case`, bit arrays and constants. With its
+  `infer_const` wired into the analyser, every one of upstream's module tests runs.
 - **Package configuration.** The analyser reads three things from `gleam.toml` (the package's
   name, its Gleam version range and its internal modules). `config.rs` is not ported yet, so
   the analyser takes a small `AnalysedPackage` with just those, to be replaced by the real
@@ -337,11 +335,9 @@ nbText: """
   `typ/module_interface.nim`, and `bimap.nim` stands in for the bimap crate.
 - Tests: `tests/test_call_graph.nim` replays upstream's 52 call graph tests,
   `tests/test_dep_tree.nim` the tests of `dep_tree.rs`, and `tests/test_infer.nim` has a
-  second suite for upstream's module tests (`stillUnportedModules`, """ & $unported & """
-  now). `tools/inferdump.nim` has a `modules` mode that prints what the oracle prints.
+  second suite for upstream's module tests (`stillUnportedModules`, """ & $unported & """). `tools/inferdump.nim` has a `modules` mode that prints what the oracle prints.
 - The roadmap steps *Inference: custom types and records* and *Module analysis* are
-  **done**. The step on patterns wires `infer_const` into the analyser when it lands; the
-  package compiler, next, calls the analyser for each module of a package.
+  **done**. The package compiler, next, calls the analyser for each module of a package.
 
 ## Sources
 
