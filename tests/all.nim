@@ -31,3 +31,4 @@ import test_tools
 import test_typ
 import test_typ_error
 import test_infer
+import test_pubgrub

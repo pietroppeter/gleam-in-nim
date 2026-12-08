@@ -1,0 +1,25 @@
+# The bugs mutants.sh plants, one per line: file (under src/gleam_in_nim/pubgrub), text to
+# find, text to put in its place (tabs between them; \n for a line break inside a text).
+#
+# Tried and dropped, because they change nothing the crate's users can see: the tie rule of
+# `lastMaxByGlobalIndex` (global indices are unique), the floor of 1 on the previous satisfier's
+# level, keeping a contradicted incompatibility one level longer (an optimisation), the box of
+# cause2 in the first branch of `collapseNoVersions` (that cause is a leaf there), and a
+# priority of (0, 0) for a package with no versions (still the highest without conflicts), and
+# leaving a merged-away dependency in the lists (it is already contradicted or satisfied).
+internal/small_map.nim	self.entries.insert((key, value), 0)	self.entries.add((key, value))
+internal/partial_solution.nim	if a.priority == b.priority: a.id < b.id	if a.priority == b.priority: a.id > b.id
+internal/partial_solution.nim	else: b.priority < a.priority	else: a.priority < b.priority
+internal/core.nim	  deps.sort(proc (a, b: (P, Ranges[V])): int = cmp($a[0], $b[0]))	  discard
+internal/core.nim	if packageAlmost notin self.unitPropagationBuffer:	if false:
+report.nim	    else:\n      cause1.collapseNoVersions()\n      cause2.collapseNoVersions()	    else:\n      cause2.collapseNoVersions()
+internal/incompatibility.nim	if selfPkgs.get != otherPkgs.get:	if true:
+internal/incompatibility.nim	if result.kind == irSatisfied:	if true:
+internal/core.nim	for k in countdown(list.high, 0):	for k in 0 .. list.high:
+provider.nim	return (high(uint32), 0)	return (0'u32, -1000)
+term.nim	elif self.kind == tkNegative and other.kind == tkNegative:\n    false	elif self.kind == tkNegative and other.kind == tkNegative:\n    true
+internal/incompatibility.nim	if term != anyTerm[V]():	if true:
+internal/partial_solution.nim	if s.decisionLevel <= previousSatisfierLevel:	if s.decisionLevel < previousSatisfierLevel:
+internal/partial_solution.nim	if not self.hasEverBacktracked:	if true:
+internal/incompatibility.nim	if set2 == empty[V]():	if false:
+report.nim	      if p1 == package:	      if p1 != package:
