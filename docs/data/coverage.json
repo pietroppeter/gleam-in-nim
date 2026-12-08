@@ -172,20 +172,20 @@
       "stage": "build",
       "rust_code": 1571,
       "rust_tests": 0,
-      "status": "started",
-      "nim": "src/gleam_in_nim/pubgrub/ (the solver under it)",
-      "post": "pubgrub-in-nim",
-      "notes": "The solver it calls, the crate pubgrub 0.3.0, is translated (MPL-2.0 files, decision 0017) and identical to the crate on 100,000 invented package worlds. dependency.rs itself is next."
+      "status": "done",
+      "nim": "src/gleam_in_nim/dependency.nim, hexpm.nim; the solver: pubgrub/",
+      "post": "why-no-version-fits",
+      "notes": "Upstream's tests pass, translated; identical to upstream's resolve_versions, error messages included, on 100,000 invented package worlds. The solver under it, the crate pubgrub 0.3.0, is translated (MPL-2.0 files, decision 0017; post pubgrub-in-nim)."
     },
     {
       "module": "compiler-core/derivation_tree",
       "stage": "build",
       "rust_code": 438,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/derivation_tree.nim",
+      "post": "why-no-version-fits",
+      "notes": "The error message of a failed resolution; checked with dependency.rs. The last-resort list of packages is sorted (docs/divergences.md)."
     },
     {
       "module": "compiler-core/diagnostic",
@@ -473,9 +473,9 @@
       "rust_code": 3046,
       "rust_tests": 1711,
       "status": "started",
-      "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim",
+      "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim, hexpm.nim",
       "post": "hex-versions",
-      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The Hex API client is not ported."
+      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The types of a package and its releases (hexpm.nim) came with the resolver; the Hex API client is not ported."
     },
     {
       "module": "language-server",

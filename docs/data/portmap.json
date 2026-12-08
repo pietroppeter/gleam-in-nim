@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 105,
-      "code": 62476
+      "files": 103,
+      "code": 60763
     },
     "draft": {
-      "files": 9,
-      "code": 10123
+      "files": 11,
+      "code": 11836
     },
     "verified": {
       "files": 3,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 36140,
-      "draft": 9966,
+      "todo": 34427,
+      "draft": 11679,
       "verified": 5086,
       "conformant": 18836,
       "skip": 0
@@ -972,8 +972,11 @@
       "test": false,
       "snaps": 6,
       "cases": 31,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/dependency.nim",
+        "tests/test_dependency.nim"
+      ]
     },
     {
       "path": "compiler-core/src/derivation_tree.rs",
@@ -985,8 +988,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/derivation_tree.nim"
+      ]
     },
     {
       "path": "compiler-core/src/diagnostic.rs",

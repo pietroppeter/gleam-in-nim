@@ -23,3 +23,9 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   insertion order: one answer, the one the reference gives with that order. Decision 0012 and
   the post *The resolver changes its mind*. (`pubgrub/internal/core.nim`,
   `addIncompatibilityFromDependencies`.)
+
+- **The order of the conflicting packages in the last-resort error.** When upstream cannot
+  explain a failed resolution as paths from the project to a package, it lists the packages
+  involved from an `imbl::HashSet`, in an order that changes from run to run. The port sorts
+  them by name. The differential test sorts upstream's list the same way before comparing.
+  (`derivation_tree.nim`, `fallbackExplanation`; the post *Why no version fits*.)
