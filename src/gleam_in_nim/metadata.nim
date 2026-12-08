@@ -150,8 +150,23 @@ func normal(name: string): string =
 proc shapeError(what: string) {.noreturn.} =
   raise newException(BitcodeError, "shape: " & what)
 
-proc checkName(nim, rust, where: string) =
-  if rust != "" and normal(nim) != normal(rust):
+func sameName(nim, rust: string): bool =
+  ## `normal(nim) == normal(rust)` without building two strings: this check
+  ## runs for every field of every value of a cache (side quest *Where the time
+  ## goes*), and nearly always passes.
+  var i, j = 0
+  while true:
+    while i < nim.len and nim[i] == '_': inc i
+    while j < rust.len and rust[j] == '_': inc j
+    if i >= nim.len or j >= rust.len: break
+    if toLowerAscii(nim[i]) != toLowerAscii(rust[j]): return normal(nim) == normal(rust)
+    inc i
+    inc j
+  if i >= nim.len and j >= rust.len: true
+  else: normal(nim) == normal(rust)
+
+proc checkName(nim, rust, where: string) {.inline.} =
+  if rust != "" and not sameName(nim, rust):
     shapeError(where & ": the Nim field " & nim & " is the Rust field " & rust)
 
 func variantName[E: enum](k: E): string =
