@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/cli.rs
-## (`Reporter`, the telemetry of the command line, as far as the build calls it; `seconds`, `print_colourful_prefix`, `stderr_buffer_writer`)
+## (`Reporter`, the telemetry of the command line; `seconds`, `print_colourful_prefix`, `stderr_buffer_writer`, and the lines of resolution and downloads)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -14,10 +14,11 @@
 ##      Compiled in 0.42s
 ##
 ## Not ported yet: the questions (`ask`, `confirm`), and the lines of
-## dependency resolution, downloads and publishing.
+## publishing.
 
-import std/[options, os, strformat, strutils, terminal, times]
-import ../termcolor
+import std/[algorithm, monotimes, options, os, strformat, strutils, terminal, times]
+import ../[manifest, termcolor]
+import ../hexpm/version
 import ../build/telemetry
 
 type Reporter* = ref object of Telemetry
@@ -75,6 +76,36 @@ proc printExported*(text: string) = printColourfulPrefix("Exported", text)
 
 proc printResolvingVersions() = printColourfulPrefix("Resolving", "versions")
 
+proc printDownloading(text: string) = printColourfulPrefix("Downloading", text)
+
+proc printPackagesDownloaded(start: MonoTime, count: int) =
+  let elapsed = seconds(getMonoTime() - start)
+  printColourfulPrefix("Downloaded",
+    if count == 1: "1 package in " & elapsed else: $count & " packages in " & elapsed)
+
+proc printPackageChanges*(changes: PackageChanges) =
+  var added = changes.added
+  added.sort(proc (a, b: (string, Version)): int =
+    result = cmp(a[0], b[0])
+    if result == 0: result = cmp(a[1], b[1]))
+  for (name, version) in added:
+    printColourfulPrefix("Added", name & " v" & $version)
+  var changed = changes.changed
+  changed.sort(proc (a, b: Changed): int = cmp(a.name, b.name))
+  for c in changed:
+    printColourfulPrefix("Changed", c.name & " v" & $c.old & " -> v" & $c.new)
+  var changedGit = changes.changedGit
+  changedGit.sort(proc (a, b: ChangedGit): int = cmp(a.name, b.name))
+  for c in changedGit:
+    printColourfulPrefix("Changed", c.name & " " & c.oldHash & " -> " & c.newHash)
+  for name in changes.removed.sorted():
+    printColourfulPrefix("Removed", name)
+
+method downloadingPackage*(self: Reporter, name: string) = printDownloading(name)
+method packagesDownloaded*(self: Reporter, start: MonoTime, count: int) =
+  printPackagesDownloaded(start, count)
+method resolvedPackageVersions*(self: Reporter, changes: PackageChanges) =
+  printPackageChanges(changes)
 method compiledPackage*(self: Reporter, duration: Duration) = printCompiled(duration)
 method compilingPackage*(self: Reporter, name: string) = printCompiling(name)
 method checkedPackage*(self: Reporter, duration: Duration) = printChecked(duration)

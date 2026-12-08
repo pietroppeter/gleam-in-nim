@@ -1,5 +1,5 @@
-## port-part-of: compiler-core/src/requirement.rs
-## (the type and its reading from TOML; `to_toml` and the writing are not ported yet)
+## port-of: compiler-core/src/requirement.rs
+## port-status: verified
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 The Gleam contributors
 #
@@ -13,7 +13,7 @@
 
 ## What a project asks of a dependency: a Hex version range, a path or a git
 ## repository.
-import std/[json, options]
+import std/[json, options, strutils]
 import toml, toml_de, io, rust_enum
 import hexpm/version
 
@@ -40,6 +40,39 @@ proc hex*(T: typedesc[Requirement], range: string): Option[Requirement] =
   let parsed = Range.new(range)
   if parsed.isOk: some(Requirement(kind: rkHex, vHex: RequirementHex(version: parsed.value)))
   else: none(Requirement)
+
+proc path*(T: typedesc[Requirement], path: string): Requirement =
+  Requirement(kind: rkPath, vPath: RequirementPath(path: path))
+
+proc git*(T: typedesc[Requirement], url, `ref`: string): Requirement =
+  Requirement(kind: rkGit, vGit: RequirementGit(git: url, `ref`: `ref`))
+
+proc gitWithPath*(T: typedesc[Requirement], url, `ref`, path: string): Requirement =
+  Requirement(kind: rkGit, vGit: RequirementGit(git: url, `ref`: `ref`, path: some(path)))
+
+proc `==`*(a, b: Requirement): bool =
+  ## `#[derive(PartialEq)]`
+  if a.kind != b.kind: return false
+  case a.kind
+  of rkHex: a.vHex.version == b.vHex.version
+  of rkPath: a.vPath.path == b.vPath.path
+  of rkGit: a.vGit.git == b.vGit.git and a.vGit.`ref` == b.vGit.`ref` and
+            a.vGit.path == b.vGit.path
+
+proc toToml*(self: Requirement, rootPath: string): string =
+  ## How a requirement is written in `manifest.toml`.
+  case self.kind
+  of rkHex: "{ version = \"" & $self.vHex.version & "\" }"
+  of rkPath:
+    "{ path = \"" & makeRelative(rootPath, self.vPath.path).replace('\\', '/') & "\" }"
+  of rkGit:
+    let url = self.vGit.git
+    let r = self.vGit.`ref`
+    if self.vGit.path.isSome:
+      let path = self.vGit.path.get.replace('\\', '/')
+      "{ git = \"" & url & "\", ref = \"" & r & "\", path = \"" & path & "\" }"
+    else:
+      "{ git = \"" & url & "\", ref = \"" & r & "\" }"
 
 # Deserialization
 

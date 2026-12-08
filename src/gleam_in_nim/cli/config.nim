@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/config.rs
-## (`PackageKind` and `find_package_config_for_module`; `root_config` and `read` are `readRootConfig` in cli/build.nim)
+## (`root_config` (`readRootConfig`), `read`, `ensure_config_exists`, `PackageKind` and `find_package_config_for_module`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -13,19 +13,30 @@ import std/os
 import ../[config, error, manifest, paths]
 import ../error/file_io
 import ../build/package_loader/gleam_file
-import ./[build, fs]
+import ./fs
 
 type PackageKind* = enum
   pkDependency
   pkRoot
 
-proc readConfig(configPath: string): PackageConfig =
+proc readConfig*(configPath: string): PackageConfig =
   ## `read`.
   let parsed = parsePackageConfig(withFileIo(fs.read(configPath)))
   if not parsed.isOk:
     raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
       action: action(fiaParse), path: configPath, cause: other($parsed.error))))
   parsed.value
+
+proc readRootConfig*(paths: ProjectPaths): PackageConfig =
+  ## `root_config`
+  readConfig(paths.rootConfig)
+
+proc ensureConfigExists*(paths: ProjectPaths) =
+  ## Fails when the project has no `gleam.toml`.
+  let path = paths.rootConfig
+  if not fileExists(path):
+    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
+      action: action(fiaRead), path: path, cause: other("File not found"))))
 
 proc packageRoot(package: ManifestPackage, projectPaths: ProjectPaths): string =
   case package.source.kind

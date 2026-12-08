@@ -100,7 +100,8 @@ func buildConfigurationFingerprint*(self: ProjectPaths, mode: Mode, target: Targ
 
 func pathDependencyGleamTomlPath*(self: ProjectPaths, dependencyPath: string): string =
   ## The path to the source gleam.toml file for a path dependency.
-  self.root.joinPath(dependencyPath).joinPath("gleam.toml")
+  # `Utf8Path::join`: an absolute path replaces the root
+  (if (dependencyPath.len > 0 and dependencyPath[0] == '/'): dependencyPath else: self.root.joinPath(dependencyPath)).joinPath("gleam.toml")
 
 func dependencyGleamTomlFingerprintPath*(self: ProjectPaths, dependencyName: string): string =
   self.buildPackagesDirectory.joinPath(dependencyName & ".config_fingerprint")

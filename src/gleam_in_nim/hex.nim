@@ -1,6 +1,7 @@
 ## port-part-of: compiler-core/src/hex.rs
-## (`HEXPM_PUBLIC_KEY`, `key_name` and the `Downloader`; publishing, owners,
-## retiring and API keys come with the commands that use them)
+## (`HEXPM_PUBLIC_KEY`, `key_name`, the `Downloader` and
+## `get_package_release`; publishing, owners, retiring and API keys come with
+## the commands that use them)
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 #
@@ -139,3 +140,19 @@ proc downloadHexPackages*(self: Downloader, packages: openArray[ManifestPackage]
     except CatchableError as error:
       if firstError == nil: firstError = error
   if firstError != nil: raise firstError
+
+proc hexError*(error: ref ApiError): ref CompileFailure =
+  ## `Error::hex`
+  case error.kind
+  of aeOAuthRefreshTokenRejected: compileFailure(Error(kind: ekHexSessionRevoked))
+  of aeIncorrectOneTimePassword: compileFailure(Error(kind: ekIncorrectHexOneTimePassword))
+  else: compileFailure(Error(kind: ekHex, vHex: error.msg))
+
+proc getPackageRelease*(name: string, version: Version, credentials: Option[Credentials],
+                        config: Config, http: HttpClient): ReleaseWithMeta =
+  ## What the Hex API says about one release of a package: its requirements,
+  ## checksum, OTP application and build tools.
+  let request = apiGetPackageReleaseRequest(name, $version, credentials, config)
+  let response = http.send(request)
+  try: apiGetPackageReleaseResponse(response)
+  except ApiError as error: raise hexError(error)

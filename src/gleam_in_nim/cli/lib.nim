@@ -18,10 +18,10 @@
 ## Commands that are not ported yet print a line saying so and exit with 1.
 
 import std/[options, os, strutils, tables]
-import ../[build, clap, error, io, paths]
+import ../[build, clap, error, io, paths, requirement]
 import ../analyse/inferred
 import ../build/[module, project_compiler, telemetry]
-import ./[cli, compile_package, format, fs, lsp, run]
+import ./[cli, compile_package, dependencies, format, fs, lsp, run]
 import ./new as clinew
 import ./fix as clifix
 import ./docs as clidocs
@@ -436,7 +436,8 @@ proc notPorted(name: string) {.noreturn.} =
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export escript", "export erlang-shipment",
                          "export javascript-prelude", "export typescript-prelude",
-                         "export package-interface", "export package-information", "new", "fix"]
+                         "export package-interface", "export package-information", "new", "fix",
+                         "deps download", "deps update", "update"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -481,6 +482,12 @@ proc run*(m: Matches, directory: string) =
     exports.escript(findProjectPaths(directory))
   of "export erlang-shipment":
     exports.erlangShipment(findProjectPaths(directory))
+  of "deps download":
+    discard resolveAndDownload(findProjectPaths(directory), newReporter(),
+      none((seq[(string, Requirement)], bool)), @[],
+      DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo))
+  of "deps update", "update":
+    dependencies.update(findProjectPaths(directory), m.getAll("packages"), newReporter())
   of "export javascript-prelude":
     exports.javascriptPrelude(m.get("output"))
   of "export typescript-prelude":

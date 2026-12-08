@@ -1,7 +1,8 @@
 ## port-part-of: hexpm/src/lib.rs
-## (the types of a package and its releases, and the repository side of the
-## client: reading the signed registry and downloading tarballs; the API side,
-## for publishing and accounts, is not ported yet)
+## (the types of a package and its releases, the repository side of the
+## client: reading the signed registry and downloading tarballs, and of the
+## API side the request for one release; publishing and accounts are not
+## ported yet)
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 The Gleam contributors
 #
@@ -9,8 +10,8 @@
 #   hexpm/src/lib.rs
 # https://github.com/gleam-lang/gleam/blob/v1.19.2/hexpm/src/lib.rs
 #
-# `Release<Meta>` is used by the resolver only as `Release<()>`, so the
-# parameter is dropped. `HashMap<String, Dependency>` is a `Table`: the
+# `Release<Meta>` is used by the resolver as `Release<()>`, so the parameter
+# is dropped: `Release<ReleaseMeta>` is `ReleaseWithMeta`. `HashMap<String, Dependency>` is a `Table`: the
 # resolver never depends on its order (pubgrub sorts requirements by name,
 # decision 0012).
 #
@@ -20,11 +21,11 @@
 # are this repository's own (crypto/, flate.nim; decision 0018).
 
 ## What Hex says about a package: its releases, and what each one requires.
-import std/[options, strutils, tables]
+import std/[json, options, strutils, tables]
 import hexpm/version
 import hexpm/proto as protobuf
 import crypto/[rsa, sha2]
-import flate
+import flate, base16
 
 export version
 
@@ -373,3 +374,167 @@ proc repositoryGetPackageTarballResponse*(response: HttpResponse, checksum: seq[
   of 403, 404: raise apiError(aeNotFound)
   else: raise unexpectedResponse(response.status, response.body)
   readAndCheckBody(response.body, checksum)
+
+# --- The API: one release -----------------------------------------------------------
+#
+# serde_json reads the body upstream; here std/json, and a few procs that
+# raise `ApiError::Json` with serde's message for the shapes Hex could send
+# wrong. serde_json adds where in the text the problem is (`at line 1
+# column 42`); std/json's tree does not know, so the message stops before
+# (docs/divergences.md).
+
+type
+  ReleaseMeta* = object
+    app*: string
+    buildTools*: seq[string]
+
+  ReleaseWithMeta* = object
+    ## `Release<ReleaseMeta>`
+    release*: Release
+    meta*: ReleaseMeta
+
+proc jsonError(message: string): ref ApiError = apiError(aeJson, message)
+
+proc jsonKind(node: JsonNode): string =
+  ## serde's `Unexpected`, as `invalid type: ...` names it
+  case node.kind
+  of JNull: "null"
+  of JBool: "boolean `" & $node.getBool & "`"
+  of JInt: "integer `" & $node.getBiggestInt & "`"
+  of JFloat: "floating point `" & $node.getFloat & "`"
+  of JString: "string " & escapeJson(node.getStr)
+  of JArray: "sequence"
+  of JObject: "map"
+
+proc expect(node: JsonNode, kind: JsonNodeKind, expecting: string) =
+  if node.kind != kind:
+    raise jsonError("invalid type: " & jsonKind(node) & ", expected " & expecting)
+
+proc field(node: JsonNode, name: string): JsonNode =
+  if not node.hasKey(name): raise jsonError("missing field `" & name & "`")
+  node[name]
+
+proc jsonStr(node: JsonNode): string =
+  node.expect(JString, "a string")
+  node.getStr
+
+proc jsonOptionalStr(node: JsonNode, name: string): Option[string] =
+  ## A field of type `Option<String>`: missing or null is `None`.
+  if not node.hasKey(name) or node[name].kind == JNull: none(string)
+  else: some(jsonStr(node[name]))
+
+proc isPackageName(name: string): bool =
+  ## `^[a-z][a-z0-9_]*$`
+  if name.len == 0 or name[0] notin {'a' .. 'z'}: return false
+  for c in name:
+    if c notin {'a' .. 'z', '0' .. '9', '_'}: return false
+  true
+
+proc jsonDependency(node: JsonNode): Dependency =
+  node.expect(JObject, "struct Dependency")
+  let range = Range.new(jsonStr(node.field("requirement")))
+  if not range.isOk: raise jsonError($range.error)
+  let optional = node.field("optional")
+  optional.expect(JBool, "a boolean")
+  # `deserialize_with`: the field must be there, null or a valid name
+  let app = node.field("app")
+  var appName = none(string)
+  if app.kind != JNull:
+    let name = jsonStr(app)
+    if not isPackageName(name): raise jsonError("not a valid package name")
+    appName = some(name)
+  Dependency(requirement: range.value, optional: optional.getBool, app: appName,
+             repository: jsonOptionalStr(node, "repository"))
+
+proc jsonRetirementStatus(node: JsonNode): RetirementStatus =
+  node.expect(JObject, "struct RetirementStatus")
+  let reason = case jsonStr(node.field("reason"))
+    of "other": rrOther
+    of "invalid": rrInvalid
+    of "security": rrSecurity
+    of "deprecated": rrDeprecated
+    of "renamed": rrRenamed
+    else: raise jsonError("unknown retirement reason type")
+  RetirementStatus(reason: reason, message: jsonStr(node.field("message")))
+
+proc jsonSecurityAdvisory(node: JsonNode): SecurityAdvisory =
+  node.expect(JObject, "struct SecurityAdvisory")
+  result.id = jsonStr(node.field("id"))
+  result.summary = jsonStr(node.field("summary"))
+  result.htmlUrl = jsonStr(node.field("html_url"))
+  let rating = jsonOptionalStr(node, "cvss_rating")
+  if rating.isSome:
+    result.cvssRating = some(case rating.get
+      of "none": asNone
+      of "low": asLow
+      of "medium": asMedium
+      of "high": asHigh
+      of "critical": asCritical
+      else: raise jsonError("unknown advisory severity type"))
+  if node.hasKey("cvss_score") and node["cvss_score"].kind != JNull:
+    let score = node["cvss_score"]
+    if score.kind notin {JInt, JFloat}:
+      raise jsonError("invalid type: " & jsonKind(score) & ", expected f32")
+    result.cvssScore = some(float32(score.getFloat))
+  result.apiUrl = jsonStr(node.field("api_url"))
+  let aliases = node.field("aliases")
+  aliases.expect(JArray, "a sequence")
+  for alias in aliases: result.aliases.add jsonStr(alias)
+
+proc jsonReleaseMeta(node: JsonNode): ReleaseMeta =
+  node.expect(JObject, "struct ReleaseMeta")
+  result.app = jsonStr(node.field("app"))
+  if not isPackageName(result.app): raise jsonError("not a valid package name")
+  let tools = node.field("build_tools")
+  tools.expect(JArray, "a sequence")
+  for tool in tools: result.buildTools.add jsonStr(tool)
+
+proc parseReleaseWithMeta*(body: string): ReleaseWithMeta =
+  ## `serde_json::from_slice::<Release<ReleaseMeta>>`
+  let node =
+    try: parseJson(body)
+    except JsonParsingError as error: raise jsonError(error.msg)
+  node.expect(JObject, "struct Release")
+  let version = Version.parse(jsonStr(node.field("version")))
+  if not version.isOk: raise jsonError($version.error)
+  var release = Release(version: version.value)
+  let requirements = node.field("requirements")
+  requirements.expect(JObject, "a map")
+  for name, dependency in requirements:
+    release.requirements[name] = jsonDependency(dependency)
+  if node.hasKey("retirement_status") and node["retirement_status"].kind != JNull:
+    release.retirementStatus = some(jsonRetirementStatus(node["retirement_status"]))
+  # `#[serde(alias = "checksum")]`
+  let checksumKey = if node.hasKey("checksum") and not node.hasKey("outer_checksum"): "checksum"
+                    else: "outer_checksum"
+  var error = ""
+  release.outerChecksum = base16Decode(jsonStr(node.field(checksumKey)), error)
+  if error.len > 0: raise jsonError(error)
+  if node.hasKey("security_advisories"):
+    let advisories = node["security_advisories"]
+    advisories.expect(JArray, "a sequence")
+    for advisory in advisories: release.securityAdvisories.add jsonSecurityAdvisory(advisory)
+  ReleaseWithMeta(release: release, meta: jsonReleaseMeta(node.field("meta")))
+
+func apiRequest(config: Config, httpMethod, pathSuffix: string): HttpRequest =
+  result = makeRequest(config.apiBase, httpMethod, pathSuffix)
+  result.headers.add ("content-type", "application/json")
+  result.headers.add ("accept", "application/json")
+
+func apiGetPackageReleaseRequest*(name, version: string, credentials: Option[Credentials],
+                                  config: Config): HttpRequest =
+  ## Create a request to get the information for a package release.
+  result = config.apiRequest("GET", "packages/" & name & "/releases/" & version)
+  result.readCredentials(credentials)
+  result.headers.add ("accept", "application/json")
+
+proc apiGetPackageReleaseResponse*(response: HttpResponse): ReleaseWithMeta =
+  ## Parse a response to get the information for a package release.
+  case response.status
+  of 200: discard
+  of 404: raise apiError(aeNotFound)
+  of 429: raise apiError(aeRateLimited)
+  of 401: raise unauthorisedResponse(response)
+  of 403: raise apiError(aeForbidden)
+  else: raise unexpectedResponse(response.status, response.body)
+  parseReleaseWithMeta(lossyUtf8(response.body))
