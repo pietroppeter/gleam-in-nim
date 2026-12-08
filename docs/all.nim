@@ -86,3 +86,4 @@ import devlog/gleam_tests_on_the_beam
 import devlog/the_compiler_in_the_loop
 import devlog/one_engine_per_project
 import devlog/the_tests_meet_the_real_compiler
+import devlog/the_server_whole
