@@ -99,6 +99,7 @@ nbText: """
 | `impl Display` | `proc `$`` |
 | `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
+| a string literal with `\` at the end of a line | `"..." & "..."`. *The backslash joins the next line and drops its leading spaces; a line break without one stays in the text, so write it as `\n`* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
 | `tracing::...` | leave out |
 | `#[test] fn name()` | `test "name":` in the test file of the module. *Same name, so a failure can be found upstream* |
@@ -264,6 +265,7 @@ nim r tools/harvest.nim cases format/src --macro:assert_format   # upstream test
 nim r -d:release tools/difftest.nim format --candidate:PATH --fast:10   # compare with gleam
 nim r tools/golden.nim list | nim r tools/difftest.nim erlang --candidate:PATH --cases:-   # compare with the corpus goldens
 bash tools/exhaustoracle.sh                # the case compiler against the Rust one, on recorded cases
+bash tools/errorcheck.sh                   # the error messages against the Rust ones, on recorded errors
 tools/parsecheck.sh gen 20000 1            # the parser against the Rust parser, on random sources
 nim r tests/all.nim                        # our tests
 ```

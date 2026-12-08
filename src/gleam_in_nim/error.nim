@@ -6,16 +6,19 @@
 # Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), compiler-core/src/error.rs.
 
 ## The compiler's error module. Ported so far: the text wrapping helpers (in
-## error/wrap.nim, see there why) and syntax errors, the `Error::Parse` arm
-## of `Error::to_diagnostics` with `Error::pretty`. The `Error` enum itself,
-## with its hundred other variants, comes with the stages that raise them.
+## error/wrap.nim, see there why), syntax errors (the `Error::Parse` arm of
+## `Error::to_diagnostics`, with `Error::pretty`) and type errors (the
+## `Error::Type` arm, whose messages are in error/type_errors.nim). The
+## `Error` enum itself, with its hundred other variants, comes with the
+## stages that raise them.
 
 import std/options
 import ./[diagnostic, src_span, termcolor]
-import ./error/wrap
+import std/algorithm
+import ./error/[type_errors, wrap]
 import ./parse/error as parse_error
 
-export wrap
+export type_errors, wrap
 
 func parseErrorToDiagnostic*(path: string, src: string, error: ParseError): Diagnostic =
   ## Upstream: the arm `Error::Parse { path, src, error }` of `Error::to_diagnostics`.
@@ -48,4 +51,19 @@ proc prettyParseErrorString*(path: string, src: string, error: ParseError): stri
   ## Upstream: `Error::pretty_string`, for an `Error::Parse`.
   let buffer = Buffer.noColor
   prettyParseError(path, src, error, buffer)
+  buffer.asString
+
+proc typeErrorDiagnostics*(failedModules: seq[FailedModule]): seq[Diagnostic] =
+  ## Upstream: the arm `Error::Type { failed_modules, .. }` of
+  ## `Error::to_diagnostics`, the modules sorted by path.
+  for failedModule in failedModules.sortedByIt(it.path):
+    result.add failedModuleDiagnostics(failedModule)
+
+proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =
+  ## Upstream: `Error::pretty_string`, for an `Error::Type`. Each diagnostic,
+  ## then an empty line.
+  let buffer = Buffer.noColor
+  for diagnostic in typeErrorDiagnostics(failedModules):
+    diagnostic.write(buffer)
+    buffer.write "\n"
   buffer.asString
