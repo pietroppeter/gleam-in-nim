@@ -35,8 +35,7 @@ proc usage() {.noreturn.} =
   quit 2
 
 proc commandDocsBuild(args: seq[string]) =
-  ## `gleam docs build` (compiler-cli/src/docs.rs `build`), with the manifest
-  ## read from disk. `--open` needs a browser: not here.
+  ## `gleam docs build` (compiler-cli/src/docs.rs `build`). `--open` needs a browser: not here.
   var target = none(Target)
   var i = 2
   while i < args.len:
@@ -159,6 +158,13 @@ proc main() =
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1
+  if args.len > 1 and args[0] == "docs" and args[1] == "build":
+    try:
+      commandDocsBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
