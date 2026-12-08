@@ -1,0 +1,2 @@
+language: 489 passed, no failures (node exit 0), 106 generated files identical to the reference's, 0 different
+stdlib: 1540 tests, no failures (node exit 0), 54 generated files identical to the reference's, 0 different
