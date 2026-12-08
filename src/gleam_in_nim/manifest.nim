@@ -90,15 +90,6 @@ proc readBase16Checksum(v: Value): Base16Checksum =
     spanning(v):
       fail error
 
-proc readVersion*(v: Value): Version =
-  ## hexpm's `VersionVisitor`: "a Hex version string".
-  let value = readStr(v, "a Hex version string")
-  let parsed = Version.parse(value)
-  if not parsed.isOk:
-    spanning(v):
-      fail $parsed.error
-  parsed.value
-
 proc readStrings(v: Value): seq[string] =
   readSeq(v, item):
     result.add readStr(item)

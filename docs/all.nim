@@ -49,6 +49,7 @@ import devlog/how_tidy_is_gleam
 import devlog/reading_toml
 import devlog/reading_toml_tables
 import devlog/reading_manifest
+import devlog/reading_gleam_toml
 import devlog/exhaustiveness
 import devlog/inferring_expressions
 import devlog/type_error_messages
