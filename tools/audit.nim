@@ -41,10 +41,27 @@ proc upstreamTests(refDir: string): seq[UpTest] =
     if not p.endsWith(".rs") or p.startsWith("target/") or "/target/" in p: continue
     let src = readFile(refDir / path)
     if "#[test]" notin src: continue
+    # Block comments that start a line (`/* TODO ... */`) hide tests that
+    # never run; a `/*` elsewhere may be inside a string, so only these count.
+    var comments: seq[(int, int)]
+    var c = 0
+    while true:
+      let b = src.find(re"(?m)^[ \t]*/\*", c)
+      if b < 0: break
+      let e = src.find("*/", b + 2)
+      if e < 0: break
+      comments.add (b, e)
+      c = e + 2
+    proc commented(at: int): bool =
+      for (b, e) in comments:
+        if at > b and at < e: return true
     var i = 0
     while true:
       i = src.find("#[test]", i)
       if i < 0: break
+      if commented(i):
+        i += 7
+        continue
       let f = src.find(re"\bfn\s+([$A-Za-z0-9_]+)", i + 7)
       if f < 0: break
       if src[f + 2 .. ^1].strip(trailing = false).startsWith("$"):
