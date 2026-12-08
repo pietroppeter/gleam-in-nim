@@ -24,6 +24,7 @@ import test_hydrator
 import test_rust_debug
 import test_source_maps
 import test_src_span
+import test_manifest
 import test_toml
 import test_toml_parser
 import test_tools
