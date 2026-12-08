@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 S | The standard library, compiled by the port | Milestone M3: the port's `gleam compile-package` writes the same files as the reference, byte for byte, for gleam_stdlib and every package of the corpus, in Erlang and in JavaScript.
+## devlog: 8 Dec 2026 T | The standard library, compiled by the port | Milestone M3: the port's `gleam compile-package` writes the same files as the reference, byte for byte, for gleam_stdlib and every package of the corpus, in Erlang and in JavaScript.
 ## kind: port
 import std/[os, sequtils, strutils]
 import nimib
