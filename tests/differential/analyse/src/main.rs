@@ -25,6 +25,8 @@
 //!   -- definitions   the typed tree, `{:#?}` of the module's definitions
 //!   -- errors        `{:#?}` of each type error, in order
 //!   -- warnings      `{:#?}` of each warning of the type checker, in order
+//!   -- locate        only with `--only:locate`: what `find_node` answers at
+//!                    each byte (src/locate.rs)
 //!
 //! With `--statements` each source is a sequence of statements, typed the way
 //! upstream's `assert_infer!` and `assert_error!` tests type them. After `ok`
@@ -38,6 +40,8 @@
 //! `--only:values,errors` prints just those sections: a port of the type
 //! checker can be compared with the oracle on the types it infers long
 //! before it can print a whole typed tree.
+
+mod locate;
 
 use camino::Utf8PathBuf;
 use gleam_core::analyse::{ModuleAnalyzerConstructor, TargetSupport};
@@ -212,6 +216,13 @@ fn main() {
             }
             if wants("definitions") {
                 writeln!(out, "-- definitions\n{:#?}", module.definitions).expect("write");
+            }
+            // Only when asked for by name: `--only:locate`.
+            if only.as_ref().is_some_and(|names| names.contains("locate")) {
+                writeln!(out, "-- locate").expect("write");
+                let mut modules = modules.clone();
+                let _ = modules.insert(module.name.clone(), module.type_info.clone());
+                locate::dump(module, src.len(), &modules, &mut out);
             }
         }
         if wants("errors") {

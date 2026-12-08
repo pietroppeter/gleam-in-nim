@@ -51,6 +51,10 @@ type
 
 # --- base16 0.2.1 -------------------------------------------------------------
 
+func applicationName*(self: ManifestPackage): string =
+  ## The name of the OTP application: `otp_app` when the package sets it.
+  if self.otpApp.isSome: self.otpApp.get else: self.name
+
 func decodeByte(c: char): int =
   case c
   of '0' .. '9': ord(c) - ord('0')
@@ -75,7 +79,7 @@ func base16Decode(src: string, error: var string): seq[uint8] =
     result.add uint8(r0 shl 4 or r1)
     i += 2
 
-func encodeUpper(bytes: seq[uint8]): string =
+func encodeUpper*(bytes: seq[uint8]): string =
   const digits = "0123456789ABCDEF"
   for b in bytes:
     result.add digits[int(b shr 4)]
@@ -89,15 +93,6 @@ proc readBase16Checksum(v: Value): Base16Checksum =
   if error.len > 0:
     spanning(v):
       fail error
-
-proc readVersion*(v: Value): Version =
-  ## hexpm's `VersionVisitor`: "a Hex version string".
-  let value = readStr(v, "a Hex version string")
-  let parsed = Version.parse(value)
-  if not parsed.isOk:
-    spanning(v):
-      fail $parsed.error
-  parsed.value
 
 proc readStrings(v: Value): seq[string] =
   readSeq(v, item):

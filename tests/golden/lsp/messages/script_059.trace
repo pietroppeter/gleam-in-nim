@@ -1,0 +1,21 @@
+handle
+  compile please
+  request 1072521989 Rename
+more
+handle
+  compile please
+  request 198238475 FindReferences
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+more
+more
+more
+stop
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":857615332,\"result\":null}"

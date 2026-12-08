@@ -46,12 +46,13 @@
 
 import std/[options, sets, strutils, tables]
 import pkg/bigints
-import ./[analyse, build, reference, rust_enum, src_span]
+import ./[build, reference, rust_enum, src_span]
+import ./analyse/inferred
 import ./parse/literals
 import ./typ/printer
 
 export options, bigints, tables
-export analyse, build, reference, rust_enum, src_span
+export inferred, build, reference, rust_enum, src_span
 export literals, printer
 
 const

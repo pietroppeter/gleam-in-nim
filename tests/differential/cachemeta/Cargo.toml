@@ -1,0 +1,17 @@
+# The Rust half of the differential test of the cache metadata (.cache_meta):
+# the struct of compiler-core/src/build/package_compiler.rs, written with the
+# crates and versions of the pinned lock file (see tools/cachemetacheck.nim).
+[package]
+name = "cachemeta-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bitcode = { version = "=0.6.9", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+ecow = { version = "0", features = ["serde"] }
+xxhash-rust = { version = "=0.8.18", features = ["xxh3"] }
+src-span = { path = "../../../reference/gleam/src-span" }
+
+[workspace]

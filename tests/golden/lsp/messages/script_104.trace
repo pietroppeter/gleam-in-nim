@@ -1,0 +1,36 @@
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request 1432901753 DocumentSymbol
+more
+handle
+  changed "/home/user/project/gleam.toml" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  opened "/home/user/project/src/odd name {1}.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request "id-7" RenameFiles
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  compile please
+  request 1771139343 SignatureHelp
+handle
+  compile please
+  request 1438590202 FoldingRange
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request 1350713350 Rename
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub const name = \"café ☕\"\n"
+  compile please

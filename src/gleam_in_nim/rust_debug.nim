@@ -22,7 +22,7 @@
 
 import std/[json, macros, options, sets, strutils, unicode, tables, typetraits]
 import pkg/bigints
-import ./[rust_debug_tables, rust_enum]
+import ./[bimap, rust_debug_tables, rust_enum]
 export rust_enum
 
 
@@ -340,6 +340,19 @@ proc debugFmt*[T](x: T, indent: string, into: var string) =
     rustDebugHook(x, indent, into)
   elif T is Unit:
     into.add "()"
+  elif T is BiMap:
+    # `bimap`'s Debug: `{left <> right, ...}`.
+    if x.len == 0:
+      into.add "{}"
+    else:
+      into.add "{\n"
+      for key, value in x.pairs:
+        into.add indent & step
+        debugFmt(key, indent & step, into)
+        into.add " <> "
+        debugFmt(value, indent & step, into)
+        into.add ",\n"
+      into.add indent & "}"
   elif T is Table or T is OrderedTable:
     # A map prints `{key: value, ...}`, in the order of the table: Rust's
     # `HashMap` prints in an order of its own, so a comparison with Rust's

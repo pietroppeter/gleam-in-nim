@@ -1,0 +1,33 @@
+more
+handle
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+more
+more
+more
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" ""
+  opened "/home/user/project/" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  opened "/home/user/café/src/menu.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+handle
+  opened "/home/user/project/src/a/b.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 175331256 GoToDefinition
+more
+handle
+  compile please
+  request 857451341 Rename
+more
+handle
+  compile please
+  request 1769379277 PrepareRename
+panic
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

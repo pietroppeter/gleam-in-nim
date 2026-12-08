@@ -1,0 +1,15 @@
+handle
+  compile please
+  request 1969803633 RenameFiles
+handle
+  compile please
+  request 1949039042 PrepareRename
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request 1608923855 DocumentSymbol

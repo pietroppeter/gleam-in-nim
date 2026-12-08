@@ -424,7 +424,7 @@
         {
           "id": "infer-custom-types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Inference: custom types and records",
           "what": "Type and value constructors, labelled arguments, field access, record update, variant inference.",
           "done_when": "Custom type and accessor tests pass.",
@@ -432,8 +432,8 @@
             "typer",
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -468,15 +468,15 @@
         {
           "id": "module-analysis",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Module analysis",
-          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, multi module projects, target support.",
-          "done_when": "assert_module_infer tests and multi module tests pass.",
+          "what": "Imports, definition registration, the call graph and dependency ordering, generalisation, target support. Multi module projects moved to package-compiler.",
+          "done_when": "assert_module_infer tests pass (those of case and constants with infer-patterns).",
           "components": [
             "analyse"
           ],
-          "post": "",
-          "pr": "",
+          "post": "typing-a-module",
+          "pr": "73",
           "owner": "Plan the compiler port"
         },
         {
@@ -537,15 +537,15 @@
         {
           "id": "m2-check-parity",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Package interface and milestone M2",
-          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus.",
+          "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus. Done: package interface identical on 18 snapshots, gleam_stdlib and 225 corpus packages; warnings and errors of whole builds identical on 248 corpus packages (one differs by the reference's own 0.0/-0.0 nondeterminism, 62 never reached the compiler). Harness: tools/pkginterface.nim.",
           "done_when": "Zero differences in package interface JSON and in diagnostics.",
           "components": [
             "pkginterface"
           ],
-          "post": "",
-          "pr": "",
+          "post": "package-interface",
+          "pr": "97",
           "owner": "Set dev practices, port the parser"
         }
       ]
@@ -639,23 +639,23 @@
         {
           "id": "toml",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Reading TOML",
           "what": "gleam.toml and manifest.toml are TOML, read upstream by the crates toml and toml_parser (MIT or Apache-2.0), whose error messages, with line, column and a caret, reach the user unchanged. Port their reading half (decision 0015), in two parts: toml_parser (lexer, parser, decoders), then toml (tables, errors with a caret) and readers for Gleam's config types, so that a broken gleam.toml fails with the same message.",
           "done_when": "The port reads every gleam.toml and manifest.toml of the corpus to the same values as the Rust, and gives the same error text as the Rust on broken and random TOML.",
           "components": [
             "config"
           ],
-          "post": "reading-manifest",
-          "pr": "54",
+          "post": "reading-gleam-toml",
+          "pr": "89",
           "owner": "Research Gleam, its community and corpus"
         },
         {
           "id": "io-config-metadata",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Files, configuration and metadata",
-          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache.",
+          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; what is left is config.rs's locked and writing back.",
           "done_when": "Config tests pass; metadata round trips.",
           "components": [
             "io",
@@ -669,22 +669,36 @@
         {
           "id": "package-compiler",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Package compiler and compile-package",
-          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command.",
+          "what": "Load a package, order its modules, analyse, generate, write. In three parts: loading (io, the .cache_meta files, the module loader), the .cache files (metadata.rs) and the package loader, then compiling (package_compiler.rs, codegen.rs). The compile-package command waits for the command line.",
           "done_when": "test-package-compiler cases reproduce.",
           "components": [
             "build",
             "cli"
           ],
-          "post": "",
+          "post": "compiling-a-package",
           "pr": "",
           "owner": "Port the package compiler"
         },
         {
+          "id": "lsp-server",
+          "kind": "port",
+          "status": "started",
+          "title": "Language server: the server loop",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Part 1 (post folding-and-symbols): folding ranges and document symbols, now captured; 1,720 of 1,720 recorded language server tests identical. Part 2 (what-the-editor-is-told): feedback.rs (the book keeper of diagnostics) and files.rs (the file system that sees unsaved edits), whole, with upstream's 11 feedback tests. Part 3 (talking-to-the-editor): messages.rs and progress.rs, the crate lsp-server (framing, channels, handshake, standard input and output) and file URLs (crate url); 150 of 150 generated message streams and 1,907 of 1,907 URLs as upstream. Part 4 (the-compiler-in-the-loop): compiler.rs on the project compiler, the engine's new and compile_please, upstream's 6 compilation tests. Part 5 (one-engine-per-project): router.rs, one engine per project, with upstream's 12 router tests. Part 6 (the-tests-meet-the-real-compiler): the 1,720 recorded request tests compiled by the engine with the project compiler (TestProject of tests.rs), and the completion test that needs the last good compile. Left: server.rs (the loop).",
+          "done_when": "The language server's compilation and router tests reproduce.",
+          "components": [
+            "lsp"
+          ],
+          "post": "",
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
+        },
+        {
           "id": "m3-stdlib-erlang",
           "kind": "tooling",
-          "status": "planned",
+          "status": "done",
           "title": "Milestone M3: the standard library compiles",
           "what": "Differential run of compile-package --target erlang --no-beam over gleam_stdlib and the corpus.",
           "done_when": "Byte identical .erl and .hrl output.",
@@ -692,22 +706,24 @@
             "erlang",
             "build"
           ],
-          "post": "",
-          "pr": ""
+          "post": "compiling-the-corpus",
+          "pr": "",
+          "owner": "Port the package compiler"
         },
         {
           "id": "m4-run-on-beam",
           "kind": "tooling",
-          "status": "planned",
+          "status": "done",
           "title": "Milestone M4: run it on the BEAM",
-          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP.",
+          "what": "In CI, compile test/language and gleam_stdlib with the port and run their tests on Erlang/OTP. Done: built by the port's project compiler (beam_compiler.rs escript), test/language 491 and gleam_stdlib 1551 tests pass on OTP 28, every generated file (.beam included) byte for byte the reference's; tools/porttests.nim --target erlang, in the Smoke workflow.",
           "done_when": "Both test suites pass.",
           "components": [
             "erlang",
             "build"
           ],
-          "post": "",
-          "pr": ""
+          "post": "gleam-tests-on-the-beam",
+          "pr": "109",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
@@ -805,15 +821,16 @@
         {
           "id": "m5-js-parity",
           "kind": "tooling",
-          "status": "planned",
+          "status": "done",
           "title": "Milestone M5: JavaScript parity",
-          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node.",
+          "what": "Differential run over gleam_stdlib and the corpus; run test/language on Node. The corpus half is there: compile-package --target javascript is byte identical on every corpus package (post compiling-the-corpus). The running half: test/language (489 tests) and gleam_stdlib's tests (1540) compiled by the port pass on Node, every generated file identical to the reference's; tools/porttests.nim, in the Smoke workflow.",
           "done_when": "Byte identical output; tests pass.",
           "components": [
             "javascript"
           ],
-          "post": "",
-          "pr": ""
+          "post": "gleam-tests-on-node",
+          "pr": "100",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
@@ -825,20 +842,21 @@
         {
           "id": "project-compiler",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
+          "owner": "Port the project compiler",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies.",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package). Ported and checked (post building-a-project: every build of the corpus identical to the reference); the interfaces are shared by reference (decision 0019, post sharing-interfaces).",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"
           ],
-          "post": "",
+          "post": "sharing-interfaces",
           "pr": ""
         },
         {
           "id": "everyday-commands",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "build, check, run, test, clean, export",
           "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
           "done_when": "test-commands and test-output cases reproduce.",
@@ -846,7 +864,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "erlang-term-format",
@@ -931,46 +950,50 @@
         {
           "id": "lsp-engine",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Language server: engine, hover, go to definition, references",
-          "what": "The server loop, the compiler in the loop, and the read only features.",
+          "what": "The read only features: what is under the cursor, hover, go to definition and type definition, find references, document highlight (posts under-the-cursor, what-hover-knows, every-place-it-is-used). The server loop moved to lsp-server.",
           "done_when": "The matching language server snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
-          "pr": ""
+          "post": "every-place-it-is-used",
+          "pr": "82",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-completion",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Language server: completion, rename, signature help",
-          "what": "Features that need a fault tolerant tree.",
+          "what": "Features that need a fault tolerant tree (posts the-signature-as-you-type, renaming-without-breaking, what-to-type-next).",
           "done_when": "The matching snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
-          "pr": ""
+          "post": "what-to-type-next",
+          "pr": "86",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-code-actions",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Language server: code actions",
-          "what": "The long tail of code actions.",
+          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks, writing-it-for-you, names-and-imports): every code action of code_action.rs; all 974 recorded code action tests identical, and 1,694 of 1,694 recorded language server tests. 24 snapshots are not recorded yet (folding ranges, document symbols, one completion test): they go with lsp-server.",
           "done_when": "All 1,530 language server snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
-          "pr": ""
+          "post": "names-and-imports",
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "browser",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
+          "owner": "Run the compiler in a browser",
           "title": "The compiler in the browser",
           "what": "Upstream ships a WebAssembly build; ours can come from Nim's JavaScript backend.",
           "done_when": "The compiler runs in a web page.",
@@ -1049,6 +1072,50 @@
         "post": "two-runtimes",
         "pr": "",
         "owner": "Port the JavaScript backend"
+      },
+      {
+        "id": "side-types-in-the-wild",
+        "kind": "side",
+        "status": "done",
+        "title": "What the type checker finds in real Gleam",
+        "what": "Type every module of the corpus with the port and look at what comes out: the most polymorphic public function, the longest inferred type, the most used types, and how many annotations the checker could have worked out alone.",
+        "done_when": "The post runs the port's type checker on its page, its numbers come from that run, and its lessons are carried out or filed.",
+        "components": [
+          "typer"
+        ],
+        "post": "types-in-the-wild",
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-where-time-goes",
+        "kind": "side",
+        "status": "done",
+        "title": "Where the time goes",
+        "what": "After M3 the port writes the same files as gleam, about eight times slower on gleam_stdlib. Profile both compilers on the same packages, find where the port spends its time and why (Nim value semantics, copies, allocation), and see how Rust's compiler avoids it.",
+        "done_when": "The post measures both compilers on its page or from a committed data file, names the hot spots with a profile, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "typer"
+        ],
+        "post": "where-the-time-goes",
+        "pr": "",
+        "owner": "Plan the compiler port"
+      },
+      {
+        "id": "side-beam-share",
+        "kind": "side",
+        "status": "started",
+        "title": "How much of a build is Erlang's?",
+        "what": "After M4 the port runs the whole gleam build to .beam files. Time each stage of a real build (parsing and typing, code generation, writing files, and the Erlang compiler the escript runs) for the reference and the port, on gleam_stdlib, test/language and the corpus: how much of `gleam build` is erlc rather than Gleam?",
+        "done_when": "The post measures both compilers' stages from a committed data file, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "erlang"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Set dev practices, port the parser"
       }
     ]
   }

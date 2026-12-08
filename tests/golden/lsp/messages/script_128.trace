@@ -1,0 +1,44 @@
+more
+more
+more
+more
+handle
+  opened "/C:/share/app.gleam" ""
+  changed "/C:/Users/me/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "emoji 😀 and è"
+  closed "/home/user/project/src/app.gleam"
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "fn wobble() { todo }"
+  compile please
+  request "92" Rename
+more
+more
+more
+more
+handle
+  closed "/home/user/café/src/menu.gleam"
+  compile please
+  request 198199155 DocumentSymbol
+handle
+  compile please
+  request 624811940 DocumentHighlight
+more
+more
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "pub const name = \"café ☕\"\n"
+  changed "/home/user/project/src/app.gleam" "pub const name = \"café ☕\"\n"
+  compile please

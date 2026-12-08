@@ -127,3 +127,20 @@ func publicTypeNames*(self: ModuleInterface): seq[string] =
   for name, typ in self.types:
     if typ.publicity.isImportable:
       result.add name
+
+type TypedModule* = Module[ModuleInterface, TypedDefinitions]
+  ## Upstream in ast.rs: here, because the syntax tree comes before the
+  ## module's interface.
+
+type ImportableModules* = TableRef[string, ModuleInterface]
+  ## The interfaces of the modules a module may import, by module name.
+  ## Upstream gives each analysis its own `imbl::HashMap`, a persistent map
+  ## whose clone is cheap; the port shares one table by reference instead of
+  ## copying a `Table` of values for every module (decision 0019). Nothing in
+  ## the analysis writes to it: only the package compiler adds the interface of
+  ## a module once that module is typed.
+
+converter toImportableModules*(modules: Table[string, ModuleInterface]): ImportableModules =
+  ## A table of values becomes a shared one: one copy, here.
+  result = newTable[string, ModuleInterface](modules.len)
+  result[] = modules

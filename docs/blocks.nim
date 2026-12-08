@@ -420,6 +420,7 @@ proc readPost*(path: string): Post =
 
 proc devlogPosts*(): seq[Post] =
   ## Every post of `docs/devlog/`, newest first (same day: by letter, latest first).
+  ## After Z come ZA, ZB, ...: they sort after Z as strings.
   for kind, path in walkDir(docsDir / "devlog"):
     if kind != pcFile or not path.endsWith(".nim") or path.splitFile.name == "index": continue
     let p = readPost(path)

@@ -1,0 +1,3 @@
+more
+stop
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"a b\",\"result\":null}"

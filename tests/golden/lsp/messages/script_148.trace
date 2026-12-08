@@ -1,0 +1,39 @@
+more
+more
+more
+handle
+  config changed "/home/user/project/src/%zz.gleam"
+  saved "/C:/Users/me/project/src/app.gleam"
+  opened "/home/user/project/" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 1795395348 DocumentHighlight
+handle
+  compile please
+  request 26569818 RenameFiles
+handle
+  compile please
+  request "a b" PrepareRename
+more
+handle
+  compile please
+  request 49171351 DocumentSymbol
+more
+more
+handle
+  compile please
+  request 102854781 DocumentHighlight
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" ""
+  compile please
+handle
+  compile please
+  request "a b" DocumentHighlight
+handle
+  compile please
+  request 1258683128 Format
+stop
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 43\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"id-7\",\"result\":null}"

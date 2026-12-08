@@ -8,20 +8,25 @@
 ## The compiler's error module. Ported so far: the text wrapping helpers (in
 ## error/wrap.nim, see there why), syntax errors (the `Error::Parse` arm of
 ## `Error::to_diagnostics`, with `Error::pretty`) and type errors (the
-## `Error::Type` arm, whose messages are in error/type_errors.nim) and the
+## `Error::Type` arm, whose messages are in error/type_errors.nim), the
 ## errors of dependency resolution (`IncompatibleLockedVersion`,
-## `DependencyResolutionError`, `DependencyResolutionNoSolution`). The
-## `Error` enum itself, with its hundred other variants, comes with the
-## stages that raise them.
+## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
+## `Error` enum with the variants the package compiler raises (file IO is in
+## error/file_io.nim), `Gzip`, `LspMessageSendFailed`,
+## `LspMessageReceiveFailed` and `skipped_files_diagnostics` (for the
+## language server). Its other variants come with the stages that raise
+## them.
 
-import std/options
-import ./[diagnostic, src_span, termcolor]
+import std/[options, strformat, strutils, tables]
+import ./[diagnostic, rust_debug, rust_enum, src_span, termcolor]
 import std/algorithm
-import ./error/[type_errors, wrap]
+when defined(posix):
+  import std/posix
+import ./error/[file_io, type_errors, wrap]
 import ./parse/error as parse_error
 import ./[dependency, derivation_tree]
 
-export type_errors, wrap
+export file_io, type_errors, wrap
 
 func parseErrorToDiagnostic*(path: string, src: string, error: ParseError): Diagnostic =
   ## Upstream: the arm `Error::Parse { path, src, error }` of `Error::to_diagnostics`.
@@ -56,10 +61,29 @@ proc prettyParseErrorString*(path: string, src: string, error: ParseError): stri
   prettyParseError(path, src, error, buffer)
   buffer.asString
 
+func cmpUtf8Path*(a, b: string): int =
+  ## The order of Rust's `Utf8PathBuf`: component by component, so
+  ## `src/a/b.gleam` comes before `src/a.gleam` ("a" is a prefix of "a.gleam"),
+  ## where comparing the strings would put it after ('/' sorts after '.').
+  proc components(path: string): seq[string] =
+    let parts = path.split('/')
+    for i, part in parts:
+      if part.len == 0 and i > 0: continue
+      if part == "." and i > 0: continue
+      result.add part
+  let x = components(a)
+  let y = components(b)
+  for i in 0 ..< min(x.len, y.len):
+    let c = cmp(x[i], y[i])
+    if c != 0: return c
+  cmp(x.len, y.len)
+
 proc typeErrorDiagnostics*(failedModules: seq[FailedModule]): seq[Diagnostic] =
   ## Upstream: the arm `Error::Type { failed_modules, .. }` of
-  ## `Error::to_diagnostics`, the modules sorted by path.
-  for failedModule in failedModules.sortedByIt(it.path):
+  ## `Error::to_diagnostics`, the modules sorted by path (`sorted_by_key`,
+  ## a stable sort).
+  for failedModule in failedModules.sorted(proc (a, b: FailedModule): int =
+      cmpUtf8Path(a.path, b.path)):
     result.add failedModuleDiagnostics(failedModule)
 
 proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =
@@ -71,6 +95,474 @@ proc prettyTypeErrorString*(failedModules: seq[FailedModule]): string =
     buffer.write "\n"
   buffer.asString
 
+# -- The `Error` enum -------------------------------------------------------------
+
+type
+  ImportCycleLocationDetails* = object
+    location*: SrcSpan
+    path*: string
+    src*: string
+
+  DefinedModuleOrigin* = object
+    ## Where a module is defined: the package and the path of its file.
+    packageName*: string
+    path*: string
+
+  SkipReasonKind* = enum
+    srDependencyHasError
+      ## The imported module has an error.
+    srDependencyWasSkipped
+      ## The imported module was skipped too, because it ultimately depends on
+      ## some module with an error.
+
+  SkipReasonDependencyWasSkipped* = object of StructVariant
+    name*: string
+    erroringModule*: string
+      ## The name of the module that does have an error, making it so this
+      ## one cannot be compiled.
+
+  SkipReason* = object
+    case kind*: SkipReasonKind
+    of srDependencyHasError: vDependencyHasError*: string ## its `name`
+    of srDependencyWasSkipped: vDependencyWasSkipped*: SkipReasonDependencyWasSkipped
+
+  SkippedModule* = object
+    ## A module that could not be analysed because a module it imports has
+    ## errors.
+    path*: string
+    code*: string
+    name*: string
+    location*: SrcSpan
+      ## The location of the import of the module with errors.
+    reason*: SkipReason
+
+  ErrorKind* = enum
+    ekParse
+    ekType
+    ekDuplicateModule
+    ekDuplicateSourceFile
+    ekDuplicateNativeErlangModule
+    ekClashingGleamModuleAndNativeFileName
+    ekImportCycle
+    ekFileIo
+    ekGleamModuleWouldOverwriteStandardErlangModule
+    ekIncompatibleCompilerVersion
+    ekPackageCycle
+    ekShellCommand
+    ekForbiddenWarnings
+    ekUnsupportedBuildTool
+    ekShellProgramNotFound
+    ekCouldNotCreateTempFile
+    ekGzip
+    ekLspMessageSendFailed
+    ekLspMessageReceiveFailed
+
+  ErrorParse* = object of StructVariant
+    path*: string
+    src*: string
+    error*: ParseError
+
+  ErrorType* = object of StructVariant
+    skippedModules*: seq[SkippedModule]
+      ## All the modules that were skipped because they depend (directly or
+      ## indirectly) on some other module that has an error.
+    failedModules*: Table[string, FailedModule]
+      ## All the modules that were analysed and had an error.
+      ## This maps from module name to information about the module.
+
+  ErrorDuplicateModule* = object of StructVariant
+    module*: string
+    first*: DefinedModuleOrigin
+    second*: DefinedModuleOrigin
+
+  ErrorDuplicateNativeErlangModule* = object of StructVariant
+    module*: string
+    first*: string
+    second*: string
+
+  ErrorClashingGleamModuleAndNativeFileName* = object of StructVariant
+    module*: string
+    gleamFile*: string
+    nativeFile*: string
+
+  ErrorGleamModuleWouldOverwriteStandardErlangModule* = object of StructVariant
+    name*: string
+    path*: string
+
+  ErrorIncompatibleCompilerVersion* = object of StructVariant
+    package*: string
+    requiredVersion*: string
+    gleamVersion*: string
+
+  ShellCommandFailureReasonKind* = enum
+    scfrUnknown ## When we don't have any context about the failure
+    scfrIoError ## When the actual running of the command failed for some reason.
+    scfrShellCommandError ## When the shell command returned an error status
+
+  ShellCommandFailureReason* = object
+    case kind*: ShellCommandFailureReasonKind
+    of scfrUnknown: discard
+    of scfrIoError: vIoError*: string
+      ## upstream holds a `std::io::ErrorKind`; here, the text
+      ## `std_io_error_kind_text` gives for it
+    of scfrShellCommandError: vShellCommandError*: string
+
+  ErrorShellCommand* = object of StructVariant
+    program*: string
+    reason*: ShellCommandFailureReason
+
+  Distro* = enum
+    dsUbuntu
+    dsDebian
+    dsOther
+
+  OSKind* = enum
+    osLinux
+    osMacOS
+    osWindows
+    osOther
+
+  OS* = object
+    case kind*: OSKind
+    of osLinux: vLinux*: Distro
+    else: discard
+
+  ErrorShellProgramNotFound* = object of StructVariant
+    program*: string
+    os*: OS
+
+  ErrorUnsupportedBuildTool* = object of StructVariant
+    package*: string
+    buildTools*: seq[string]
+
+  Error* = object
+    ## The compiler's errors. Only the variants of the build are here so far.
+    case kind*: ErrorKind
+    of ekParse: vParse*: ErrorParse
+    of ekType: vType*: ErrorType
+    of ekDuplicateModule: vDuplicateModule*: ErrorDuplicateModule
+    of ekDuplicateSourceFile: vDuplicateSourceFile*: string ## its `file`
+    of ekDuplicateNativeErlangModule: vDuplicateNativeErlangModule*: ErrorDuplicateNativeErlangModule
+    of ekClashingGleamModuleAndNativeFileName:
+      vClashingGleamModuleAndNativeFileName*: ErrorClashingGleamModuleAndNativeFileName
+    of ekImportCycle: vImportCycle*: seq[(string, ImportCycleLocationDetails)]
+      ## its `modules`, never empty
+    of ekFileIo: vFileIo*: FileIoError
+    of ekGleamModuleWouldOverwriteStandardErlangModule:
+      vGleamModuleWouldOverwriteStandardErlangModule*:
+        ErrorGleamModuleWouldOverwriteStandardErlangModule
+    of ekIncompatibleCompilerVersion:
+      vIncompatibleCompilerVersion*: ErrorIncompatibleCompilerVersion
+    of ekPackageCycle: vPackageCycle*: seq[string] ## its `packages`
+    of ekShellCommand: vShellCommand*: ErrorShellCommand
+    of ekForbiddenWarnings: vForbiddenWarnings*: int ## its `count`
+    of ekUnsupportedBuildTool: vUnsupportedBuildTool*: ErrorUnsupportedBuildTool
+    of ekShellProgramNotFound: vShellProgramNotFound*: ErrorShellProgramNotFound
+    of ekCouldNotCreateTempFile: vCouldNotCreateTempFile*: string ## its `error`
+    of ekGzip: vGzip*: string ## The gzip library's error.
+    of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
+    of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
+
+  CompileFailure* = object of CatchableError
+    ## Raised inside the build for upstream's `Err(error)` (porting guide:
+    ## exceptions inside a module, values outside).
+    error*: Error
+
+proc writeCycle(buffer: var string, cycle: openArray[string]) =
+  buffer.add "\n    ┌─────┐\n"
+  for index, name in cycle:
+    if index != 0:
+      buffer.add "    │     ↓\n"
+    buffer.add "    │     "
+    buffer.add name
+    buffer.add '\n'
+  buffer.add "    └─────┘\n"
+
+func erroringModule*(self: SkipReason): string =
+  case self.kind
+  of srDependencyHasError: self.vDependencyHasError
+  of srDependencyWasSkipped: self.vDependencyWasSkipped.erroringModule
+
+proc toDiagnostics*(self: Error): seq[Diagnostic] =
+  ## `Error::to_diagnostics`, for the variants ported so far.
+  case self.kind
+  of ekParse:
+    @[parseErrorToDiagnostic(self.vParse.path, self.vParse.src, self.vParse.error)]
+  of ekType:
+    var failed: seq[FailedModule]
+    for m in self.vType.failedModules.values: failed.add m
+    typeErrorDiagnostics(failed)
+  of ekDuplicateModule:
+    let e = self.vDuplicateModule
+    # If the conflicting modules come from the same package just
+    # showing the same package name twice is not all that useful.
+    # So we will show the path to each one!
+    let shouldShowPath = e.first.packageName == e.second.packageName
+    func formatOrigin(origin: DefinedModuleOrigin): string =
+      if shouldShowPath: "at " & origin.path
+      else: "by the package " & origin.packageName
+    let text = "The module `" & e.module & "` is defined multiple times.\n\n" &
+      "It is first defined " & formatOrigin(e.first) & "\n" &
+      "It is defined a second time " & formatOrigin(e.second)
+    @[Diagnostic(title: "Duplicate module", text: text, level: Level.Error)]
+  of ekDuplicateSourceFile:
+    @[Diagnostic(title: "Duplicate Source file",
+      text: "The file `" & self.vDuplicateSourceFile & "` is defined multiple times.",
+      level: Level.Error)]
+  of ekDuplicateNativeErlangModule:
+    let e = self.vDuplicateNativeErlangModule
+    let text = &"""The native Erlang module `{e.module}` is defined multiple times.
+
+First:  {e.first}
+Second: {e.second}
+
+Erlang modules must have unique names regardless of the subfolders where their
+`.erl` files are located."""
+    @[Diagnostic(title: "Duplicate native Erlang module", text: text,
+      hint: some("Rename one of the native Erlang modules and try again."),
+      level: Level.Error)]
+  of ekClashingGleamModuleAndNativeFileName:
+    let e = self.vClashingGleamModuleAndNativeFileName
+    let text = &"""The Gleam module `{e.module}` is clashing with a native file
+with the same name:
+
+    Gleam module: {e.gleamFile}
+    Native file:  {e.nativeFile}
+
+This is a problem because the Gleam module would be compiled to a file with the
+same name and extension, unintentionally overwriting the native file."""
+    @[Diagnostic(title: "Gleam module clashes with native file", text: text,
+      hint: some("Consider renaming one of the files, such as by " &
+        "adding an `_ffi` suffix to the native file's name, and trying again."),
+      level: Level.Error)]
+  of ekImportCycle:
+    let modules = self.vImportCycle
+    let firstLocation = modules[0][1]
+    var restLocations: seq[ExtraLabel]
+    for (_, l) in modules[1 .. ^1]:
+      restLocations.add ExtraLabel(
+        label: Label(text: some("Imported here"), span: l.location),
+        srcInfo: some((src: l.src, path: l.path)))
+    var text = "The import statements for these modules form a cycle:\n"
+    var modNames: seq[string]
+    for m in modules: modNames.add m[0]
+    writeCycle(text, modNames)
+    text.add wrap("Gleam doesn't support dependency cycles like these, " &
+      "please break the cycle to continue.")
+    @[Diagnostic(title: "Import cycle", text: text, level: Level.Error,
+      location: some(Location(
+        label: Label(text: some("Imported here"), span: firstLocation.location),
+        path: firstLocation.path, src: firstLocation.src, extraLabels: restLocations)))]
+  of ekFileIo:
+    @[Diagnostic(title: "File IO failure", text: fileIoText(self.vFileIo), level: Level.Error)]
+  of ekGleamModuleWouldOverwriteStandardErlangModule:
+    let e = self.vGleamModuleWouldOverwriteStandardErlangModule
+    @[Diagnostic(title: "Erlang module name collision",
+      text: wrap(&"""The module `{e.path}` compiles to an Erlang module named `{e.name}`.
+
+By default Erlang includes a module with the same name so if we were to compile and load your module it would overwrite the Erlang one, potentially causing confusing errors and crashes."""),
+      level: Level.Error, hint: some("Rename this module and try again."))]
+
+  of ekIncompatibleCompilerVersion:
+    let e = self.vIncompatibleCompilerVersion
+    @[Diagnostic(title: "Incompatible Gleam version",
+      text: "The package `" & e.package & "` requires a Gleam version satisfying " &
+        e.requiredVersion & " but you are using v" & e.gleamVersion & ".",
+      level: Level.Error)]
+  of ekPackageCycle:
+    var text = "The dependencies for these packages form a cycle:\n"
+    writeCycle(text, self.vPackageCycle)
+    text.add wrap("Gleam doesn't support dependency cycles like these, " &
+      "please break the cycle to continue.")
+    @[Diagnostic(title: "Dependency cycle", text: text, level: Level.Error)]
+  of ekShellCommand:
+    let e = self.vShellCommand
+    let text =
+      case e.reason.kind
+      of scfrUnknown:
+        &"There was a problem when running the shell command `{e.program}`."
+      of scfrIoError:
+        &"""There was a problem when running the shell command `{e.program}`.
+
+The error from the shell command library was:
+
+    {e.reason.vIoError}"""
+      of scfrShellCommandError:
+        &"""There was a problem when running the shell command `{e.program}`.
+
+The error from the shell command was:
+
+    {e.reason.vShellCommandError}"""
+    @[Diagnostic(title: "Shell command failure", text: text, level: Level.Error)]
+  of ekForbiddenWarnings:
+    let count = self.vForbiddenWarnings
+    let wordWarning = if count == 1: "warning" else: "warnings"
+    @[Diagnostic(title: &"{count} {wordWarning} generated.",
+      text: "Your project was compiled with the `--warnings-as-errors` flag.\n" &
+        "Fix the warnings and try again.",
+      level: Level.Error)]
+  of ekUnsupportedBuildTool:
+    let e = self.vUnsupportedBuildTool
+    var tools = "["
+    for i, tool in e.buildTools:
+      if i > 0: tools.add ", "
+      tools.add rustString(tool)
+    tools.add "]"
+    @[Diagnostic(title: "Unsupported build tool",
+      text: wrap(&"""The package `{e.package}` cannot be built as it does not use a build tool supported by Gleam. It uses {tools}.
+
+If you would like us to support this package please let us know by opening an issue in our tracker: https://github.com/gleam-lang/gleam/issues"""),
+      level: Level.Error)]
+
+  of ekShellProgramNotFound:
+    let program = self.vShellProgramNotFound.program
+    let os = self.vShellProgramNotFound.os
+    var text = &"The program `{program}` was not found. Is it installed?"
+
+    case os.kind
+    of osMacOS:
+      func brewInstall(name, pkg: string): string =
+        &"\n\nYou can install {name} via homebrew: brew install {pkg}"
+      case program
+      of "erl", "erlc", "escript": text.add brewInstall("Erlang", "erlang")
+      of "rebar3": text.add brewInstall("Rebar3", "rebar3")
+      of "deno": text.add brewInstall("Deno", "deno")
+      of "elixir": text.add brewInstall("Elixir", "elixir")
+      of "node": text.add brewInstall("Node.js", "node")
+      of "bun": text.add brewInstall("Bun", "oven-sh/bun/bun")
+      of "git": text.add brewInstall("Git", "git")
+      else: discard
+    of osLinux:
+      func aptInstall(name, pkg: string): string =
+        &"\n\nYou can install {name} via apt: sudo apt install {pkg}"
+      case os.vLinux
+      of dsUbuntu, dsDebian:
+        case program
+        of "elixir": text.add aptInstall("Elixir", "elixir")
+        of "git": text.add aptInstall("Git", "git")
+        else: discard
+      of dsOther: discard
+    of osWindows, osOther: discard
+
+    text.add '\n'
+
+    case program
+    of "erl", "erlc", "escript": text.add """
+Documentation for installing Erlang can be viewed here:
+https://gleam.run/getting-started/installing/"""
+    of "rebar3": text.add """
+Documentation for installing Rebar3 can be viewed here:
+https://rebar3.org/docs/getting-started/"""
+    of "deno": text.add """
+Documentation for installing Deno can be viewed here:
+https://docs.deno.com/runtime/getting_started/installation/"""
+    of "elixir": text.add """
+Documentation for installing Elixir can be viewed here:
+https://elixir-lang.org/install.html"""
+    of "node": text.add """
+Documentation for installing Node.js via package manager can be viewed here:
+https://nodejs.org/en/download/package-manager/all/"""
+    of "bun": text.add """
+Documentation for installing Bun can be viewed here:
+https://bun.sh/docs/installation/"""
+    of "git": text.add """
+Documentation for installing Git can be viewed here:
+https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
+    else: discard
+
+    @[Diagnostic(title: "Program not found", text: text, level: Level.Error)]
+  of ekCouldNotCreateTempFile:
+    @[Diagnostic(title: "File IO failure",
+      text: wrap("Could not create temporary file:\n\n\t" & self.vCouldNotCreateTempFile),
+      level: Level.Error)]
+
+  of ekGzip:
+    @[Diagnostic(title: "Gzip compression failure",
+      text: "There was a problem when applying gzip compression.\n\n" &
+        "This was error from the gzip library:\n\n    " & self.vGzip,
+      level: Level.Error)]
+
+  of ekLspMessageSendFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to send a message to the client:\n\n    " & self.vLspMessageSendFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+  of ekLspMessageReceiveFailed:
+    @[Diagnostic(title: "Failed to send LSP message",
+      text: wrap("An error occurred when the Gleam language server " &
+        "attempted to receive a message from the client:\n\n    " &
+        self.vLspMessageReceiveFailed &
+        "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
+  ## `Error::skipped_files_diagnostics`: for each module skipped because an
+  ## import has errors, a diagnostic on that import.
+  if self.kind != ekType: return
+  for skipped in self.vType.skippedModules:
+    let text = case skipped.reason.kind
+      of srDependencyHasError:
+        "The current module cannot be analysed because this imported module has errors."
+      of srDependencyWasSkipped:
+        "The current module cannot be analysed because this imported module depends on the `" &
+          skipped.reason.vDependencyWasSkipped.erroringModule & "` module, which has errors."
+    result[skipped.path] = Diagnostic(title: "Imported module with errors", text: wrap(text),
+      level: Level.Error,
+      location: some(Location(src: skipped.code, path: skipped.path,
+                              label: Label(text: none(string), span: skipped.location))),
+      hint: some("fix the errors in the `" & skipped.reason.erroringModule & "` module first."))
+
+proc pretty*(self: Error, buffer: Buffer) =
+  ## `Error::pretty`: each diagnostic, then an empty line.
+  for diagnostic in self.toDiagnostics:
+    diagnostic.write(buffer)
+    buffer.write "\n"
+
+proc prettyString*(self: Error): string =
+  let buffer = Buffer.noColor
+  self.pretty(buffer)
+  buffer.asString
+
+func parseLinuxDistribution*(distro: string): Distro =
+  case distro
+  of "ubuntu": dsUbuntu
+  of "debian": dsDebian
+  else: dsOther
+
+func parseOs*(os, distro: string): OS =
+  case os
+  of "macos": OS(kind: osMacOS)
+  of "windows": OS(kind: osWindows)
+  of "linux": OS(kind: osLinux, vLinux: parseLinuxDistribution(distro))
+  else: OS(kind: osOther)
+
+func stdIoErrorKindText*(errno: int32): string =
+  ## `std_io_error_kind_text`, from the `errno` that Rust's `std::io::ErrorKind`
+  ## is decoded from on Unix.
+  when defined(posix):
+    case errno
+    of ENOENT: "Could not find the stdio stream"
+    of EPERM, EACCES: "Permission was denied"
+    of ECONNREFUSED: "Connection was refused"
+    of ECONNRESET: "Connection was reset"
+    of ECONNABORTED: "Connection was aborted"
+    of ENOTCONN: "Was not connected"
+    of EADDRINUSE: "The stream was already in use"
+    of EADDRNOTAVAIL: "The stream was not available"
+    of EPIPE: "The pipe was broken"
+    of EEXIST: "A handle to the stream already exists"
+    of EAGAIN: "This operation would block when it was requested not to"
+    of EINVAL: "Some parameter was invalid"
+    of ETIMEDOUT: "The operation timed out"
+    of EINTR: "The operation was interrupted"
+    else: "An unknown error occurred"
+  else:
+    "An unknown error occurred"
+
+proc compileFailure*(error: Error): ref CompileFailure =
+  (ref CompileFailure)(msg: $error.kind, error: error)
 proc dependencyErrorDiagnostics*(error: DependencyError): seq[Diagnostic] =
   ## Upstream: the arms `Error::IncompatibleLockedVersion`,
   ## `Error::DependencyResolutionError` and

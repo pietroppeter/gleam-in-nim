@@ -1,0 +1,37 @@
+more
+handle
+  compile please
+  request 730339921 CodeAction
+more
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  changed "/home/user/project/src/app.gleam" ""
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+handle
+  compile please
+  request 1456374324 DocumentHighlight
+more
+handle
+  opened "/c|/Users/me/src/app.gleam" ""
+  compile please
+more
+more
+more
+handle
+  opened "/c|/Users/me/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request 250158273 DocumentHighlight
+handle
+  compile please
+  request 1955372639 Hover
+more
+handle
+  config changed "/home/user/café/src/menu.gleam"
+  compile please
+handle
+  compile please
+  request 1033194387 FindReferences
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

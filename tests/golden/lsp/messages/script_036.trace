@@ -1,0 +1,35 @@
+more
+more
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  closed "/C:/Users/me/project/src/app.gleam"
+  changed "/home/user/project/src/split.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  changed "/home/user/project/gleam.toml" "control \u0001\u001f end\r\n"
+  closed "/home/user/project/gleam.toml"
+  opened "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  opened "/C:/Users/me/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+handle
+  compile please
+  request "a b" FindReferences
+more
+more
+more
+handle
+  config changed "/home/user/project/"
+  opened "/home/user/project/src/odd name {1}.gleam" "emoji 😀 and è"
+  compile please
+  request "abc" GoToTypeDefinition

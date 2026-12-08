@@ -11,21 +11,23 @@
 ## a type) is in `typ/type_printer.nim`, because the syntax tree imports this
 ## module and so this module cannot import the tree's types.
 ##
-## The two `BiMap`s of upstream are plain tables: a key has one alias, and
+## The two `BiMap`s of upstream are `bimap.BiMap`s, tables: a key has one alias, and
 ## the functions that insert remove the old key of an alias first
 ## (`remove_by_right`), so an alias has one key too.
 
 import std/[options, sets, tables]
-import ../src_span
+import ../[bimap, src_span]
+
+export bimap
 
 type Names* = object
   ## This class keeps track of what names are used for modules in the current
   ## scope, so they can be printed in errors, etc.
-  localTypes*: Table[(string, string), string]
+  localTypes*: BiMap[(string, string), string]
     ## key: (Defining module name, type name), value: Alias name
   importedModules*: Table[string, (string, SrcSpan)]
   typeVariables*: Table[uint64, string]
-  localValueConstructors*: Table[(string, string), string]
+  localValueConstructors*: BiMap[(string, string), string]
     ## key: (Defining module name, type name), value: Alias name
   reexportAliases*: Table[(string, string), (string, string)]
 
@@ -84,10 +86,10 @@ func namedConstructor*(self: Names, module, name: string): NameContextInformatio
 
   NameContextInformation(kind: nciUnimported, vUnimported: (module, name))
 
-proc removeByRight(table: var Table[(string, string), string], alias: string) =
+proc removeByRight(table: var BiMap[(string, string), string], alias: string) =
   ## Upstream `BiMap::remove_by_right`.
   var stale: seq[(string, string)]
-  for key, value in table:
+  for key, value in table.pairs:
     if value == alias:
       stale.add key
   for key in stale:

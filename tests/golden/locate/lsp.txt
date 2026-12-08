@@ -1,0 +1,432 @@
+\x0Aimport other\x0A\x0Apub fn main() -> other.Wibble {\x0A  let assert Wobble = new()\x0A}\x0A\x0Apub fn new() -> other.Wibble { todo }\x0A
+\x0Aimport other.{ Wibble }\x0A\x0Apub fn main() -> other.Wibble {\x0A  let assert Wobble = new()\x0A}\x0A\x0Apub fn new() -> other.Wibble { todo }\x0A
+\x0Aimport other\x0A\x0Apub fn main() -> other.Wibble {\x0A  let assert other.Wobble = new()\x0A}\x0A\x0Apub fn new() -> other.Wibble { todo }\x0A
+\x0Aimport other.{type Wibble}\x0A\x0Apub fn main() -> Wibble {\x0A  let assert Wobble = new()\x0A}\x0A\x0Apub fn new() -> Wibble { todo }\x0A
+\x0Aimport other.{type Wibble}\x0A\x0Apub fn main() -> Wibble {\x0A  let assert other.Wobble = new()\x0A}\x0A\x0Apub fn new() -> Wibble { todo }\x0A
+\x0A// test\x0Aimport // comment\x0Alist as lispy\x0Aimport result\x0Aimport option\x0A\x0Apub fn main() {\x0A  result.is_ok\x0A}\x0A
+import option\x0Aimport result\x0A\x0Apub fn main() {\x0A  result.is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{is_ok} as res\x0Aimport option\x0A\x0Apub fn main() {\x0A  is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{is_ok}\x0Aimport option\x0A\x0Apub fn main() {\x0A  result.is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{is_ok as ok}\x0Aimport option\x0A\x0Apub fn main() {\x0A  result.is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{type Unused, used, unused, unused_again, type Used, used_again}\x0A\x0Apub fn main(x: Used) {\x0A  #(used, used_again)\x0A}\x0A
+\x0A// test\x0Aimport result.{type Unused, used, unused, type Used, unused_again}\x0A\x0Apub fn main(x: Used) {\x0A  used\x0A}\x0A
+\x0A// test\x0Aimport result.{unused, unused_again}\x0A\x0Apub fn main() {\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  result.is_ok()\x0A}\x0A
+\x0Apub fn main() {\x0A  io.println("Hello, world!")\x0A}\x0A
+type Wobble = wibble.Wubble
+\x0Apub fn main() {\x0A  let value = values.Value(10)\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main() {\x0A  i.println("Hello, world!")\x0A}\x0A
+\x0Apub fn main() {\x0A  reult.is_ok()\x0A}\x0A
+\x0Apub fn main() {\x0A  io.hello_world()\x0A}\x0A
+type Name = int.String
+\x0Apub fn main() {\x0A  mod.internal()\x0A}\x0A
+type T = module.T
+type NotAType = shapes.Rectangle
+\x0Apub fn main(res) {\x0A  case res {\x0A    result.Ok(_) -> Nil\x0A    result.Error(_) -> Nil\x0A  }\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  let value = wibble.Wibble\x0A}\x0A
+\x0Aimport wibble as wobble\x0A\x0Apub fn main() {\x0A  let value = wobble.Wibble\x0A}\x0A
+\x0Aimport wibble.{type Wibble as Wobble}\x0A\x0Apub fn main() {\x0A  let value = wibble.Wibble\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub fn main() {\x0A  wobble.Wibble\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub type Wibble {\x0A  Wibble(wibble: wobble.Wobble)\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub fn identity(x: wobble.Wobble) -> wobble.Wobble {\x0A    x\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A  option.Some(1)\x0A  todo\x0A}\x0A
+\x0Aimport option.{Some}\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{None, }\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{None,   } as opt\x0A\x0Apub fn main() {\x0A  opt.Some(1)\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A  option.None\x0A}
+\x0Aimport option.{Some, None}\x0A\x0Apub fn main() {\x0A  Some(1)\x0A  Some(1)\x0A  todo\x0A}\x0A
+\x0Aimport option as opt\x0A\x0Apub fn main() {\x0A  opt.Some(1)\x0A}\x0A
+\x0Aimport option as opt\x0A\x0Apub fn main() {\x0A  opt.Some(1)\x0A  opt.Some(1)\x0A}\x0A\x0Apub fn identity(x: opt.Option(Int)) -> opt.Option(Int) {\x0A    opt.Some(1)\x0A    x\x0A}\x0A
+\x0Aimport option\x0Aimport wobble\x0A\x0Apub fn main() {\x0A  option.Some(2)\x0A  wobble.Wibble(1)\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main(x) {\x0A  case option.Some(1) {\x0A    option.Some(value) -> value\x0A    option.None -> 0\x0A  }\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub fn main() {\x0A  case wobble.Wibble {\x0A    wobble.Wibble -> 1\x0A    wobble.Wubble(1) -> 2\x0A  }\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() -> Int {\x0A  case option.Some(1) {\x0A    option.Some(value) -> value\x0A    option.None -> 0\x0A  }\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub fn main() {\x0A  case wobble.Wibble {\x0A    wobble.Wibble -> 1\x0A    wobble.Wubble(1) -> 2\x0A  }\x0A  let wob = wobble.Wibble\x0A  todo\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main(x) -> option.Option(Int) {\x0A    option.Some(1)\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main(x) -> option.Option(Int) {\x0A    option.Some(1)\x0A}\x0A// end\x0A
+\x0Aimport option\x0Aimport wobble\x0Apub fn main(x) -> option.Option(wobble.Wibble) {\x0A    todo\x0A}\x0A
+\x0Aimport option\x0Aimport wobble\x0Apub fn main(x) -> option.Option(wobble.Wibble) {\x0A    option.Some(wobble.Wobble(1))\x0A}\x0A
+\x0Aimport option\x0Aimport wobble\x0A\x0Apub fn main(x) -> option.Option(wobble.Wibble) {\x0A    option.Some(wobble.Wobble(1))\x0A}\x0A
+\x0Aimport option\x0Aimport wobble\x0A\x0Apub fn main(x) -> option.Option(wobble.Wibble) {\x0A    todo\x0A}\x0A
+\x0Aimport wobble\x0A\x0Apub fn main(x) -> wobble.Wibble(a) {\x0A    todo\x0A}\x0A
+\x0Aimport other/wobble as other\x0Aimport wibble/wobble\x0A\x0Apub fn main(x) -> wobble.Wibble(a) {\x0A    todo\x0A}\x0A
+\x0Aimport wobble as wob\x0A\x0Apub fn main(x) -> wob.Wibble(a) {\x0A    todo\x0A}\x0A
+\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A\x0Aimport option\x0A
+\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A\x0Aimport option\x0A\x0Apub fn identity(x: option.Option(Int)) -> option.Option(Int) {\x0A    option.Some(1)\x0A    x\x0A}\x0A
+\x0Aimport option.{\x0A    type Option,\x0A    None,\x0A}\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{type Option,\x0A    None,\x0A\x0A}\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{    }\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{type Option,\x0A    None\x0A\x0A}\x0A\x0Apub fn main() {\x0A  option.Some(1)\x0A}\x0A
+\x0Aimport option.{\x0A    type Option,\x0A    None} as opt\x0A\x0Apub fn main() {\x0A  opt.Some(1)\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A    let list = [option.Some(1), option.None]\x0A    let tuple = #(option.Some(2), option.None)\x0A}\x0A
+\x0Aimport result\x0A\x0Apub fn main() -> result.Result(Int, String) {\x0A    result.Ok(1)\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A    option.map(option.Some(1), fn(x) { x + 1 })\x0A}\x0A
+\x0Aimport option\x0Aimport opt\x0A\x0Apub fn main() -> option.Option(opt.Option(Int)) {\x0A    todo\x0A}\x0A
+\x0Aimport option\x0Aimport opt\x0A\x0Apub fn main() {\x0A    option.Some(opt.Some(1))\x0A    todo\x0A}\x0A
+\x0Aimport option\x0Aimport opt\x0A\x0Apub fn main() {\x0A    option.Some(opt.Some(1))\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A    case [option.Some(1), option.None] {\x0A        [option.None, ..] -> todo\x0A        [option.Some(_), ..] -> todo\x0A        _ -> todo\x0A    }\x0A    case option.Some(1), option.Some(2) {\x0A        option.None, option.Some(_) -> todo\x0A        option.Some(_), option.Some(val) -> todo\x0A        _ -> todo\x0A    }\x0A}\x0A
+\x0Aimport option.{Some}\x0Aimport opt\x0A\x0Apub fn main() -> option.Option(opt.Option(Int)) {\x0A    Some(opt.Some(1))\x0A}\x0A
+\x0Aimport opt\x0A\x0Apub fn main() -> option.Option(opt.Option(Int)) {\x0A    Some(opt.Some(1))\x0A}\x0Aimport option.{Some}\x0A
+\x0Aimport option.{type Option}\x0Aimport opt\x0A\x0Apub fn main() -> Option(opt.Option(Int)) {\x0A    option.Some(opt.Some(1))\x0A}\x0A
+\x0Aimport opt\x0A\x0Apub fn main() -> Option(opt.Option(Int)) {\x0A    option.Some(opt.Some(1))\x0A}\x0Aimport option.{type Option}\x0A
+\x0Aimport option\x0A\x0Aconst none = option.None\x0A
+\x0Aimport option\x0A\x0Aconst some = option.Some(1)\x0A
+\x0Aimport option\x0A\x0Atype Result(a) {\x0A  Result(expected: a, actual: option.Option(a))\x0A}\x0A\x0Aconst zero = Result(0, option.None)\x0A
+\x0Aimport option\x0A\x0Aconst a = option.None\x0Aconst b = option.Some(option.None)\x0A
+\x0Aimport list\x0A\x0Aconst mapper = list.map\x0A
+\x0Aimport mymath\x0A\x0Aconst x = mymath.pi\x0A
+\x0Aimport option\x0A\x0Aconst default = option.None\x0A\x0Apub fn get_or_default(value: a) {\x0A  case value {\x0A    option.Some(x) -> x\x0A    option.None -> value\x0A  }\x0A}\x0A
+\x0Aimport list.{map}\x0A\x0Apub fn main() {\x0A    let identity = map([1, 2, 3], fn(x) { x })\x0A    let double = map([1, 2, 3], fn(x) { x * 2 })\x0A}\x0A
+\x0Aimport list.{map}\x0A\x0Apub fn main() {\x0A    let identity = map([1, 2, 3], fn(x) { x })\x0A    let double = map([1, 2, 3], fn(x) { x * 2 })\x0A}\x0A// end\x0A
+\x0Aimport mymath.{pi}\x0A\x0Apub fn circle_area(radius: Float) -> Float {\x0A    pi *. radius *. radius\x0A}\x0A\x0Apub fn circle_circumference(radius: Float) -> Float {\x0A    2. *. pi *. radius\x0A}\x0A
+\x0Aimport user.{type User, User}\x0A\x0Apub fn create_user(name: String) -> User {\x0A    User(name: name, id: 1)\x0A}\x0A
+\x0Apub fn create_user(name: String) -> User {\x0A    User(name: name, id: 1)\x0A}\x0A\x0Aimport user.{type User, User}\x0A
+\x0Apub fn create_user(name: String) -> User {\x0A    User(name: name, id: 1)\x0A}\x0A\x0Aimport user.{type User, User}\x0A\x0Apub fn user_list(users: List(User)) -> List(String) {\x0A    [User(name: "John", id: 1),\x0A    User(name: "Jane", id: 2)]\x0A}\x0A\x0A
+\x0Aimport list.{map, filter}\x0A\x0Apub fn process_list(items: List(Int)) -> List(Int) {\x0A    items\x0A    |> map(fn(x) { x + 1 })\x0A    |> map(fn(x) { x * 2 })\x0A}\x0A
+\x0Aimport result.{type Result, Ok, Error}\x0A\x0Apub fn process_result(res: Result(Int, String)) -> Int {\x0A    case res {\x0A        Ok(value) -> value\x0A        Error(_) -> 0\x0A    }\x0A}\x0A
+\x0Aimport option.{type Option, Some}\x0A\x0Apub fn maybe_increment(x: Option(Int)) -> Option(Int) {\x0A    case x {\x0A        Some(value) -> Some(value + 1)\x0A        _ -> x\x0A    }\x0A}\x0A
+\x0Aimport list.{map, flatten}\x0Aimport operation.{double}\x0A\x0Apub fn process_names(names: List(List(Int))) -> List(Int) {\x0A    names\x0A    |> flatten\x0A    |> map(double)\x0A}\x0A
+\x0Aimport list.{map as transform}\x0A\x0Apub fn double_list(items: List(Int)) -> List(Int) {\x0A    transform(items, fn(x) { x * 2 })\x0A}\x0A
+\x0Aimport list.{map as transform} as lst\x0A\x0Apub fn double_list(items: List(Int)) -> List(Int) {\x0A    transform(items, fn(x) { x * 2 })\x0A}\x0A
+\x0Aimport list.{map as transform} as _\x0A\x0Apub fn double_list(items: List(Int)) -> List(Int) {\x0A    transform(items, fn(x) { x * 2 })\x0A}\x0A
+\x0Aimport option.{type    Option, Some}\x0A\x0Apub fn maybe_increment(x: Option(Int)) -> Option(Int) {\x0A    case x {\x0A        Some(value) -> Some(value + 1)\x0A        _ -> x\x0A    }\x0A}\x0A
+\x0Aimport option.{type    Option    as Maybe, Some}\x0A\x0Apub fn maybe_increment(x: Maybe(Int)) -> Maybe(Int) {\x0A    case x {\x0A        Some(value) -> Some(value + 1)\x0A        _ -> x\x0A    }\x0A}\x0A
+\x0Aimport option.{type    Option    , Some}\x0A\x0Apub fn maybe_increment(x: Option(Int)) -> Option(Int) {\x0A    case x {\x0A        Some(value) -> Some(value + 1)\x0A        _ -> x\x0A    }\x0A}\x0A
+\x0Aimport option.{Some}\x0A\x0Apub fn main() {\x0A    let list = [Some(1), option.None]\x0A    let tuple = #(Some(2), option.None)\x0A}\x0A
+\x0Aimport option.{None, Some}\x0A\x0Apub fn main() {\x0A    case [Some(1), None] {\x0A        [None, ..] -> todo\x0A        [Some(_), ..] -> todo\x0A        _ -> todo\x0A    }\x0A    case Some(1), Some(2) {\x0A        None, Some(_) -> todo\x0A        Some(_), Some(val) -> todo\x0A        _ -> todo\x0A    }\x0A}\x0A
+\x0Aimport option.{\x0A    type Option,\x0A    None,\x0A    Some\x0A} as opt\x0A\x0Apub fn main() {\x0A  Some(1)\x0A}\x0A
+\x0Aimport option.{type Option,\x0A    Some\x0A\x0A}\x0A\x0Apub fn main() {\x0A  Some(1)\x0A}\x0A
+\x0A\x0Aimport wibble.{wobble}\x0A\x0Apub fn example() {\x0A  echo wobble\x0A\x0A  let wobble = 1\x0A\x0A  echo wobble\x0A\x0A  let _ = fn(wobble) {\x0A    echo wobble\x0A  }\x0A\x0A  todo\x0A}\x0A
+\x0Aimport option.{None}\x0A\x0Aconst none = None\x0A
+\x0Aimport option.{Some}\x0A\x0Aconst some = Some(1)\x0A
+\x0Aimport option.{type Option, None}\x0A\x0Atype Result(a) {\x0A  Result(expected: a, actual: Option(a))\x0A}\x0A\x0Aconst zero = Result(0, None)\x0A
+\x0A// test\x0Aimport map.{Map, delete}\x0A
+\x0A// test\x0Aimport result.{is_ok, is_err}\x0A\x0Apub fn main() {\x0A  is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{all, is_ok, is_err}\x0A\x0Apub fn main() {\x0A  is_ok\x0A}\x0A
+\x0A// test\x0Aimport result.{all, is_ok, is_err} as res\x0A\x0Apub fn main() {\x0A  is_ok\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- wibble\x0A  todo\x0A  todo\x0A}\x0A\x0Afn wibble(f) {\x0A    f()\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- wibble()\x0A  todo\x0A  todo\x0A}\x0A\x0Afn wibble(f) {\x0A    f()\x0A}\x0A
+\x0Apub fn main() {\x0A  use <- wibble(1, 2)\x0A  todo\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f()\x0A}\x0A
+\x0Apub fn main() {\x0A  use a <- wibble(1, 2)\x0A  todo\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(1, 2)\x0A  todo\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(1, 2)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(1, 2)\x0A  use a, b <- wibble(a, b)\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(1, 2)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(1, 2)\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(1, 2)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a: Int, b: Int <- wibble(1, 2)\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(1, 2)\x0A}\x0A
+\x0Apub fn main() {\x0A  use #(a, b), 1 <- wibble(1, 2)\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a <- wibble(one: 1, two: 2)\x0A  todo\x0A}\x0A\x0Afn wibble(one _, two _, three f) {\x0A    f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a <- wibble(1, two: 2)\x0A  todo\x0A}\x0A\x0Afn wibble(one _, two _, three f) {\x0A    f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a <- wibble(1, three: 3)\x0A  todo\x0A}\x0A\x0Afn wibble(one _, two f, three _) {\x0A    f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a <- wibble(two: 2, three: 3)\x0A  todo\x0A}\x0A\x0Afn wibble(one f, two _, three _) {\x0A    f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(1, 2,)\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(\x0A    1,\x0A    2,\x0A  )\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(\x0A    1,\x0A    wibble: 2,\x0A  )\x0A  todo\x0A}\x0A\x0Afn wibble(n, wibble m, wobble f) {\x0A    f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  use a, b <- wibble(\x0A    1,\x0A    2\x0A  )\x0A  todo\x0A}\x0A\x0Afn wibble(n, m, f) {\x0A    f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(fn(a, b) { todo })\x0A}\x0A\x0Afn wibble(f) {\x0A  f(todo, todo)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(fn() { todo })\x0A}\x0A\x0Afn wibble(f) {\x0A  f()\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(1, 2, fn(a) { todo })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(1, 2, fn(a) {\x0A    todo\x0A    case todo {\x0A      _ -> todo\x0A    }\x0A  })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(1, 2, fn(a: Int) {\x0A    todo\x0A  })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(10, 20, fn(a) { todo })\x0A  wibble(1, 2, fn(a) { todo })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  {\x0A    wibble(10, 20, fn(a) { todo })\x0A    wibble(1, 2, fn(a) { todo })\x0A  }\x0A  Nil\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  {\x0A    wibble(10, 20, fn(a) { todo })\x0A    wibble(1, 11, fn(a) { todo })\x0A  }\x0A  Nil\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(10, 20, fn(a) {\x0A    wibble(30, 40, fn(b) {\x0A      a + b\x0A    })\x0A  })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble(10, 20, fn(a) {\x0A    use b <- wibble(30, 40)\x0A    a + b\x0A  })\x0A}\x0A\x0Afn wibble(m, n, f) {\x0A  f(1)\x0A}\x0A
+\x0Aimport other\x0Apub fn main() {\x0A  other.wibble(10, 20, fn(a) {\x0A    todo\x0A    a + b\x0A  })\x0A}\x0A
+import gleam/int\x0Aimport random_import as int_2\x0A\x0Aconst int_3 = 3\x0A\x0Afn int_4() { 4 }\x0A\x0Afn isolated_scope() {\x0A    let int_6 = 6\x0A    int_6 + 1\x0A}\x0A\x0Apub fn main() {\x0A  let int_5 = 5\x0A  let result = int_5 + 6\x0A  result\x0A}\x0A
+\x0Aimport list\x0Apub fn main() {\x0A  list.map([1, 2, 3], todo)\x0A}
+\x0Apub type Person {\x0A  Person(name: String, age: Int, height: Float, is_cool: Bool, brain: BitArray)\x0A}\x0A
+\x0Apub type Person {\x0A  Person(name: String, age: Int, height: Float, is_cool: Bool, brain: BitArray)\x0A}\x0A\x0Apub fn main() {\x0A  // unrelated\x0A  todo\x0A}\x0A
+\x0Aimport gleam/option\x0Aimport gleam/dynamic\x0Aimport gleam/dict\x0A\x0Apub type Something\x0A\x0Apub type Wibble(value) {\x0A  Wibble(\x0A    maybe: option.Option(Something),\x0A    map: dict.Dict(String, List(value)),\x0A    unknown: List(dynamic.Dynamic),\x0A  )\x0A}\x0A
+\x0Aimport gleam/dynamic/decode as dyn_dec\x0A\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Float, c: String)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(tuple: #(Int, Float, #(String, Bool)))\x0A}\x0A
+\x0Aimport gleam/option\x0A\x0Apub type LinkedList {\x0A  LinkedList(value: Int, next: option.Option(LinkedList))\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, next: Wibble)\x0A  Wobble(wobble: Float, text: String, values: List(Bool))\x0A}\x0A
+\x0Apub type Wibble {\x0A  OneTwo(wibble: Int, next: Wibble)\x0A  ThreeFour(wobble: Float, text: String, values: List(Bool))\x0A  FiveSixSeven(one_two: Int)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble\x0A  Woo\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble(field: String, field2: Int)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(Int, Int, String)\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main(arg: wibble.Wibble) {\x0A  todo\x0A}\x0A
+\x0Aimport wibble.{ThisShouldBeUnqualified}\x0A\x0Apub fn main(arg: wibble.Wibble) {\x0A  todo\x0A}\x0A
+\x0Aimport wibble.{Wobble as IWantToSeeThisName}\x0A\x0Apub fn main(arg: wibble.Wibble) {\x0A  todo\x0A}\x0A
+\x0Aimport wibble as i_want_to_see_this_name\x0A\x0Apub fn main(arg: i_want_to_see_this_name.Wibble) {\x0A  todo\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main(arg: wobble.Wibble) {\x0A  todo\x0A}\x0A
+\x0Apub type Person {\x0A  Person(name: String, age: Int, height: Float, is_cool: Bool)\x0A}\x0A
+\x0Apub type Person {\x0A  Person(name: String, age: Int, height: Float, is_cool: Bool)\x0A}\x0A\x0Apub fn main() {\x0A  // unrelated\x0A  todo\x0A}\x0A
+\x0Aimport gleam/option\x0Aimport gleam/dict\x0A\x0Apub type Something\x0A\x0Apub type Wibble(value) {\x0A  Wibble(\x0A    maybe: option.Option(Int),\x0A    something: Something,\x0A    map: dict.Dict(String, List(Float)),\x0A    unknown: List(value),\x0A  )\x0A}\x0A
+\x0Aimport gleam/json as json_encoding\x0A\x0Apub type Wibble {\x0A  Wibble(a: Int, b: Float, c: String)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble\x0A  Wobble(field: String, field1: Int)\x0A}\x0A
+\x0Aimport gleam/option.{Some}\x0A\x0Apub type LinkedList {\x0A  LinkedList(value: Int, next: option.Option(LinkedList))\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(values: List(#(Int, String)))\x0A}\x0A
+\x0Apub type Wibble {\x0A  OneTwoThree(wibble: Int, next: Wibble)\x0A  FourFive(wobble: Float, text: String, values: List(Bool))\x0A  SixSevenEight(one_two: Float)\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wobble |> woo(_)\x0A}\x0A\x0Afn woo(n) { todo }\x0A
+\x0Apub type Wibble {\x0A  Wibble(Int, Int, String)\x0A}\x0A    
+\x0Aimport gleam/io\x0A\x0Apub fn main() {\x0A  let message = "Hello!"\x0A  io.println(message)\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main() {\x0A  let _ = {\x0A    let message = "Hello!"\x0A    io.println(message)\x0A  }\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main(x) {\x0A  case x {\x0A    True -> {\x0A      let message = "Hello!"\x0A      io.println(message)\x0A    }\x0A    False -> Nil\x0A  }\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main() {\x0A  let message = "Hello!"\x0A  io.println(message)\x0A  io.debug(message)\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main() {\x0A  let #(message, second, _) = todo\x0A  io.println(message)\x0A}\x0A
+\x0Aimport gleam/io\x0A\x0Apub fn main(result) {\x0A  case result {\x0A    Ok(value) -> value\x0A    Error(message) -> {\x0A      io.println(message)\x0A      panic\x0A    }\x0A  }\x0A}\x0A
+\x0Aimport wibble.{type Wibble}\x0A\x0Apub fn main() -> wibble.Wibble {\x0A  todo\x0A}\x0A
+\x0Aimport mod\x0A\x0Apub fn main(w: mod.Wibble) {\x0A  case w {}\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub type Type {\x0A  Type(wibble: wibble.Wibble, list: List(Int))\x0A}\x0A\x0Apub fn main(thing: Type) {\x0A  case thing {\x0A    Type(wibble:, ..) -> todo\x0A  }\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main(thing: wibble.Wibble) {}\x0A
+\x0A@internal\x0Apub type Wibble {\x0A  Wibble(Int)\x0A  Wobble(String)\x0A}\x0A\x0Apub fn main(thing: Wibble) {}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main(w: wibble.Wibble) {\x0A  case w {}\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub type Type {\x0A  Type(wibble: wibble.Wibble, list: List(Int))\x0A}\x0A\x0Apub fn main(thing: Type) {\x0A  case thing {}\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub type Type {\x0A  Type(wibble.Wibble)\x0A}\x0A\x0Apub fn main(thing: Type) {\x0A  case thing {}\x0A}\x0A
+\x0A@internal\x0Apub type Wibble {\x0A  Wibble(Int)\x0A  Wobble(String)\x0A}\x0A\x0Apub fn main(thing: Wibble) {\x0A  case thing {}\x0A}\x0A
+\x0Apub fn main() {\x0A  internal.some_internal_function()\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wibble()\x0A  wibble.wobble()\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() -> List(Nil) {\x0A  wibble.wibble(1, #(True, "Hello"))\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wibble("Unlabelled", int: 1, bool: True)\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wibble(1, 2, 3)\x0A}\x0A
+\x0Aimport maths\x0A\x0Apub fn main() {\x0A  maths.add(1, 2)\x0A  maths.subtract(1, 2)\x0A}\x0A
+\x0Aimport package as pkg\x0A\x0Apub fn main() {\x0A  pkg.make_wibble()\x0A}\x0A
+\x0Aimport package\x0A\x0Apub fn main() {\x0A  package.make_wibble()\x0A}\x0A
+\x0Aimport package\x0A\x0Apub fn main() {\x0A  package.make_wibble(10)\x0A}\x0A
+\x0Aimport thepackage/internal\x0A\x0Apub fn main() {\x0A  internal.Constructor\x0A}\x0A
+import module_breaker/another\x0A\x0Apub fn main() -> Nil {\x0A  another.function()\x0A}\x0A
+\x0Aimport gleam/io\x0Aimport gleam/list\x0A\x0Apub fn main() {\x0A  list.each(list.range(0, 10), fn(_) { io.println("wibble wobble") })\x0A}\x0A        
+\x0Aimport gleam/list\x0A\x0Apub fn main() {\x0A  let needle = 42\x0A  let haystack = [25, 81, 74, 42, 33]\x0A  list.filter(haystack, fn(x) { x == needle })\x0A}\x0A        
+\x0Aimport gleam/list\x0A\x0Apub fn main() {\x0A  let needle = 42\x0A  let haystack = [25, 81, 74, 42, 33]\x0A  list.filter(haystack, fn(_) { needle == 42 })\x0A}\x0A        
+\x0Aimport gleam/list\x0A\x0Apub fn main() {\x0A  let shorter = [1, 2, 3]\x0A  let longer = [4, 5, 6, 7, 8]\x0A  let offset = 5\x0A  list.map2(shorter, longer, fn(_left, right) { right + offset })\x0A}\x0A        
+\x0Aimport gleam/option\x0Aimport gleam/dict\x0A\x0Apub type Wobble {\x0A  Wobble(\x0A    bit_array: BitArray,\x0A    int: Int,\x0A    float: Float,\x0A    bool: Bool,\x0A    list: List(Int),\x0A    string: String,\x0A    nil: Nil,\x0A    option: option.Option(String),\x0A    dict: dict.Dict(Int, Bool),\x0A  )\x0A  Dummy(\x0A    a: Int,\x0A    b: Int,\x0A    c: Int,\x0A    d: Int,\x0A    e: Int,\x0A    f: Int,\x0A    g: Int,\x0A    h: Int,\x0A    i: Int,\x0A    j: Int,\x0A  )\x0A}\x0A    
+\x0Aimport wibble.{type Wibble}\x0A\x0Apub type Wobble {\x0A  Wobble(value: Wibble)\x0A  Dummy(a: Int, b: Int)\x0A}\x0A    
+\x0Aimport internal/wibble.{type Wibble}\x0A\x0Apub type Wobble {\x0A  Wobble(value: Wibble)\x0A  Dummy(a: Int, b: Int)\x0A}\x0A    
+\x0Aimport wibble.{type Wibble}\x0A\x0Apub type Wobble {\x0A  Wobble(value: Wibble)\x0A  Dummy(a: Int, b: Wibble)\x0A}\x0A    
+\x0Apub type Wobble {\x0A  Wobble(inside: Wobble)\x0A  Dummy(a: Int, b: Int)\x0A}\x0A    
+\x0Apub type Wobble {\x0A  Wobble(inside: Wibble)\x0A  DummyWobble(a: Int, b: Int)\x0A}\x0A\x0Apub type Wibble {\x0A  Wibble(inside: Wobble)\x0A  DummyWibble(a: Int, b: Int)\x0A}\x0A    
+\x0Aimport wibble.{type Wibble}\x0A\x0Apub type Wobble {\x0A  Wobble(impossible: Wobble)\x0A  WibbleWobble(nope: Wibble)\x0A  Dummy(a: Int, b: #(Float, Float))\x0A}\x0A    
+\x0Apub type Wobble {\x0A  Wobble(nope: Wobble)\x0A  Wibble(not: Int, again: Wobble)\x0A}\x0A    
+\x0Apub type Nothing {\x0A  No(val: Nil)\x0A  Nope(val: #(Nil, Nil))\x0A  Nothing(val: List(Nil))\x0A}\x0A    
+\x0Aimport gleam/json\x0Aimport gleam/dict.{type Dict}\x0A\x0A\x0Apub type Nothing {\x0A  Nope(val: Nil)\x0A  Nothing(val1: List(Nil), val2: Dict(Int, Nil))\x0A}\x0A
+\x0Aimport gleam/json\x0Aimport gleam/dict.{type Dict}\x0A\x0A\x0Apub type Nothing {\x0A  No(val: #(Nil), another: #(Nil, #(Nil, Int)))\x0A  Nope(val: List(#(Nil)))\x0A}\x0A
+import gleam/list\x0Aimport gleam/int\x0A\x0Apub fn main() {\x0A  list.map([1, 2, 3], int.is_even)\x0A}\x0A
+\x0Aimport wibble/wobble\x0A\x0Apub fn main() {\x0A  Nil\x0A}\x0A
+\x0Apub fn main() {\x0A  wibble.something()\x0A}\x0A
+\x0A\x0Apub fn main() {\x0A  0\x0A}
+\x0Apub fn main() {\x0A  0\x0A}
+\x0A/// Hello\x0Apub fn main() {\x0A  0\x0A}
+\x0Apub type Direction {\x0A  Left\x0A  Right\x0A}\x0A
+\x0Apub type Box {\x0A/// Hello\x0A  Box(Int, Int, Float)\x0A}\x0A
+\x0Apub type Direction {\x0A  /// Hello\x0A  Left\x0A  /// Goodbye\x0A  Right\x0A}\x0A
+\x0Apub type Box {\x0A  Box(Int, Int, Float)\x0A}\x0A
+\x0Aimport dep\x0A
+\x0A
+\x0A//// Some module comments\x0A// Some other whitespace\x0A\x0Aimport dep2\x0A
+import dep.
+
+\x0Aimport dep2\x0A
+\x0Aimport dep.{wobble}\x0A
+\x0Aimport dep.{Left}\x0A
+\x0Aimport dep.{Box}\x0A
+\x0Afn private() {\x0A  1\x0A}\x0A
+\x0Atype Wibble {\x0A  Wobble\x0A}\x0A
+\x0Apub opaque type Wibble {\x0A  Wobble\x0A}\x0A
+import dep
+\x0Apub type Wibble {\x0A  Wobble\x0A}
+\x0Apub type Wibble = Result(\x0A  String,\x0A  String\x0A)\x0A
+\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+import dep\x0A\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+import dep\x0A\x0Apub fn wibble(\x0A  _: dep.Zoo,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+import dep\x0Aimport dep2\x0A\x0Apub fn wibble(\x0A  _: dep.Zoo,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+\x0A\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+import dep2\x0A\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+\x0A//// Some module comments\x0A// Some other whitespace\x0A\x0Aimport dep2\x0A\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+import dep.{type Zoo}\x0A\x0Apub fn wibble(\x0A  _: String,\x0A) -> Nil {\x0A  Nil\x0A}\x0A
+\x0Atype Zoo = Int\x0A\x0Apub fn wibble(\x0A  x: String,\x0A) -> String {\x0A  "ok"\x0A}\x0A
+\x0Apub fn main(wibble: Int) {\x0A  let wobble = 1\x0A  w\x0A\x0A  let wabble = 2\x0A}\x0A
+\x0Apub fn main() {\x0A  let add_one = fn(wibble: Int) { wibble + 1 }\x0A  add_one(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  let add_one = fn(wibble: Int) {\x0A    let wabble = 1\x0A    let add_two = fn(wobble: Int) { wobble + 2 }\x0A    wibble + add_two(1)\x0A  }\x0A  add_one(1)\x0A}\x0A
+\x0Apub fn main() {\x0A  let add_one = fn(wibble: Int) { wibble + 1 }\x0A  let wobble = 1\x0A  w\x0A}\x0A
+\x0Apub fn main() {\x0A  fn(wibble: Int) {\x0A    let wabble = 1\x0A    let add_two = fn(wobble: Int) { wobble + 2 }\x0A    wibble + add_two(1)\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  case True {\x0A    True as wibble -> { todo }\x0A    False -> { todo }\x0A  }\x0A}\x0A
+\x0Atype Wibble { Wobble(List(#(Bool))) }\x0Afn wibble() {\x0A  Wobble([#(!{\x0A    let wibble = True\x0A    wibble\x0A  })])\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  let add_one = fn(wibble: Int) { wibble + 1 }\x0A  let wobble = 1\x0A  wobble |> add_one\x0A}\x0A
+\x0Apub fn main() {\x0A  let add_one = fn(wibble: Int, wobble: Int) { wibble + wobble }\x0A  let wobble = 1\x0A  let wibble = 2\x0A  wobble |> add_one(1, wibble)\x0A}\x0A
+\x0Afn add_one(wibble: Int) -> Int {\x0A  wibble + 1\x0A}\x0A\x0Apub fn main() {\x0A  let wobble = 1\x0A  add_one(wobble)\x0A}\x0A
+\x0Afn wibble() {\x0A  let a = 1\x0A  let _b = 2\x0A\x0A}\x0A
+\x0Afn wibble() {\x0A  let b as c = 5\x0A\x0A}\x0A
+\x0Afn wibble() {\x0A  let assert #([d, e] as f, g) = #([0, 1], 2)\x0A\x0A}\x0A
+\x0Afn wibble() {\x0A  let assert <<h:1>> as i = <<1:1>>\x0A\x0A}\x0A
+\x0Afn wibble() {\x0A  let assert "a" <> j = "ab"\x0A\x0A}\x0A
+\x0Afn main(a, b, z) {\x0A    Nil\x0A}\x0A
+import dep\x0A\x0Apub fn wibble(\x0A    _: String,\x0A) -> Nil {\x0A    Nil\x0A}
+\x0A@external(erlang, "rand", "uniform")\x0A@internal pub fn random_float() -> Float\x0A@internal pub fn main() { 0 }\x0A@internal pub type Wibble { Wobble }\x0A@internal pub const wibble = 1\x0A
+\x0A@internal pub type Alias = Result(Int, String)\x0A@internal pub type AnotherType {\x0A  Wibble\x0A}\x0A
+import dep\x0A\x0Apub fn main() {\x0A  0\x0A}
+import gleam\x0A\x0Apub fn main() {\x0A  0\x0A}
+//// Main package\x0A//// documentation!\x0A\x0Aimport gleam\x0A\x0Apub fn main() {\x0A  0\x0A}
+ import gleam\x0A\x0Apub fn main() {\x0A  0\x0A}
+\x0Aimport dep.{}\x0A\x0Apub fn main() {\x0A  0\x0A}
+\x0Aimport dep.{\x0A  wibble,\x0A\x0A}\x0A\x0Apub fn main() {\x0A  0\x0A}
+\x0Aimport dep.{wibble,wabble,type Wibble}\x0A\x0Apub fn main() {\x0A  0\x0A}
+\x0Apub fn main() {\x0A  let wibble: Int = 7\x0A}\x0A
+\x0A\x0Aconst wibble: Int = 7\x0A\x0Apub fn main() {\x0A  let wibble: Int = 7\x0A}\x0A
+\x0Apub fn main() {\x0A  case 0 {\x0A    //\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  case 0 {\x0A    // comment\x0A    _ -> 1\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  ""\x0A}\x0A
+\x0Apub fn main() {\x0A  "Ok()"\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: Int)\x0A  Wobble(wabble: Int, wobble: Int)\x0A}\x0A\x0Afn fun() {\x0A  let wibble = Wibble(1, 2)\x0A  wibble.wobble\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(wibble: Int, wobble: Int)\x0A  Wobble(wabble: Int, wobble: Int)\x0A}\x0A\x0Afn fun() {\x0A  let wibble = Wibble(1, 2)\x0A  wibble.wobble\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(a: Int, b: Int, c: Int, d: Int)\x0A  Wobble(z: Bool)\x0A}\x0A\x0Afn fun(some_wibble: Wibble) {\x0A  case some_wibble {\x0A    Wibble(..) as w -> w.a\x0A    Wobble(..) -> panic\x0A  }\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(a: Int, b: Int, c: Int, d: Int)\x0A  Wobble(a: Int, z: Bool)\x0A}\x0A\x0Afn fun(some_wibble: Wibble) {\x0A  some_wibble.a\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: String, wobble: Int)\x0A}\x0A\x0Afn fun() { // completion inside parens below includes labels\x0A  let wibble = Wibble()\x0A}\x0A
+\x0Aimport dep\x0A\x0Afn fun() { // completion inside parens below includes labels\x0A  let wibble = dep.Wibble()\x0A}\x0A
+\x0Aimport dep\x0A\x0Afn fun(wibble: dep.Wibble) {\x0A  wibble.\x0A  //     ^ We should see no completions here!\x0A}\x0A
+\x0A@internal\x0Apub type Wibble {\x0A    Wibble(wibble: String, wobble: Int)\x0A}\x0A\x0Afn fun(wibble: Wibble) {\x0A  wibble.\x0A  //     ^ We should see some completions here!\x0A}\x0A
+\x0Aimport dep\x0A\x0Afn fun(wibble: dep.Wibble) {\x0A  wibble.\x0A  //     ^ We should see wibble and wobble completions here!\x0A}\x0A
+\x0Afn wibble(wibble arg1: String, wobble arg2: String) {\x0A  arg1 <> arg2\x0A}\x0A\x0Afn fun() { // completion inside parens below includes labels\x0A  let wibble = wibble()\x0A}\x0A
+\x0Aimport dep\x0A\x0Afn fun() { // completion inside parens below includes labels\x0A  let wibble = dep.wibble()\x0A}\x0A
+import list\x0A\x0A// list.\x0A// list.\x0Afn fun() {\x0A  // list.\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  let my_bool = T\x0A}\x0A
+\x0Apub fn main() {\x0A  let x = 1\x0A  let x = [1, 2]\x0A\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  fn(x: Float) {\x0A\x0A  }\x0A}\x0A
+\x0Apub fn main(x: Int) {\x0A  let x = [1, 2]\x0A\x0A}\x0A
+\x0Aimport list\x0Apub fn main(x: Int) {\x0A  list.list.filter([1, 2, 3], todo)\x0A}\x0A
+\x0Aimport list\x0Apub fn main(x: Int) {\x0A  list.mlist.filter([1, 2, 3], todo)\x0A}\x0A
+\x0Apub fn main(something: Bool) {\x0A  case so\x0A}\x0A
+\x0Aconst hello = 10\x0Aconst world = he\x0A
+\x0Aimport wibble.{Wobble}\x0A\x0Atype Wibble {\x0A  Wibble\x0A}\x0A\x0Aconst pi = 3.14159\x0A\x0Afn some_function() {\x0A  todo\x0A}\x0A\x0Aconst my_constant = a\x0A
+\x0Aimport wibble\x0A\x0Atype Wibble {\x0A  Wibble\x0A}\x0A\x0Aconst pi = 3.14159\x0A\x0Afn some_function() {\x0A  todo\x0A}\x0A\x0Aconst my_constant = wibble.W\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: Float)\x0A}\x0A\x0Apub fn main() {\x0A  Wibble(w)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: Float)\x0A}\x0A\x0Apub fn main() {\x0A  Wibble(wibble: 10, w)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: Float)\x0A}\x0A\x0Apub fn main() {\x0A  Wibble(wibble: w)\x0A}\x0A
+\x0Apub fn divide(x: Int, by y: Int) { x / y }\x0A\x0Apub fn main() {\x0A  divide(10, b)\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.divide(10, b)\x0A}\x0A
+\x0Apub type Wibble {\x0A  Wibble(wibble: Int, wobble: Float)\x0A}\x0A\x0Apub fn main() {\x0A  Wibble([w])\x0A}\x0A
+\x0Apub fn main() {\x0A  {\x0A    s\x0A    let something = 10\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  fn() {\x0A    s\x0A    let something = 10\x0A  }\x0A}\x0A
+\x0Apub fn main() {\x0A  {\x0A    let something = 10\x0A  }\x0A  s\x0A}\x0A
+\x0Apub fn main() {\x0A  fn() {\x0A    let something = 10\x0A  }\x0A  s\x0A}\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    something -> Nil\x0A  }\x0A  s\x0A}\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    something -> Nil\x0A    something_else -> s\x0A  }\x0A  s\x0A}\x0A
+\x0Apub fn main() {\x0A  case todo {\x0A    something -> s\x0A    something_else -> Nil\x0A  }\x0A  s\x0A}\x0A
+\x0Aconst x = "io."\x0A
+\x0Apub fn main() -> Bool {\x0A  let wibble = 123\x0A  let wubble = True\x0A  let Wobble = 1.5\x0A  w\x0A}\x0A
+\x0Apub fn main() -> Int {\x0A  a\x0A}\x0A\x0Afn add(a, b) { a + b }\x0Afn sub(a, b) { a - b }\x0Afn addf(a, b) { a +. b }\x0A
+\x0Apub fn main() -> Result(Int, Nil) {\x0A  let result = Ok(12)\x0A  let result2 = Error(True)\x0A  r\x0A}\x0A
+pub fn new() -> wibble.Wibble {}
+\x0Aimport gleam/list\x0A\x0Apub fn new() {\x0A  list.fer\x0A//      ^ cursor right after the 'f'\x0A}\x0A
+import dep.{}
+\x0A@deprecated("Reason")\x0Afn wibble() {\x0A    todo\x0A}\x0A\x0A@deprecated("Reason")\x0Atype Wibble {\x0A    Wibble\x0A}\x0A
+\x0Aimport dep\x0A\x0Apub fn wobble() {\x0A    dep.wibb\x0A}\x0A
+\x0Aimport dep\x0A\x0Apub fn wobble() {\x0A    dep.Wibb\x0A}\x0A
+\x0Aimport dep\x0A\x0Apub fn wobble() {\x0A    dep.\x0A}\x0A
+\x0Aimport dep\x0A\x0Apub fn wobble() -> W {\x0A    todo\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn wobble() -> wibble.Wobble {\x0A  todo\x0A}\x0A
+\x0Aimport mod\x0A\x0Afn fun(wibble: mod.Wibble) {\x0A  wibble.\x0A  //     ^ `mod` is in the same package so we expect completions here, even though\x0A  //       `Wibble` is internal.\x0A}\x0A
+\x0Apub fn go(wibble) {\x0A  case wibble {\x0A    "Hello, " as hello <> name -> h\x0A    _ -> "unknown"\x0A  }\x0A}\x0A
+\x0Aimport wibble.{type Wibble}\x0A\x0Apub fn main() {\x0A  use_wibble(todo)\x0A}\x0A\x0Apub fn use_wibble(wibble: Wibble) { todo }\x0A
+\x0Aimport wibble.{type Wibble, Wibble}\x0Aimport box.{Box}\x0A\x0Apub fn main() {\x0A  let a = Box(Wibble)\x0A}\x0A
+\x0Aimport wibble.{type Wibble}\x0Aimport wobble.{type Wobble}\x0Aimport box.{type Box}\x0A\x0Apub fn main() {\x0A  let a: #(Box(Wibble), Wobble) = todo\x0A}\x0A
+\x0Aimport wibble.{type Wibble}\x0Aimport wobble.{type Wobble}\x0Aimport box.{type Box}\x0A\x0Apub fn main() {\x0A  let a = fn(wibble: Wibble) { box.Box(wobble.Wobble) }\x0A}\x0A
+\x0Aimport example_module\x0Afn main() {\x0A  example_module.my_num\x0A}\x0A
+\x0Aimport example_module.{my_num}\x0Afn main() {\x0A  my_num\x0A}\x0A
+\x0Aimport example_module\x0Afn main() {\x0A  example_module.my_fn\x0A}\x0A
+\x0Aimport example_module\x0Afn main() {\x0A  example_module.Var1(1)\x0A}\x0A
+\x0Aimport example_module.{Var1}\x0Afn main() {\x0A  Var1(1)\x0A}\x0A
+\x0Aimport example_module\x0Afn make_var() -> example_module.Rec {\x0A  example_module.Var1(1)\x0A}\x0A
+\x0Aimport example_module\x0Afn make_var() -> example_module.Wabble(example_module.Wibble(example_module.Wobble)) {\x0A  example_module.Wabble(example_module.Wibble(example_module.Wobble(1)))\x0A}\x0A
+\x0Aimport example_module as example\x0Afn main() {\x0A  example.my_num\x0A}\x0A
+\x0Aimport wibble.{wobble}\x0Afn main() {\x0A  wobble()\x0A}\x0A
+\x0Aimport example_module.{type MyType}\x0Afn main() -> MyType {\x0A  0\x0A}\x0A
+\x0A@external(erlang, "wibble", "wobble")\x0Afn external_function() -> Nil\x0A\x0Afn main() {\x0A  external_function()\x0A}\x0A
+\x0Apub type Wibble\x0A\x0Apub fn main() {\x0A  fn(w: Wibble) { todo }\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wibble()\x0A}\x0A
+\x0Aimport wibble\x0A\x0Aconst my_constant = wibble.value\x0A
+\x0Aimport wibble\x0A\x0Aconst my_constant = wibble.Wibble(10)\x0A
+\x0Aimport mod\x0A\x0Apub fn main() {\x0A  let wibble = True\x0A  case wibble {\x0A    True if mod.wibble < 5 -> !wibble\x0A    False if mod.wibble != 10 -> wibble\x0A    _ -> mod.wibble + 1\x0A  }\x0A}\x0A
+\x0Aimport mod\x0A\x0Apub fn main() {\x0A  let wibble = True\x0A  let wobble = mod.Wibble\x0A  case wibble {\x0A    True if wobble == mod.Wobble -> !wibble\x0A    False if wobble == mod.Wibble -> wibble\x0A    _ -> mod.Wibble\x0A  }\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.replace(in: "hello", each: "l")\x0A}
+\x0Apub type A
+\x0A/// My type\x0Apub type A
+\x0A// Some prior code...\x0A\x0A///\x0Apub type A
+\x0Apub type B {\x0A    C\x0A    D\x0A\x0A    /// E\x0A    E\x0A}
+\x0Apub type B {\x0A    C(Int)\x0A\x0A    /// D\x0A    D(List(Int))\x0A\x0A    /// E\x0A    E(\x0A        Result(Int, Bool)\x0A    )\x0A}
+\x0Apub type B {\x0A    C(argc: Int)\x0A\x0A    /// D\x0A    D(argd: List(Int))\x0A\x0A    /// E\x0A    E(\x0A        /// Arg\x0A        arge: Result(Int, Bool)\x0A    )\x0A}
+\x0Apub type B {\x0A    C(Int, argc: Int)\x0A\x0A    /// D\x0A    D(Int, argd: List(Int))\x0A\x0A    /// E\x0A    E(\x0A        Int,\x0A\x0A        /// Arg\x0A        arge: Result(Int, Bool)\x0A    )\x0A}
+\x0A/// DOC\x0Apub type FFF = Int\x0A\x0Apub type FFFF = List(Int)
+\x0A/// DOC\x0Apub fn super_func(a: Int) -> List(Int) {\x0A    [a + 5]\x0A}\x0A\x0Apub fn super_func2(a: Int) -> List(Int) {\x0A    [a + 5]\x0A}
+\x0A/// DOC\x0Apub const my_const = 5\x0A\x0Apub const my_const2 = [25]
+import one\x0Aimport two\x0Aimport three\x0A\x0Apub fn main() { 1 }
+import one\x0Aimport two\x0A\x0Aimport three\x0Aimport four\x0A\x0Apub fn main() { 1 }
+import one\x0Aimport two\x0A\x0Apub type W {\x0A  W(Int)\x0A}\x0A\x0Apub const xs = [\x0A  1,\x0A  2,\x0A]\x0A\x0Apub fn main() {\x0A  1\x0A}
+\x0Aimport example_module.{my_fn}\x0Afn main() {\x0A  my_fn\x0A}\x0A
+\x0Aimport example_module as renamed_module\x0Afn main() {\x0A    renamed_module.my_fn\x0A}\x0A
+\x0Aimport example_module.{my_fn} as renamed_module\x0Afn main() {\x0A    my_fn\x0A}\x0A
+\x0Aimport my/nested/example_module\x0Afn main() {\x0A    example_module.my_fn\x0A}\x0A
+\x0Aimport example_module\x0Afn main() {\x0A    example_module.my_fn\x0A}\x0A
+\x0Aimport example_module\x0Afn main() {\x0A  example_module.my_const\x0A}\x0A
+\x0Aimport example_module.{my_const}\x0Afn main() {\x0A  my_const\x0A}\x0A
+\x0Aimport a/example_module as _\x0Aimport b/example_module\x0Afn main() {\x0A    example_module.my_const\x0A}\x0A
+\x0Aimport a/example_module.{my_const as discarded}\x0Aimport b/example_module.{my_const} as _\x0Afn main() {\x0A    my_const\x0A}\x0A
+\x0A/// Exciting documentation\x0A/// Maybe even multiple lines\x0Afn append(x, y) {\x0A  x <> y\x0A}\x0A
+\x0Aimport example_module.{type MyType, MyType}\x0Afn main() -> MyType {\x0A  MyType\x0A}\x0A
+\x0Aimport wibble/wobble\x0Aconst value = wobble.Wobble\x0A
+\x0Aimport wibble/wobble as wubble\x0Aconst value = wubble.Wobble\x0A
+\x0Aimport wibble/wobble.{type Wibble}\x0Aconst value = wobble.Wobble\x0A
+\x0Aimport wibble/wobble.{type Wibble as Wobble}\x0Aconst value = wobble.Wobble\x0A
+\x0Aimport wibble/wobble\x0Atype Local = wobble.Wibble\x0Aconst value = wobble.Wobble\x0A
+\x0Aimport wibble/wobble\x0Atype MyInt = Int\x0Afn func(value: wobble.Wibble) -> MyInt { 1 }\x0A
+\x0Aimport wibble/wobble.{type Wibble as Wobble, Wobble}\x0A
+\x0Aimport wibble/wobble.{Wibble, Wobble, Wubble}\x0A\x0Apub fn cycle(wibble: wobble.Wibble) {\x0A  case wibble {\x0A    Wibble -> Wobble\x0A    Wobble -> Wubble\x0A    Wubble -> Wibble\x0A  }\x0A}\x0A
+\x0Aimport wibble/wobble.{type Wibble as Wobble}\x0A\x0Atype Thing {\x0A  Thing(id: Int, value: Wobble)\x0A}\x0A\x0Apub fn main(thing: Thing) {\x0A  case thing {\x0A    Thing(id: 0, ..) -> 12\x0A    _ -> 14\x0A  }\x0A}\x0A
+\x0Aimport wibble/wobble\x0A\x0Apub fn main() {\x0A  let wibble = wobble.Wibble\x0A}\x0A
+\x0Aimport wibble/wobble\x0A\x0Afn do_things(wibble: wobble.Wibble) { wibble }\x0A
+\x0Afn main(value: Result(ok, error)) {\x0A  let v = value\x0A  v\x0A}\x0A
+\x0Afn make_ok(value: some_type) {\x0A  let result = Ok(value)\x0A  result\x0A}\x0A
+\x0Afn make_ok(value: a) {\x0A  let result = Ok(value)\x0A  result\x0A}\x0A
+\x0Aimport aliases.{type Aliased}\x0Aconst thing: Aliased = 10\x0A
+\x0Aconst number = 100\x0A
+\x0Atype Int { Int }\x0Aconst number = 100\x0A
+\x0Aimport numbers.{type Int}\x0Aconst number = 100\x0A
+\x0Aimport wibble/wobble\x0A\x0Afn make_wibble() -> wobble.Wibble { wobble.Wibble }\x0A
+\x0Afn add_one(a: Int) -> Int {\x0A  a + 1\x0A}\x0A
+\x0Aimport wibble/wobble.{type Wibble}\x0A\x0Afn main(wibble: Wibble) {\x0A  wibble\x0A}\x0A
+\x0Aimport wibble/wobble.{type Wibble as Wubble}\x0A\x0Afn main(wibble: Wubble) {\x0A  wibble\x0A}\x0A
+\x0Aimport wibble/wobble as wubble\x0A\x0Afn main(wibble: wubble.Wibble) {\x0A  wibble\x0A}\x0A
+\x0Aimport wibble/wobble\x0A\x0Atype Wubble = wobble.Wibble\x0A\x0Afn main(wibble: Wubble) {\x0A  wibble\x0A}\x0A
+\x0Atype LocalResult = Result(String, Int)\x0A\x0Afn do_thing() -> LocalResult {\x0A  Error(1)\x0A}\x0A
+\x0Atype MyResult(a, b) = Result(a, b)\x0A\x0Afn do_thing() -> MyResult(Int, Int) {\x0A  Error(1)\x0A}\x0A
+\x0Aimport alias.{type A}\x0A\x0Afn wibble() -> Result(Int, String) {\x0A  todo\x0A}\x0A
+\x0Aimport gleam/option.{type Option as Maybe}\x0A\x0Aconst none: Maybe(Int) = option.None\x0A
+\x0Atype Result = #(Bool, String)\x0Aconst ok = Ok(10)\x0A
+\x0Aimport alias.{type Bool}\x0Aconst value = True\x0A
+\x0Apub fn main() {\x0A  [1, 2, ..{\x0A    let x = 1\x0A    [x]\x0A  }]\x0A}\x0A
+\x0A/// An example type.\x0Apub type Wibble\x0A\x0Apub fn main() {\x0A  fn(w: Wibble) { todo }\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(wibble: Int, wobble: Int)\x0A}\x0A\x0Apub fn main() {\x0A  let Wibble(wibble: _, wobble: _) = todo\x0A  todo\x0A}\x0A
+\x0Afn add(wibble a, wobble b) {\x0A  a + b\x0A}\x0A\x0Apub fn main() {\x0A  add(wibble: 1, wobble: 2)\x0A}\x0A
+\x0Atype Wibble {\x0A  Wibble(Int, Float)\x0A}\x0A\x0Apub fn main() {\x0A  use Wibble(int, float) <- todo\x0A  todo\x0A}\x0A
+\x0Apub fn main() {\x0A  use something: Int <- todo\x0A  todo\x0A}\x0A
+\x0Aimport wibble/wobble\x0A\x0Apub fn main() {\x0A  wobble.wibble()\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main(w: wibble.Wibble) {\x0A  todo\x0A}\x0A
+\x0Aimport wibble\x0A
+\x0Aimport mod\x0Apub fn go(x: mod.Wibble) {\x0A  case x {\x0A    mod.Wibble -> 1\x0A  }\x0A}\x0A
+\x0Aimport gleam/list\x0A\x0Apub fn list() {\x0A  []\x0A}\x0A\x0Apub fn main() {\x0A  list.map(todo, todo)\x0A}\x0A    
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wobble()\x0A}\x0A
+\x0Aimport gleam/list\x0A\x0Aconst list = []\x0A\x0Apub fn main() {\x0A  list.map(todo, todo)\x0A}\x0A    
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.wobble\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.Wibble(10)\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() -> wibble.Wibble { todo }\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A  echo option     . None\x0A}\x0A
+\x0Aimport maths\x0A\x0Apub fn main() {\x0A  echo maths  .    pi\x0A}\x0A
+\x0Aimport option\x0A\x0Aconst x = option   .None\x0A
+\x0Aimport maths\x0A\x0Aconst x = maths   .  pi\x0A
+\x0Aimport option\x0A\x0Apub fn is_some(option) {\x0A  case option {\x0A    option.  Some(_) -> True\x0A    option  .None -> False\x0A  }\x0A}\x0A
+\x0Aimport option\x0A\x0Apub fn count_none(list) {\x0A  case list {\x0A    [option, ..rest] if option == option  . None -> 1 + count_none(rest)\x0A    [_, ..rest] -> count_none(rest)\x0A    [] -> 0\x0A  }\x0A}\x0A
+\x0Aimport maths\x0A\x0Apub fn count_pi(list) {\x0A  case list {\x0A    [number, ..rest] if number == maths  . pi -> 1 + count_pi(rest)\x0A    [_, ..rest] -> count_pi(rest)\x0A    [] -> 0\x0A  }\x0A}\x0A
+\x0Aimport option\x0A\x0Atype Value(a) {\x0A  Value(option.Option(a))\x0A}\x0A
+\x0Aimport option\x0A\x0Atype Option(a) =\x0A  option.Option(a)\x0A
+\x0Aimport option\x0A\x0Aconst x: option.Option(Int) = option.Some(1)\x0A
+\x0Aimport option\x0A\x0Apub fn main() {\x0A  option.is_some(option.Some(1))\x0A}\x0A
+\x0Aimport maths  as     m\x0A\x0Apub fn main() {\x0A  echo m      .pi\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  let value = wibble.Wibble(wibble: 1)\x0A  value.wibble\x0A}\x0A
+\x0Aimport wibble\x0A\x0Apub fn main() {\x0A  wibble.replace(in: "hello", each: "l")\x0A}\x0A
+\x0Aimport example\x0Apub fn main() {\x0A  example.example_fn()\x0A}\x0A
+\x0Aimport example.{example_fn}\x0Apub fn main() {\x0A  example_fn()\x0A}\x0A
+\x0Aimport example.{example_fn as wibble}\x0Apub fn main() {\x0A  wibble()\x0A}\x0A
+\x0Aimport example as wibble\x0Apub fn main() {\x0A  wibble.example_fn()\x0A}\x0A
+\x0Aimport example\x0Apub fn main() {\x0A    1 |> example.example_fn()\x0A}\x0A    

@@ -1,0 +1,23 @@
+# The Rust half of the differential test of the module metadata (.cache):
+# gleam-core of the pinned snapshot, so `bitcode::deserialize::<ModuleInterface>`
+# is the reference's own (see tools/metadatacheck.nim).
+[package]
+name = "metadata-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+bitcode = { version = "=0.6.9", features = ["serde"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+serde-reflection = "0.5"
+hexpm = { path = "../../../reference/gleam/hexpm" }
+
+[workspace]
+
+# A copy of serde-reflection with one patch (patch_reflection.py, run by
+# regenerate.sh): without it, tracing `Type` never ends.
+[patch.crates-io]
+serde-reflection = { path = "../../../build/serde-reflection-patched" }

@@ -45,7 +45,8 @@
 ##   them, as upstream does.
 
 import std/[algorithm, options, sets, tables, unicode]
-import ../[analyse, build, exhaustiveness, reference_tracker, src_span, typ, uid, version_ranges]
+import ../analyse/inferred
+import ../[build, exhaustiveness, reference_tracker, src_span, typ, uid, version_ranges]
 import ../hexpm/version
 import ../error/edit_distance
 import ./[error, module_interface, type_printer]
@@ -194,6 +195,56 @@ proc unify*(t1, t2: Type): Option[UnifyError] =
   unify(t1, t2, held)
 
 # ---------------------------------------------------------------------------
+# The scope, with an undo log.
+#
+# Upstream's scope is an `imbl::HashMap`, a persistent map: opening a scope
+# clones it in constant time, closing one puts the clone back. A Nim `Table`
+# copy costs as much as the table, and the scope holds the prelude and every
+# value of the module, so here a scope remembers what it changed instead: each
+# write logs the name and the value it replaced, and closing a scope undoes the
+# writes made since it opened (side quest *Where the time goes*). Reads are a
+# plain `Table` lookup; writes go through `[]=` and `setType`, so none is missed.
+
+type
+  Scope* = object
+    table: Table[string, ValueConstructor]
+    trail: seq[(string, Option[ValueConstructor])]
+
+  ScopeMark* = distinct int
+
+func initScope*(values: Table[string, ValueConstructor]): Scope =
+  Scope(table: values)
+
+func contains*(self: Scope, name: string): bool {.inline.} = name in self.table
+
+func `[]`*(self: Scope, name: string): lent ValueConstructor {.inline.} =
+  self.table[name]
+
+iterator keys*(self: Scope): string =
+  for name in self.table.keys: yield name
+
+func len*(self: Scope): int {.inline.} = self.table.len
+
+proc `[]=`*(self: var Scope, name: string, value: sink ValueConstructor) =
+  self.trail.add (name, (if name in self.table: some(self.table[name]) else: none(ValueConstructor)))
+  self.table[name] = value
+
+proc setType*(self: var Scope, name: string, typ: Type) =
+  ## Upstream mutates the value in place (`get_mut`); logged like a write.
+  var value = self.table[name]
+  value.typ = typ
+  self[name] = value
+
+func mark*(self: Scope): ScopeMark {.inline.} = ScopeMark(self.trail.len)
+
+proc rollback*(self: var Scope, mark: ScopeMark) =
+  ## Undo every write made since `mark`, newest first.
+  while self.trail.len > int(mark):
+    let (name, previous) = self.trail.pop()
+    if previous.isSome: self.table[name] = previous.get
+    else: self.table.del(name)
+
+# ---------------------------------------------------------------------------
 # The environment.
 
 type
@@ -227,11 +278,11 @@ type
       ## from other modules. Used to prevent multiple imports using the same
       ## name and to check if an item has an import alias.
     unqualifiedImportedTypes*: Table[string, UnqualifiedImport]
-    importableModules*: Table[string, ModuleInterface]
+    importableModules*: ImportableModules
     importedModules*: Table[string, (SrcSpan, ModuleInterface)]
       ## Modules that have been imported by the current module, along with the
       ## location of the import statement where they were imported.
-    scope*: Table[string, ValueConstructor]
+    scope*: Scope
       ## Values defined in the current function (or the prelude)
     discardedNames*: Table[string, SrcSpan]
       ## The names of all the ignored variables and arguments in scope:
@@ -269,13 +320,13 @@ type
     gleamVersion*: Option[Ranges[Version]]
     currentModule*: string
     target*: Target
-    importableModules*: Table[string, ModuleInterface]
+    importableModules*: ImportableModules
     targetSupport*: TargetSupport
     currentOrigin*: Origin
     devDependencies*: HashSet[string]
 
   ScopeResetData* = object
-    localValues: Table[string, ValueConstructor]
+    localValues: ScopeMark
     discardedNames: Table[string, SrcSpan]
 
   ImportedKind* = enum
@@ -311,7 +362,7 @@ proc failWith(error: UnknownTypeConstructorError) {.noreturn.} =
 proc failWith(error: MatchFunTypeError) {.noreturn.} =
   raise (ref MatchFunTypeFailure)(msg: "not the function expected", error: error)
 
-proc buildNames(prelude: ModuleInterface, importableModules: Table[string, ModuleInterface]): Names =
+proc buildNames(prelude: ModuleInterface, importableModules: ImportableModules): Names =
   result = initNames()
 
   # Insert prelude types and values into scope
@@ -347,7 +398,7 @@ proc newEnvironment*(arguments: EnvironmentArguments): Environment =
     moduleTypes: prelude.types,
     moduleTypesConstructors: prelude.typesValueConstructors,
     accessors: prelude.accessors,
-    scope: prelude.values,
+    scope: initScope(prelude.values),
     importableModules: arguments.importableModules,
     currentModule: arguments.currentModule,
     localVariableUsages: @[initTable[string, VariableUsage]()],
@@ -382,7 +433,7 @@ proc handleUnusedVariables(
       ))
 
 proc openNewScope*(self: Environment): ScopeResetData =
-  result = ScopeResetData(localValues: self.scope, discardedNames: self.discardedNames)
+  result = ScopeResetData(localValues: self.scope.mark, discardedNames: self.discardedNames)
   self.localVariableUsages.add initTable[string, VariableUsage]()
 
 proc closeScope*(
@@ -397,7 +448,7 @@ proc closeScope*(
   # to incorrectly warn about them.
   if wasSuccessful:
     self.handleUnusedVariables(unused, problems)
-  self.scope = data.localValues
+  self.scope.rollback(data.localValues)
   self.discardedNames = data.discardedNames
 
 template inNewScope*(self: Environment, problems: var Problems, body: untyped): untyped =
@@ -577,7 +628,9 @@ func `<`(a, b: ModuleSuggestion): bool =
 
 proc suggestModules*(self: Environment, module: string, imported: Imported): seq[ModuleSuggestion] =
   var suggestions: seq[ModuleSuggestion]
-  for importable, moduleInfo in self.importableModules:
+  for importable in self.importableModules.keys:
+    # `pairs` would copy every interface.
+    template moduleInfo: untyped = self.importableModules[importable]
     if moduleInfo.isInternal and moduleInfo.package != self.currentPackage:
       continue
     # Don't suggest importing modules if they are already imported
@@ -641,7 +694,7 @@ proc getTypeConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imType, vType: name)),
       ),
     ))
-  let moduleInterface = self.importedModules[moduleName][1]
+  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
 
   if name in moduleInterface.types:
@@ -691,7 +744,7 @@ proc getConstructorsForTypeOrFail*(
         name: name, suggestions: self.suggestModules(m, Imported(kind: imType, vType: name))
       ),
     ))
-  let moduleInterface = self.importableModules[m]
+  template moduleInterface: untyped = self.importableModules[m]  # no copy
   if name notin moduleInterface.typesValueConstructors:
     failWith(UnknownTypeConstructorError(
       kind: utcModuleType,
@@ -763,7 +816,7 @@ proc getValueConstructor*(
         suggestions: self.suggestModules(moduleName, Imported(kind: imValue, vValue: name)),
       ),
     ))
-  let moduleInterface = self.importedModules[moduleName][1]
+  template moduleInterface: untyped = self.importedModules[moduleName][1]  # no copy
   self.references.registerModuleReferenceByAlias(moduleName)
   let value = moduleInterface.getImportableValue(name)
   if value.isNone:

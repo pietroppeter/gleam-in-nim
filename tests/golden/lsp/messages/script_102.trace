@@ -1,0 +1,32 @@
+more
+handle
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  compile please
+more
+more
+handle
+  opened "/C:/Users/me/project/src/app.gleam" "emoji 😀 and è"
+  opened "/home/user/project/src/app.gleam" ""
+  compile please
+  request "id-7" Rename
+more
+more
+handle
+  saved "/C:/share/app.gleam"
+  compile please
+more
+more
+more
+more
+handle
+  changed "/home/user/project/gleam.toml" "emoji 😀 and è"
+  opened "/home/user/my project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request "92" SignatureHelp
+more
+error
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":841921194,\"result\":null}"

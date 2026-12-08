@@ -84,6 +84,14 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `bash tools/abstrcheck.sh` compiles the packages of `.corpus-cache` with the reference
   compiler and rebuilds their `.abstr` files with the Nim builder of the abstract format, byte
   for byte; the same workflow runs it for the standard library.
+- `nim r -d:release tools/wildtypes.nim` types every package of the corpus with the port's type
+  checker (dependencies first, from each package's goldens) and compares every public type with
+  the reference's `interface.json`; it needs `tools/corpus.nim fetch` and `tools/golden.nim run`
+  first. Run it after a change to the type checker.
+- `nim r -d:release tools/speed.nim NAME=BINARY ...` times compilers (the reference and builds
+  of the port's `tools/gleamc.nim`) on gleam_stdlib, or with `--cases:FILE` on the corpus. Run it
+  before and after a change meant to make the port faster, and profile with valgrind's
+  callgrind on a build with `--debugger:native`.
 - The compiler (`src/`) needs Nim's standard library and one package, `bigints`, for integer
   literals of any size. nimib and tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun
@@ -114,9 +122,10 @@ docs/                  the site: every page is a nimib notebook
   `devlog/the-beam/`), and one line for it in `docs/all.nim`.
 - Its first line is `## devlog: 12 Nov 2026 A | Title | One-sentence lede.` The letter orders
   the posts of one day (A, B, C, in the order they were written, which is the order to read
-  them in): take the next free one, also counting the posts of open pull requests. The devlog
-  index and the home page find the post from this line and show the letter; two posts of one
-  day with the same letter fail the build.
+  them in): take the next free one, also counting the posts of open pull requests. After Z
+  come ZA, ZB and so on, which sort after Z as they are. The devlog index and the home page
+  find the post from this line and show the letter; two posts of one day with the same letter
+  fail the build.
 - Its second line is `## kind: research` (or `plan`, `port`, `tooling`, `side` for a side quest).
 - After `nbInit`, call `nb.usePost()`: it sets the output file, the look, the title, the
   contents and the review mode. Then Markdown and blocks, then `nbSave`.

@@ -1,0 +1,52 @@
+more
+handle
+  compile please
+  request 1755916962 GoToDefinition
+more
+handle
+  saved "/home/user/project/gleam.toml"
+  compile please
+  request 1757333091 CodeAction
+handle
+  compile please
+  request 661216545 DocumentHighlight
+more
+handle
+  saved "/home/user/project/src/a/b.gleam"
+  compile please
+  request 826712402 Hover
+more
+handle
+  compile please
+  request 1985560832 SignatureHelp
+more
+more
+handle
+  opened "/home/user/project/gleam.toml" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+more
+more
+handle
+  config changed "/home/user/café/src/menu.gleam"
+  opened "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+more
+more
+more
+more
+handle
+  closed "/home/user/project/"
+  opened "/home/user/project/test/app_test.gleam" "fn wobble() { todo }"
+  compile please
+more
+handle
+  compile please
+  request 1393418304 FoldingRange
+handle
+  compile please
+  request 443643318 CodeAction
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 147691994 FoldingRange
