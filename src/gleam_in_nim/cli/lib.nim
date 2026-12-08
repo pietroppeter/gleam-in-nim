@@ -25,6 +25,8 @@ import ../analyse/inferred
 import ../typ/module_interface
 import ../build/[module, project_compiler, telemetry]
 import ./[cli, compile_package, format, fs, lsp, run]
+import ./new as clinew
+import ./fix as clifix
 import ./docs as clidocs
 import ./build as clibuild
 
@@ -466,7 +468,7 @@ proc notPorted(name: string) {.noreturn.} =
 
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export javascript-prelude",
-                         "export typescript-prelude", "export package-interface"]
+                         "export typescript-prelude", "export package-interface", "new", "fix"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -513,6 +515,16 @@ proc run*(m: Matches, directory: string) =
     writePathOrStdout(m.get("output"), PRELUDE_TS_DEF)
   of "export package-interface":
     exportPackageInterface(findProjectPaths(directory), m.get("output"))
+  of "new":
+    clinew.create(clinew.NewOptions(
+      projectRoot: m.get("project_root").get,
+      name: m.get("name"),
+      temp: if m.get("template").get.toLowerAscii == "javascript": clinew.tJavaScript
+            else: clinew.tErlang,
+      skipGit: m.has("skip_git"),
+      skipGithub: m.has("skip_github")), CompilerVersion)
+  of "fix":
+    clifix.run(findProjectPaths(directory))
   else:
     notPorted(name)
 
