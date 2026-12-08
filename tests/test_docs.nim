@@ -409,3 +409,28 @@ suite "docs: upstream's other tests":
     var files = 0
     for _ in walkFiles(golden / "*.snap"): inc files
     check files == 47
+
+proc commentedDefinitionDoc(name: string): (string, string) =
+  ## Upstream's test `name` compiles one module and checks that the documentation
+  ## of a commented-out definition is not in the output: the source and the
+  ## text, read from the Rust test (tests.rs, copied in golden/docs).
+  let strings = stringLiterals(rustFunctionBody(testsRs, name))
+  # config.name, the module's path, its source, and the text it must not hold.
+  doAssert strings.len == 4
+  var config = defaultPackageConfig()
+  config.name = strings[0]
+  (compile(config, @[(strings[1], strings[2])]), strings[3])
+
+suite "docs: a doc comment before a commented-out definition":
+  test "doc_for_commented_definitions_is_not_included_in_next_constant":
+    let (output, text) = commentedDefinitionDoc("doc_for_commented_definitions_is_not_included_in_next_constant")
+    check text notin output and "Included!" in output
+  test "doc_for_commented_definitions_is_not_included_in_next_type":
+    let (output, text) = commentedDefinitionDoc("doc_for_commented_definitions_is_not_included_in_next_type")
+    check text notin output and "Included!" in output
+  test "doc_for_commented_definitions_is_not_included_in_next_function":
+    let (output, text) = commentedDefinitionDoc("doc_for_commented_definitions_is_not_included_in_next_function")
+    check text notin output and "Included!" in output
+  test "doc_for_commented_definitions_is_not_included_in_next_type_alias":
+    let (output, text) = commentedDefinitionDoc("doc_for_commented_definitions_is_not_included_in_next_type_alias")
+    check text notin output and "Included!" in output

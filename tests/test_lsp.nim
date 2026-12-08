@@ -76,3 +76,33 @@ wobble
   edits:
     [0:11-0:11]: "{wobble}"
 """
+
+  test "completions_for_type_import_completions_without_brackets":
+    # Upstream tests/completion.rs, of the same shape as the test above (one
+    # compile, then completions on a newer source): an opaque type offers only
+    # itself, as `type Wibble`, and not its constructor.
+    let code = "import dep."
+    let dep = "\npub opaque type Wibble {\n  Wibble(wibble: String, wobble: Int)\n}\n"
+    let position = Position(line: 0, character: 11)
+    let tester = TestProject(src: "import dep", rootPackageModules: @[("dep", dep)])
+    let io = newLanguageServerTestIO()
+    let engine = tester.buildEngine(io)
+    discard io.srcModule("app", tester.src)
+    discard engine.compilePlease()
+    discard io.srcModule("app", code)
+    let completions = engine.project.completion("app", position, code).get(@[])
+      .sortedByIt(it.label)
+    let output = showComplete(code, position) & "\n\n----- Completion content -----\n" &
+      formatCompletionResults(completions)
+    # The snapshot of upstream's test.
+    check output == """import dep.|
+
+
+----- Completion content -----
+Wibble
+  kind:   Class
+  detail: Type
+  sort:   4_Wibble
+  edits:
+    [0:11-0:11]: "{type Wibble}"
+"""
