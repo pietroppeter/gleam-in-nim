@@ -48,7 +48,7 @@ type
     range*: Range
     newText*: string
 
-  LspModule* = object
+  LspModule* = ref object
     ## The parts of upstream `build::Module` the engine reads.
     name*: string
     code*: string

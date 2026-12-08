@@ -1,0 +1,1474 @@
+[
+ {
+  "answered": 2636,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "CrowdHailer__plinth",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.53,
+   "reference": 0.38
+  }
+ },
+ {
+  "answered": 3539,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 3946,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "DanielleMaywood__glexer",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 3946,
+  "seconds": {
+   "port": 1.1,
+   "reference": 0.48
+  }
+ },
+ {
+  "answered": 1387,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1606,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "MystPi__pprint",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1606,
+  "seconds": {
+   "port": 0.7,
+   "reference": 0.39
+  }
+ },
+ {
+  "answered": 3287,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 4
+  },
+  "project": "TanklesXL__glint",
+  "reference": {
+   "errors": 0,
+   "warnings": 4
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.25,
+   "reference": 0.61
+  }
+ },
+ {
+  "answered": 3362,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "alii__arc",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 10.8,
+   "reference": 3.77
+  }
+ },
+ {
+  "answered": 1683,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 2298,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "bcpeinhardt__simplifile",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 2298,
+  "seconds": {
+   "port": 0.51,
+   "reference": 0.41
+  }
+ },
+ {
+  "answered": 3391,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 2
+  },
+  "project": "bgwdotdev__shore",
+  "reference": {
+   "errors": 0,
+   "warnings": 2
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.03,
+   "reference": 0.56
+  }
+ },
+ {
+  "answered": 3292,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "dusty-phillips__glimpse",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 2.89,
+   "reference": 1.22
+  }
+ },
+ {
+  "answered": 3187,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 1
+  },
+  "project": "facundoolano__news.olano.dev",
+  "reference": {
+   "errors": 0,
+   "warnings": 1
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.12,
+   "reference": 0.63
+  }
+ },
+ {
+  "answered": 3415,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 34
+  },
+  "project": "gertvv__gl_wasm",
+  "reference": {
+   "errors": 0,
+   "warnings": 34
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 3.56,
+   "reference": 1.59
+  }
+ },
+ {
+  "answered": 3346,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "giacomocavalieri__birdie",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.31,
+   "reference": 0.72
+  }
+ },
+ {
+  "answered": 239,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 340,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "giacomocavalieri__edit_distance",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 340,
+  "seconds": {
+   "port": 0.25,
+   "reference": 0.14
+  }
+ },
+ {
+  "answered": 1532,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1794,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "giacomocavalieri__glam",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1794,
+  "seconds": {
+   "port": 0.95,
+   "reference": 0.49
+  }
+ },
+ {
+  "answered": 1542,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1998,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "giacomocavalieri__prng",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1998,
+  "seconds": {
+   "port": 0.38,
+   "reference": 0.27
+  }
+ },
+ {
+  "answered": 3191,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "giacomocavalieri__squirrel",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.74,
+   "reference": 0.92
+  }
+ },
+ {
+  "answered": 1031,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1238,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-community__ansi",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1238,
+  "seconds": {
+   "port": 0.35,
+   "reference": 0.26
+  }
+ },
+ {
+  "answered": 2540,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 3086,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-community__colour",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 3086,
+  "seconds": {
+   "port": 0.46,
+   "reference": 0.37
+  }
+ },
+ {
+  "answered": 2817,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-community__maths",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.77,
+   "reference": 1.42
+  }
+ },
+ {
+  "answered": 633,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1014,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__awesome-gleam",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1014,
+  "seconds": {
+   "port": 0.47,
+   "reference": 0.19
+  }
+ },
+ {
+  "answered": 355,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 510,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__crypto",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 510,
+  "seconds": {
+   "port": 0.27,
+   "reference": 0.14
+  }
+ },
+ {
+  "answered": 2126,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__developer-survey",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.13,
+   "reference": 0.73
+  }
+ },
+ {
+  "answered": 1679,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 2368,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__erlang",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 2368,
+  "seconds": {
+   "port": 0.36,
+   "reference": 0.32
+  }
+ },
+ {
+  "answered": 411,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 460,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__example-echo-server",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 460,
+  "seconds": {
+   "port": 0.89,
+   "reference": 0.32
+  }
+ },
+ {
+  "answered": 2375,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 2948,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__example-lisp-interpreter",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 2948,
+  "seconds": {
+   "port": 0.42,
+   "reference": 0.34
+  }
+ },
+ {
+  "answered": 3005,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__example-todomvc",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.22,
+   "reference": 0.59
+  }
+ },
+ {
+  "answered": 457,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 692,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__fetch",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 692,
+  "seconds": {
+   "port": 0.32,
+   "reference": 0.2
+  }
+ },
+ {
+  "answered": 875,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 976,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__hexpm",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 976,
+  "seconds": {
+   "port": 0.34,
+   "reference": 0.19
+  }
+ },
+ {
+  "answered": 3140,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__http",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.49,
+   "reference": 0.42
+  }
+ },
+ {
+  "answered": 801,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1010,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__httpc",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1010,
+  "seconds": {
+   "port": 0.76,
+   "reference": 0.33
+  }
+ },
+ {
+  "answered": 454,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 760,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__javascript",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 760,
+  "seconds": {
+   "port": 0.38,
+   "reference": 0.13
+  }
+ },
+ {
+  "answered": 532,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 790,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__json",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 790,
+  "seconds": {
+   "port": 0.25,
+   "reference": 0.14
+  }
+ },
+ {
+  "answered": 3100,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 3
+  },
+  "project": "gleam-lang__language-tour",
+  "reference": {
+   "errors": 0,
+   "warnings": 3
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.61,
+   "reference": 0.44
+  }
+ },
+ {
+  "answered": 3196,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__otp",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.59,
+   "reference": 0.39
+  }
+ },
+ {
+  "answered": 3346,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__packages",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.79,
+   "reference": 0.86
+  }
+ },
+ {
+  "answered": 1885,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 2334,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__playground",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 2334,
+  "seconds": {
+   "port": 0.46,
+   "reference": 0.26
+  }
+ },
+ {
+  "answered": 2845,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__stdlib",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.75,
+   "reference": 0.6
+  }
+ },
+ {
+  "answered": 3179,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__time",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.78,
+   "reference": 0.54
+  }
+ },
+ {
+  "answered": 3198,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-lang__website",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 10.14,
+   "reference": 2.78
+  }
+ },
+ {
+  "answered": 3249,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "gleam-wisp__wisp",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.9,
+   "reference": 0.72
+  }
+ },
+ {
+  "answered": 3051,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "hayleigh-dot-dev__nibble",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.03,
+   "reference": 0.49
+  }
+ },
+ {
+  "answered": 3530,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "inoas__gleam-cake",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 2.29,
+   "reference": 1.32
+  }
+ },
+ {
+  "answered": 49,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 74,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__argv",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 74,
+  "seconds": {
+   "port": 0.23,
+   "reference": 0.08
+  }
+ },
+ {
+  "answered": 42,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 98,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__envoy",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 98,
+  "seconds": {
+   "port": 0.22,
+   "reference": 0.09
+  }
+ },
+ {
+  "answered": 696,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 900,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__filepath",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 900,
+  "seconds": {
+   "port": 0.38,
+   "reference": 0.15
+  }
+ },
+ {
+  "answered": 3213,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__glance",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.2,
+   "reference": 0.88
+  }
+ },
+ {
+  "answered": 1558,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1926,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__gleeunit",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1926,
+  "seconds": {
+   "port": 0.32,
+   "reference": 0.24
+  }
+ },
+ {
+  "answered": 463,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 688,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__houdini",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 688,
+  "seconds": {
+   "port": 0.43,
+   "reference": 0.21
+  }
+ },
+ {
+  "answered": 3234,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__jot",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.08,
+   "reference": 0.88
+  }
+ },
+ {
+  "answered": 300,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 370,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__justin",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 370,
+  "seconds": {
+   "port": 0.24,
+   "reference": 0.13
+  }
+ },
+ {
+  "answered": 3150,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__paddlefish",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.51,
+   "reference": 0.87
+  }
+ },
+ {
+  "answered": 2275,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 3020,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__pog",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 3020,
+  "seconds": {
+   "port": 0.68,
+   "reference": 0.43
+  }
+ },
+ {
+  "answered": 285,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 366,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__snag",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 366,
+  "seconds": {
+   "port": 0.27,
+   "reference": 0.15
+  }
+ },
+ {
+  "answered": 97,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 190,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__splitter",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 190,
+  "seconds": {
+   "port": 0.24,
+   "reference": 0.11
+  }
+ },
+ {
+  "answered": 1007,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 1210,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__sqlight",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 1210,
+  "seconds": {
+   "port": 0.34,
+   "reference": 0.19
+  }
+ },
+ {
+  "answered": 3238,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lpil__tom",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.8,
+   "reference": 0.75
+  }
+ },
+ {
+  "answered": 3276,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "lustre-labs__lustre",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 2.21,
+   "reference": 1.0
+  }
+ },
+ {
+  "answered": 3123,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "massivefermion__birl",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.87,
+   "reference": 0.66
+  }
+ },
+ {
+  "answered": 3150,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "mooreryan__gleam_qcheck",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.25,
+   "reference": 0.88
+  }
+ },
+ {
+  "answered": 3282,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "rawhat__glisten",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.03,
+   "reference": 0.49
+  }
+ },
+ {
+  "answered": 3309,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "rawhat__mist",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 1.04,
+   "reference": 0.54
+  }
+ },
+ {
+  "answered": 3238,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 8
+  },
+  "project": "schurhammer__gig",
+  "reference": {
+   "errors": 0,
+   "warnings": 8
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 2.02,
+   "reference": 0.95
+  }
+ },
+ {
+  "answered": 3225,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "schurhammer__gleamy_structures",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 0.72,
+   "reference": 0.38
+  }
+ },
+ {
+  "answered": 3389,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "project": "vshakitskiy__ewe",
+  "reference": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 2.71,
+   "reference": 0.95
+  }
+ },
+ {
+  "answered": 3595,
+  "differences": [],
+  "exit": {
+   "port": 0,
+   "reference": 0
+  },
+  "identical": 4000,
+  "port": {
+   "errors": 0,
+   "warnings": 36
+  },
+  "project": "zwubs__betamine",
+  "reference": {
+   "errors": 0,
+   "warnings": 36
+  },
+  "requests": 4000,
+  "seconds": {
+   "port": 7.91,
+   "reference": 2.75
+  }
+ }
+]

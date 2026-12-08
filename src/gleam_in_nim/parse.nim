@@ -1287,9 +1287,10 @@ proc parseExpressionUnit(p: var Parser, context: ExpressionUnitContext): Option[
     let start = t0.get.start
     p.advance()
     var attributes = Attributes()
-    let definition = p.parseFunction(start, false, true, attributes)
+    var definition = p.parseFunction(start, false, true, attributes)
     if definition.isSome and definition.get.kind == dfFunction:
-      let function = definition.get.vFunction
+      # Moved, not copied: a copy here copies every nested function once per level.
+      var function = move definition.get.vFunction
       if function.body.len == 0:
         parseError(peExpectedFunctionBody, function.location)
 
@@ -1301,9 +1302,9 @@ proc parseExpressionUnit(p: var Parser, context: ExpressionUnitContext): Option[
           kind: FunctionLiteralKind(
             kind: flAnonymous, vAnonymous: FunctionLiteralKindAnonymous(head: function.location)
           ),
-          arguments: function.arguments,
-          body: function.body,
-          returnAnnotation: function.returnAnnotation,
+          arguments: move function.arguments,
+          body: move function.body,
+          returnAnnotation: move function.returnAnnotation,
         ),
       )
     else:

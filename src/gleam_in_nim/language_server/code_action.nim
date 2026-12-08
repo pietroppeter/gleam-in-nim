@@ -4371,7 +4371,7 @@ proc getModuleImport(self: QualifiedToUnqualifiedFirstPass, moduleName, construc
   for i in self.module.ast.definitions.imports:
     if i.usedName == some(moduleName) and i.module in self.importableModules[]:
       # Only when the module exports it: otherwise the code would not compile.
-      let module = self.importableModules[][i.module]
+      template module: untyped = self.importableModules[][i.module]  # no copy
       let exports = if layer == laValue: module.getImportableValue(constructor).isSome
                     else: module.getImportableType(constructor).isSome
       if exports: result = some(i)

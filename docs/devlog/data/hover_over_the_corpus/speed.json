@@ -1,0 +1,27 @@
+{
+ "before": {
+  "DanielleMaywood__glexer": 21.44,
+  "MystPi__pprint": 9.12,
+  "TanklesXL__glint": 41.67
+ },
+ "interfaces": {
+  "DanielleMaywood__glexer": 1.02,
+  "MystPi__pprint": 0.92,
+  "TanklesXL__glint": 1.25
+ },
+ "module": {
+  "DanielleMaywood__glexer": 1.31,
+  "MystPi__pprint": 1.15,
+  "TanklesXL__glint": 1.37
+ },
+ "reference": {
+  "DanielleMaywood__glexer": 0.47,
+  "MystPi__pprint": 0.33,
+  "TanklesXL__glint": 0.71
+ },
+ "view": {
+  "DanielleMaywood__glexer": 5.89,
+  "MystPi__pprint": 1.53,
+  "TanklesXL__glint": 5.57
+ }
+}
