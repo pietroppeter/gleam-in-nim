@@ -125,7 +125,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/build.nim, build/module.nim, build/module_loader.nim, build/package_loader.nim, build/package_loader/gleam_file.nim, build/package_loader/erlang_modules.nim, build/package_compiler.nim, build/package_compiler/inputs.nim, build/telemetry.nim, bitcode.nim, xxh3.nim",
       "post": "compiling-a-package",
-      "notes": "The package compiler (all 41 upstream test-package-compiler cases identical), the module loader and the package loader (all upstream tests of both pass), the compiled module and its doc comments, the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). gleam.toml is read by a stand-in until config.rs lands. Not yet: the project compiler, native file copying, Elixir, the telemetry beyond what the package compiler calls."
+      "notes": "The package compiler (all 41 upstream test-package-compiler cases identical), the module loader and the package loader (all upstream tests of both pass), the compiled module and its doc comments, the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). gleam.toml is read by config.nim (PackageConfig). Not yet: the project compiler, native file copying, Elixir, the telemetry beyond what the package compiler calls."
     },
     {
       "module": "compiler-core/call_graph",
@@ -153,9 +153,9 @@
       "rust_code": 1712,
       "rust_tests": 0,
       "status": "started",
-      "nim": "src/gleam_in_nim/config.nim",
-      "post": "reading-manifest",
-      "notes": "So far the readers manifest.toml shares: package names, maps keyed by package name, paths. PackageConfig is next."
+      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim",
+      "post": "reading-gleam-toml",
+      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. Not yet: locked (unlocking a stale manifest) and writing the file back."
     },
     {
       "module": "compiler-core/dep_tree",
@@ -485,7 +485,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/language_server/engine.nim",
       "post": "every-place-it-is-used",
-      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Part 3 (every-place-it-is-used): find references and document highlight (reference.rs, whole), identical in all 137 recorded tests. Signature help (the-signature-as-you-type): signature_help.rs, all 26 tests identical. Rename (renaming-without-breaking): rename.rs and edits.rs (whole), the text edits of lib.rs, all 210 tests identical. Completion (what-to-type-next): completer.rs (whole), all 150 tests identical; 720 of 720 recorded tests identical. Left: the server loop (needs the package compiler), code actions."
+      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Part 3 (every-place-it-is-used): find references and document highlight (reference.rs, whole), identical in all 137 recorded tests. Signature help (the-signature-as-you-type): signature_help.rs, all 26 tests identical. Rename (renaming-without-breaking): rename.rs and edits.rs (whole), the text edits of lib.rs, all 210 tests identical. Completion (what-to-type-next): completer.rs (whole), all 150 tests identical; 720 of 720 recorded tests identical. Code actions (small-fixes-first, rewriting-a-case): the shared parts of code_action.rs, its small fixes and the case expression actions, 281 of 281 tests identical. Left: the other code actions, the server loop."
     },
     {
       "module": "pretty-arena",

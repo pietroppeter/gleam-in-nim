@@ -94,6 +94,11 @@ helpers = {
          'super::record_extra("new_name", new_name);'),
         ("fn rename_files(tester: &TestProject<'_>, renames: &[(&str, &str)]) -> HashMap<String, String> {\n",
          'super::record_extra("renames", &serde_json::to_string(renames).unwrap());'),
+    ],    "action.rs": [
+        ("        let range = range_selector.find_range(&code);\n",
+         'super::record_extra("range", &format!("[{},{},{},{}]", range.start.line, range.start.character, range.end.line, range.end.character));'),
+        ("fn actions_with_title(\n    titles: Vec<&str>,\n    tester: &TestProject<'_>,\n    origin: Origin,\n    module: &str,\n    range_selector: RangeSelector,\n) -> Vec<lsp_types::CodeAction> {\n",
+         'super::record_extra("titles", &serde_json::to_string(&titles).unwrap());'),
     ],
 }
 for name, edits in helpers.items():

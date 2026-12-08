@@ -5,7 +5,7 @@
 ## run.sh runs this file on fresh ones:  driver MODE CASES EXPECTED
 import std/strutils
 when isMainModule: import std/os
-import ../../../src/gleam_in_nim/[manifest, rust_debug, toml]
+import ../../../src/gleam_in_nim/[config, manifest, rust_debug, toml]
 
 proc esc(s: string): string = s.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r")
 
@@ -14,6 +14,9 @@ proc answer*(mode, input: string): string =
   case mode
   of "manifest":
     let r = parseManifest(input)
+    if r.isOk: esc("OK " & serdeJson(r.value.toJson)) else: esc("ERR " & $r.error)
+  of "config":
+    let r = parsePackageConfig(input)
     if r.isOk: esc("OK " & serdeJson(r.value.toJson)) else: esc("ERR " & $r.error)
   else: raiseAssert "unknown mode " & mode
 

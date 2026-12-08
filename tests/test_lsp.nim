@@ -1,4 +1,5 @@
-## The language server (hover, definitions, references, highlight, signature help)
+## The language server (hover, definitions, references, highlight, signature help,
+## completion, rename, the code actions ported so far)
 ## (src/gleam_in_nim/language_server/engine.nim): upstream's language server
 ## tests, replayed on the projects they build (tests/golden/lsp, made by
 ## tests/differential/lsp/capture.sh), against upstream's snapshots.
@@ -10,7 +11,7 @@ suite "language server":
   test "the language server answers as upstream's tests":
     var identical, total = 0
     for c in readCases():
-      if c.kind notin checkedKinds: continue
+      if not c.isChecked: continue
       inc total
       let (got, want, errors) = run(c)
       if got == want: inc identical

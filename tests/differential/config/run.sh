@@ -46,14 +46,14 @@ nim_against_rust() { # MODE
 case "${1:-check}" in
   golden)
     mkdir -p "$golden"
-    for mode in manifest; do
+    for mode in manifest config; do
       python3 cases.py "$mode" "$ref" 1 600 > "$golden/${mode}_cases.txt"
       "$rust" "$mode" < "$golden/${mode}_cases.txt" > "$golden/${mode}_expected.txt"
       echo "config: wrote $(wc -l < "$golden/${mode}_cases.txt") $mode cases to $golden"
     done
     ;;
   check)
-    for mode in manifest; do
+    for mode in manifest config; do
       "$rust" "$mode" < "$golden/${mode}_cases.txt" > "$work/expected.txt"
       if cmp -s "$work/expected.txt" "$golden/${mode}_expected.txt"; then
         echo "config: $(wc -l < "$golden/${mode}_cases.txt") committed $mode cases agree with the reference"
