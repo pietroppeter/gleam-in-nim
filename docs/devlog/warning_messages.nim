@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 S | Every warning, word for word | The messages of Gleam's warnings in Nim: the parser's, the type checker's and the build's, printed byte for byte as gleam prints them, on every warning of upstream's tests.
+## devlog: 2 Dec 2026 U | Every warning, word for word | The messages of Gleam's warnings in Nim: the parser's, the type checker's and the build's, printed byte for byte as gleam prints them, on every warning of upstream's tests.
 ## kind: port
 import std/[algorithm, json, os, sequtils, strformat, strutils, tables]
 import nimib
