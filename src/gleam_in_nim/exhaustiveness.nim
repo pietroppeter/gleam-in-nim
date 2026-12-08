@@ -78,7 +78,7 @@ import ./typ
 export typ
 
 import std/[algorithm, deques, options, sequtils, sets, strutils, tables]
-import ./[rust_debug, strings]
+import ./[reinterpret, rust_debug, strings]
 
 type
   CaseEnvironment* = ref object of RootObj
@@ -2219,7 +2219,7 @@ func segmentMatchedValue(
     else:
       BitArrayMatchedValue(kind: bmLiteralString, vLiteralString: BitArrayMatchedValueLiteralString(
         value: value, encoding: seUtf8,
-        bytes: cast[seq[byte]](convertStringEscapeChars(value))))
+        bytes: asBytes(convertStringEscapeChars(value))))
   of paVariable:
     BitArrayMatchedValue(kind: bmVariable, vVariable: pattern.vVariable.name)
   of paDiscard:

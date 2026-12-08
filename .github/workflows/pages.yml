@@ -55,6 +55,10 @@ jobs:
         run: |
           if [ -f tests/all.nim ]; then nim r tests/all.nim; else echo "no tests/all.nim yet"; fi
 
+      # the compiler in the browser: upstream's tests of compiler-wasm, on Nim's JavaScript backend
+      - name: Tests on JavaScript
+        run: nim js -d:nodejs -r tests/test_wasm.nim
+
       # compiled and run as two steps, so the timings show which of the two is slow
       - name: Compile the pages
         run: nim c -d:nimibQuiet docs/all.nim

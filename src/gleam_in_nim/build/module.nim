@@ -90,7 +90,7 @@ proc docCommentsBefore(spans: seq[SrcSpan], next: var int, extra: ModuleExtra,
   ## Upstream `doc_comments_before`: takes the doc comments that start before
   ## `byte`, dropping those followed by a regular comment.
   var comments: seq[string]
-  var commentStart = int(high(uint32))
+  var commentStart = high(int) # upstream `u32::MAX`: only a sentinel, never returned
   while next < spans.len:
     let span = spans[next]
     if span.start > byte: break

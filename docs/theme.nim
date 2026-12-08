@@ -200,6 +200,19 @@ details.fold > summary { cursor: pointer; padding: .6rem 0; font: 500 .95rem var
 details.fold[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: .8rem; }
 
 /* the pipeline: one lamp per stage of the compiler, lit when ported */
+.playground { margin: 1.4rem 0; border: 1px solid var(--line); border-left: 3px solid var(--primary); background: var(--surface); }
+.playground textarea { display: block; box-sizing: border-box; width: 100%; min-height: 12rem; margin: 0; padding: .7rem .8rem; border: 0;
+  border-bottom: 1px solid var(--line); resize: vertical; background: var(--paper); color: var(--ink); font: 400 13px/1.5 var(--mono); tab-size: 2; }
+.playground .actions { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem .8rem 0; }
+.playground button { font: 500 .88rem var(--display); min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 999px;
+  background: transparent; color: var(--ink); cursor: pointer; }
+.playground button[data-gin="run"] { background: var(--primary); border-color: var(--primary); color: var(--paper); }
+.playground button:hover { background: var(--secondary-soft); color: var(--ink); }
+.playground .state { margin: .5rem .8rem; color: var(--muted); font-size: .88rem; }
+.playground pre { margin: 0; padding: .6rem .8rem; border: 0; border-top: 1px solid var(--line); font: 400 12.5px/1.5 var(--mono); white-space: pre; }
+.playground pre:empty { display: none; }
+.playground pre[data-gin="output"] { max-height: 26rem; overflow: auto; }
+.playground pre.printed { background: var(--secondary-soft); }
 .pipeline { display: flex; flex-wrap: wrap; gap: .5rem .3rem; margin: 1.4rem 0; padding: 0; list-style: none; font: 500 .82rem var(--display); }
 .pipeline li { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .pipeline li::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--neutral-2); }

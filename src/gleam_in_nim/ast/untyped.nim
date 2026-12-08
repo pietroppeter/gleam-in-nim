@@ -167,7 +167,7 @@ type
       ## Wibble(  ..wobble, a: 1)
       ## //       ^ Here!
       ## ```
-    constructor*: ref UntypedExpr
+    constructor* {.exportc: "constructor_".}: ref UntypedExpr
     record*: RecordBeingUpdated[UntypedExpr]
     arguments*: seq[RecordUpdateArg[UntypedExpr]]
 

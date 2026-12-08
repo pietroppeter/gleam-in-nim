@@ -13,7 +13,7 @@
 ## (see the porting guide). `Position` is the one type this file takes from
 ## the `lsp_types` crate: a zero-based line and a UTF-16 column.
 
-import std/[algorithm, tables, unicode]
+import std/[algorithm, tables]
 
 type SrcSpan* = object
   start*: int
@@ -80,14 +80,22 @@ type
       ## ASCII characters.
 
 func mapping(src: string): Table[int, Character] =
+  # The length of a character, from its first byte (the source is valid
+  # UTF-8). Not `runeLenAt`, whose `openArray` copies the whole source at
+  # each call on the JavaScript backend. A character is two UTF-16 units
+  # when it is above U+FFFF, which is when it is four bytes long.
   var i = 0
   while i < src.len:
-    let length = runeLenAt(src, i)
+    let b = uint8(src[i])
+    let length =
+      if b < 0xC0'u8: 1
+      elif b < 0xE0'u8: 2
+      elif b < 0xF0'u8: 3
+      else: 4
     if length != 1:
-      let rune = runeAt(src, i)
       result[i] = Character(
         lengthUtf8: uint8(length),
-        lengthUtf16: (if int32(rune) > 0xFFFF: 2'u8 else: 1'u8),
+        lengthUtf16: (if length == 4: 2'u8 else: 1'u8),
       )
     i += length
 

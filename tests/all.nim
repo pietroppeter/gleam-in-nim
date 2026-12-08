@@ -52,3 +52,9 @@ import test_toml_parser
 import test_tools
 import test_typ
 import test_typ_error
+import test_infer
+import test_pubgrub
+import test_dependency
+import test_crypto
+import test_hexpm_registry
+import test_wasm

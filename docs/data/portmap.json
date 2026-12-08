@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 65,
-      "code": 33752
+      "files": 62,
+      "code": 33469
     },
     "draft": {
-      "files": 40,
-      "code": 34375
+      "files": 43,
+      "code": 34658
     },
     "verified": {
       "files": 12,
@@ -54,8 +54,8 @@
     },
     {
       "crate": "compiler-wasm",
-      "todo": 279,
-      "draft": 0,
+      "todo": 0,
+      "draft": 279,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -94,8 +94,8 @@
     },
     {
       "crate": "hexpm",
-      "todo": 1478,
-      "draft": 0,
+      "todo": 1474,
+      "draft": 4,
       "verified": 0,
       "conformant": 871,
       "skip": 0
@@ -2850,8 +2850,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/tests.rs",
@@ -2863,8 +2865,10 @@
       "test": true,
       "snaps": 0,
       "cases": 11,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/wasm_filesystem.rs",
@@ -2876,8 +2880,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm/wasm_filesystem.nim"
+      ]
     },
     {
       "path": "erlang-generation/src/lib.rs",
@@ -3261,8 +3267,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/hexpm/proto.nim"
+      ]
     },
     {
       "path": "hexpm/src/proto/names.rs",

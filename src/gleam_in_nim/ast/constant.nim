@@ -101,7 +101,7 @@ type
     location*: SrcSpan
     module*: Option[(string, SrcSpan)]
     name*: string
-    constructor*: Option[ref ValueConstructor]
+    constructor* {.exportc: "constructor_".}: Option[ref ValueConstructor]
     typ*: T
 
   ConstantBinaryOperator*[T] = object of StructVariant

@@ -261,6 +261,32 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   licence allows it; an MPL-2.0 crate becomes MPL-2.0 files of their own
   ([decision 0017](../decisions/#0017-a-translation-of-an-mpl-2-0-crate-keeps-the-mpl-2-0-file-by-file)).
 
+### On Nim's JavaScript backend
+
+The compiler also builds with `nim js`, for the browser (`src/gleam_in_nim/wasm.nim`; the post
+[The compiler in the browser](../devlog/compiler-in-the-browser/)). `nim js -d:nodejs -r
+tests/test_wasm.nim` and `tools/browsercheck.nim` catch what breaks; these are the traps they
+found:
+
+- **No field named `constructor`** (nor `toString`, `valueOf`, `hasOwnProperty` or another name
+  of JavaScript's `Object.prototype`): a fresh object already has it, inherited, so Nim's copy
+  of the object writes into the inherited one, shared by every object. Keep the Rust name and
+  give the field another name in JavaScript: `constructor* {.exportc: "constructor_".}: T`.
+- **No `cast` to reinterpret bits or bytes.** A float's bits, a `seq[byte]` as a `string`:
+  use `toBits`, `fromBits`, `asBytes` and `asString` of `reinterpret.nim`, which are the casts
+  on C.
+- **No address of a parameter** kept in an object (upstream's `&'a T` in a struct): use
+  `Borrowed[T]` and `borrow` of `reinterpret.nim`, a pointer on C and a copy behind a `ref` on
+  JavaScript.
+- **`int` is 32 bits when the compiler checks a constant**: `int(high(uint32))` does not
+  compile. A sentinel is `high(int)`.
+- **No `ref seq`**: the backend cannot dereference it. Wrap the `seq` in a `ref object`.
+- **No `stdout` or `stderr`**: `echo` works on both.
+- **`toOpenArray` copies.** On JavaScript it is a `slice`, and std/unicode's procs on a
+  `string` (`runeLenAt`, `runeAt`) call their `openArray` twins through it: the whole string,
+  copied at each call. Inside a loop over a source, read the bytes (`runeLenAt` over every
+  module took three quarters of the time of compiling gleam_stdlib).
+
 ## A port step, from start to finish
 
 1. `nim r tools/portmap.nim todo` and the [roadmap](../roadmap/) say what is next. Read the Rust

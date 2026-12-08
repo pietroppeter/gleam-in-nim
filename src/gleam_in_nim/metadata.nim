@@ -21,7 +21,7 @@
 
 import std/[algorithm, macros, enumutils, json, options, sequtils, sets, strutils, tables]
 import pkg/bigints
-import ./[bimap, bitcode, typ, uid]
+import ./[bimap, bitcode, reinterpret, typ, uid]
 import ./hexpm/version
 import ./typ/module_interface
 
@@ -293,7 +293,7 @@ proc serValue[T](s: var Serializer, n: EncoderNode, x: T, f: Format) =
     s.encInt(n, f.intKind, cast[uint64](BiggestInt(x)))
   elif T is SomeFloat or T is LiteralFloatValue:
     expect fkF64
-    s.encInt(n, ikU64, cast[uint64](float64(x)))
+    s.encInt(n, ikU64, toBits(float64(x)))
   elif T is string:
     expect fkStr
     s.encStr(n, x)
@@ -410,7 +410,7 @@ proc deValue[T](d: var Deserializer, n: DecoderNode, x: var T, f: Format) =
     x = if f.intKind.signed: T(signedValue(bits, f.intKind)) else: T(bits)
   elif T is SomeFloat or T is LiteralFloatValue:
     expect fkF64
-    x = T(cast[float64](d.decInt(n, ikU64)))
+    x = T(fromBits(d.decInt(n, ikU64)))
   elif T is string:
     expect fkStr
     x = d.decStr(n)

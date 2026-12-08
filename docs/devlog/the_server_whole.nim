@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZM | The server, whole | The last file of the language server is ported: the loop that reads what the editor sends and answers it. Four hundred editor sessions, recorded on the reference `gleam lsp`, get the same messages back from the port. On the way, the sessions found a warning the port gave and Gleam does not.
+## devlog: 8 Dec 2026 ZO | The server, whole | The last file of the language server is ported: the loop that reads what the editor sends and answers it. Four hundred editor sessions, recorded on the reference `gleam lsp`, get the same messages back from the port. On the way, the sessions found a warning the port gave and Gleam does not.
 ## kind: port
 import std/[json, sequtils, strutils, tables]
 import nimib

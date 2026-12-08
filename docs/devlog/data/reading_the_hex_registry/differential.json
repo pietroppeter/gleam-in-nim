@@ -1,0 +1,19 @@
+{
+  "seed": 1,
+  "records": 1510,
+  "releases": 12832,
+  "identical": true,
+  "broken": {
+    "broken": {
+      "Io": 1500,
+      "parsed": 10
+    },
+    "resigned": {
+      "parsed": 645,
+      "InvalidProtobuf": 773,
+      "InvalidVersionFormat": 55,
+      "panic": 37
+    }
+  },
+  "dependencies": 42611
+}

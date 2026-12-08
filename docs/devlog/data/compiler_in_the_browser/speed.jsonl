@@ -1,0 +1,2 @@
+{"backend":"c","wasm_javascript":0.1463864339993961,"wasm_erlang":0.11370897200049512,"playground_load":0.012425988000359212,"playground_javascript":0.002164055000321241,"playground_erlang":0.0017308309998043114}
+{"backend":"javascript","wasm_javascript":46.870391959,"wasm_erlang":43.314180881999995,"playground_load":0.6832339470000051,"playground_javascript":0.2653520749999956,"playground_erlang":0.2503689979999848}
