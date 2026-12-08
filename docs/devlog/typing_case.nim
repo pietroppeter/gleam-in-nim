@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 B | Typing a case | The type checker learns patterns: case and its clauses, guards, alternatives, constructors, and the bit array patterns that read binary data. Identical to the Rust on upstream's tests and on thirty thousand random sources, save one question the Rust answers at random.
+## devlog: 8 Dec 2026 C | Typing a case | The type checker learns patterns: case and its clauses, guards, alternatives, constructors, and the bit array patterns that read binary data. Identical to the Rust on upstream's tests and on thirty thousand random sources, save one question the Rust answers at random.
 ## kind: port
 import std/[os, strutils, tables]
 import nimib

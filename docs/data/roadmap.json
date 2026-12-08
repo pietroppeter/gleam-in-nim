@@ -454,15 +454,15 @@
         {
           "id": "infer-rest",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Inference: pipes, use, todo, panic, echo",
           "what": "The remaining expression forms. Module constants (constant.rs) go with infer-patterns.",
           "done_when": "Pipe and use tests pass, and no expression form is left unported.",
           "components": [
             "typer"
           ],
-          "post": "",
-          "pr": "",
+          "post": "pipes-and-use",
+          "pr": "70",
           "owner": "Set dev practices, port the parser"
         },
         {

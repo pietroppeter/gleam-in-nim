@@ -458,10 +458,6 @@ proc inferOrError*(self: var ExprTyper, expr: UntypedExpr): TypedExpr =
     let v = expr.vNegateInt
     self.inferNegateInt(v.location, v.value[])
 
-proc inferPipeline(self: var ExprTyper, expressions: seq[UntypedExpr]): TypedExpr =
-  # Upstream `PipeTyper::infer(self, expressions)`, in `type_/pipe.rs`.
-  raiseAssert "pipelines are typed in step infer-rest (type_/pipe.rs)"
-
 proc inferTodo(
     self: var ExprTyper, location: SrcSpan, kind: TodoKind, message: Option[ref UntypedExpr]
 ): TypedExpr =
@@ -2306,13 +2302,205 @@ proc inferRecordUpdateVariant(
     location = record.location,
     reason = variant(UnsafeRecordUpdateReason, uru, UnknownVariant, constructedVariant = name))
 
+type
+  UseCall = object
+    function: ref UntypedExpr
+    arguments: seq[CallArg[UntypedExpr]]
+
+  UseAssignments = object
+    functionArguments: seq[UntypedArg]
+      ## With sugar
+      ## ```gleam
+      ## use Box(x) = ...
+      ## ```
+      ## Without sugar
+      ## ```gleam
+      ## fn(_use1) { let Box(x) = _use1 }
+      ## // ^^^^^ The function arguments
+      ## ```
+    bodyAssignments: seq[UntypedStatement]
+      ## With sugar
+      ## ```gleam
+      ## use Box(x) = ...
+      ## ```
+      ## Without sugar
+      ## ```gleam
+      ## fn(_use1) { let Box(x) = _use1 }
+      ## //          ^^^^^^^^^^^^^^^^^^ The body assignments
+      ## ```
+
+proc getUseExpressionCall(call: UntypedExpr): UseCall =
+  # Ensure that the use's call is of the right structure. i.e. it is a
+  # call to a function.
+  if call.kind == ueCall:
+    UseCall(arguments: call.vCall.arguments, function: call.vCall.fun)
+  else:
+    UseCall(function: box(call), arguments: @[])
+
+proc useAssignmentsFromUseExpression(
+    sugarAssignments: seq[UntypedUseAssignment]
+): UseAssignments =
+  ## Upstream `UseAssignments::from_use_expression`.
+  for index, assignment in sugarAssignments:
+    let location = assignment.location
+    let pattern = assignment.pattern
+    let annotation = assignment.annotation
+    case pattern.kind
+    of paDiscard:
+      # For discards we add a discard function arguments.
+      result.functionArguments.add UntypedArg(
+        location: location,
+        names: variant(ArgNames, ag, Discard, name = pattern.vDiscard.name,
+          location = location),
+        annotation: annotation)
+
+    of paVariable:
+      # For simple patterns of a single variable we add a regular
+      # function argument.
+      result.functionArguments.add UntypedArg(
+        location: location,
+        annotation: annotation,
+        names: variant(ArgNames, ag, Named, name = pattern.vVariable.name,
+          location = location))
+
+    of paInt, paFloat, paString, paBitArraySize, paAssign, paList, paConstructor, paTuple,
+        paBitArray, paStringPrefix, paInvalid:
+      # For more complex patterns we add a function argument and also
+      # an assignment in the function body to handle the pattern.
+      let name = USE_ASSIGNMENT_VARIABLE & $index
+      result.functionArguments.add UntypedArg(
+        location: location,
+        names: variant(ArgNames, ag, Named, name = name, location = location),
+        annotation: none(TypeAst))
+      let assignment = UntypedAssignment(
+        location: location,
+        pattern: pattern,
+        annotation: annotation,
+        compiledCase: CompiledCase.failure(),
+        kind: AssignmentKind[UntypedExpr](kind: akGenerated),
+        value: variant(UntypedExpr, ue, Var, location = location, name = name))
+      result.bodyAssignments.add UntypedStatement(
+        kind: stAssignment, vAssignment: box(assignment))
+
+proc extractTypedUseCallAssignments(
+    call: TypedExpr, assignmentsCount: int
+): seq[TypedUseAssignment] =
+  # A use call function has the use callback as its last argument, the
+  # assignments will be the first statements in its body.
+  let callArguments = call.callArguments
+  if callArguments.isNone or callArguments.get.len == 0:
+    return @[]
+  let useCallbackBody = callArguments.get[^1].value.fnExpressionBody
+  if useCallbackBody.isNone:
+    return @[]
+
+  # Once we get a hold of the callback function body we take out the first
+  # `assignments_count` statements and turn those into typed
+  # `UseAssignments`.
+  #
+  # Note how we can't just `.expect` them to be a `Statement::Assignment`
+  # because in case of type errors those might be invalid expressions and we
+  # don't want to crash the compiler in that case!
+  let body = useCallbackBody.get
+  for i in 0 ..< min(assignmentsCount, body.len):
+    let statement = body[i]
+    case statement.kind
+    of stExpression, stUse, stAssert:
+      return @[]
+    of stAssignment:
+      let assignment = statement.vAssignment
+      result.add TypedUseAssignment(
+        location: assignment.location,
+        pattern: assignment.pattern,
+        annotation: assignment.annotation)
+
 proc inferUse(
     self: var ExprTyper,
     use: UntypedUse,
     sequenceLocation: SrcSpan,
     followingExpressions: seq[UntypedStatement],
 ): TypedStatement =
-  raiseAssert "use expressions are typed in step infer-rest"
+  let useCallLocation = use.call[].location
+  var call = getUseExpressionCall(use.call[])
+  let assignments = useAssignmentsFromUseExpression(use.assignments)
+
+  let assignmentsCount = assignments.bodyAssignments.len
+  var statements = assignments.bodyAssignments
+
+  if followingExpressions.len == 0:
+    let todo = UntypedStatement(kind: stExpression,
+      vExpression: variant(UntypedExpr, ue, Todo,
+        location = use.location,
+        message = none(ref UntypedExpr),
+        kind = TodoKind(kind: tdIncompleteUse)))
+    statements.add todo
+  else:
+    statements.add followingExpressions
+
+  # We need this to report good error messages in case there's a type error
+  # in use. We consider `use` to be the last statement of a block since
+  # it consumes everything that comes below it and returns a single value.
+  # (Upstream `find_or_last(is_use)`.)
+  var lastStatementLocation = statements[^1].location
+  for statement in statements:
+    if statement.isUse:
+      lastStatementLocation = statement.location
+      break
+
+  let first = statements[0].location
+
+  # Collect the following expressions into a function to be passed as a
+  # callback to the use's call function.
+  let callback = variant(UntypedExpr, ue, Fn,
+    arguments = assignments.functionArguments,
+    location = SrcSpan(start: first.start, stop: sequenceLocation.stop),
+    endOfHeadByteIndex = sequenceLocation.stop,
+    returnAnnotation = none(TypeAst),
+    kind = variant(FunctionLiteralKind, fl, Use, location = use.location),
+    body = statements)
+
+  # Add this new callback function to the arguments to function call
+  call.arguments.add CallArg[UntypedExpr](
+    label: none(string),
+    location: SrcSpan(start: first.start, stop: sequenceLocation.stop),
+    value: callback,
+    # This argument is implicitly given by Gleam's use syntax so we
+    # mark it as such.
+    implicit: some(icUse))
+
+  let callLocation = SrcSpan(start: use.location.start, stop: sequenceLocation.stop)
+
+  # Upstream grows the stack with `stacker` here, so that many chained `use`
+  # expressions do not overflow it (gleam-lang/gleam#4287).
+
+  # We need this in the case where `call.function` has a special call path depending
+  # on the type such as `UntypedExpr::Var`. In these cases, `infer_call` does not call
+  # `infer_or_error`. `infer_or_error` is responsible for registering warnings about
+  # unreachable code and thus, warnings about unreachable code are not registered.
+  if self.previousPanics:
+    self.warnForUnreachableCode(callLocation, pnpPreviousExpression)
+
+  let typedCall = self.inferCall(
+    call.function[],
+    call.arguments,
+    callLocation,
+    none(int),
+    variant(CallKind, ck, Use,
+      callLocation = useCallLocation,
+      assignmentsLocation = use.assignmentsLocation,
+      lastStatementLocation = lastStatementLocation))
+
+  # After typing the call we know that the last argument must be an
+  # anonymous function and the first assignments in its body are the
+  # typed assignments on the left hand side of a `use`.
+  let typedAssignments = extractTypedUseCallAssignments(typedCall, assignmentsCount)
+
+  TypedStatement(kind: stUse, vUse: Use[Type, TypedExpr](
+    call: box(typedCall),
+    location: use.location,
+    rightHandSideLocation: use.rightHandSideLocation,
+    assignmentsLocation: use.assignmentsLocation,
+    assignments: typedAssignments))
 
 # -- Value constructors --------------------------------------------------------
 
@@ -3363,3 +3551,7 @@ proc inferOptionalClauseGuard(
   if error.isSome:
     self.problems[].error(convertUnifyError(error.get, guard.location))
   some(guard)
+
+# -- Pipelines (upstream `type_/pipe.rs`) --------------------------------------
+
+include ./pipe

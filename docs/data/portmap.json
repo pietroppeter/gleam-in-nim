@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 102,
-      "code": 60891
+      "files": 101,
+      "code": 60489
     },
     "draft": {
-      "files": 12,
-      "code": 11708
+      "files": 13,
+      "code": 12110
     },
     "verified": {
       "files": 3,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 34555,
-      "draft": 11551,
+      "todo": 34153,
+      "draft": 11953,
       "verified": 5086,
       "conformant": 18836,
       "skip": 0
@@ -2413,8 +2413,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/pipe.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/prelude.rs",

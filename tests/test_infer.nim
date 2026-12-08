@@ -13,12 +13,15 @@ import std/[unittest, strutils, os, tables]
 import ../tools/[lexdump, inferdump, debugsort]
 
 const golden = currentSourcePath().parentDir / "golden" / "infer"
-const stillUnported = 36
-  ## The sources that reach `use` or pipelines (step infer-rest).
+const stillUnported = 0
+  ## Every source of the goldens is ported.
 
 proc expectedBlocks(): Table[int, string] =
   var current = -1
-  for line in readFile(golden / "statements.expected").splitLines:
+  var lines = readFile(golden / "statements.expected").splitLines
+  if lines.len > 0 and lines[^1].len == 0:
+    lines.setLen(lines.len - 1) # the file's final newline ends the last block
+  for line in lines:
     if line.startsWith("== "):
       current = parseInt(line[3 .. ^1])
       result[current] = ""
