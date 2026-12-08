@@ -195,6 +195,56 @@ proc unify*(t1, t2: Type): Option[UnifyError] =
   unify(t1, t2, held)
 
 # ---------------------------------------------------------------------------
+# The scope, with an undo log.
+#
+# Upstream's scope is an `imbl::HashMap`, a persistent map: opening a scope
+# clones it in constant time, closing one puts the clone back. A Nim `Table`
+# copy costs as much as the table, and the scope holds the prelude and every
+# value of the module, so here a scope remembers what it changed instead: each
+# write logs the name and the value it replaced, and closing a scope undoes the
+# writes made since it opened (side quest *Where the time goes*). Reads are a
+# plain `Table` lookup; writes go through `[]=` and `setType`, so none is missed.
+
+type
+  Scope* = object
+    table: Table[string, ValueConstructor]
+    trail: seq[(string, Option[ValueConstructor])]
+
+  ScopeMark* = distinct int
+
+func initScope*(values: Table[string, ValueConstructor]): Scope =
+  Scope(table: values)
+
+func contains*(self: Scope, name: string): bool {.inline.} = name in self.table
+
+func `[]`*(self: Scope, name: string): lent ValueConstructor {.inline.} =
+  self.table[name]
+
+iterator keys*(self: Scope): string =
+  for name in self.table.keys: yield name
+
+func len*(self: Scope): int {.inline.} = self.table.len
+
+proc `[]=`*(self: var Scope, name: string, value: sink ValueConstructor) =
+  self.trail.add (name, (if name in self.table: some(self.table[name]) else: none(ValueConstructor)))
+  self.table[name] = value
+
+proc setType*(self: var Scope, name: string, typ: Type) =
+  ## Upstream mutates the value in place (`get_mut`); logged like a write.
+  var value = self.table[name]
+  value.typ = typ
+  self[name] = value
+
+func mark*(self: Scope): ScopeMark {.inline.} = ScopeMark(self.trail.len)
+
+proc rollback*(self: var Scope, mark: ScopeMark) =
+  ## Undo every write made since `mark`, newest first.
+  while self.trail.len > int(mark):
+    let (name, previous) = self.trail.pop()
+    if previous.isSome: self.table[name] = previous.get
+    else: self.table.del(name)
+
+# ---------------------------------------------------------------------------
 # The environment.
 
 type
@@ -232,7 +282,7 @@ type
     importedModules*: Table[string, (SrcSpan, ModuleInterface)]
       ## Modules that have been imported by the current module, along with the
       ## location of the import statement where they were imported.
-    scope*: Table[string, ValueConstructor]
+    scope*: Scope
       ## Values defined in the current function (or the prelude)
     discardedNames*: Table[string, SrcSpan]
       ## The names of all the ignored variables and arguments in scope:
@@ -276,7 +326,7 @@ type
     devDependencies*: HashSet[string]
 
   ScopeResetData* = object
-    localValues: Table[string, ValueConstructor]
+    localValues: ScopeMark
     discardedNames: Table[string, SrcSpan]
 
   ImportedKind* = enum
@@ -348,7 +398,7 @@ proc newEnvironment*(arguments: EnvironmentArguments): Environment =
     moduleTypes: prelude.types,
     moduleTypesConstructors: prelude.typesValueConstructors,
     accessors: prelude.accessors,
-    scope: prelude.values,
+    scope: initScope(prelude.values),
     importableModules: arguments.importableModules,
     currentModule: arguments.currentModule,
     localVariableUsages: @[initTable[string, VariableUsage]()],
@@ -383,7 +433,7 @@ proc handleUnusedVariables(
       ))
 
 proc openNewScope*(self: Environment): ScopeResetData =
-  result = ScopeResetData(localValues: self.scope, discardedNames: self.discardedNames)
+  result = ScopeResetData(localValues: self.scope.mark, discardedNames: self.discardedNames)
   self.localVariableUsages.add initTable[string, VariableUsage]()
 
 proc closeScope*(
@@ -398,7 +448,7 @@ proc closeScope*(
   # to incorrectly warn about them.
   if wasSuccessful:
     self.handleUnusedVariables(unused, problems)
-  self.scope = data.localValues
+  self.scope.rollback(data.localValues)
   self.discardedNames = data.discardedNames
 
 template inNewScope*(self: Environment, problems: var Problems, body: untyped): untyped =

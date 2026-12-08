@@ -348,6 +348,6 @@ proc inferPipeline(self: var ExprTyper, expressions: seq[UntypedExpr]): TypedExp
   # The scope is reset as pipelines are rewritten into a series of
   # assignments, and we don't want these variables to leak out of the
   # pipeline.
-  let scope = self.environment.scope
+  let mark = self.environment.scope.mark
   result = runPipeTyper(self, expressions)
-  self.environment.scope = scope
+  self.environment.scope.rollback(mark)
