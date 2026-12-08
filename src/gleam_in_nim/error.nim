@@ -541,25 +541,25 @@ If you would like us to support this package please let us know by opening an is
     text.add '\n'
 
     case program
-    of "erl", "erlc", "escript": text.add """
+    of "erl", "erlc", "escript": text.add "\n" & """
 Documentation for installing Erlang can be viewed here:
 https://gleam.run/getting-started/installing/"""
-    of "rebar3": text.add """
+    of "rebar3": text.add "\n" & """
 Documentation for installing Rebar3 can be viewed here:
 https://rebar3.org/docs/getting-started/"""
-    of "deno": text.add """
+    of "deno": text.add "\n" & """
 Documentation for installing Deno can be viewed here:
 https://docs.deno.com/runtime/getting_started/installation/"""
-    of "elixir": text.add """
+    of "elixir": text.add "\n" & """
 Documentation for installing Elixir can be viewed here:
 https://elixir-lang.org/install.html"""
-    of "node": text.add """
+    of "node": text.add "\n" & """
 Documentation for installing Node.js via package manager can be viewed here:
 https://nodejs.org/en/download/package-manager/all/"""
-    of "bun": text.add """
+    of "bun": text.add "\n" & """
 Documentation for installing Bun can be viewed here:
 https://bun.sh/docs/installation/"""
-    of "git": text.add """
+    of "git": text.add "\n" & """
 Documentation for installing Git can be viewed here:
 https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
     else: discard

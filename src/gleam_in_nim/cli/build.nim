@@ -17,6 +17,7 @@
 
 import std/[monotimes, options, os, tables, times]
 import ../[build, config, error, io, manifest, paths, warning]
+from ../toml import `$`
 import ../build/[module, project_compiler, telemetry]
 import ../error/file_io
 import ../build/package_loader/gleam_file

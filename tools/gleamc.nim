@@ -26,12 +26,14 @@ import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
 import gleam_in_nim/cli/[build as clibuild, compile_package, docs as clidocs, fs, lsp, run]
 import gleam_in_nim/cli/new as clinew
+import gleam_in_nim/cli/fix as clifix
 import gleam_in_nim/config as gleamconfig
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
   stderr.writeLine "usage: gleamc run|test|dev [--target T] [--runtime R] [--module M] [--no-print-progress] [ARGS...]"
   stderr.writeLine "usage: gleamc lsp"
+  stderr.writeLine "usage: gleamc fix"
   stderr.writeLine "usage: gleamc new PROJECT_ROOT [--name NAME] [--template erlang|javascript] [--skip-git] [--skip-github]"
   stderr.writeLine "usage: gleamc docs build [--target T]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
@@ -212,6 +214,15 @@ proc main() =
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
+  if args.len > 0 and args[0] == "fix":
+    if args.len > 1: usage()
+    try:
+      # `find_project_paths` of lib.rs: the project around the current directory.
+      clifix.run(newProjectPaths(getProjectRoot(getCurrentDir())))
     except CompileFailure as failure:
       stderr.write failure.error.prettyString
       quit 1

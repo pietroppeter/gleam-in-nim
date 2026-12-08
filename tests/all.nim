@@ -61,3 +61,5 @@ import test_hexpm_registry
 import test_hex_downloader
 import test_wasm
 import test_no_copies
+import test_new
+import test_fix

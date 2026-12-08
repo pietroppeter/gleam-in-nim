@@ -942,14 +942,14 @@
         {
           "id": "new-and-fix",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "gleam new and gleam fix",
           "what": "compiler-cli new.rs (project templates: gleam new writes the files the reference writes, for both targets and every template) and fix.rs (gleam fix raises the gleam version requirement the code needs). Split from remaining-commands, so the CLI work and this do not overlap: cli/new.nim and cli/fix.nim, wired into tools/gleamc.nim, each with one entry proc taking parsed options.",
           "done_when": "new/tests.rs and its snapshots reproduce, and gleamc new writes the same files as gleam new for every template; gleamc fix changes gleam.toml as gleam fix does.",
           "components": [
             "cli"
           ],
-          "post": "",
+          "post": "gleam-new-and-fix",
           "pr": "",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
