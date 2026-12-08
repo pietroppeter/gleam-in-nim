@@ -88,12 +88,12 @@ proc typedModule*(input: GeneratorInput): Module[ModuleInterface, TypedDefinitio
     definitions: input.definitions,
     unusedDefinitionPositions: positions)
 
-proc generateJs*(c: JsCase, source: string): string =
+proc generateJs*(c: JsCase, source: string, stdlib = spPresent): string =
   ## Reads the typed module of an oracle case, and generates its JavaScript
   ## with the port, configured as the oracle configures upstream's.
   let config = ModuleConfig(module: typedModule(readInput(c)),
     lineNumbers: initLineNumbers(source), src: "", typescript: tsNone, sourceMap: false,
-    stdlibPackage: spPresent, path: "src/module.gleam", projectRoot: "project/root")
+    stdlibPackage: stdlib, path: "src/module.gleam", projectRoot: "project/root")
   module(config)[0]
 
 proc generateTs*(c: JsCase): string =
