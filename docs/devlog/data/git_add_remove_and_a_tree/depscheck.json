@@ -1,0 +1,405 @@
+{
+  "date": "2026-12-08",
+  "steps": 59,
+  "identical": 59,
+  "scenarios": [
+    {
+      "scenario": "fresh",
+      "about": "a new project with Hex dependencies, twice",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 3 packages in <time>\n      Added gleam_json v3.1.0\n      Added gleam_stdlib v1.3.1\n      Added gleeunit v1.11.0\n",
+        ""
+      ]
+    },
+    {
+      "scenario": "no-dependencies",
+      "about": "a project with no dependencies",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\n"
+      ]
+    },
+    {
+      "scenario": "locked",
+      "about": "a requirement widened, its dependants keep it locked",
+      "steps": 4,
+      "identical": 4,
+      "commands": [
+        "deps download",
+        "deps download",
+        "update gleam_json",
+        "update"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 2 packages in <time>\n      Added gleam_json v2.1.0\n      Added gleam_stdlib v0.44.0\n",
+        "  Resolving versions\n",
+        "  Resolving versions\n\nThe following dependencies have new major versions available:\n\nPackage       Current  Latest\n-------       -------  ------\ngleam_json    2.1.0    3.1.0\ngleam_stdlib  0.44.0   1.3.1\n\n",
+        "  Resolving versions\nDownloading packages\n Downloaded 2 packages in <time>\n    Changed gleam_json v2.1.0 -> v3.1.0\n    Changed gleam_stdlib v0.44.0 -> v1.3.1\n"
+      ]
+    },
+    {
+      "scenario": "major-versions",
+      "about": "update says which majors are held back",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps update"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v0.44.0\n\nThe following dependencies have new major versions available:\n\nPackage       Current  Latest\n-------       -------  ------\ngleam_stdlib  0.44.0   1.3.1\n\n"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "about": "a dependency taken out of gleam.toml",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 2 packages in <time>\n      Added gleam_json v3.1.0\n      Added gleam_stdlib v1.3.1\n",
+        "  Resolving versions\n    Removed gleam_json\n"
+      ]
+    },
+    {
+      "scenario": "dev-added",
+      "about": "a dev dependency added, then moved",
+      "steps": 3,
+      "identical": 3,
+      "commands": [
+        "deps download",
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n",
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleeunit v1.11.0\n",
+        ""
+      ]
+    },
+    {
+      "scenario": "path",
+      "about": "a path dependency, then its own gleam.toml changes",
+      "steps": 3,
+      "identical": 3,
+      "commands": [
+        "deps download",
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n      Added local_lib v1.0.0\n",
+        "  Resolving versions\n",
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_json v3.1.0\n"
+      ]
+    },
+    {
+      "scenario": "git",
+      "about": "git dependencies: a subdirectory with a sibling, the root at a tag, then a new commit",
+      "steps": 4,
+      "identical": 4,
+      "commands": [
+        "deps download",
+        "deps download",
+        "deps download",
+        "update later"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 4 packages in <time>\n      Added later v1.0.0\n      Added one v1.0.0\n      Added rootlib v0.3.0\n      Added two v2.0.0\n",
+        "",
+        "",
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n    Changed later v1.0.0 -> v1.1.0\n"
+      ]
+    },
+    {
+      "scenario": "git-path-missing",
+      "about": "a git dependency at a path the repository does not have",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Git dependency path not found\n\nThe path `libs/nope` does not exist in the git repository `<repository>` for package `nope`.\n\n"
+      ]
+    },
+    {
+      "scenario": "git-bad-ref",
+      "about": "a git dependency at a ref that does not exist",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Shell command failure\n\nThere was a problem when running the shell command `git`.\n\nThe error from the shell command was:\n\n    error: pathspec 'nope' did not match any file(s) known to git\n\n\n"
+      ]
+    },
+    {
+      "scenario": "git-bad-ref-subdir",
+      "about": "the same, for a package in a subdirectory",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Shell command failure\n\nThere was a problem when running the shell command `git`.\n\nThe error from the shell command was:\n\n    Unable to resolve git ref `nope` for repository `<repository>`\n\n\n"
+      ]
+    },
+    {
+      "scenario": "git-escape",
+      "about": "a path dependency out of a git repository",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Git dependency path not found\n\nThe path `../../../outside` does not exist in the git repository `<repository>` for package `outside`.\n\n"
+      ]
+    },
+    {
+      "scenario": "add",
+      "about": "gleam add into a gleam.toml with comments, a version given, then a dev dependency",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "add gleam_json gleam_stdlib@0.60",
+        "add --dev birdie"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 3 packages in <time>\n      Added gleam_json v3.1.0\n      Added gleam_stdlib v0.71.0\n      Added gleeunit v1.9.0\n",
+        "  Resolving versions\nDownloading packages\n Downloaded 19 packages in <time>\n      Added argv v1.1.0\n      Added birdie v2.0.3\n      Added edit_distance v3.0.1\n      Added envoy v1.2.0\n      Added filepath v1.1.2\n      Added glance v7.0.1\n      Added gleam_community_ansi v1.4.4\n      Added gleam_community_colour v2.0.4\n      Added gleam_regexp v1.1.1\n      Added gleam_time v1.11.0\n      Added glexer v2.5.0\n      Added global_value v1.0.0\n      Added justin v1.1.0\n      Added rank v1.0.0\n      Added simplifile v2.7.0\n      Added splitter v1.3.0\n      Added term_size v1.0.1\n      Added tom v2.1.0\n      Added trie_again v1.1.4\n"
+      ]
+    },
+    {
+      "scenario": "add-new-tables",
+      "about": "gleam add into a gleam.toml with no dependency tables",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "add gleam_stdlib",
+        "add --dev gleeunit@1.0"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n",
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleeunit v1.11.0\n"
+      ]
+    },
+    {
+      "scenario": "add-errors",
+      "about": "gleam add of the project itself, of a bad version, of a dev dependency",
+      "steps": 3,
+      "identical": 3,
+      "commands": [
+        "add app",
+        "add gleam_json@one",
+        "add gleeunit"
+      ],
+      "output": [
+        "error: Dependency cycle\n\nA package cannot depend on itself, so you cannot add `gleam add app` in\nthis project.\n\n",
+        "error: Invalid version format\n\nI was unable to parse the version \"one\".\nThe error from the parser was:\n\n    Failed to parse semantic major version as integer\n\n",
+        "error: Package is already a dev dependency\n\ngleeunit is already a development dependency of this project.\n\nHint: If you want to use this package as a regular dependency, you can move\nit to the `dependencies` section of this project's `gleam.toml`.\n\n"
+      ]
+    },
+    {
+      "scenario": "remove",
+      "about": "gleam remove, its comments with it, then packages that are not there",
+      "steps": 4,
+      "identical": 4,
+      "commands": [
+        "deps download",
+        "remove gleam_stdlib",
+        "remove nope gleeunit wibble",
+        "remove gleeunit"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 2 packages in <time>\n      Added gleam_stdlib v1.3.1\n      Added gleeunit v1.11.0\n",
+        "",
+        "error: Package not found\n\nThese packages are not dependencies of your package so they could not\nbe removed.\n\n  - nope\n  - wibble\n\n\n",
+        "    Removed gleam_stdlib\n    Removed gleeunit\n"
+      ]
+    },
+    {
+      "scenario": "list-tree",
+      "about": "deps list, deps tree, its options, and outdated on a project held back",
+      "steps": 8,
+      "identical": 8,
+      "commands": [
+        "deps download",
+        "deps list",
+        "deps tree",
+        "deps tree --package gleam_json",
+        "deps tree --invert gleam_stdlib",
+        "deps tree -i nope",
+        "deps outdated",
+        "deps list"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 4 packages in <time>\n      Added gleam_json v1.0.1\n      Added gleam_stdlib v0.44.0\n      Added gleeunit v1.3.1\n      Added thoas v1.2.1\n",
+        "Package       Version\n-------       -------\ngleam_json    1.0.1\ngleam_stdlib  0.44.0\ngleeunit      1.3.1\nthoas         1.2.1\n",
+        "app v1.0.0\n├── gleam_json v1.0.1\n│   ├── gleam_stdlib v0.44.0\n│   └── thoas v1.2.1\n├── gleam_stdlib v0.44.0\n└── gleeunit v1.3.1\n    └── gleam_stdlib v0.44.0\n",
+        "gleam_json v1.0.1\n├── gleam_stdlib v0.44.0\n└── thoas v1.2.1\n",
+        "gleam_stdlib v0.44.0\n├── app v1.0.0\n├── gleam_json v1.0.1\n│   └── app v1.0.0\n└── gleeunit v1.3.1\n    └── app v1.0.0\n",
+        "Package not found. Please check the package name.\n",
+        "3 of 4 packages have newer versions available.\n\nPackage       Current  Latest\n-------       -------  ------\ngleam_json    1.0.1    3.1.0\ngleam_stdlib  0.44.0   1.3.1\ngleeunit      1.3.1    1.11.0\n",
+        "  Resolving versions\nPackage       Version\n-------       -------\ngleam_stdlib  1.3.1\n"
+      ]
+    },
+    {
+      "scenario": "list-git",
+      "about": "deps tree and outdated with path and git dependencies",
+      "steps": 3,
+      "identical": 3,
+      "commands": [
+        "deps download",
+        "deps tree",
+        "deps outdated"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 3 packages in <time>\n      Added gleam_stdlib v1.3.1\n      Added local_lib v1.0.0\n      Added one v1.0.0\n      Added two v2.0.0\n",
+        "  Resolving versions\napp v1.0.0\n├── gleam_stdlib v1.3.1\n├── local_lib v1.0.0\n│   └── gleam_stdlib v1.3.1\n└── one v1.0.0\n    └── two v2.0.0\n",
+        "0 of 1 packages have newer versions available.\n"
+      ]
+    },
+    {
+      "scenario": "path-wrong-name",
+      "about": "a path dependency with another name",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Wrong dependency provided\n\nExpected package `wibble` at path `<project>/vendor/local_lib` but found `local_lib` instead.\n\n"
+      ]
+    },
+    {
+      "scenario": "path-cycle",
+      "about": "two path dependencies that need each other",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Dependency cycle\n\nThe dependencies for these packages form a cycle:\n\n    ┌─────┐\n    │     two\n    │     ↓\n    │     one\n    └─────┘\nGleam doesn't support dependency cycles like these, please break the cycle\nto continue.\n\n"
+      ]
+    },
+    {
+      "scenario": "no-solution",
+      "about": "a requirement no version satisfies",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Dependency resolution failed\n\nThe package `gleam_stdlib` has no versions in the range >= 99.0.0.\n\n"
+      ]
+    },
+    {
+      "scenario": "conflict",
+      "about": "two requirements that cannot both hold",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Dependency resolution failed\n\nThere's no compatible version of `gleam_stdlib`:\n  - You require gleam_json >= 3.0.0 and < 4.0.0\n    - gleam_json requires gleam_stdlib >= 0.51.0 and < 2.0.0\n  - You require gleam_stdlib >= 0.44.0 and < 0.45.0\n\n"
+      ]
+    },
+    {
+      "scenario": "unknown-package",
+      "about": "a package Hex does not have",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Dependency resolution failed\n\nAn error occurred while choosing the version of no_such_package_in_hex_zz:\nthe package no_such_package_in_hex_zz was not found in the package\nrepository\n\n"
+      ]
+    },
+    {
+      "scenario": "duplicate",
+      "about": "the same package in both sections",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nerror: Dependency duplicated\n\nThe package `gleam_stdlib` is specified in both the dependencies and\ndev_dependencies sections of the gleam.toml file.\n\n"
+      ]
+    },
+    {
+      "scenario": "update-unknown",
+      "about": "update a package that is not there",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "deps download",
+        "update gleam_json"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n",
+        "error: Packages to update not found\n\nThese packages are not dependencies of your package so they could not\nbe updated.\n\n  - gleam_json\n\n\n"
+      ]
+    },
+    {
+      "scenario": "packages-toml-gone",
+      "about": "build/packages/packages.toml deleted",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n",
+        "Downloading packages\n Downloaded 1 package in <time>\n"
+      ]
+    },
+    {
+      "scenario": "packages-toml-broken",
+      "about": "a package name that is not one",
+      "steps": 2,
+      "identical": 2,
+      "commands": [
+        "deps download",
+        "deps download"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n",
+        "error: File IO failure\n\nAn error occurred while trying to parse this file:\n\n    <project>/build/packages/packages.toml\n\nThe error message from the file IO library was:\n\n    TOML parse error at line 1, column 1\n  |\n1 | [packages]\n  | ^^^^^^^^^^\ninvalid value: string \"../../stuff\", expected a package name containing only lowercase letter, numbers, and underscores\n\n\n"
+      ]
+    },
+    {
+      "scenario": "build",
+      "about": "gleam build downloads first",
+      "steps": 1,
+      "identical": 1,
+      "commands": [
+        "build --target javascript"
+      ],
+      "output": [
+        "  Resolving versions\nDownloading packages\n Downloaded 1 package in <time>\n      Added gleam_stdlib v1.3.1\n  Compiling gleam_stdlib\n  Compiling app\n   Compiled in <time>\n"
+      ]
+    }
+  ]
+}

@@ -26,6 +26,8 @@ import ../typ/module_interface
 import ../build/[module, project_compiler, telemetry]
 import ./[cli, compile_package, dependencies, format, fs, lsp, run]
 import ./new as clinew
+import ./add as cliadd
+import ./remove as cliremove
 import ./fix as clifix
 import ./docs as clidocs
 import ./build as clibuild
@@ -469,7 +471,8 @@ proc notPorted(name: string) {.noreturn.} =
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export javascript-prelude",
                          "export typescript-prelude", "export package-interface", "new", "fix",
-                         "deps download", "deps update", "update"]
+                         "deps download", "deps update", "update", "add", "remove",
+                         "deps list", "deps tree", "deps outdated"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -514,6 +517,17 @@ proc run*(m: Matches, directory: string) =
     discard resolveAndDownload(findProjectPaths(directory), newReporter(),
       none((seq[(string, Requirement)], bool)), @[],
       DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo))
+  of "deps list":
+    dependencies.list(findProjectPaths(directory))
+  of "deps tree":
+    dependencies.tree(findProjectPaths(directory),
+                      TreeOptions(package: m.get("package"), invert: m.get("invert")))
+  of "deps outdated":
+    dependencies.outdated(findProjectPaths(directory))
+  of "add":
+    cliadd.command(findProjectPaths(directory), m.getAll("packages"), m.has("dev"))
+  of "remove":
+    cliremove.command(findProjectPaths(directory), m.getAll("packages"))
   of "deps update", "update":
     dependencies.update(findProjectPaths(directory), m.getAll("packages"), newReporter())
   of "export javascript-prelude":

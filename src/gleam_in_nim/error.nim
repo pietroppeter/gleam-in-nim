@@ -165,8 +165,11 @@ type
     ekHexSessionRevoked
     ekIncorrectHexOneTimePassword
     ekDependencyResolution
+    ekGitDependencyPathNotFound
     ekDuplicateDependency
     ekPackagesToUpdateNotExist
+    ekRemovedPackagesNotExist
+    ekCannotAddSelfAsDependency
     ekAddedDependenciesAreAlreadyDevDependencies
     ekAddedDevDependenciesAreAlreadyDependencies
     ekProvidedDependencyConflict
@@ -315,6 +318,8 @@ type
     source1*: string
     source2*: string
 
+  ErrorGitDependencyPathNotFound* = object of StructVariant
+    package*, path*, repo*: string
   ErrorWrongDependencyProvided* = object of StructVariant
     path*: string
     expected*: string
@@ -367,8 +372,11 @@ type
     of ekDependencyResolution: vDependencyResolution*: DependencyError
       ## upstream's `IncompatibleLockedVersion`, `DependencyResolutionError`
       ## and `DependencyResolutionNoSolution`, as `dependency.nim` returns them
+    of ekGitDependencyPathNotFound: vGitDependencyPathNotFound*: ErrorGitDependencyPathNotFound
     of ekDuplicateDependency: vDuplicateDependency*: string ## the package's name
     of ekPackagesToUpdateNotExist: vPackagesToUpdateNotExist*: seq[string]
+    of ekRemovedPackagesNotExist: vRemovedPackagesNotExist*: seq[string]
+    of ekCannotAddSelfAsDependency: vCannotAddSelfAsDependency*: string ## the name
     of ekAddedDependenciesAreAlreadyDevDependencies:
       vAddedDependenciesAreAlreadyDevDependencies*: seq[string]
     of ekAddedDevDependenciesAreAlreadyDependencies:
@@ -703,10 +711,31 @@ via the Hex website: https://hex.pm/dashboard/security
   of ekDependencyResolution:
     dependencyErrorDiagnostics(self.vDependencyResolution)
 
+  of ekGitDependencyPathNotFound:
+    let e = self.vGitDependencyPathNotFound
+    @[Diagnostic(title: "Git dependency path not found",
+      text: "The path `" & e.path & "` does not exist in the git repository `" & e.repo &
+        "` for package `" & e.package & "`.",
+      level: Level.Error)]
+
   of ekDuplicateDependency:
     @[Diagnostic(title: "Dependency duplicated",
       text: "The package `" & self.vDuplicateDependency & "` is specified in both the " &
         "dependencies and\ndev_dependencies sections of the gleam.toml file.",
+      level: Level.Error)]
+
+  of ekRemovedPackagesNotExist:
+    var listed: seq[string]
+    for p in self.vRemovedPackagesNotExist: listed.add "  - " & p
+    @[Diagnostic(title: "Package not found",
+      text: "These packages are not dependencies of your package so they could not\n" &
+        "be removed.\n\n" & listed.join("\n") & "\n",
+      level: Level.Error)]
+
+  of ekCannotAddSelfAsDependency:
+    @[Diagnostic(title: "Dependency cycle",
+      text: wrap("A package cannot depend on itself, so you cannot add `gleam add " &
+        self.vCannotAddSelfAsDependency & "` in this project."),
       level: Level.Error)]
 
   of ekPackagesToUpdateNotExist:
