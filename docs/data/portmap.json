@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 108,
-      "code": 68079
+      "files": 105,
+      "code": 62476
     },
     "draft": {
-      "files": 6,
-      "code": 4520
+      "files": 9,
+      "code": 10123
     },
     "verified": {
       "files": 3,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 41743,
-      "draft": 4363,
+      "todo": 36140,
+      "draft": 9966,
       "verified": 5086,
       "conformant": 18836,
       "skip": 0
@@ -2334,8 +2334,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/expression.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/fields.rs",
@@ -2347,8 +2349,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/fields.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/guard.rs",
@@ -2388,8 +2392,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/pattern.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/pipe.rs",

@@ -47,7 +47,7 @@
 ##   module.
 
 import std/[hashes, tables]
-import ./ast
+import ./[ast, rust_debug]
 import ./typ/constructors
 
 export ast, constructors
@@ -803,3 +803,10 @@ func localVariable*(location: SrcSpan, origin: VariableOrigin, typ: Type): Value
 
 func isLocalVariable*(self: ValueConstructor): bool =
   self.variant.isLocalVariable
+
+proc rustDebugHook*(x: TypeVar, indent: string, into: var string) =
+  ## `{:#?}` of upstream's `Arc<RefCell<TypeVar>>`: the `Arc` prints nothing,
+  ## the `RefCell` prints its value.
+  into.add "RefCell {\n" & indent & "    value: "
+  debugFmt(x[], indent & "    ", into)
+  into.add ",\n" & indent & "}"

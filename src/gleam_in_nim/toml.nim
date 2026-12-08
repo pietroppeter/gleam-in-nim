@@ -19,7 +19,7 @@
 # - `Spanned<T>` (crate serde_spanned) is `Spanned[T]`, a value and a
 #   `Span` of toml_parser.
 # - The serde `Deserializer` is not ported: the readers of Gleam's config
-#   types read `DeValue`s and report errors through `customError`.
+#   types read `DeValue`s through `toml_de.nim` (decision 0016).
 
 ## Parse TOML into a table of values, and render its errors the way the crate
 ## does: `TOML parse error at line L, column C`, the line, and a caret.

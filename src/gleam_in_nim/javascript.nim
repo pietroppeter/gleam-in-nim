@@ -263,12 +263,6 @@ proc jsdocComment(documentation: string, publicity: Publicity): Document =
   # And finally we close the doc comment
   docvec(doc, spaceTimesSlashDocument)
 
-func supports(self: Implementations, target: Target): bool =
-  ## Upstream `Implementations::supports`.
-  self.gleam or (
-    case target
-    of tgErlang: self.canRunOnErlang
-    of tgJavaScript: self.canRunOnJavascript)
 
 include ./javascript/expression
 include ./javascript/decision
