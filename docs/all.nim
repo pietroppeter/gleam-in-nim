@@ -89,4 +89,5 @@ import devlog/one_engine_per_project
 import devlog/the_tests_meet_the_real_compiler
 import devlog/reading_the_hex_registry
 import devlog/compiler_in_the_browser
+import devlog/the_server_whole
 import devlog/the_documentation_pages

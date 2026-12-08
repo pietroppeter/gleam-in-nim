@@ -29,6 +29,8 @@ type
     ## string (a `MarkedString::String` or a `MarkupContent`).
     contents*: string
     range*: Option[Range]
+    markup*: bool
+      ## Written as `MarkupContent` (Markdown) instead of a `MarkedString`.
 
   Location* = object
     ## `lsp_types::Location`. `path` is the module's path in the project, the
@@ -308,7 +310,9 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
         "Unused positional fields:\n" & positional
       else:
         "Unused positional fields:\n" & positional & "\n\nUnused labelled fields:\n" & labelled
-    some(markdown(content, spread.spreadLocation, lines))
+    var hover = markdown(content, spread.spreadLocation, lines)
+    hover.markup = true
+    some(hover)
   of loStringPrefixPatternPrefixAlias:
     let alias = node.vStringPrefixPatternPrefixAlias
     let nameLocation = initSrcSpan(alias.nameStartPosition, alias.location.stop)
@@ -996,7 +1000,7 @@ proc compile(self: LanguageServerEngine): Option[crateerror.Error] =
 
 proc takeWarnings(self: LanguageServerEngine): seq[warning.Warning] = self.compiler.takeWarnings()
 
-proc respond[T](self: LanguageServerEngine, error: Option[crateerror.Error], value: T): Response[T] =
+proc respond*[T](self: LanguageServerEngine, error: Option[crateerror.Error], value: T): Response[T] =
   ## `respond`, after its handler ran: the handler's result, then the
   ## warnings and what was compiled since the last response.
   let warnings = self.takeWarnings()
@@ -1045,3 +1049,18 @@ proc project*(self: LanguageServerEngine): LspProject =
   if self.error.isSome and self.error.get.kind == crateerror.ekType:
     for name, failed in self.error.get.vType.failedModules:
       result.errors[name] = failed.errors
+
+proc moduleNameForPath*(self: LanguageServerEngine, path: string): Option[string] =
+  ## `module_name_for_uri`: the module a file of the project holds, from its
+  ## path under the root (the directory `src`, `test` or `dev` left out).
+  let root = self.paths.root
+  var rest: string
+  if root == "/": rest = path.strip(leading = true, trailing = false, chars = {'/'})
+  elif path.startsWith(root & "/"): rest = path[root.len + 1 .. ^1]
+  elif path == root: rest = ""
+  else: return none(string)
+  let components = rest.split('/').filterIt(it.len > 0)
+  if components.len <= 1: return none(string)
+  let name = components[1 .. ^1].join("/")
+  if not name.endsWith(".gleam"): return none(string)
+  some(name[0 ..< name.len - ".gleam".len])

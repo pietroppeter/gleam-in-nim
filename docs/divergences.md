@@ -49,8 +49,8 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
 
 - **When the parameters of a request are read.** Upstream's message buffer deserialises the
   parameters of a request into their `lsp_types` struct as soon as it reads the message, and the
-  server panics when they do not fit. The port keeps them as JSON until the router reads them,
-  so a request with broken parameters fails a little later, in the router. Notifications are read
+  server panics when they do not fit. The port keeps them as JSON until the server reads them,
+  so a request with broken parameters fails a little later, in the server. Notifications are read
   where upstream reads them, URLs included. (`language_server/messages.nim`; the post *Talking to
   the editor*.)
 
@@ -59,3 +59,16 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   parsers. A URL with such a host has no path for the language server anyway, unless a Windows
   drive letter after the host removes it. In the recorded URLs, 93 of 2,000 have such a host and
   are left out of the comparison. (`url.nim`; the post *Talking to the editor*.)
+
+- **Dependencies of `gleam lsp`.** Upstream's language server resolves and downloads the
+  project's dependencies whenever it makes an engine. Until the step hex-client ports that, the
+  port's `gleamc lsp` reads `manifest.toml` as it is (the packages must already be in
+  `build/packages`), and for a project without dependencies and without a manifest writes the
+  empty manifest upstream writes. Any other project fails with an error that says so.
+  (`cli/lsp.nim`, `downloadDependencies`; the post *The server, whole*.)
+
+- **The order of some language server answers.** Upstream keeps the diagnostics of several
+  files, completion items, references, highlights and the text edits of one file in a `HashMap`
+  or `HashSet`, so their order changes from run to run. The port's order is fixed. LSP gives
+  these lists no meaning in their order; the recorded sessions are compared with them sorted.
+  (`tests/test_lsp_sessions.nim`; the post *The server, whole*.)

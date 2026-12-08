@@ -29,6 +29,7 @@ import test_locate
 import test_lsp
 import test_lsp_compilation
 import test_lsp_router
+import test_lsp_sessions
 import test_manifest
 import test_messages
 import test_metadata
