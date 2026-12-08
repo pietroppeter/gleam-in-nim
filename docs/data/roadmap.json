@@ -697,7 +697,7 @@
         {
           "id": "m3-stdlib-erlang",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M3: the standard library compiles",
           "what": "Differential run of compile-package --target erlang --no-beam over gleam_stdlib and the corpus.",
           "done_when": "Byte identical .erl and .hrl output.",
@@ -706,7 +706,8 @@
             "build"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the package compiler"
         },
         {
           "id": "m4-run-on-beam",
