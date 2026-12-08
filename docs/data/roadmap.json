@@ -669,15 +669,15 @@
         {
           "id": "package-compiler",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Package compiler and compile-package",
-          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. In three parts: loading (io, the .cache_meta files, the module loader; done), the .cache files (metadata.rs, handed over by the corpus thread) and the package loader (done), then compiling. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild, which spent half an hour copying).",
+          "what": "Load a package, order its modules, analyse, generate, write. In three parts: loading (io, the .cache_meta files, the module loader), the .cache files (metadata.rs) and the package loader, then compiling (package_compiler.rs, codegen.rs). The compile-package command waits for the command line.",
           "done_when": "test-package-compiler cases reproduce.",
           "components": [
             "build",
             "cli"
           ],
-          "post": "",
+          "post": "compiling-a-package",
           "pr": "",
           "owner": "Port the package compiler"
         },
@@ -697,7 +697,7 @@
         {
           "id": "m3-stdlib-erlang",
           "kind": "tooling",
-          "status": "planned",
+          "status": "started",
           "title": "Milestone M3: the standard library compiles",
           "what": "Differential run of compile-package --target erlang --no-beam over gleam_stdlib and the corpus.",
           "done_when": "Byte identical .erl and .hrl output.",
@@ -706,7 +706,8 @@
             "build"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the package compiler"
         },
         {
           "id": "m4-run-on-beam",
@@ -840,7 +841,7 @@
           "kind": "port",
           "status": "planned",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies.",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module).",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"

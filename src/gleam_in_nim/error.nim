@@ -188,6 +188,11 @@ proc writeCycle(buffer: var string, cycle: openArray[string]) =
     buffer.add '\n'
   buffer.add "    └─────┘\n"
 
+func erroringModule*(self: SkipReason): string =
+  case self.kind
+  of srDependencyHasError: self.vDependencyHasError
+  of srDependencyWasSkipped: self.vDependencyWasSkipped.erroringModule
+
 proc toDiagnostics*(self: Error): seq[Diagnostic] =
   ## `Error::to_diagnostics`, for the variants ported so far.
   case self.kind
