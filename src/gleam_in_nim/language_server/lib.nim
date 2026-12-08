@@ -1,5 +1,6 @@
 ## port-part-of: language-server/src/lib.rs
-## (the LSP types the port uses, `src_span_to_lsp_range`, `lsp_range_to_src_span` and `TextEdits`)
+## (the LSP types the port uses, `src_span_to_lsp_range`, `lsp_range_to_src_span`, `TextEdits`,
+## and the traits `Locker`, `MakeLocker` and `DownloadDependencies`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -8,11 +9,33 @@
 ## The few `lsp_types` the engine answers with, and the conversions between
 ## the compiler's byte spans and the protocol's lines and UTF-16 columns.
 
-import ../[ast, build, src_span]
+import ../[ast, build, io, manifest, paths, src_span]
 import ../typ/module_interface
 import ../parse/extra
 
 export extra, src_span
+
+type
+  LockGuard* = ref object of RootObj
+    ## `LockGuard`: holds a lock until `release` (upstream: until dropped).
+  Locker* = ref object of RootObj
+    ## `Locker`: locks the build directory.
+  LanguageServerIO* = ref object of FileSystem
+    ## A file system that can also `MakeLocker` and `DownloadDependencies`:
+    ## the IO upstream's engine is generic over.
+
+method release*(self: LockGuard) {.base.} = discard
+
+method lockForBuild*(self: Locker): LockGuard {.base.} =
+  ## Raises `CompileFailure` when the lock cannot be taken.
+  raiseAssert "abstract"
+
+method makeLocker*(self: LanguageServerIO, paths: ProjectPaths, target: Target): Locker {.base.} =
+  raiseAssert "abstract"
+
+method downloadDependencies*(self: LanguageServerIO, paths: ProjectPaths): Manifest {.base.} =
+  ## Raises `CompileFailure`.
+  raiseAssert "abstract"
 
 type
   Range* = object

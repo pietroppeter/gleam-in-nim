@@ -81,3 +81,4 @@ import devlog/folding_and_symbols
 import devlog/what_the_editor_is_told
 import devlog/where_the_time_goes
 import devlog/talking_to_the_editor
+import devlog/the_compiler_in_the_loop
