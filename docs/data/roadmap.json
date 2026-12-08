@@ -894,7 +894,7 @@
         {
           "id": "hex-client",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Hex client and the dependency commands",
           "what": "Download and unpack packages; deps, add, remove, update.",
           "done_when": "A project with Hex dependencies builds from scratch.",
@@ -903,7 +903,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set up explainer workflow and repo"
         },
         {
           "id": "remaining-commands",
