@@ -13,8 +13,7 @@
 ## `include`d by `typ/expression.nim`, after the expression typer, so that it
 ## can do the same; it is not a module of its own.
 ##
-## A record update in a constant comes with step `infer-custom-types`, and a
-## bit array later in this step.
+## A bit array in a constant comes later in this step.
 
 type ConstantTyper = object
   typer: ptr ExprTyper
@@ -224,6 +223,213 @@ proc inferRecord(
     fieldMap = inferredFieldMap,
     recordConstructor = some(box(constructor)))
 
+proc inferRecordUpdate(
+    self: var ConstantTyper, update: ConstantRecordUpdate[Unit]
+): TypedConstant =
+  let location = update.location
+  let constructorLocation = update.constructorLocation
+  let module = update.module
+  let name = update.name
+  let record = update.record
+  let arguments = update.arguments
+
+  self.typer[].trackFeatureUsage(fkConstantRecordUpdate, location)
+  let firstArgumentStart =
+    if arguments.len > 0: some(arguments[0].location.start) else: none(int)
+  var constructor: ValueConstructor
+  try:
+    constructor = self.typer[].inferValueConstructor(
+      module, name, location, variant(ValueUsage, vu, Call, arity = arguments.len))
+  except TypeFailure as failure:
+    self.typer.problems[].error(failure.error)
+    return self.newInvalidConstant(location)
+
+  var constructorTag: string
+  var fieldMap: FieldMap
+  case constructor.variant.kind
+  of vcRecord:
+    let r = constructor.variant.vRecord
+    if r.fieldMap.isNone:
+      self.typer.problems[].error variant(Error, er, RecordUpdateVariantWithNoFields,
+        location = constructorLocation)
+      return self.newInvalidConstant(location)
+    constructorTag = r.name
+    fieldMap = r.fieldMap.get
+  of vcModuleFn, vcLocalVariable:
+    self.typer.problems[].error variant(Error, er, NonLocalClauseGuardVariable,
+      location = location, name = name)
+    return self.newInvalidConstant(location)
+  of vcModuleConstant:
+    raiseAssert "constant called as a record constructor"
+
+  # Type-check the record being updated
+  let typedRecord = self.doInfer(record.base[])
+  let typedRecordType = typedRecord.typ
+
+  # Instantiate the constructor type to enable generic re-specialization.
+  let instantiatedConstructorType = self.typer[].instantiate(constructor.typ)
+
+  # Extract field types and return type from the instantiated constructor
+  var fieldTypes: seq[Type]
+  var expectedType: Type
+  case instantiatedConstructorType.kind
+  of tpFn:
+    fieldTypes = instantiatedConstructorType.vFn.arguments
+    expectedType = instantiatedConstructorType.vFn.returns
+  of tpNamed, tpVar, tpTuple:
+    self.typer.problems[].error variant(Error, er, RecordUpdateInvalidConstructor,
+      location = constructorLocation)
+    return self.newInvalidConstant(location)
+
+  # If the record being updated is a reference to a constant variable, resolve
+  # it to get the actual record value
+  var resolvedRecord = typedRecord
+  if typedRecord.kind == coVar and typedRecord.vVar.constructor.isSome:
+    let valueConstructor = typedRecord.vVar.constructor.get
+    if valueConstructor.variant.kind == vcModuleConstant:
+      resolvedRecord = valueConstructor.variant.vModuleConstant.literal
+
+  # Get the field arguments from the record that we'll use as the base.
+  var baseArguments: seq[CallArg[TypedConstant]]
+  var updatedRecordTag: string
+  if resolvedRecord.kind == coRecord and resolvedRecord.vRecord.arguments.isSome and
+      resolvedRecord.vRecord.recordConstructor.isSome and
+      resolvedRecord.vRecord.recordConstructor.get.variant.kind == vcRecord:
+    baseArguments = resolvedRecord.vRecord.arguments.get
+    updatedRecordTag = resolvedRecord.vRecord.recordConstructor.get.variant.vRecord.name
+  else:
+    self.typer.problems[].error(convertUnifyError(
+      variant(UnifyError, uni, CouldNotUnify,
+        expected = expectedType, given = typedRecordType, situation = none(UnifyErrorSituation)),
+      record.base[].location))
+    return self.newInvalidConstant(location)
+
+  # Check that the variant being spread matches the constructor variant
+  # For multi-variant custom types, you can't spread Dog to create Cat
+  if constructorTag != updatedRecordTag:
+    self.typer.problems[].error variant(Error, er, UnsafeRecordUpdate,
+      location = record.base[].location,
+      reason = variant(UnsafeRecordUpdateReason, uru, WrongVariant,
+        constructedVariant = constructorTag, spreadVariant = updatedRecordTag))
+    return self.newInvalidConstant(location)
+
+  # Emit warning if no fields are being overridden
+  if arguments.len == 0:
+    self.typer.problems[].warning variant(Warning, wa, NoFieldsRecordUpdate,
+      location = location)
+
+  var implicitLabelledArguments = fieldMap.fields
+  var updateArgumentIndices = initHashSet[int]()
+
+  # If there's any missing or additional base arguments then we
+  # know that there must have been an error typing the constant
+  # used in this record update. For example:
+  #
+  # ```rs
+  # pub type Wibble { Wibble(a: Int, b: Int) }
+  #
+  # const wibble = Wibble(1) // <- just one argument
+  # const wobble = Wibble(..wibble, b: 2)
+  # ```
+  #
+  # In that case we avoid typing this record update!
+  # In future we might try and be smarter, for example we could
+  # try and fill holes with invalid expressions.
+  if baseArguments.len != fieldTypes.len:
+    return self.newInvalidConstant(location)
+
+  var finalArguments = baseArguments
+  for argument in arguments:
+    let syntax = argument.labelSyntax
+    let labelLocation = argument.labelLocation
+    if argument.usesLabelShorthand:
+      self.typer[].trackFeatureUsage(fkLabelShorthandSyntax, argument.location)
+
+    let label = argument.label
+    let typedValue = self.doInfer(argument.value)
+
+    var index: int
+    if not implicitLabelledArguments.pop(label, index):
+      if label in fieldMap.fields:
+        self.typer.problems[].error variant(Error, er, DuplicateArgument,
+          location = argument.location, label = label)
+      else:
+        var fields: seq[string]
+        for field in fieldMap.fields.keys:
+          fields.add field
+        self.typer.problems[].error self.typer[].unknownFieldError(
+          fields, expectedType, argument.location, label, fauOther)
+      return self.newInvalidConstant(location)
+
+    # Record update argument value must match the field type
+    if index < fieldTypes.len:
+      let error = unify(fieldTypes[index], typedValue.typ)
+      if error.isSome:
+        self.typer.problems[].error(convertUnifyError(error.get, typedValue.location))
+        return self.newInvalidConstant(location)
+
+    let named = expectedType.namedTypeName
+    if named.isSome:
+      self.typer.environment.references.registerLabelReference(
+        variant(LabelOwner, lo, Record, module = named.get[0], name = named.get[1]),
+        label, labelLocation, syntax)
+
+    updateArgumentIndices.incl index
+
+    doAssert index < finalArguments.len, "Index out of bounds"
+    finalArguments[index] = CallArg[TypedConstant](
+      label: some(label),
+      value: typedValue,
+      location: argument.location,
+      implicit: none(ImplicitCallArgOrigin))
+
+  # Emit warning if all fields are being overridden
+  if implicitLabelledArguments.len == 0:
+    self.typer.problems[].warning variant(Warning, wa, AllFieldsRecordUpdate,
+      location = location,
+      recordLocation = initSrcSpan(
+        record.location.start, firstArgumentStart.get(record.location.stop)))
+
+  # Check that fields implicitly overridden (including unlabelled ones) have compatible types.
+  for index, fieldArg in finalArguments:
+    # Skip fields that were record update arguments, as they've already been type-checked above
+    if index in updateArgumentIndices:
+      continue
+
+    if index < fieldTypes.len:
+      let unifyError = unify(fieldTypes[index], fieldArg.value.typ)
+      if unifyError.isSome:
+        var field = RecordField(kind: rfUnlabelled, vUnlabelled: index)
+        for name, i in fieldMap.fields:
+          if i == index:
+            field = RecordField(kind: rfLabelled, vLabelled: name)
+            break
+
+        let error = unifyError.get
+        self.typer.problems[].error(
+          if error.kind == uniCouldNotUnify:
+            variant(Error, er, UnsafeRecordUpdate,
+              location = record.base[].location,
+              reason = variant(UnsafeRecordUpdateReason, uru, IncompatibleFieldTypes,
+                constructedVariant = expectedType,
+                recordVariant = typedRecordType,
+                expectedFieldType = error.vCouldNotUnify.expected,
+                recordFieldType = error.vCouldNotUnify.given,
+                field = field))
+          else:
+            convertUnifyError(error, location))
+        return self.newInvalidConstant(location)
+
+  variant(Constant[Type], co, Record,
+    module = module,
+    location = location,
+    argumentsStartPosition = constructorLocation.stop,
+    name = name,
+    arguments = some(finalArguments),
+    typ = expectedType,
+    fieldMap = Inferred[FieldMap](kind: inKnown, vKnown: fieldMap),
+    recordConstructor = some(box(constructor)))
+
 proc inferTuple(
     self: var ConstantTyper, untypedElements: seq[UntypedConstant], location: SrcSpan
 ): TypedConstant =
@@ -297,7 +503,7 @@ proc doInfer(self: var ConstantTyper, value: UntypedConstant): TypedConstant =
     raiseAssert "bit arrays are typed in step infer-patterns"
 
   of coRecordUpdate:
-    raiseAssert "record updates are typed in step infer-custom-types"
+    self.inferRecordUpdate(value.vRecordUpdate)
 
   of coRecord:
     let v = value.vRecord

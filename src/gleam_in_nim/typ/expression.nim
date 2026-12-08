@@ -2358,25 +2358,6 @@ proc inferValueConstructor*(
   self.doInferValueConstructor(
     module, name, location, valueUsage, ReferenceRegistration(kind: rrRegister))
 
-proc inferKnownRecordAccess*(
-    self: var ExprTyper,
-    recordType: Type,
-    recordLocation: SrcSpan,
-    usage: FieldAccessUsage,
-    location: SrcSpan,
-    label: string,
-): RecordAccessor =
-  raiseAssert "field access is typed in step infer-custom-types"
-
-proc inferModuleAccess*(
-    self: var ExprTyper,
-    moduleAlias: string,
-    label: string,
-    moduleLocation: SrcSpan,
-    selectLocation: SrcSpan,
-): TypedExpr =
-  raiseAssert "field access is typed in step infer-custom-types"
-
 proc assertNoLabelledArguments[A](
     arguments: seq[CallArg[A]], kind: UnexpectedLabelledArgKind
 ) =
