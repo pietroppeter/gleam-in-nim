@@ -420,11 +420,12 @@ proc readPost*(path: string): Post =
 
 proc devlogPosts*(): seq[Post] =
   ## Every post of `docs/devlog/`, newest first (same day: by letter, latest first).
+  ## After Z come AA, AB, ...: a longer letter is a later one.
   for kind, path in walkDir(docsDir / "devlog"):
     if kind != pcFile or not path.endsWith(".nim") or path.splitFile.name == "index": continue
     let p = readPost(path)
     if p.slug.len > 0: result.add p
-  result.sort(proc (a, b: Post): int = cmp((b.day.format("yyyyMMdd"), b.letter), (a.day.format("yyyyMMdd"), a.letter)))
+  result.sort(proc (a, b: Post): int = cmp((b.day.format("yyyyMMdd"), b.letter.len, b.letter), (a.day.format("yyyyMMdd"), a.letter.len, a.letter)))
   for i in 1 ..< result.len:
     doAssert result[i].letter.len > 0 and (result[i].date, result[i].letter) != (result[i - 1].date, result[i - 1].letter),
       result[i].file & " and " & result[i - 1].file & ": two posts of " & result[i].date & " with the letter " &
