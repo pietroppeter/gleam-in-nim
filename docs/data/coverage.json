@@ -202,10 +202,10 @@
       "stage": "build",
       "rust_code": 1849,
       "rust_tests": 1448,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/docs.nim",
+      "post": "the-documentation-pages",
+      "notes": "With docs/printer.nim, docs/source_links.nim, docs/askama.nim (an interpreter for the three askama templates, copied unchanged) and pulldown_cmark/ (the Markdown renderer, a translation of the crate). The 47 snapshots of docs/tests.rs reproduce; tools/docscheck.nim compares `gleamc docs build` with `gleam docs build` on the corpus."
     },
     {
       "module": "compiler-core/encryption",

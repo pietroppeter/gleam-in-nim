@@ -1,0 +1,29 @@
+{
+  "seed": 1,
+  "sets": {
+    "suite": {
+      "documents": 1148,
+      "identical": 1148,
+      "panics": 0,
+      "bytes": 52482
+    },
+    "Markdown files": {
+      "documents": 5575,
+      "identical": 5575,
+      "panics": 0,
+      "bytes": 11766236
+    },
+    "doc comments": {
+      "documents": 287940,
+      "identical": 287940,
+      "panics": 0,
+      "bytes": 78008939
+    },
+    "mutated": {
+      "documents": 200000,
+      "identical": 200000,
+      "panics": 5,
+      "bytes": 10513928
+    }
+  }
+}

@@ -4,6 +4,7 @@
 ##   gleamc compile-package --target erlang|javascript --package DIR --out DIR --lib DIR
 ##          [--no-beam] [--no-dev] [--javascript-prelude PATH] [--otp-app-names a=b,c=d]
 ##   gleamc build [--target erlang|javascript] [--warnings-as-errors] [--no-print-progress]
+##   gleamc docs build [--target erlang|javascript]
 ##
 ## `build` runs in the current directory, which must be the root of the
 ## project (upstream also looks in the parent directories), and takes the
@@ -18,13 +19,53 @@ import std/[options, os, strutils, tables]
 import gleam_in_nim/[build, error, manifest, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler]
-import gleam_in_nim/cli/[build as clibuild, compile_package]
+import gleam_in_nim/cli/[build as clibuild, compile_package, docs as clidocs]
 import gleam_in_nim/error/file_io
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
+  stderr.writeLine "usage: gleamc docs build [--target T]"
   stderr.writeLine "usage: gleamc compile-package --target T --package P --out O --lib L [--no-beam] [--no-dev] [--javascript-prelude J] [--otp-app-names a=b,...]"
   quit 2
+
+proc readManifest(paths: ProjectPaths): Manifest =
+  ## In place of `download_dependencies`: the manifest an earlier `gleam build` left.
+  let manifestPath = paths.manifest
+  if not fileExists(manifestPath):
+    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
+      action: action(fiaRead), path: manifestPath,
+      cause: other("gleamc does not download dependencies: run gleam build first"))))
+  let parsed = parseManifest(readFile(manifestPath))
+  if not parsed.isOk:
+    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
+      action: action(fiaParse), path: manifestPath, cause: other($parsed.error))))
+  parsed.value
+
+proc commandDocsBuild(args: seq[string]) =
+  ## `gleam docs build` (compiler-cli/src/docs.rs `build`), with the manifest
+  ## read from disk. `--open` needs a browser: not here.
+  var target = none(Target)
+  var i = 2
+  while i < args.len:
+    var arg = args[i]
+    var value = ""
+    if '=' in arg:
+      value = arg.split('=', 1)[1]
+      arg = arg.split('=', 1)[0]
+    case arg
+    of "--target", "-t":
+      if value.len == 0:
+        inc i
+        if i >= args.len: usage()
+        value = args[i]
+      case value.toLowerAscii
+      of "erlang", "erl": target = some(tgErlang)
+      of "javascript", "js": target = some(tgJavaScript)
+      else: usage()
+    else: usage()
+    inc i
+  let paths = newProjectPaths(getCurrentDir())
+  clidocs.build(paths, clidocs.BuildOptions(target: target), readManifest(paths))
 
 proc commandBuild(args: seq[string]) =
   ## `command_build` of compiler-cli/src/lib.rs, with the manifest read from
@@ -74,6 +115,13 @@ proc commandBuild(args: seq[string]) =
 
 proc main() =
   let args = commandLineParams()
+  if args.len > 1 and args[0] == "docs" and args[1] == "build":
+    try:
+      commandDocsBuild(args)
+    except CompileFailure as failure:
+      stderr.write failure.error.prettyString
+      quit 1
+    return
   if args.len > 0 and args[0] == "build":
     try:
       commandBuild(args)

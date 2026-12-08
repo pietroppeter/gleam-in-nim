@@ -156,6 +156,7 @@ type
     ekGzip
     ekLspMessageSendFailed
     ekLspMessageReceiveFailed
+    ekDocumentationPageOutsidePackage
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -262,6 +263,8 @@ type
     of ekGzip: vGzip*: string ## The gzip library's error.
     of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
     of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
+    of ekDocumentationPageOutsidePackage:
+      vDocumentationPageOutsidePackage*: string ## its `path`
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -495,6 +498,14 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
         "attempted to receive a message from the client:\n\n    " &
         self.vLspMessageReceiveFailed &
         "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+  of ekDocumentationPageOutsidePackage:
+    @[Diagnostic(title: "Documentation page outside package directory",
+      text: wrap("This documentation page source path falls outside " &
+        "the package directory, so it could not be read.\n\n    " &
+        self.vDocumentationPageOutsidePackage &
+        "\n\nAll documentation pages files must be inside the package itself."),
       level: Level.Error)]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =

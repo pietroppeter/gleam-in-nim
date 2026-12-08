@@ -194,6 +194,48 @@ proc harvestSource*(src: string, file = ""): seq[Case] =
       continue
     inc i
 
+proc stringLiterals*(src: string): seq[string] =
+  ## Every string literal of a piece of Rust code, decoded, in order. For the
+  ## tests that build their input in `let` statements rather than in a macro.
+  var i = 0
+  while i < src.len:
+    if skipTrivia(src, i): continue
+    let c = src[i]
+    if c == '"':
+      result.add decodeString(src, i)
+      continue
+    if c in {'r', 'b'} and (i == 0 or not isIdent(src[i - 1])):
+      let hashes = rawStringAt(src, i)
+      if hashes >= 0:
+        result.add decodeRaw(src, i, hashes)
+        continue
+    inc i
+
+proc rustFunctionBody*(src, name: string): string =
+  ## The text of `fn name(...) { ... }` in a Rust source, up to the brace that
+  ## closes it (braces inside strings, raw strings and comments do not count).
+  let start = src.find("fn " & name & "(")
+  doAssert start >= 0, "no fn " & name
+  var i = src.find('{', start)
+  var depth = 0
+  while i < src.len:
+    if skipTrivia(src, i): continue
+    let c = src[i]
+    if c == '"':
+      discard decodeString(src, i)
+      continue
+    if c in {'r', 'b'} and not isIdent(src[i - 1]):
+      let hashes = rawStringAt(src, i)
+      if hashes >= 0:
+        discard decodeRaw(src, i, hashes)
+        continue
+    if c == '{': inc depth
+    elif c == '}':
+      dec depth
+      if depth == 0: return src[start .. i]
+    inc i
+  src[start .. ^1]
+
 proc harvestFile*(refDir, relPath: string): seq[Case] =
   harvestSource(readFile(refDir / relPath), relPath.unixPath)
 
