@@ -20,8 +20,8 @@ import std/[options, sequtils, sets, strutils, tables]
 import ../[ast, located, rust_enum, src_span, typ]
 
 import ../typ/[error, module_interface, type_printer]
-import ./[lib, reference, rename, signature_help]
-export lib, rename, signature_help
+import ./[completer, lib, reference, rename, signature_help]
+export completer, lib, rename, signature_help
 
 type
   Hover* = object
@@ -40,6 +40,9 @@ type
     modules*: Table[string, LspModule] ## Every compiled module with source.
     importableModules*: Table[string, ModuleInterface]
     hexDeps*: HashSet[string]
+    packageName*: string ## The root package's name.
+    dependencies*: HashSet[string] ## The root package's direct dependencies.
+    devDependencies*: HashSet[string]
 
 func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
   Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
@@ -545,3 +548,85 @@ proc renameFiles*(self: LspProject, renames: seq[(string, string)]): WorkspaceEd
   for (oldName, newName) in renames:
     renameModuleOccurrences(oldName, newName, self.importableModules, self.sources,
                             result.changes)
+
+# -- Completion ------------------------------------------------------------------------
+
+proc completion*(self: LspProject, moduleName: string, position: Position,
+                 src: string): Option[seq[CompletionItem]] =
+  ## Upstream `LanguageServerEngine::completion`. `src` is the buffer, which
+  ## may differ from the code of the last compiled module.
+  if moduleName notin self.modules: return
+  let module = self.modules[moduleName]
+  var completer = newCompleter(src, position, CompletionProject(
+    importableModules: self.importableModules, packageName: self.packageName,
+    dependencies: self.dependencies, devDependencies: self.devDependencies), module)
+  let byteIndex = completer.moduleLineNumbers.byteIndex(position)
+
+  # No completions inside a comment.
+  if module.extra.isWithinComment(byteIndex): return
+
+  # An import being written is handled apart from the rest.
+  let imports = completer.importCompletions()
+  if imports.isSome: return imports
+
+  let found = module.ast.findNode(byteIndex)
+  if found.isNone: return
+  let node = found.get
+
+  case node.kind
+  of loPatternSpread, loPattern, loStringPrefixPatternPrefixAlias,
+     loStringPrefixPatternSuffix: none(seq[CompletionItem])
+  of loExpression:
+    let expression = node.vExpression.expression
+    let position = node.vExpression.position
+    case expression.kind
+    # No completions while typing inside a string.
+    of teString: none(seq[CompletionItem])
+    of teCall:
+      some(completer.completionValues() &
+           completer.completionLabels(expression.vCall.fun[], expression.vCall.arguments))
+    of teRecordUpdate:
+      some(completer.completionValues() &
+           completer.completionLabels(expression.vRecordUpdate.constructor[],
+                                      expression.vRecordUpdate.arguments))
+    of teRecordAccess:
+      completer.expectedType = some(expression.vRecordAccess.typ)
+      some(completer.completionValues() &
+           completer.completionFieldAccessors(expression.vRecordAccess.record[].typ))
+    else:
+      if position.kind == epArgumentOrLabel:
+        let p = position.vArgumentOrLabel
+        some(completer.completionValues() &
+             completer.completionLabels(p.calledFunction, p.functionArguments))
+      elif position.kind == epExpression and expression.kind == teFn:
+        # Inside a function's body the expected type is not the function's.
+        some(completer.completionValues())
+      else:
+        completer.expectedType = some(expression.typ)
+        some(completer.completionValues())
+  of loConstant:
+    if node.vConstant.kind == coString: none(seq[CompletionItem])
+    else: some(completer.completionValues())
+  of loModuleFunction: some(completer.completionTypes())
+  of loStatement, loFunctionBody: some(completer.completionValues())
+  of loModuleTypeAlias, loModuleCustomType, loVariantConstructorDefinition:
+    some(completer.completionTypes())
+  of loModuleImport:
+    # Unqualified values, when the import completions found nothing.
+    let name = node.vModuleImport.module
+    if name notin self.importableModules: none(seq[CompletionItem])
+    else: some(completer.unqualifiedCompletionsFromModule(self.importableModules[name], true))
+  of loModuleConstant: some(completer.completionValues())
+  of loUnqualifiedImport, loArg: none(seq[CompletionItem])
+  of loAnnotation: some(completer.completionTypes())
+  of loLabel, loRecordLabelDefinition, loRecordLabelUsage, loFunctionLabelDefinition,
+     loFunctionLabelUsage: none(seq[CompletionItem])
+  of loRecordAccessLabel:
+    let r = node.vRecordAccessLabel
+    completer.expectedType = some(r.fieldType)
+    some(completer.completionValues() & completer.completionFieldAccessors(r.recordType))
+  of loModuleName:
+    if node.vModuleName.layer == laType: some(completer.completionTypes())
+    else: some(completer.completionValues())
+  of loClauseGuard: some(completer.completionValues())
+  of loTypeVariable: none(seq[CompletionItem])

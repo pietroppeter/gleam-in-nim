@@ -958,21 +958,21 @@
         {
           "id": "lsp-completion",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Language server: completion, rename, signature help",
-          "what": "Features that need a fault tolerant tree.",
+          "what": "Features that need a fault tolerant tree (posts the-signature-as-you-type, renaming-without-breaking, what-to-type-next).",
           "done_when": "The matching snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
-          "pr": "",
+          "post": "what-to-type-next",
+          "pr": "86",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-code-actions",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: code actions",
           "what": "The long tail of code actions.",
           "done_when": "All 1,530 language server snapshots reproduce.",
@@ -980,7 +980,8 @@
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "browser",
