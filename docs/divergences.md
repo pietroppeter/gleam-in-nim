@@ -23,3 +23,10 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   insertion order: one answer, the one the reference gives with that order. Decision 0012 and
   the post *The resolver changes its mind*. (`pubgrub/internal/core.nim`,
   `addIncompatibilityFromDependencies`.)
+
+- **Which variable an alternative pattern misses.** When an alternative pattern of a clause
+  (`a as b | _`) binds fewer variables than the first one, the error names one of the missing
+  ones. Upstream takes the first of a `HashSet`, so the name changes from run to run when more
+  than one is missing (`a` in about half the runs, `b` in the other half). The port takes the
+  first of a Nim `HashSet`, which is always the same. (`typ/pattern.nim`,
+  `inferAlternativeMultiPattern`; the post *Typing a case*.)

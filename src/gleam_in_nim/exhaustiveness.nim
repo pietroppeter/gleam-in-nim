@@ -78,7 +78,7 @@ import ./typ
 export typ
 
 import std/[algorithm, deques, options, sequtils, sets, strutils, tables]
-import ./strings
+import ./[rust_debug, strings]
 
 type
   CaseEnvironment* = ref object of RootObj
@@ -2159,6 +2159,7 @@ func intToBits*(value: BigInt, readSize: ReadSize, endianness: ast.Endianness,
   let bytesSize = bytes.len * 8
 
   var bits: seq[bool]
+  var head = 0
   if bytesSize == size:
     bits = bytesToBits(bytes)
   elif endianness == enBig and bytesSize > size:
@@ -2166,6 +2167,7 @@ func intToBits*(value: BigInt, readSize: ReadSize, endianness: ast.Endianness,
     # we may need to slice off up a couple bits if the read size is not a multiple of 8.
     # <3:4> yields the bytes [0b0000_0011]. We slice off 4 bits and get 0011
     bits = bytesToBits(bytes)[bytesSize - size .. ^1]
+    head = bytesSize - size
   elif endianness == enBig:
     # If the number needs fewer bits than the read size, we pad it.
     # <3:9> yields the bytes [0b0000_0011]. We add one digit and get 0_0000_0011
@@ -2184,7 +2186,7 @@ func intToBits*(value: BigInt, readSize: ReadSize, endianness: ast.Endianness,
       bits.setLen(size)
   else:
     bits = bytesToBits(bytes) & newSeqWith(size - bytesSize, padDigit)
-  IntBits(ok: true, bits: bits)
+  IntBits(ok: true, bits: bits, head: head)
 
 func segmentMatchedValue(
     segment: TypedPatternBitArraySegment,
@@ -2391,3 +2393,32 @@ proc bitArrayToTests(
       vMatch: MatchTest(value: value, readAction: readAction))
 
     previousEnd = previousEnd.addSize(segmentSize)
+
+proc rustDebugHook*(x: IntBits, indent: string, into: var string) =
+  ## `{:#?}` of upstream's `Result<BitVec<u8, Msb0>, IntToBitsError>`. A
+  ## `BitVec` prints its pointer (which the comparison tools blank), the
+  ## index of its first bit in binary, its length and its capacity in bits:
+  ## the bytes it holds, less the head.
+  let inner = indent & "    "
+  if not x.ok:
+    into.add "Err(\n" & inner
+    debugFmt(x.error, inner, into)
+    into.add ",\n" & indent & ")"
+    return
+  let size = x.bits.len
+  let capacity = (x.head + size + 7) div 8 * 8 - x.head
+  var head = ""
+  for shift in countdown(2, 0):
+    head.add (if ((x.head shr shift) and 1) == 1: '1' else: '0')
+  into.add "Ok(\n" & inner & "BitVec<u8, bitvec::order::Msb0> {\n"
+  into.add inner & "    addr: 0x0,\n"
+  into.add inner & "    head: " & head & ",\n"
+  into.add inner & "    bits: " & $size & ",\n"
+  into.add inner & "    capacity: " & $capacity & ",\n"
+  into.add inner & "} ["
+  if size > 0:
+    into.add "\n"
+    for bit in x.bits:
+      into.add inner & "    " & (if bit: "1" else: "0") & ",\n"
+    into.add inner
+  into.add "],\n" & indent & ")"
