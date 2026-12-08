@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZD | Talking to the editor | How an editor and the language server talk: framed JSON on standard input and output, a buffer that waits for you to stop typing, and file URLs that turn into paths in surprising ways. Ported and checked on generated message streams.
+## devlog: 8 Dec 2026 ZE | Talking to the editor | How an editor and the language server talk: framed JSON on standard input and output, a buffer that waits for you to stop typing, and file URLs that turn into paths in surprising ways. Ported and checked on generated message streams.
 ## kind: port
 import std/[json, options, streams, strutils]
 import nimib

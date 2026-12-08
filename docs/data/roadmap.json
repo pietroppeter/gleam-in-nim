@@ -845,7 +845,7 @@
           "status": "started",
           "owner": "Port the project compiler",
           "title": "Project compiler",
-          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module).",
+          "what": "Many packages, incremental builds, caches, native files, Erlang and Elixir dependencies. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild; the package compiler still copies them for each module; the side quest where-the-time-goes measured it as the largest cost left in compile-package).",
           "done_when": "test-project-compiler cases reproduce.",
           "components": [
             "build"
@@ -1088,7 +1088,7 @@
       {
         "id": "side-where-time-goes",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes",
         "what": "After M3 the port writes the same files as gleam, about eight times slower on gleam_stdlib. Profile both compilers on the same packages, find where the port spends its time and why (Nim value semantics, copies, allocation), and see how Rust's compiler avoids it.",
         "done_when": "The post measures both compilers on its page or from a committed data file, names the hot spots with a profile, and its lessons are carried out or filed.",
@@ -1096,7 +1096,7 @@
           "build",
           "typer"
         ],
-        "post": "",
+        "post": "where-the-time-goes",
         "pr": "",
         "owner": "Plan the compiler port"
       }
