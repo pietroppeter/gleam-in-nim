@@ -22,6 +22,8 @@ import ../[build, clap, error, io, paths]
 import ../analyse/inferred
 import ../build/[module, project_compiler, telemetry]
 import ./[cli, compile_package, format, fs, lsp, run]
+import ./new as clinew
+import ./fix as clifix
 import ./docs as clidocs
 import ./exports  # `export` is a keyword in Nim
 import ./build as clibuild
@@ -434,7 +436,7 @@ proc notPorted(name: string) {.noreturn.} =
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export escript", "export erlang-shipment",
                          "export javascript-prelude", "export typescript-prelude",
-                         "export package-interface", "export package-information"]
+                         "export package-interface", "export package-information", "new", "fix"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -487,6 +489,16 @@ proc run*(m: Matches, directory: string) =
     exports.packageInterface(findProjectPaths(directory), m.get("output"))
   of "export package-information":
     exports.packageInformation(findProjectPaths(directory), m.get("output"))
+  of "new":
+    clinew.create(clinew.NewOptions(
+      projectRoot: m.get("project_root").get,
+      name: m.get("name"),
+      temp: if m.get("template").get.toLowerAscii == "javascript": clinew.tJavaScript
+            else: clinew.tErlang,
+      skipGit: m.has("skip_git"),
+      skipGithub: m.has("skip_github")), CompilerVersion)
+  of "fix":
+    clifix.run(findProjectPaths(directory))
   else:
     notPorted(name)
 
