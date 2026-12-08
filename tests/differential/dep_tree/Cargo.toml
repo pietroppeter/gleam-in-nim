@@ -1,0 +1,14 @@
+# The Rust half of the differential test of the module order: upstream's
+# compiler-core/src/dep_tree.rs, compiled as is, with petgraph at the version of
+# the pinned lock file (see tools/deptreecheck.nim).
+[package]
+name = "dep-tree-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+petgraph = "=0.8.3"
+ecow = "0"
+
+[workspace]

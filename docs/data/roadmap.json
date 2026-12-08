@@ -671,7 +671,7 @@
           "kind": "port",
           "status": "started",
           "title": "Package compiler and compile-package",
-          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild, which spent half an hour copying).",
+          "what": "Load a package, order its modules, analyse, generate, write; the compile-package command. In three parts: loading (io, the .cache_meta files, the module loader), the .cache files (metadata.rs, handed over by the corpus thread) and the package loader, then compiling. Share the module interfaces between analyses instead of copying them: a Nim Table of values copies, upstream borrows (found by the side quest types-in-the-wild, which spent half an hour copying).",
           "done_when": "test-package-compiler cases reproduce.",
           "components": [
             "build",

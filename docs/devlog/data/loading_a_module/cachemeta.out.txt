@@ -1,0 +1,3 @@
+cachemetacheck: 5399 cases (399 Gleam files, 5000 random): 1383 identical, 4016 same length (map order is upstream's random), 0 different
+cachemetacheck: 5399 cases (399 Gleam files, 5000 random): 1371 identical, 4028 same length (map order is upstream's random), 0 different
+cachemetacheck: 5399 cases (399 Gleam files, 5000 random): 1410 identical, 3989 same length (map order is upstream's random), 0 different

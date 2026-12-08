@@ -1,5 +1,5 @@
 deps/
-build/
+/build/
 nimcache/
 # every page is generated (docs/all.nim) and built by CI (.github/workflows/pages.yml)
 *.html
@@ -16,6 +16,6 @@ tests/test_*
 .corpus-cache/
 tools/corpus
 # what the tools of the port write while they work (tools/difftest.nim, compiled tools)
-build/
+/build/
 tools/links
 tools/drift

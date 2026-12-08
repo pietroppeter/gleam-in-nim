@@ -122,10 +122,10 @@
       "stage": "build",
       "rust_code": 5394,
       "rust_tests": 2247,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/build.nim, build/module_loader.nim, build/package_loader/gleam_file.nim, build/package_compiler/inputs.nim, bitcode.nim, xxh3.nim",
+      "post": "loading-a-module",
+      "notes": "So far: the module loader (upstream tests pass), the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). Next: metadata.rs and the package loader, then the package compiler."
     },
     {
       "module": "compiler-core/call_graph",
@@ -235,7 +235,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim, error/type_errors.nim",
       "post": "type-error-messages",
-      "notes": "So far: text wrapping, syntax errors (the Error::Parse arm, post syntax-errors) and type errors (the Error::Type arm: every message of the type checker, identical to the reference on all 665 recorded errors and the 623 error snapshots, post type-error-messages). The other variants come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
+      "notes": "So far: text wrapping, syntax errors (the Error::Parse arm, post syntax-errors) and type errors (the Error::Type arm: every message of the type checker, identical to the reference on all 665 recorded errors and the 623 error snapshots, post type-error-messages). The Error enum has the variants the package compiler raises, with their messages (post loading-a-module); the others come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
     },
     {
       "module": "compiler-core/exhaustiveness",
@@ -262,10 +262,10 @@
       "stage": "build",
       "rust_code": 1067,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/io.nim, io/memory.nim, error/file_io.nim",
+      "post": "loading-a-module",
+      "notes": "The file system traits (one ref object with methods), the camino path functions the build uses, the in-memory file system with its tests. The real file system comes with the command line."
     },
     {
       "module": "compiler-core/javascript",
@@ -295,7 +295,7 @@
       "status": "planned",
       "nim": "",
       "post": "",
-      "notes": ""
+      "notes": "Moved to the package-compiler step (the corpus thread handed it over): next."
     },
     {
       "module": "compiler-core/package_interface",
@@ -342,10 +342,10 @@
       "stage": "build",
       "rust_code": 212,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/paths.nim",
+      "post": "loading-a-module",
+      "notes": "All of it; the user cache directory comes from std/os getCacheDir instead of the crate dirs-next."
     },
     {
       "module": "compiler-core/reference",
@@ -415,7 +415,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/warning.nim",
       "post": "warning-messages",
-      "notes": "The Warning enum and every message (to_diagnostic, pretty): identical to the reference on all 832 recorded warnings and the 348 warning snapshots (tools/errorcheck.sh). Left: the emitters, which come with the build. Finding the warnings is the type checker's work (the infer steps)."
+      "notes": "The Warning enum and every message (to_diagnostic, pretty): identical to the reference on all 832 recorded warnings and the 348 warning snapshots (tools/errorcheck.sh). The emitters (WarningEmitter, the null and vector ones, TypeWarningEmitter) came with the package compiler (post loading-a-module). Finding the warnings is the type checker's work (the infer steps)."
     },
     {
       "module": "compiler-wasm",

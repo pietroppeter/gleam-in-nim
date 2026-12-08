@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/warning.rs
-## (the `Warning` enum, `DeprecatedSyntaxWarning` and the messages: `to_diagnostic`, `pretty`; the emitters wait for the build)
+## (the `Warning` enum, `DeprecatedSyntaxWarning`, the emitters and the messages: `to_diagnostic`, `pretty`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -7,8 +7,8 @@
 
 ## Warnings: the ones the parser gives (syntax that still parses but is
 ## deprecated), the type checker's (wrapped in `wkType` with the module they
-## are about) and the build's, and the message each one prints. The emitters
-## of warning.rs wait for the build.
+## are about) and the build's, the emitters that collect them, and the message
+## each one prints.
 
 import std/[options, strformat]
 import ./[ast, build, diagnostic, rust_enum, src_span, termcolor, typ]
@@ -121,6 +121,83 @@ type
     of wkDeprecatedSyntax: vDeprecatedSyntax*: WarningDeprecatedSyntax
     of wkEmptyModule: vEmptyModule*: WarningEmptyModule
     of wkDetachedDocComment: vDetachedDocComment*: WarningDetachedDocComment
+
+# -- The emitters ----------------------------------------------------------------
+
+type
+  WarningEmitterIO* = ref object of RootObj
+    ## Upstream's trait `WarningEmitterIO`: where emitted warnings go.
+
+  NullWarningEmitterIO* = ref object of WarningEmitterIO
+
+  VectorWarningEmitterIO* = ref object of WarningEmitterIO
+    warnings*: seq[Warning]
+
+  WarningEmitter* = ref object
+    count: int
+      ## The number of warnings emitted.
+      ## In the context of the project compiler this is the count for the root
+      ## package only, the count is reset back to zero after the dependencies are
+      ## compiled.
+    emitter: WarningEmitterIO
+
+  TypeWarningEmitter* = object
+    modulePath: string
+    moduleSrc: string
+    emitter: WarningEmitter
+
+method emitWarning*(self: WarningEmitterIO, warning: Warning) {.base.} =
+  raiseAssert "WarningEmitterIO.emitWarning is not implemented"
+
+method emitWarning*(self: NullWarningEmitterIO, warning: Warning) = discard
+
+method emitWarning*(self: VectorWarningEmitterIO, warning: Warning) =
+  self.warnings.add warning
+
+proc newVectorWarningEmitterIO*(): VectorWarningEmitterIO = VectorWarningEmitterIO()
+
+proc take*(self: VectorWarningEmitterIO): seq[Warning] =
+  result = move self.warnings
+  self.warnings = @[]
+
+proc reset*(self: VectorWarningEmitterIO) = self.warnings.setLen 0
+
+proc pop*(self: VectorWarningEmitterIO): Option[Warning] =
+  if self.warnings.len == 0: none(Warning) else: some(self.warnings.pop())
+
+proc newWarningEmitter*(emitter: WarningEmitterIO): WarningEmitter =
+  WarningEmitter(count: 0, emitter: emitter)
+
+proc nullWarningEmitter*(): WarningEmitter =
+  ## Upstream `WarningEmitter::null`.
+  newWarningEmitter(NullWarningEmitterIO())
+
+proc resetCount*(self: WarningEmitter) = self.count = 0
+
+proc count*(self: WarningEmitter): int = self.count
+
+proc emit*(self: WarningEmitter, warning: Warning) =
+  inc self.count
+  self.emitter.emitWarning(warning)
+
+proc vectorWarningEmitter*(): (WarningEmitter, VectorWarningEmitterIO) =
+  ## Upstream `WarningEmitter::vector`.
+  let io = newVectorWarningEmitterIO()
+  (newWarningEmitter(io), io)
+
+proc newTypeWarningEmitter*(modulePath, moduleSrc: string,
+                            emitter: WarningEmitter): TypeWarningEmitter =
+  TypeWarningEmitter(modulePath: modulePath, moduleSrc: moduleSrc, emitter: emitter)
+
+proc nullTypeWarningEmitter*(): TypeWarningEmitter =
+  ## Upstream `TypeWarningEmitter::null`.
+  TypeWarningEmitter(modulePath: "", moduleSrc: "", emitter: nullWarningEmitter())
+
+proc emit*(self: TypeWarningEmitter, warning: typerror.Warning) =
+  let boxed = new typerror.Warning
+  boxed[] = warning
+  self.emitter.emit Warning(kind: wkType, vType: WarningType(
+    path: self.modulePath, src: self.moduleSrc, warning: boxed))
 
 # -- The messages ----------------------------------------------------------------
 

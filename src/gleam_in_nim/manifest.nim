@@ -75,7 +75,7 @@ func base16Decode(src: string, error: var string): seq[uint8] =
     result.add uint8(r0 shl 4 or r1)
     i += 2
 
-func encodeUpper(bytes: seq[uint8]): string =
+func encodeUpper*(bytes: seq[uint8]): string =
   const digits = "0123456789ABCDEF"
   for b in bytes:
     result.add digits[int(b shr 4)]

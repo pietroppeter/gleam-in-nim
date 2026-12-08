@@ -45,7 +45,7 @@ suite "error and warning messages":
   test "the modules that failed are printed sorted by path":
     proc reserved(name: string): FailedModule =
       FailedModule(path: "/src/" & name & ".gleam", src: "", names: initNames(),
-        errors: @[Error(kind: erReservedModuleName,
+        errors: @[typerror.Error(kind: erReservedModuleName,
           vReservedModuleName: ErrorReservedModuleName(name: name))])
     let printed = prettyTypeErrorString(@[reserved("b"), reserved("a")])
     check printed.find("`a`") < printed.find("`b`")
