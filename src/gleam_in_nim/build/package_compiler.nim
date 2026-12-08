@@ -159,7 +159,7 @@ proc inferModule(self: PackageModulesAnalyser, path, code: string, origin: Origi
     target: self.target,
     ids: self.ids,
     origin: origin,
-    importableModules: self.moduleInterfaces[],
+    importableModules: self.moduleInterfaces,
     warnings: sink,
     directDependencies: self.directDependencies,
     devDependencies: self.devDependencies,
