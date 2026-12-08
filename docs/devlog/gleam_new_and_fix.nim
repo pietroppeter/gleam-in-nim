@@ -90,7 +90,7 @@ nbNote("""
 Every case gives the same files with the same bytes, the same output and the same error, and
 so does the compiled `gleamc new` when the script runs it instead of the reference. One case
 is a name of dashes only: clap reads `-------` as an option, so the script passes `--` first,
-which `gleamc` now understands too.
+as the port's own reading of the command line does too.
 """, nkDone, "Identical")
 
 nbNote("""

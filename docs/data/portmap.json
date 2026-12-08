@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 56,
-      "code": 31061
+      "files": 54,
+      "code": 30260
     },
     "draft": {
-      "files": 44,
-      "code": 34992
+      "files": 46,
+      "code": 35793
     },
     "verified": {
       "files": 17,
@@ -38,8 +38,8 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 6120,
-      "draft": 779,
+      "todo": 5319,
+      "draft": 1580,
       "verified": 537,
       "conformant": 0,
       "skip": 0
@@ -353,8 +353,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/format.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/fs.rs",
@@ -431,8 +433,10 @@
       "test": false,
       "snaps": 1,
       "cases": 4,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/lib.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/lsp.rs",

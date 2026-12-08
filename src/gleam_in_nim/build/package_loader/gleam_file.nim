@@ -67,7 +67,7 @@ func isModuleSegment(s: string): bool =
     if c notin {'_', 'a' .. 'z', '0' .. '9'}: return false
   true
 
-func isGleamPath(path, dir: string): bool =
+func isGleamPath*(path, dir: string): bool =
   ## Upstream matches the path relative to `dir` with the regular expression
   ## `^([a-z][_a-z0-9]*(/|\\))*[a-z][_a-z0-9]*\.gleam$`.
   let relative = path.stripPrefix(dir)
