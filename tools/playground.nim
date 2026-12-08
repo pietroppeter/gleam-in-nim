@@ -15,7 +15,7 @@
 ## Not a port of anything upstream: a tool of this repository.
 
 import std/[algorithm, base64, json, options, sets, strutils, tables]
-import ../src/gleam_in_nim/[analyse, build, config, error, io, metadata, paths, uid, warning]
+import ../src/gleam_in_nim/[analyse, build, config, error, metadata, paths, uid, warning]
 import ../src/gleam_in_nim/build/[package_compiler, package_loader, telemetry]
 import ../src/gleam_in_nim/io/memory
 import ../src/gleam_in_nim/hexpm/version

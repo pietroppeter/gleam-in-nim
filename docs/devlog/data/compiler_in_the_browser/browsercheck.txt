@@ -1,0 +1,3 @@
+cases: 153 packages (35 against the precompiled gleam_stdlib)
+C: 0.9 s, JavaScript (Node): 255.7 s
+summary: 306/306 compilations identical (234 compiled, 72 with an error), 1564611 bytes of report

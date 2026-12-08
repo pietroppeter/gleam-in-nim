@@ -13,7 +13,7 @@
 ## (see the porting guide). `Position` is the one type this file takes from
 ## the `lsp_types` crate: a zero-based line and a UTF-16 column.
 
-import std/[algorithm, tables, unicode]
+import std/[algorithm, tables]
 
 type SrcSpan* = object
   start*: int
