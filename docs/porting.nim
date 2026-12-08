@@ -99,6 +99,7 @@ nbText: """
 | `impl Display` | `proc `$`` |
 | `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
 | `#[derive(Deserialize)]`, `impl Deserialize` (reading TOML) | a proc `read<Type>(v: Value): Type` over the procs of `toml_de`; a struct is a `StructSpec`. *[Decision 0016](../decisions/#0016-what-serde-does-for-gleam-s-config-types-is-a-few-shared-procs); the words and spans of the errors are serde's and toml's* |
+| `#[derive(Serialize, Deserialize)]` written with bitcode (the `.cache` files) | nothing per type: the generic walker of `metadata.nim` goes over the Nim value next to the shape of the Rust type, traced from gleam-core into `metadata/serde_shapes.json`. *So a Nim type of the interface keeps the Rust fields and variants in the Rust order, and `checkShapes` (in `test_metadata.nim`) says where it does not. Rust's `type_`, `end` and `return_` are Nim's `typ`, `stop` and `returns`; a new rename goes in the walker's table* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
 | a string literal with `\` at the end of a line | `"..." & "..."`. *The backslash joins the next line and drops its leading spaces; a line break without one stays in the text, so write it as `\n`* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
