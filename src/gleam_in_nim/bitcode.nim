@@ -5,9 +5,10 @@
 # (MIT OR Apache-2.0; this file takes Apache-2.0, the licence of the
 # repository), the version in the lock file of the reference compiler: the
 # parts that its `serde` serializer and deserializer use for the types Gleam
-# writes with it (`CacheMetadata`, the `.cache_meta` files): src/pack.rs,
-# src/pack_ints.rs, src/length.rs, src/str.rs, src/bool.rs, src/consume.rs and
-# the order of buffers of src/serde/ser.rs and src/serde/de.rs.
+# writes with it (`CacheMetadata` in the `.cache_meta` files, `ModuleInterface`
+# in the `.cache` files): src/pack.rs, src/pack_ints.rs, src/length.rs,
+# src/str.rs, src/bool.rs, src/consume.rs, src/serde/ser.rs, src/serde/de.rs
+# and src/serde/variant.rs.
 # https://github.com/SoftbearStudios/bitcode
 
 ## bitcode, the binary format of Gleam's cache metadata.
@@ -19,11 +20,14 @@
 ## fewest bytes their range needs, small bytes share a byte, eight booleans
 ## make a byte.
 ##
-## Gleam serializes one struct with it, so this module gives the buffers
-## (`Writer` and `Reader`) and the caller walks its own type in the same order
-## bitcode's serde walks it (see `build/package_compiler.nim`). A buffer whose
-## place was never reached (the elements of an empty list) is not written.
+## This module gives the packings, the buffers (`Writer`, `Reader`) and the
+## lazy tree of serde (`Serializer`, `Deserializer`): the walker of a value
+## asks for the node of each place as serde would. `CacheMetadata` is walked
+## by hand (`build/package_compiler/inputs.nim`), `ModuleInterface` by the
+## generic walker of `metadata.nim`. A buffer whose place was never reached
+## (the elements of an empty list) is not written.
 
+import std/sequtils
 from std/unicode import validateUtf8
 
 type
@@ -152,18 +156,28 @@ proc packBools*(w: var Writer, bools: openArray[bool]) =
 proc unpackBools*(r: var Reader, n: int): seq[bool] =
   for b in r.unpackArithmetic(n, 2): result.add b != 0
 
-proc packBytes*(w: var Writer, bytes: openArray[uint8]) =
-  ## `pack_bytes` for unsigned bytes: when they all are below 16 (or within 16
-  ## of the smallest), several share a byte.
+proc packBytes*(w: var Writer, bytes: openArray[uint8], signed = false) =
+  ## `pack_bytes` for bytes (`signed` for `i8`): when they all are below 16
+  ## (or within 16 of the smallest), several share a byte.
   if skipBytePacking(bytes.len):
     w.bytes.add bytes
     return
-  var lo = 255'u8
-  var hi = 0'u8
-  for b in bytes:
-    lo = min(lo, b)
-    hi = max(hi, b)
-  let basic = newBytePacking(hi)
+  var lo, hi: uint8
+  if signed:
+    var slo = 127'i8
+    var shi = -128'i8
+    for b in bytes:
+      slo = min(slo, cast[int8](b))
+      shi = max(shi, cast[int8](b))
+    (lo, hi) = (cast[uint8](slo), cast[uint8](shi))
+  else:
+    lo = 255'u8
+    hi = 0'u8
+    for b in bytes:
+      lo = min(lo, b)
+      hi = max(hi, b)
+  # i8 packs as u8 if positive; a negative cannot without the offset.
+  let basic = if signed and lo >= 128'u8: bp256 else: newBytePacking(hi)
   # If subtracting the smallest makes a better packing, do it.
   let offset = newBytePacking(hi - lo)
   var bytes = @bytes
@@ -231,35 +245,58 @@ proc readLe(r: var Reader, size: int): uint64 =
 func skipIntPacking(bits, n: int): bool =
   bits == 8 or n == 0 or (bits == 16 and n == 1)
 
-proc packInts*(w: var Writer, ints: openArray[uint64], bits: int) =
-  ## `pack_ints` for unsigned integers of `bits` bits (`usize` is 64): a
-  ## header byte says the size every integer is written in, and whether the
-  ## smallest was subtracted first (then the smallest follows the header).
+func signExtend(v: uint64, bits: int): int64 =
+  if bits == 64: cast[int64](v)
+  else:
+    let shift = 64 - bits
+    ashr(cast[int64](v shl shift), shift)
+
+proc packInts*(w: var Writer, ints: openArray[uint64], bits: int, signed = false) =
+  ## `pack_ints` for integers of `bits` bits (`usize` is 64; `signed` for
+  ## `i16` to `i64`, given as their bits): a header byte says the size every
+  ## integer is written in, and whether the smallest was subtracted first
+  ## (then the smallest follows the header).
+  if signed and bits == 8:
+    w.packBytes(toOpenArray(ints.mapIt(uint8(it)), 0, ints.len - 1), signed = true)
+    return
   let none = noPacking(bits)
+  let mask = maxOf(bits)
   var basic = none
   var minMax = false
   var lo, hi: uint64
   if not skipIntPacking(bits, ints.len):
     # A sample of 16 avoids scanning the whole slice when it cannot pack.
+    var slo = high(int64)
+    var shi = low(int64)
+    template scan(vs: untyped) =
+      for v in vs:
+        if signed:
+          slo = min(slo, signExtend(v, bits))
+          shi = max(shi, signExtend(v, bits))
+        else:
+          lo = min(lo, v)
+          hi = max(hi, v)
     lo = high(uint64)
     hi = 0
-    for v in ints[0 ..< min(ints.len, 16)]:
-      lo = min(lo, v)
-      hi = max(hi, v)
-    if newIntPacking(hi - lo) == none:
+    scan(ints[0 ..< min(ints.len, 16)])
+    if signed: (lo, hi) = (cast[uint64](slo) and mask, cast[uint64](shi) and mask)
+    if newIntPacking((hi - lo) and mask) == none:
       none.write(w, bits, false)
     else:
-      for v in ints[min(ints.len, 16) .. ^1]:
-        lo = min(lo, v)
-        hi = max(hi, v)
-      basic = newIntPacking(hi)
+      scan(ints[min(ints.len, 16) .. ^1])
+      if signed:
+        (lo, hi) = (cast[uint64](slo) and mask, cast[uint64](shi) and mask)
+        # Signed ints pack as unsigned ints if positive.
+        basic = if slo >= 0: newIntPacking(hi) else: none
+      else:
+        basic = newIntPacking(hi)
       minMax = true
   var ints = @ints
   var p = basic
   if minMax:
-    let offset = newIntPacking(hi - lo)
+    let offset = newIntPacking((hi - lo) and mask)
     if offset > basic and ints.len > 5:
-      for v in ints.mitems: v = v - lo
+      for v in ints.mitems: v = (v - lo) and mask
       offset.write(w, bits, true)
       w.writeLe(lo, bits div 8)
       p = offset
@@ -350,3 +387,254 @@ proc unpackStrs*(r: var Reader, n: int): seq[string] =
   var all = newString(total)
   for i, b in bytes: all[i] = char(b)
   if validateUtf8(all) != -1: fail("invalid utf8")
+
+# --- serde/ser.rs, serde/de.rs, serde/variant.rs: the lazy tree of buffers.
+#
+# A walker of a value (see `metadata.nim`) calls these procs with the node of
+# the place it is at. A node becomes a buffer of one kind the first time a
+# value reaches it, and takes the next index: the bytes are the buffers in
+# index order. A struct or tuple has no buffer, only one node per field; an
+# enum has the buffer of its variant indexes and one node per variant.
+
+type
+  IntKind* = enum
+    ## The integer types of serde, with their width and sign. `f64` is `u64`,
+    ## `char` is `u32`, `usize` is `u64`.
+    ikU8, ikU16, ikU32, ikU64, ikI8, ikI16, ikI32, ikI64
+
+  NodeKind = enum
+    nkUnspecified, nkBool, nkInt, nkStr, nkSeq, nkMap, nkTuple, nkEnum
+
+  EncoderNode* = ref object
+    ## `LazyEncoder`.
+    kind: NodeKind
+    index: int
+    intKind: IntKind
+    bools: seq[bool]
+    ints: seq[uint64]
+    strs: seq[string]
+    lengths: seq[int]
+    children: seq[EncoderNode]
+      ## seq: the elements; map: keys and values; tuple: the fields; enum:
+      ## one per variant index met.
+    variants: seq[uint8]
+
+  Serializer* = object
+    root*: EncoderNode
+    indexAlloc: int
+
+func bits*(k: IntKind): int =
+  case k
+  of ikU8, ikI8: 8
+  of ikU16, ikI16: 16
+  of ikU32, ikI32: 32
+  of ikU64, ikI64: 64
+
+func signed*(k: IntKind): bool = k >= ikI8
+
+proc typeChanged() {.noreturn.} =
+  raise newException(BitcodeError, "type changed")
+
+func initSerializer*(): Serializer =
+  Serializer(root: EncoderNode())
+
+proc specify(s: var Serializer, n: EncoderNode, kind: NodeKind) =
+  if n.kind == kind: return
+  if n.kind != nkUnspecified: typeChanged()
+  n.kind = kind
+  if kind != nkTuple:
+    n.index = s.indexAlloc
+    inc s.indexAlloc
+
+proc encBool*(s: var Serializer, n: EncoderNode, v: bool) =
+  s.specify(n, nkBool)
+  n.bools.add v
+
+proc encInt*(s: var Serializer, n: EncoderNode, k: IntKind, v: uint64) =
+  ## `v` holds the bits of the integer (a negative one is two's complement).
+  if n.kind == nkInt and n.intKind != k: typeChanged()
+  s.specify(n, nkInt)
+  n.intKind = k
+  n.ints.add(if k.bits == 64: v else: v and ((1'u64 shl k.bits) - 1))
+
+proc encStr*(s: var Serializer, n: EncoderNode, v: string) =
+  s.specify(n, nkStr)
+  n.strs.add v
+
+proc encSeq*(s: var Serializer, n: EncoderNode, len: int): EncoderNode =
+  ## The node of the elements.
+  s.specify(n, nkSeq)
+  n.lengths.add len
+  if n.children.len == 0: n.children = @[EncoderNode()]
+  n.children[0]
+
+proc encMap*(s: var Serializer, n: EncoderNode, len: int): (EncoderNode, EncoderNode) =
+  ## The nodes of the keys and of the values.
+  s.specify(n, nkMap)
+  n.lengths.add len
+  if n.children.len == 0: n.children = @[EncoderNode(), EncoderNode()]
+  (n.children[0], n.children[1])
+
+proc encTuple*(s: var Serializer, n: EncoderNode, len: int): seq[EncoderNode] =
+  ## The nodes of the fields of a tuple or struct; one field is the node
+  ## itself.
+  if len == 1: return @[n]
+  if n.kind != nkTuple:
+    s.specify(n, nkTuple)
+    for i in 0 ..< len: n.children.add EncoderNode()
+  elif n.children.len != len: typeChanged()
+  n.children
+
+proc encUnitVariant*(s: var Serializer, n: EncoderNode, index: int) =
+  if index > 255: raise newException(BitcodeError,
+    "enums with more than 256 variants are unsupported")
+  s.specify(n, nkEnum)
+  n.variants.add uint8(index)
+
+proc encVariant*(s: var Serializer, n: EncoderNode, index: int): EncoderNode =
+  ## A variant with content: the node of its content.
+  s.encUnitVariant(n, index)
+  while n.children.len <= index: n.children.add EncoderNode()
+  n.children[index]
+
+proc encNone*(s: var Serializer, n: EncoderNode) = s.encUnitVariant(n, 0)
+proc encSome*(s: var Serializer, n: EncoderNode): EncoderNode = s.encVariant(n, 1)
+
+proc collect(n: EncoderNode, buffers: var seq[EncoderNode]) =
+  case n.kind
+  of nkUnspecified: discard
+  of nkTuple:
+    for c in n.children: c.collect(buffers)
+  else:
+    buffers[n.index] = n
+    for c in n.children: c.collect(buffers)
+
+proc finish*(s: Serializer): seq[uint8] =
+  ## `LazyEncoder::collect`: the buffers in the order the walk met them.
+  var buffers = newSeq[EncoderNode](s.indexAlloc)
+  s.root.collect(buffers)
+  var w: Writer
+  for n in buffers:
+    if n == nil: continue
+    case n.kind
+    of nkBool: w.packBools(n.bools)
+    of nkInt: w.packInts(n.ints, n.intKind.bits, n.intKind.signed)
+    of nkStr: w.packStrs(n.strs)
+    of nkSeq, nkMap: w.packLengths(n.lengths)
+    of nkEnum: w.packBytes(n.variants)
+    of nkUnspecified, nkTuple: discard
+  w.bytes
+
+type
+  DecoderNode* = ref object
+    ## `SerdeDecoder`: populated (its buffer read) when first specified.
+    kind: NodeKind
+    populated: bool
+    length: int ## While unspecified: how many values it will hold.
+    intKind: IntKind
+    pos: int
+    bools: seq[bool]
+    ints: seq[uint64]
+    strs: seq[string]
+    lengths: seq[int]
+    children: seq[DecoderNode]
+    variants: seq[uint8]
+
+  Deserializer* = object
+    root*: DecoderNode
+    r: Reader
+
+func initDeserializer*(bytes: openArray[uint8]): Deserializer =
+  Deserializer(root: DecoderNode(populated: true, length: 1), r: initReader(bytes))
+
+proc populate(d: var Deserializer, n: DecoderNode, length: int) =
+  ## `View::populate`: reads the buffer of a node now that its kind is known;
+  ## the nodes under it get their lengths, but read nothing yet.
+  n.populated = true
+  case n.kind
+  of nkUnspecified: n.length = length
+  of nkBool: n.bools = d.r.unpackBools(length)
+  of nkInt:
+    if n.intKind.bits == 8:
+      for b in d.r.unpackBytes(length): n.ints.add uint64(b)
+    else:
+      n.ints = d.r.unpackInts(length, n.intKind.bits)
+  of nkStr: n.strs = d.r.unpackStrs(length)
+  of nkSeq, nkMap:
+    n.lengths = d.r.unpackLengths(length)
+    var sum = 0
+    for l in n.lengths: sum += l
+    for c in n.children: d.populate(c, sum)
+  of nkTuple:
+    for c in n.children: d.populate(c, length)
+  of nkEnum:
+    n.variants = d.r.unpackBytes(length)
+    var histogram: seq[int]
+    for v in n.variants:
+      while histogram.len <= int(v): histogram.add 0
+      inc histogram[int(v)]
+    n.children.setLen 0
+    for count in histogram:
+      let c = DecoderNode()
+      d.populate(c, count)
+      n.children.add c
+
+proc specify(d: var Deserializer, n: DecoderNode, kind: NodeKind,
+             children = 0, intKind = ikU8) =
+  if n.kind == kind:
+    if kind == nkInt and n.intKind.bits != intKind.bits: typeChanged()
+    if kind == nkTuple and n.children.len != children: typeChanged()
+    return
+  if n.kind != nkUnspecified: typeChanged()
+  n.kind = kind
+  n.intKind = intKind
+  for i in 0 ..< children: n.children.add DecoderNode()
+  d.populate(n, n.length)
+
+proc next[T](n: DecoderNode, s: seq[T]): T =
+  if n.pos >= s.len: raise newException(BitcodeError, "length mismatch")
+  result = s[n.pos]
+  inc n.pos
+
+proc decBool*(d: var Deserializer, n: DecoderNode): bool =
+  d.specify(n, nkBool)
+  n.next(n.bools)
+
+proc decInt*(d: var Deserializer, n: DecoderNode, k: IntKind): uint64 =
+  ## The bits of the integer; `signedValue` reads a signed one.
+  d.specify(n, nkInt, intKind = k)
+  n.next(n.ints)
+
+func signedValue*(v: uint64, k: IntKind): int64 = signExtend(v, k.bits)
+
+proc decStr*(d: var Deserializer, n: DecoderNode): string =
+  d.specify(n, nkStr)
+  n.next(n.strs)
+
+proc decSeq*(d: var Deserializer, n: DecoderNode): (int, DecoderNode) =
+  ## The length and the node of the elements.
+  d.specify(n, nkSeq, children = 1)
+  (n.next(n.lengths), n.children[0])
+
+proc decMap*(d: var Deserializer, n: DecoderNode): (int, DecoderNode, DecoderNode) =
+  d.specify(n, nkMap, children = 2)
+  (n.next(n.lengths), n.children[0], n.children[1])
+
+proc decTuple*(d: var Deserializer, n: DecoderNode, len: int): seq[DecoderNode] =
+  if len == 1: return @[n]
+  d.specify(n, nkTuple, children = len)
+  n.children
+
+proc decVariant*(d: var Deserializer, n: DecoderNode): (int, DecoderNode) =
+  ## The variant index and the node of its content.
+  d.specify(n, nkEnum)
+  let v = int(n.next(n.variants))
+  (v, n.children[v])
+
+proc decOption*(d: var Deserializer, n: DecoderNode): (bool, DecoderNode) =
+  ## Whether it is `Some`, and the node of its content.
+  let (v, c) = d.decVariant(n)
+  if v > 1: raise newException(BitcodeError, "invalid option")
+  (v == 1, c)
+
+proc finish*(d: Deserializer) = d.r.expectEof()

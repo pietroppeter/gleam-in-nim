@@ -1,0 +1,4 @@
+serde shapes: 58 Rust types, every Nim type matches
+packages compiled by the reference gleam: 39
+warnings kept in the files: 2 waTodo, 2 waUnusedLiteral, 1 waRedundantAssertAssignment, 1 waModuleImportedTwice, 1 waUnusedPrivateModuleConstant, 1 waCaseMatchOnLiteralValue, 1 waUnusedImportedModule, 1 waUnnecessaryDoubleIntNegation, 1 waUnreachableCodeAfterPanic, 1 waUnusedVariable, 1 waUnreachableCasePattern, 1 waCaseMatchOnLiteralCollection, 1 waUnusedPrivateFunction, 1 waAssertLiteralBool, 1 waUnusedType, 1 waNoFieldsRecordUpdate, 1 waTodoOrPanicUsedAsFunction, 1 waUnnecessaryDoubleBoolNegation, 1 waDeprecatedItem, 1 waUnusedConstructor, 1 waBitArraySegmentTruncatedValue, 1 waRedundantPipeFunctionCapture, 1 waRedundantComparison
+435 .cache files (56 fixtures), 435 read back equal by the reference, 55 byte for byte; 0 errors

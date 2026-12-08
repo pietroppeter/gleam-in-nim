@@ -294,7 +294,8 @@ nbNote("""
 
 nbNote("""
 - The **package loader** (`package_loader.rs`), which needs the `.cache` files to load a cached
-  module. Those are written with Cap'n Proto by `metadata.rs`, the next part.
+  module. Those are written in bitcode too (the whole interface, through serde) by
+  `metadata.rs`, the next part.
 - The error messages are ported but are only checked through the type errors and syntax
   errors already compared with `gleam`; the others will be compared when upstream's
   package-compiler snapshots run, in the third part.
