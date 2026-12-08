@@ -1099,6 +1099,21 @@
         "post": "where-the-time-goes",
         "pr": "",
         "owner": "Plan the compiler port"
+      },
+      {
+        "id": "side-beam-share",
+        "kind": "side",
+        "status": "started",
+        "title": "How much of a build is Erlang's?",
+        "what": "After M4 the port runs the whole gleam build to .beam files. Time each stage of a real build (parsing and typing, code generation, writing files, and the Erlang compiler the escript runs) for the reference and the port, on gleam_stdlib, test/language and the corpus: how much of `gleam build` is erlc rather than Gleam?",
+        "done_when": "The post measures both compilers' stages from a committed data file, and its lessons are carried out or filed.",
+        "components": [
+          "build",
+          "erlang"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Set dev practices, port the parser"
       }
     ]
   }
