@@ -212,6 +212,10 @@ proc unimplemented(name: string) {.noreturn.} =
 method readDir*(self: FileSystem, path: string): seq[string] {.base.} = unimplemented("read_dir")
 method read*(self: FileSystem, path: string): string {.base.} = unimplemented("read")
 method readBytes*(self: FileSystem, path: string): seq[byte] {.base.} = unimplemented("read_bytes")
+method reader*(self: FileSystem, path: string): seq[byte] {.base.} =
+  ## Upstream gives a reader over the file; here its bytes (the tar reader
+  ## of the Hex client reads from memory). Opening fails as upstream's.
+  unimplemented("reader")
 method isFile*(self: FileSystem, path: string): bool {.base.} = unimplemented("is_file")
 method isSameFile*(self: FileSystem, left, right: string): bool {.base.} =
   unimplemented("is_same_file")

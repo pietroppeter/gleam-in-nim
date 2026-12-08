@@ -13,7 +13,8 @@
 ## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
 ## `Error` enum with the variants the package compiler raises (file IO is in
 ## error/file_io.nim), `Gzip`, `LspMessageSendFailed`,
-## `LspMessageReceiveFailed` and `skipped_files_diagnostics` (for the
+## `LspMessageReceiveFailed`, `ExpandTar`, `DownloadPackageError`, `Http` (for
+## the Hex client) and `skipped_files_diagnostics` (for the
 ## language server). Its other variants come with the stages that raise
 ## them.
 
@@ -156,6 +157,14 @@ type
     ekGzip
     ekLspMessageSendFailed
     ekLspMessageReceiveFailed
+    ekExpandTar
+    ekDownloadPackageError
+    ekHttp
+
+  ErrorDownloadPackageError* = object of StructVariant
+    packageName*: string
+    packageVersion*: string
+    error*: string
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -262,6 +271,9 @@ type
     of ekGzip: vGzip*: string ## The gzip library's error.
     of ekLspMessageSendFailed: vLspMessageSendFailed*: string ## `error`
     of ekLspMessageReceiveFailed: vLspMessageReceiveFailed*: string ## `error`
+    of ekExpandTar: vExpandTar*: string ## its `error`: the tar library's
+    of ekDownloadPackageError: vDownloadPackageError*: ErrorDownloadPackageError
+    of ekHttp: vHttp*: string ## The HTTP client's error.
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -495,6 +507,24 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
         "attempted to receive a message from the client:\n\n    " &
         self.vLspMessageReceiveFailed &
         "\n\nIs your editor still running and connected to the language server?"),
+      level: Level.Error)]
+
+  of ekExpandTar:
+    @[Diagnostic(title: "Failure opening tar archive",
+      text: "There was a problem when attempting to expand a to a tar archive.\n\n" &
+        "This was error from the tar library:\n\n    " & self.vExpandTar,
+      level: Level.Error)]
+
+  of ekDownloadPackageError:
+    let e = self.vDownloadPackageError
+    @[Diagnostic(title: "Failed to download package",
+      text: "A problem was encountered when downloading `" & e.packageName & "` " &
+        e.packageVersion & ".\nThe error from the package manager client was:\n\n    " & e.error,
+      level: Level.Error)]
+
+  of ekHttp:
+    @[Diagnostic(title: "HTTP error",
+      text: "A HTTP request failed.\nThe error from the HTTP client was:\n\n    " & self.vHttp,
       level: Level.Error)]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
