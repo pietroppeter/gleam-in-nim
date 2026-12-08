@@ -3814,3 +3814,34 @@ proc generateVariant*(module: LspModule, modules: Table[string, LspModule],
     if currentEdits.edits.len > 0: builder = builder.changes(params.path, currentEdits.edits)
     builder = builder.changes(variantModule.path, variantEdits.edits)
   builder.pushTo(result)
+
+# -- Generate a type -------------------------------------------------------------
+
+func definitionStartAndPublicityContaining(definitions: TypedDefinitions,
+                                           position: int): Option[(int, bool)] =
+  ## The start and publicity of the top level definition around `position`.
+  var spans: seq[(SrcSpan, bool)]
+  for f in definitions.functions: spans.add (f.fullLocation, f.publicity.isPublic)
+  for t in definitions.customTypes: spans.add (t.fullLocation, t.publicity.isPublic)
+  for a in definitions.typeAliases: spans.add (a.location, a.publicity.isPublic)
+  for c in definitions.constants: spans.add (c.location, c.publicity.isPublic)
+  for (span, public) in spans:
+    if span.start <= position and position <= span.stop: return some((span.start, public))
+
+proc codeActionGenerateType*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             errors: seq[Error], actions: var seq[CodeAction]) =
+  for error in errors:
+    if error.kind != erUnknownType: continue
+    let unknown = error.vUnknownType
+    if not within(params.range, srcSpanToLspRange(unknown.location, lines)): continue
+    # The stub goes just before the definition that uses it.
+    let (insertAt, public) = definitionStartAndPublicityContaining(
+      module.ast.definitions, unknown.location.start).get((module.code.len, false))
+    let insertRange = srcSpanToLspRange(initSrcSpan(insertAt, insertAt), lines)
+    let prefix = if public: "pub " else: ""
+    let newText =
+      if unknown.parameterNames.len == 0: prefix & "type " & unknown.name & "\n\n"
+      else: prefix & "type " & unknown.name & "(" & unknown.parameterNames.join(", ") & ")\n\n"
+    newCodeActionBuilder("Generate type").kind(cakQuickFix)
+      .changes(params.path, @[TextEdit(range: insertRange, newText: newText)])
+      .preferred(true).pushTo(actions)

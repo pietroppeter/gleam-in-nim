@@ -646,6 +646,8 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   var actions: seq[CodeAction]
 
   actions.add removeUnusedImports(module, lines, params)
+  codeActionGenerateType(module, lines, params,
+                         self.errors.getOrDefault(module.name), actions)
   codeActionAddMissingPatterns(module, lines, params,
                                self.errors.getOrDefault(module.name), actions)
   actions.add removeUnreachableCaseClauses(module, lines, params)
