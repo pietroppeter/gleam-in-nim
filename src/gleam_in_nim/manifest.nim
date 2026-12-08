@@ -51,6 +51,10 @@ type
 
 # --- base16 0.2.1 -------------------------------------------------------------
 
+func applicationName*(self: ManifestPackage): string =
+  ## The name of the OTP application: `otp_app` when the package sets it.
+  if self.otpApp.isSome: self.otpApp.get else: self.name
+
 func decodeByte(c: char): int =
   case c
   of '0' .. '9': ord(c) - ord('0')

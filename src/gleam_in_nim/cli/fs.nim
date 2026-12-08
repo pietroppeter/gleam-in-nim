@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/fs.rs
-## (`ProjectIO`, the real file system, and the free functions it calls; not yet the BEAM compiler, archives, git)
+## (`ProjectIO`, the real file system, with its BEAM compiler, and the free functions it calls; not yet archives, git)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -14,15 +14,36 @@
 ## action and path. The cause is the operating system's message as Rust's
 ## `io::Error` prints it, `<strerror> (os error <errno>)`.
 ##
-## Not ported yet: compiling Erlang to BEAM (`BeamCompilerInstance`, which
-## talks to an escript), locking, downloading dependencies, archives and git.
+## A command that cannot be started is upstream's `Error::ShellProgramNotFound`
+## or `Error::ShellCommand`, raised as `CompileFailure`.
+##
+## Not ported yet: downloading dependencies, archives and git.
 
-import std/[os, osproc, options, sets, strtabs, strutils, times]
+import std/[os, osproc, options, sets, streams, strtabs, strutils, times]
+when defined(posix):
+  from std/posix import ENOENT
 import ../io
+import ../error as crateerror
+import ./beam_compiler
 
 type ProjectIO* = ref object of FileSystem
+  beamCompiler: ref Option[BeamCompilerInstance]
+    ## Shared by every copy of the `ProjectIO`, as upstream's
+    ## `Arc<Mutex<Option<BeamCompilerInstance>>>`.
 
-proc newProjectIO*(): ProjectIO = ProjectIO()
+proc newProjectIO*(): ProjectIO =
+  ProjectIO(beamCompiler: (ref Option[BeamCompilerInstance])())
+
+proc initialiseBeamCompiler*(self: ProjectIO) =
+  ## Raises `CompileFailure`.
+  if self.beamCompiler[].isNone:
+    self.beamCompiler[] = some(newBeamCompilerInstance(self))
+
+proc close*(self: ProjectIO) =
+  ## Upstream drops the BEAM compiler with the last copy of the `ProjectIO`.
+  if self.beamCompiler[].isSome:
+    self.beamCompiler[].get.close()
+    self.beamCompiler[] = none(BeamCompilerInstance)
 
 proc osCause(error: ref OSError): FileIoCause =
   ## Rust's `Display` of an `io::Error` from the operating system.
@@ -157,6 +178,7 @@ method exists*(self: ProjectIO, path: string): bool =
   fileExists(path) or dirExists(path)
 
 method exec*(self: ProjectIO, command: Command): int =
+  ## Raises `CompileFailure` when the program cannot be started.
   var env = newStringTable()
   for key, value in envPairs(): env[key] = value
   for (key, value) in command.env: env[key] = value
@@ -166,14 +188,26 @@ method exec*(self: ProjectIO, command: Command): int =
   try:
     let process = startProcess(command.program, command.cwd.get("./"), command.args, env, options)
     defer: process.close()
+    if command.stdio == sdNull:
+      discard process.outputStream.readAll()
     result = process.waitForExit()
   except OSError as e:
-    # Upstream: `ShellCommandFailedReason`s, not ported yet.
-    raise fileIoError(fkFile, action(fiaOpen), command.program, osCause(e))
+    when defined(posix):
+      if e.errorCode == ENOENT:
+        raise compileFailure(crateerror.Error(kind: ekShellProgramNotFound,
+          vShellProgramNotFound: ErrorShellProgramNotFound(program: command.program,
+            os: getOs())))
+    raise compileFailure(crateerror.Error(kind: ekShellCommand,
+      vShellCommand: ErrorShellCommand(program: command.program,
+        reason: ShellCommandFailureReason(kind: scfrIoError,
+          vIoError: stdIoErrorKindText(e.errorCode)))))
 
 method compileBeam*(self: ProjectIO, outDir, lib: string, modules: HashSet[string],
                     stdio: Stdio) =
-  raiseAssert "unported: BeamCompilerIO::compile_beam (the escript of beam_compiler.rs)"
+  ## Raises `CompileFailure`.
+  if self.beamCompiler[].isNone:
+    self.beamCompiler[] = some(newBeamCompilerInstance(self))
+  self.beamCompiler[].get.compile(outDir, lib, modules, stdio)
 
 proc moduleCachesPaths*(path: string): seq[string] =
   ## The `.cache` files of a directory.
