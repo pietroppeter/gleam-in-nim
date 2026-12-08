@@ -1,0 +1,16 @@
+# The Rust half of the differential test of reading gleam.toml and manifest.toml: a driver over
+# the reference compiler's own types (gleam-core at the pinned commit, copied by run.sh into
+# build/config/gleam), read with the toml crate it uses. Cargo.lock is the reference compiler's
+# lock file with this driver added.
+[package]
+name = "config-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../build/config/gleam/compiler-core" }
+toml = { version = "=1.1.4", features = ["preserve_order"] }
+serde_json = "1"
+
+[workspace]
