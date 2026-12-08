@@ -11,19 +11,19 @@
 ##
 ## `build` runs in the current directory, which must be the root of the
 ## project; `run`, `test` and `dev` look for it in the parent directories too,
-## as upstream does. All take the dependencies as they are
-## (`downloadDependencies` in `cli/build.nim`): they read `manifest.toml` and
-## expect the packages in `build/packages`, where an earlier `gleam build` put
-## them. Resolving and downloading them is the step hex-client.
+## as upstream does. All resolve and download the dependencies first
+## (`downloadDependencies` in `cli/dependencies.nim`): Hex and path
+## dependencies, not yet git ones.
 ##
-## Build it with `nim c -d:release -o:build/gleamc tools/gleamc.nim`. An error
+## Build it with `nim c -d:release -o:build/gleamc tools/gleamc.nim`
+## (`tools/gleamc.nims` adds `-d:ssl`, to download packages over HTTPS). An error
 ## is printed to stderr as the reference prints it, and the exit code is 1.
 ## The rest of the command line is the step everyday-commands.
 import std/[options, os, strutils, tables]
 import gleam_in_nim/[build, error, paths]
 import gleam_in_nim/analyse/inferred
 import gleam_in_nim/build/[module, project_compiler, telemetry]
-import gleam_in_nim/cli/[build as clibuild, compile_package, fs, lsp, run]
+import gleam_in_nim/cli/[build as clibuild, cli, compile_package, fs, lsp, run]
 
 proc usage() {.noreturn.} =
   stderr.writeLine "usage: gleamc build [--target T] [--warnings-as-errors] [--no-print-progress]"
@@ -58,7 +58,8 @@ proc commandBuild(args: seq[string]) =
     else: usage()
     inc i
   let paths = newProjectPaths(getCurrentDir())
-  let manifest = downloadDependencies(paths, nullTelemetry())
+  let manifest = downloadDependencies(paths,
+    if noPrintProgress: nullTelemetry() else: newReporter())
   discard clibuild.main(paths, Options(
     rootTargetSupport: tsEnforced,
     warningsAsErrors: warningsAsErrors,

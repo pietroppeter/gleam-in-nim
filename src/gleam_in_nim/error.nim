@@ -10,7 +10,8 @@
 ## `Error::to_diagnostics`, with `Error::pretty`) and type errors (the
 ## `Error::Type` arm, whose messages are in error/type_errors.nim), the
 ## errors of dependency resolution (`IncompatibleLockedVersion`,
-## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
+## `DependencyResolutionError`, `DependencyResolutionNoSolution`, together
+## the variant `DependencyResolution`), and the
 ## `Error` enum with the variants the package compiler raises (file IO is in
 ## error/file_io.nim), `Gzip`, `LspMessageSendFailed`,
 ## `LspMessageReceiveFailed`, `ExpandTar`, `DownloadPackageError`, `Http` (for
@@ -163,6 +164,14 @@ type
     ekHex
     ekHexSessionRevoked
     ekIncorrectHexOneTimePassword
+    ekDependencyResolution
+    ekDuplicateDependency
+    ekPackagesToUpdateNotExist
+    ekAddedDependenciesAreAlreadyDevDependencies
+    ekAddedDevDependenciesAreAlreadyDependencies
+    ekProvidedDependencyConflict
+    ekWrongDependencyProvided
+    ekInvalidVersionFormat
     ekInvalidModuleName
     ekModuleDoesNotExist
     ekModuleDoesNotHaveMainFunction
@@ -267,6 +276,20 @@ type
     of osLinux: vLinux*: Distro
     else: discard
 
+  ErrorProvidedDependencyConflict* = object of StructVariant
+    package*: string
+    source1*: string
+    source2*: string
+
+  ErrorWrongDependencyProvided* = object of StructVariant
+    path*: string
+    expected*: string
+    found*: string
+
+  ErrorInvalidVersionFormat* = object of StructVariant
+    input*: string
+    error*: string
+
   ErrorShellProgramNotFound* = object of StructVariant
     program*: string
     os*: OS
@@ -307,6 +330,18 @@ type
     of ekHttp: vHttp*: string ## The HTTP client's error.
     of ekHex: vHex*: string ## The Hex client library's error.
     of ekHexSessionRevoked, ekIncorrectHexOneTimePassword: discard
+    of ekDependencyResolution: vDependencyResolution*: DependencyError
+      ## upstream's `IncompatibleLockedVersion`, `DependencyResolutionError`
+      ## and `DependencyResolutionNoSolution`, as `dependency.nim` returns them
+    of ekDuplicateDependency: vDuplicateDependency*: string ## the package's name
+    of ekPackagesToUpdateNotExist: vPackagesToUpdateNotExist*: seq[string]
+    of ekAddedDependenciesAreAlreadyDevDependencies:
+      vAddedDependenciesAreAlreadyDevDependencies*: seq[string]
+    of ekAddedDevDependenciesAreAlreadyDependencies:
+      vAddedDevDependenciesAreAlreadyDependencies*: seq[string]
+    of ekProvidedDependencyConflict: vProvidedDependencyConflict*: ErrorProvidedDependencyConflict
+    of ekWrongDependencyProvided: vWrongDependencyProvided*: ErrorWrongDependencyProvided
+    of ekInvalidVersionFormat: vInvalidVersionFormat*: ErrorInvalidVersionFormat
     of ekInvalidModuleName: vInvalidModuleName*: string ## its `module`
     of ekModuleDoesNotExist: vModuleDoesNotExist*: ErrorModuleDoesNotExist
     of ekModuleDoesNotHaveMainFunction:
@@ -337,6 +372,16 @@ func erroringModule*(self: SkipReason): string =
   case self.kind
   of srDependencyHasError: self.vDependencyHasError
   of srDependencyWasSkipped: self.vDependencyWasSkipped.erroringModule
+
+func commaSeparatedList(items: openArray[string]): string =
+  case items.len
+  of 0: ""
+  of 2: items[0] & " and " & items[1]
+  else:
+    if items.len == 1: items[0]
+    else: items[0 ..< ^1].join(", ") & ", and " & items[^1]
+
+proc dependencyErrorDiagnostics*(error: DependencyError): seq[Diagnostic]
 
 proc toDiagnostics*(self: Error): seq[Diagnostic] =
   ## `Error::to_diagnostics`, for the variants ported so far.
@@ -590,6 +635,76 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
 If you need to reconfigure your Hex two-factor security it can be done
 via the Hex website: https://hex.pm/dashboard/security
 """,
+      level: Level.Error)]
+
+  of ekDependencyResolution:
+    dependencyErrorDiagnostics(self.vDependencyResolution)
+
+  of ekDuplicateDependency:
+    @[Diagnostic(title: "Dependency duplicated",
+      text: "The package `" & self.vDuplicateDependency & "` is specified in both the " &
+        "dependencies and\ndev_dependencies sections of the gleam.toml file.",
+      level: Level.Error)]
+
+  of ekPackagesToUpdateNotExist:
+    var listed: seq[string]
+    for p in self.vPackagesToUpdateNotExist: listed.add "  - " & p
+    @[Diagnostic(title: "Packages to update not found",
+      text: "These packages are not dependencies of your package so they could not\n" &
+        "be updated.\n\n" & listed.join("\n") & "\n",
+      level: Level.Error)]
+
+  of ekAddedDependenciesAreAlreadyDevDependencies:
+    let packages = self.vAddedDependenciesAreAlreadyDevDependencies
+    if packages.len == 1:
+      @[Diagnostic(title: "Package is already a dev dependency",
+        text: wrap(packages[0] & " is already a development dependency of this project."),
+        hint: some("If you want to use this package as a regular dependency, you can move " &
+          "it to the `dependencies` section of this project's `gleam.toml`."),
+        level: Level.Error)]
+    else:
+      @[Diagnostic(title: "Packages are already dev dependencies",
+        text: wrap(commaSeparatedList(packages) &
+          " are already development dependencies of this project."),
+        hint: some("If you want to use these packages as regular dependencies, you can " &
+          "move them to the `dependencies` section of this project's `gleam.toml`."),
+        level: Level.Error)]
+
+  of ekAddedDevDependenciesAreAlreadyDependencies:
+    let packages = self.vAddedDevDependenciesAreAlreadyDependencies
+    if packages.len == 1:
+      @[Diagnostic(title: "Package is already a dependency",
+        text: wrap(packages[0] & " is already a dependency of this project."),
+        hint: some("If you want to use this package as a development dependency only, you " &
+          "can move it to the `dev_dependencies` section of this project's `gleam.toml`."),
+        level: Level.Error)]
+    else:
+      @[Diagnostic(title: "Packages are already dependencies",
+        text: wrap(commaSeparatedList(packages) & " are already dependencies of this project."),
+        hint: some("If you want to use these packages as development dependencies only, " &
+          "you can move them to the `dev_dependencies` section of this project's " &
+          "`gleam.toml`."),
+        level: Level.Error)]
+
+  of ekProvidedDependencyConflict:
+    let e = self.vProvidedDependencyConflict
+    @[Diagnostic(title: "Conflicting provided dependencies",
+      text: "The package `" & e.package & "` is provided as both `" & e.source1 & "` and `" &
+        e.source2 & "`.",
+      level: Level.Error)]
+
+  of ekWrongDependencyProvided:
+    let e = self.vWrongDependencyProvided
+    @[Diagnostic(title: "Wrong dependency provided",
+      text: "Expected package `" & e.expected & "` at path `" & e.path & "` but found `" &
+        e.found & "` instead.",
+      level: Level.Error)]
+
+  of ekInvalidVersionFormat:
+    let e = self.vInvalidVersionFormat
+    @[Diagnostic(title: "Invalid version format",
+      text: "I was unable to parse the version \"" & e.input &
+        "\".\nThe error from the parser was:\n\n    " & e.error,
       level: Level.Error)]
 
   of ekInvalidModuleName:
