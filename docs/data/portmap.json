@@ -1,18 +1,18 @@
 {
   "pin": "1.19.2",
-  "code": 105534,
+  "code": 105584,
   "totals": {
     "todo": {
-      "files": 58,
-      "code": 31598
+      "files": 57,
+      "code": 30849
     },
     "draft": {
-      "files": 44,
-      "code": 34992
+      "files": 46,
+      "code": 35793
     },
     "verified": {
       "files": 15,
-      "code": 11095
+      "code": 11093
     },
     "conformant": {
       "files": 22,
@@ -38,17 +38,17 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 6657,
-      "draft": 779,
+      "todo": 5856,
+      "draft": 1580,
       "verified": 0,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 21213,
+      "todo": 21265,
       "draft": 19224,
-      "verified": 10755,
+      "verified": 10753,
       "conformant": 18836,
       "skip": 0
     },
@@ -350,8 +350,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/format.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/fs.rs",
@@ -428,8 +430,10 @@
       "test": false,
       "snaps": 1,
       "cases": 4,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/lib.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/lsp.rs",
@@ -2185,8 +2189,8 @@
       "path": "compiler-core/src/parse.rs",
       "crate": "compiler-core",
       "component": "parse",
-      "lines": 5544,
-      "code": 4596,
+      "lines": 5542,
+      "code": 4594,
       "fns": 126,
       "test": false,
       "snaps": 0,
@@ -2340,8 +2344,8 @@
       "path": "compiler-core/src/type_.rs",
       "crate": "compiler-core",
       "component": "type_",
-      "lines": 1850,
-      "code": 1445,
+      "lines": 1851,
+      "code": 1446,
       "fns": 104,
       "test": false,
       "snaps": 0,
@@ -2451,6 +2455,19 @@
       "nim": [
         "src/gleam_in_nim/typ/hydrator.nim"
       ]
+    },
+    {
+      "path": "compiler-core/src/type_/oracle.rs",
+      "crate": "compiler-core",
+      "component": "type_",
+      "lines": 59,
+      "code": 51,
+      "fns": 1,
+      "test": false,
+      "snaps": 0,
+      "cases": 0,
+      "status": "todo",
+      "nim": []
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
