@@ -537,7 +537,7 @@
         {
           "id": "m2-check-parity",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Package interface and milestone M2",
           "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus.",
           "done_when": "Zero differences in package interface JSON and in diagnostics.",
@@ -545,7 +545,8 @@
             "pkginterface"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },
