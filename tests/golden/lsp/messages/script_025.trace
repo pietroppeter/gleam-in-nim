@@ -1,0 +1,42 @@
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 18917260 Format
+handle
+  compile please
+  request 63910873 DocumentSymbol
+more
+more
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/src/app/router.gleam" "control \u0001\u001f end\r\n"
+  opened "/home/user/project/src/split.gleam" "emoji 😀 and è"
+  closed "/home/user/project/test/app_test.gleam"
+  opened "/home/user/project/src/app.gleam" ""
+  compile please
+more
+more
+handle
+  changed "/home/user/project/src/split.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request "a b" Format
+more
+more
+more
+handle
+  changed "/home/user/project/gleam.toml" "emoji 😀 and è"
+  saved "/home/user/project/gleam.toml"
+  opened "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  changed "/home/user/project/src/a/b.gleam" "control \u0001\u001f end\r\n"
+  compile please

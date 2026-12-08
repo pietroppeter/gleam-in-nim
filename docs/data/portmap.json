@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 75,
-      "code": 36166
+      "files": 73,
+      "code": 35826
     },
     "draft": {
       "files": 32,
       "code": 32301
     },
     "verified": {
-      "files": 10,
-      "code": 9218
+      "files": 12,
+      "code": 9558
     },
     "conformant": {
       "files": 22,
@@ -102,9 +102,9 @@
     },
     {
       "crate": "language-server",
-      "todo": 3608,
+      "todo": 3268,
       "draft": 13468,
-      "verified": 0,
+      "verified": 340,
       "conformant": 0,
       "skip": 0
     },
@@ -3515,8 +3515,11 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/language_server/messages.nim",
+        "tests/test_messages.nim"
+      ]
     },
     {
       "path": "language-server/src/progress.rs",
@@ -3528,8 +3531,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/language_server/progress.nim"
+      ]
     },
     {
       "path": "language-server/src/reference.rs",

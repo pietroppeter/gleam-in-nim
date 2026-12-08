@@ -1,0 +1,30 @@
+more
+handle
+  compile please
+  request 178906976 Hover
+handle
+  compile please
+  request 1658889600 GoToDefinition
+more
+handle
+  compile please
+  request "abc" FindReferences
+more
+more
+more
+handle
+  compile please
+  request "92" SignatureHelp
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" ""
+  compile please
+  request 972078082 GoToDefinition
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please

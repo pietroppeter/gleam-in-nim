@@ -1,0 +1,28 @@
+more
+more
+more
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  changed "/home/user/project/src/app.gleam" ""
+  compile please
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "emoji 😀 and è"
+  compile please
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+  request "a b" GoToDefinition
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+handle
+  compile please
+  request 1282838222 GoToTypeDefinition

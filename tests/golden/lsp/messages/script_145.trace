@@ -1,0 +1,51 @@
+handle
+  compile please
+  request 1915695929 FoldingRange
+more
+more
+handle
+  closed "/C:/Users/me/project/src/app.gleam"
+  compile please
+  request 1250937575 Completion
+more
+more
+more
+handle
+  opened "/home/user/project/gleam.toml" "emoji 😀 and è"
+  config changed "/C:/share/app.gleam"
+  saved "/home/user/project/src/app.gleam"
+  compile please
+more
+more
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "fn wobble() { todo }"
+  saved "/home/user/project/test/app_test.gleam"
+  opened "/home/user/project/" "control \u0001\u001f end\r\n"
+  compile please
+  request 1218351738 Hover
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+more
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  opened "/home/user/project/gleam.toml" "// tab\there, quote \" and backslash \\\n"
+  opened "/C:/Users/me/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+handle
+  closed "/home/user/project/src/split.gleam"
+  compile please

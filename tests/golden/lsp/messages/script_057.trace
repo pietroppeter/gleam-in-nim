@@ -1,0 +1,55 @@
+handle
+  compile please
+  request "id-7" Rename
+more
+more
+handle
+  changed "/home/user/project/src/odd name {1}.gleam" "control \u0001\u001f end\r\n"
+  opened "/C:/Users/me/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 714012219 Completion
+more
+more
+more
+more
+handle
+  saved "/home/user/project/test/app_test.gleam"
+  config changed "/home/user/project/src/app.gleam"
+  opened "/home/user/café/src/menu.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request 861854567 DocumentSymbol
+more
+handle
+  config changed "/home/user/project/test/app_test.gleam"
+  compile please
+handle
+  compile please
+  request 1453619479 FoldingRange
+handle
+  compile please
+  request "a b" Rename
+more
+handle
+  compile please
+  request 1318888477 GoToDefinition
+handle
+  compile please
+  request 1047399433 FoldingRange
+handle
+  compile please
+  request "92" DocumentHighlight
+more
+more
+handle
+  saved "/home/user/project/"
+  compile please
+handle
+  compile please
+  request "id-7" DocumentSymbol
+more
+more
+more
+handle
+  compile please
+  request 1230567294 Format
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

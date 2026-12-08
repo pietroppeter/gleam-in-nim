@@ -1,0 +1,10 @@
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+  request "92" GoToTypeDefinition
+more
+error
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 43\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"id-7\",\"result\":null}"

@@ -1,0 +1,11 @@
+more
+more
+handle
+  closed "/home/user/project/"
+  compile please
+more
+handle
+  opened "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+more
+more

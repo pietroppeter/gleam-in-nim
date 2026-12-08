@@ -1,0 +1,29 @@
+more
+more
+handle
+  closed "/c|/Users/me/src/app.gleam"
+  changed "/home/user/project/src/a/b.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 1345048671 Completion
+handle
+  compile please
+  request 89097035 Hover
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+handle
+  compile please
+  request 1849166998 Completion
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please
+  request 1093113391 SignatureHelp
+more
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"

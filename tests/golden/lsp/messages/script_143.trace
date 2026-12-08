@@ -1,0 +1,44 @@
+handle
+  compile please
+  request "92" DocumentSymbol
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+more
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  changed "/home/user/project/" "pub const name = \"café ☕\"\n"
+  compile please
+  request 1300833584 Format
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" ""
+  compile please
+  request "a b" FoldingRange
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request "abc" DocumentSymbol
+more
+more
+handle
+  saved "/home/user/project/gleam.toml"
+  compile please
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+handle
+  compile please
+  request "abc" GoToDefinition
+more
+handle
+  saved "/c|/Users/me/src/app.gleam"
+  compile please
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"

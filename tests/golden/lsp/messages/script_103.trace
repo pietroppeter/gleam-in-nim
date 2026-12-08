@@ -1,0 +1,14 @@
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  saved "/home/user/project/src/app.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+more
+stop
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"a b\",\"result\":null}"

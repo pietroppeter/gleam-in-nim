@@ -1,0 +1,27 @@
+more
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  config changed "/C:/Users/me/project/src/app.gleam"
+  compile please
+more
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  opened "/home/user/project/test/app_test.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+more
+handle
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+more
+more
+stop
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"a b\",\"result\":null}"

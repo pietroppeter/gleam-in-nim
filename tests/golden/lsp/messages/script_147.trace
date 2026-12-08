@@ -1,0 +1,13 @@
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+  request "id-7" GoToDefinition
+more
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+handle
+  closed "/home/user/project/"
+  compile please

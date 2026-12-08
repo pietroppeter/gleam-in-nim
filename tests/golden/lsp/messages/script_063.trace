@@ -1,0 +1,22 @@
+handle
+  compile please
+  request 1007112589 GoToTypeDefinition
+handle
+  compile please
+  request 576957704 GoToTypeDefinition
+handle
+  compile please
+  request "abc" Format
+handle
+  compile please
+  request "abc" CodeAction
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request 625410307 CodeAction
+more
+more
+stop
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 41\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"92\",\"result\":null}"

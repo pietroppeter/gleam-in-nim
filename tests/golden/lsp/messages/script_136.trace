@@ -1,0 +1,18 @@
+more
+more
+handle
+  saved "/home/user/project/"
+  closed "/home/user/my project/src/app.gleam"
+  compile please
+  request 1559797602 CodeAction
+more
+handle
+  compile please
+  request 1689113703 CodeAction
+more
+more
+handle
+  opened "/home/user/café/src/menu.gleam" "emoji 😀 and è"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"

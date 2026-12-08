@@ -1,0 +1,16 @@
+handle
+  compile please
+  request "a b" DocumentHighlight
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request 941917596 FoldingRange
+more
+handle
+  saved "/home/user/project/test/app_test.gleam"
+  compile please
+more
+stop
+sent "Content-Length: 47\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1186592577,\"result\":null}"

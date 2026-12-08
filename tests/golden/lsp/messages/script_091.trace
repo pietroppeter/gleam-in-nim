@@ -1,0 +1,17 @@
+more
+handle
+  changed "/C:/Users/me/project/src/app.gleam" ""
+  compile please
+  request "92" CodeAction
+more
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "emoji 😀 and è"
+  compile please
