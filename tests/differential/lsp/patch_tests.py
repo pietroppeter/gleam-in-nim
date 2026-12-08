@@ -1,0 +1,63 @@
+"""Adds a recorder to upstream's language server test project (a copy of it).
+
+Every time a test builds its project and puts the cursor somewhere, the
+recorder appends one JSON line to the file named by $LSP_CASES: the test's
+name, which module the cursor is in, the position, and every module of the
+project. Nothing else changes, so the tests still pass and the snapshots stay
+the reference. Idempotent: run it twice, the file is patched once.
+"""
+import re, sys
+
+path = sys.argv[1]
+src = open(path).read()
+if "fn record_case" in src:
+    sys.exit(0)
+
+recorder = r'''
+    fn record_case(&self, origin: &str, module: &str, position: Position) {
+        let Ok(file) = std::env::var("LSP_CASES") else { return };
+        let pairs = |modules: &Vec<(&str, &str)>| {
+            modules.iter().map(|(n, s)| serde_json::json!([n, s])).collect::<Vec<_>>()
+        };
+        let mut packages: Vec<_> = self.package_modules.iter().collect();
+        packages.sort_by_key(|(name, _)| **name);
+        let packages: Vec<_> = packages
+            .into_iter()
+            .map(|(name, modules)| serde_json::json!([name, pairs(modules)]))
+            .collect();
+        let line = serde_json::json!({
+            "test": std::thread::current().name().unwrap_or("").to_string(),
+            "origin": origin,
+            "module": module,
+            "line": position.line,
+            "character": position.character,
+            "src": self.src,
+            "modules": pairs(&self.root_package_modules),
+            "dep": pairs(&self.dependency_modules),
+            "test_modules": pairs(&self.test_modules),
+            "dev": pairs(&self.dev_modules),
+            "hex": pairs(&self.hex_modules),
+            "dev_hex": pairs(&self.dev_hex_modules),
+            "indirect_hex": pairs(&self.indirect_hex_modules),
+            "packages": packages,
+        });
+        use std::io::Write;
+        let mut out = std::fs::OpenOptions::new().create(true).append(true).open(file).unwrap();
+        writeln!(out, "{line}").unwrap();
+    }
+'''
+anchor = "impl<'a> TestProject<'a> {\n"
+assert anchor in src
+src = src.replace(anchor, anchor + recorder, 1)
+
+calls = {
+    "pub fn positioned_with_io(\n": 'self.record_case("src", LSP_TEST_ROOT_PACKAGE_NAME, position);',
+    "pub fn positioned_with_io_in_src(\n": 'self.record_case("src", module, position);',
+    "pub fn positioned_with_io_in_test(\n": 'self.record_case("test", test_name, position);',
+    "pub fn positioned_with_io_in_dev(\n": 'self.record_case("dev", test_name, position);',
+}
+for head, call in calls.items():
+    i = src.index("    " + head)
+    j = src.index("{\n", src.index(") -> (", i)) + 2
+    src = src[:j] + "        " + call + "\n" + src[j:]
+open(path, "w").write(src)
