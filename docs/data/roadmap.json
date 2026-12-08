@@ -448,7 +448,7 @@
             "bitarray"
           ],
           "post": "typing-case",
-          "pr": ""
+          "pr": "71"
         },
         {
           "id": "infer-rest",
