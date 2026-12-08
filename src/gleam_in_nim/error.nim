@@ -12,7 +12,8 @@
 ## errors of dependency resolution (`IncompatibleLockedVersion`,
 ## `DependencyResolutionError`, `DependencyResolutionNoSolution`), and the
 ## `Error` enum with the variants the package compiler raises (file IO is in
-## error/file_io.nim). Its other variants come with the stages that raise
+## error/file_io.nim), `Gzip`, and `skipped_files_diagnostics` (for the
+## language server). Its other variants come with the stages that raise
 ## them.
 
 import std/[options, strformat, strutils, tables]
@@ -143,6 +144,7 @@ type
     ekFileIo
     ekGleamModuleWouldOverwriteStandardErlangModule
     ekIncompatibleCompilerVersion
+    ekGzip
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -199,6 +201,7 @@ type
         ErrorGleamModuleWouldOverwriteStandardErlangModule
     of ekIncompatibleCompilerVersion:
       vIncompatibleCompilerVersion*: ErrorIncompatibleCompilerVersion
+    of ekGzip: vGzip*: string ## The gzip library's error.
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -306,6 +309,29 @@ By default Erlang includes a module with the same name so if we were to compile 
       text: "The package `" & e.package & "` requires a Gleam version satisfying " &
         e.requiredVersion & " but you are using v" & e.gleamVersion & ".",
       level: Level.Error)]
+
+  of ekGzip:
+    @[Diagnostic(title: "Gzip compression failure",
+      text: "There was a problem when applying gzip compression.\n\n" &
+        "This was error from the gzip library:\n\n    " & self.vGzip,
+      level: Level.Error)]
+
+proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
+  ## `Error::skipped_files_diagnostics`: for each module skipped because an
+  ## import has errors, a diagnostic on that import.
+  if self.kind != ekType: return
+  for skipped in self.vType.skippedModules:
+    let text = case skipped.reason.kind
+      of srDependencyHasError:
+        "The current module cannot be analysed because this imported module has errors."
+      of srDependencyWasSkipped:
+        "The current module cannot be analysed because this imported module depends on the `" &
+          skipped.reason.vDependencyWasSkipped.erroringModule & "` module, which has errors."
+    result[skipped.path] = Diagnostic(title: "Imported module with errors", text: wrap(text),
+      level: Level.Error,
+      location: some(Location(src: skipped.code, path: skipped.path,
+                              label: Label(text: none(string), span: skipped.location))),
+      hint: some("fix the errors in the `" & skipped.reason.erroringModule & "` module first."))
 
 proc pretty*(self: Error, buffer: Buffer) =
   ## `Error::pretty`: each diagnostic, then an empty line.
