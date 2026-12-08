@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/fs.rs
-## (`ProjectIO`, the real file system, with its BEAM compiler, and the free functions it calls; not yet archives, git)
+## (`ProjectIO`, the real file system, with its BEAM compiler, the free functions it calls, and the walks `gleam publish` uses; not yet archives, git)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -245,6 +245,53 @@ proc isGleamBuildDir(path: string): bool =
   ## `is_gleam_build_dir`: a `build` directory beside a `gleam.toml`.
   dirExists(path) and path.lastPathPart == "build" and
     fileExists(os.joinPath(path.parentDir, "gleam.toml"))
+
+proc walkFilesInFsOrder(dir: string, skipBuildDirs: bool): seq[string] =
+  ## The files under `dir` as `ignore::WalkBuilder::new(dir).follow_links(true)
+  ## .standard_filters(false)` walks them: depth first, each directory in the
+  ## order the file system lists it (`readdir`), links followed, and with
+  ## `skipBuildDirs` not into a project's `build` directory. The order is the
+  ## file system's, as upstream's: an archive lists its files in it.
+  proc walk(path: string, into: var seq[string]) =
+    for kind, entry in walkDir(path, relative = true, checkDir = false):
+      let full = if path.endsWith('/'): path & entry else: path & "/" & entry
+      if dirExists(full):
+        if not (skipBuildDirs and isGleamBuildDir(full)): walk(full, into)
+      elif fileExists(full):
+        into.add full
+  if dirExists(dir): walk(dir, result)
+
+proc gleamFilesInFsOrder*(dir: string): seq[string] =
+  ## `gleam_files` in the order of the file system (see `gleamFiles`).
+  for path in walkFilesInFsOrder(dir, skipBuildDirs = true):
+    if isGleamPath(path, dir): result.add path
+
+proc nativeFiles*(dir: string): seq[string] =
+  ## `native_files`: every `.mjs`, `.erl` and other native file under `dir`,
+  ## ignored or not, in the order of the file system.
+  for path in walkFilesInFsOrder(dir, skipBuildDirs = true):
+    let ext = path.splitFile.ext
+    if ext.len > 1 and isNativeFileExtension(ext[1 .. ^1]): result.add path
+
+proc privDirectoryFiles*(dir: string): seq[string] =
+  ## `priv_directory_files`: every file under `dir`, ignored or not.
+  walkFilesInFsOrder(dir, skipBuildDirs = false)
+
+proc erlangFiles*(dir: string): seq[string] =
+  ## `erlang_files`: every `.erl` and `.hrl` file under `dir`.
+  for path in walkFilesInFsOrder(dir, skipBuildDirs = false):
+    let ext = path.splitFile.ext
+    if ext == ".erl" or ext == ".hrl": result.add path
+
+proc getGitRepositoryRoot*(path: string): Option[string] =
+  ## `get_git_repository_root`: the nearest folder, from `path` up, holding a
+  ## `.git` directory.
+  var path = path
+  while true:
+    if dirExists(path / ".git"): return some(path)
+    let parent = path.parentDir
+    if parent.len == 0 or parent == path: return none(string)
+    path = parent
 
 proc gleamFiles*(dir: string): seq[string] =
   ## `gleam_files`: every Gleam module under `dir`, ignored or not, following

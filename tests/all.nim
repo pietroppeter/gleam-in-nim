@@ -64,6 +64,7 @@ import test_hex_release
 import test_manifest_writing
 import test_dependencies
 import test_add
+import test_publish
 import test_wasm
 import test_no_copies
 import test_new

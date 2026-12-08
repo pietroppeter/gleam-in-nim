@@ -17,7 +17,7 @@
 ## publishing.
 
 import std/[algorithm, monotimes, options, os, strformat, strutils, terminal, times]
-import ../[manifest, termcolor]
+import ../[error, manifest, termcolor]
 import ../hexpm/version
 import ../build/telemetry
 
@@ -111,3 +111,23 @@ method checkingPackage*(self: Reporter, name: string) = printChecking(name)
 method running*(self: Reporter, name: string) = printRunning(name)
 method resolvingPackageVersions*(self: Reporter) = printResolvingVersions()
 method waitingForBuildDirectoryLock*(self: Reporter) = printWaitingForBuildDirectoryLock()
+
+proc ask*(question: string): string =
+  ## Prints the question and reads a line of answer, trimmed.
+  stdout.write question & ": "
+  stdout.flushFile()
+  var answer = ""
+  try:
+    discard stdin.readLine(answer)
+  except IOError:
+    raise compileFailure(Error(kind: ekStandardIo,
+      vStandardIo: ErrorStandardIo(action: siaRead, err: some("other error"))))
+  answer.strip
+
+proc confirm*(question: string): bool =
+  ## `y`, `yes`, `Y` or `YES` to the question.
+  ask(question & " [y/n]") in ["y", "yes", "Y", "YES"]
+
+proc confirmWithText*(response: string): bool =
+  ## The answer must be `response`, typed.
+  ask("Type '" & response & "' to continue") == response
