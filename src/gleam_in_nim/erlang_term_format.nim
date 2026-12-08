@@ -6,6 +6,7 @@
 ## Translated to Nim from Gleam v1.19.2 for the gleam-in-nim project.
 import std/[options, strutils]
 import pkg/bigints
+import ./reinterpret
 
 type
   Sign* = enum
@@ -74,7 +75,7 @@ proc toBeBytes(value: uint16): array[2, uint8] =
   [uint8(value shr 8), uint8(value and 0xFF)]
 
 proc toBeBytes(value: float64): array[8, uint8] =
-  let bits = cast[uint64](value)
+  let bits = toBits(value)
   for i in 0 .. 7: result[i] = uint8((bits shr (56 - 8 * i)) and 0xFF)
 
 proc rawByte*(self: var TermBuilder, byte: uint8) =

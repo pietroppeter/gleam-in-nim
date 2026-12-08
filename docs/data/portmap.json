@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 66,
-      "code": 34486
+      "files": 64,
+      "code": 34207
     },
     "draft": {
-      "files": 39,
-      "code": 33641
+      "files": 41,
+      "code": 33920
     },
     "verified": {
       "files": 12,
@@ -54,8 +54,8 @@
     },
     {
       "crate": "compiler-wasm",
-      "todo": 279,
-      "draft": 0,
+      "todo": 0,
+      "draft": 279,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -2848,8 +2848,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/tests.rs",
@@ -2861,8 +2863,10 @@
       "test": true,
       "snaps": 0,
       "cases": 11,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/wasm_filesystem.rs",
@@ -2874,8 +2878,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm/wasm_filesystem.nim"
+      ]
     },
     {
       "path": "erlang-generation/src/lib.rs",

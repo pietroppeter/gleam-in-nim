@@ -422,10 +422,10 @@
       "stage": "cli",
       "rust_code": 369,
       "rust_tests": 130,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/wasm.nim, wasm/wasm_filesystem.nim, wasm/js_api.nim",
+      "post": "compiler-in-the-browser",
+      "notes": "Built with Nim's JavaScript backend, not WebAssembly. Upstream's 9 tests pass on both backends; tools/browsercheck.nim compares C and JavaScript on the corpus."
     },
     {
       "module": "erlang-generation",

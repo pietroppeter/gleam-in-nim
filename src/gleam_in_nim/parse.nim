@@ -500,7 +500,7 @@ proc expectString(p: var Parser): (int, string, int) =
 
 proc takeDocumentation(p: var Parser, until: int): Option[(int, string)] =
   var content = ""
-  var docStart = high(uint32).int
+  var docStart = high(int) # upstream `u32::MAX`: only a sentinel, never returned
   while p.docComments.len > 0:
     let (start, line) = p.docComments.peekFirst
     if start < docStart:

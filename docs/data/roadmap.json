@@ -992,7 +992,7 @@
         {
           "id": "browser",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Run the compiler in a browser",
           "title": "The compiler in the browser",
           "what": "Upstream ships a WebAssembly build; ours can come from Nim's JavaScript backend.",
@@ -1000,7 +1000,7 @@
           "components": [
             "wasm"
           ],
-          "post": "",
+          "post": "compiler-in-the-browser",
           "pr": ""
         },
         {
