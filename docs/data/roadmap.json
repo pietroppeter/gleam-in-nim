@@ -684,15 +684,16 @@
         {
           "id": "lsp-server",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: the server loop",
-          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done.",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done. Also the 24 snapshots the test capture does not record yet: folding ranges, document symbols and one completion test.",
           "done_when": "The language server's compilation and router tests reproduce.",
           "components": [
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "m3-stdlib-erlang",
@@ -976,14 +977,14 @@
         {
           "id": "lsp-code-actions",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Language server: code actions",
-          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks, writing-it-for-you). Running count: the small fixes, the case expressions, the rewrites, the extractions, the annotations and labels and the generators, 840 of 840 tests of the ported actions identical; 974 action tests recorded.",
+          "what": "The long tail of code actions, family by family (posts small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks, writing-it-for-you, names-and-imports): every code action of code_action.rs; all 974 recorded code action tests identical, and 1,694 of 1,694 recorded language server tests. 24 snapshots are not recorded yet (folding ranges, document symbols, one completion test): they go with lsp-server.",
           "done_when": "All 1,530 language server snapshots reproduce.",
           "components": [
             "lsp"
           ],
-          "post": "",
+          "post": "names-and-imports",
           "pr": "",
           "owner": "Port the Gleam lexer and parser to Nim"
         },

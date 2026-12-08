@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 78,
-      "code": 37037
+      "files": 77,
+      "code": 36937
     },
     "draft": {
-      "files": 29,
-      "code": 31430
+      "files": 30,
+      "code": 31530
     },
     "verified": {
       "files": 10,
@@ -46,8 +46,8 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 23515,
-      "draft": 18459,
+      "todo": 23415,
+      "draft": 18559,
       "verified": 9218,
       "conformant": 18836,
       "skip": 0
@@ -597,8 +597,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/analyse/name.nim"
+      ]
     },
     {
       "path": "compiler-core/src/analyse/tests.rs",

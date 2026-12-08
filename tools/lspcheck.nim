@@ -594,7 +594,8 @@ const portedActions* = [
   "Fill unused fields", "Remove redundant record update", "Add omitted labels",
   "Add missing type parameter", "Replace `_` with type",
   "Generate function", "Generate `", "Generate type",
-  "Generate dynamic decoder", "Generate to-JSON function"]
+  "Generate dynamic decoder", "Generate to-JSON function",
+  "Rename to ", "Import `", "Did you mean `", "Unqualify ", "Qualify ", "Create "]
 
 proc isChecked*(c: Case): bool =
   ## Whether the port answers this case: its feature is ported, and for a code

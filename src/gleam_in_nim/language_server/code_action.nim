@@ -26,6 +26,8 @@ import ../parse/lexer
 import ../typ/[fields, printer, type_printer]
 import ../ast/visit
 import ../typ/[error, module_interface]
+import ../analyse/name
+import ../build
 import ./[edits, lib, reference]
 
 type
@@ -4289,3 +4291,370 @@ proc generateJsonEncoder*(module: LspModule, lines: LineNumbers, params: CodeAct
     printer: newPrinterWithoutTypeVariables(module.ast.names))
   self.visitTypedModule(module.ast.definitions)
   actions.add self.actions
+
+# -- Fix the case of a name ------------------------------------------------------
+
+proc codeActionFixNames*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                         errors: seq[Error], actions: var seq[CodeAction]) =
+  ## Upstream in `engine.rs`: a name in the wrong case gets the right one.
+  for error in errors:
+    if error.kind != erBadName: continue
+    let bad = error.vBadName
+    let correction = correctNameCase(bad.name, bad.kind)
+    let range = srcSpanToLspRange(bad.location, lines)
+    if not overlaps(params.range, range): continue
+    newCodeActionBuilder("Rename to " & correction).kind(cakQuickFix)
+      .changes(params.path, @[TextEdit(range: range, newText: correction)])
+      .preferred(true).pushTo(actions)
+
+# -- Import a module -------------------------------------------------------------
+
+func lastNameComponent(suggestion: ModuleSuggestion): string =
+  let name = case suggestion.kind
+    of msImportable: suggestion.vImportable
+    of msImported: suggestion.vImported
+  name.split('/')[^1]
+
+proc codeActionImportModule*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                             errors: seq[Error], actions: var seq[CodeAction]) =
+  ## An unknown module with a similar importable one: import it (or, when one
+  ## with that last name is imported already, use its name).
+  var missing: seq[(SrcSpan, seq[ModuleSuggestion])]
+  for error in errors:
+    if error.kind == erUnknownModule and error.vUnknownModule.suggestions.len > 0:
+      missing.add (error.vUnknownModule.location, error.vUnknownModule.suggestions)
+  if missing.len == 0: return
+  let firstImportPos = positionOfFirstDefinitionIfImport(module.ast.definitions, lines)
+  let importLocation = firstImportPos.get(Position())
+  let newlines = addNewlinesAfterImport(importLocation, firstImportPos.isSome, lines,
+                                        module.code)
+  for (location, suggestions) in missing:
+    let range = srcSpanToLspRange(location, lines)
+    if not overlaps(params.range, range): continue
+    for suggestion in suggestions:
+      let name = suggestion.lastNameComponent
+      var edits = @[TextEdit(range: range, newText: name)]
+      var title: string
+      if suggestion.kind == msImportable:
+        edits.add getImportEdit(importLocation, suggestion.vImportable, newlines)
+        title = "Import `" & suggestion.vImportable & "`"
+      else:
+        title = "Did you mean `" & name & "`"
+      newCodeActionBuilder(title).kind(cakQuickFix).changes(params.path, edits)
+        .preferred(true).pushTo(actions)
+
+# -- Qualified to unqualified ----------------------------------------------------
+
+type
+  QualifiedConstructor = object
+    `import`: TypedImport
+    usedName: string ## The module's name where it is used.
+    constructor: string
+    layer: Layer
+
+  QualifiedToUnqualifiedFirstPass = ref object of Visit
+    module: LspModule
+    importableModules: ptr Table[string, ModuleInterface]
+    params: CodeActionParams
+    lines: LineNumbers
+    qualifiedConstructor: Option[QualifiedConstructor]
+
+  QualifiedToUnqualifiedSecondPass = ref object of Visit
+    edits: TextEdits
+    qualifiedConstructor: QualifiedConstructor
+
+func constructorImport(self: QualifiedConstructor): string =
+  if self.layer == laValue: self.constructor else: "type " & self.constructor
+
+proc getModuleImport(self: QualifiedToUnqualifiedFirstPass, moduleName, constructor: string,
+                     layer: Layer): Option[TypedImport] =
+  for i in self.module.ast.definitions.imports:
+    if i.usedName == some(moduleName) and i.module in self.importableModules[]:
+      # Only when the module exports it: otherwise the code would not compile.
+      let module = self.importableModules[][i.module]
+      let exports = if layer == laValue: module.getImportableValue(constructor).isSome
+                    else: module.getImportableType(constructor).isSome
+      if exports: result = some(i)
+    else:
+      # Not when another module already gives that name unqualified.
+      let imported = if layer == laValue: i.unqualifiedValues else: i.unqualifiedTypes
+      for value in imported:
+        if value.usedName == constructor: return none(TypedImport)
+
+proc saveQualified(self: QualifiedToUnqualifiedFirstPass, location: SrcSpan,
+                   moduleAlias, name: string, layer: Layer) =
+  if not within(self.params.range, srcSpanToLspRange(location, self.lines)): return
+  let i = self.getModuleImport(moduleAlias, name, layer)
+  if i.isSome:
+    self.qualifiedConstructor = some(QualifiedConstructor(`import`: i.get,
+      usedName: moduleAlias, constructor: name, layer: layer))
+
+method visitTypeAstConstructor*(self: QualifiedToUnqualifiedFirstPass, node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let moduleName = node.name.moduleName
+  let name = node.name.name
+  if moduleName.isSome and name.isSome:
+    self.saveQualified(node.location, moduleName.get, name.get, laType)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprModuleSelect*(self: QualifiedToUnqualifiedFirstPass,
+                                   node: TypedExprModuleSelect) =
+  # Over the module's name too: `option.Some`.
+  if node.constructor.kind == mvRecord:
+    self.saveQualified(node.location, node.moduleAlias, node.constructor.vRecord.name, laValue)
+  procCall Visit(self).visitTypedExprModuleSelect(node)
+
+method visitTypedPatternConstructor*(self: QualifiedToUnqualifiedFirstPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isSome and node.constructor.kind == inKnown:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: QualifiedToUnqualifiedFirstPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isSome:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: QualifiedToUnqualifiedFirstPass, node: ConstantVar[Type]) =
+  if node.module.isSome and node.constructor.isSome and
+     node.constructor.get[].variant.kind == vcRecord:
+    self.saveQualified(node.location, node.module.get[0], node.name, laValue)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc removeModuleQualifier(self: QualifiedToUnqualifiedSecondPass, location: SrcSpan) =
+  self.edits.delete(initSrcSpan(location.start,
+    location.start + self.qualifiedConstructor.usedName.len + 1))
+
+proc matches(self: QualifiedToUnqualifiedSecondPass, layer: Layer,
+             moduleAlias, name: string): bool =
+  let q = self.qualifiedConstructor
+  q.layer == layer and q.usedName == moduleAlias and q.constructor == name
+
+method visitTypeAstConstructor*(self: QualifiedToUnqualifiedSecondPass,
+                                node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let moduleName = node.name.moduleName
+  let name = node.name.name
+  if moduleName.isSome and name.isSome and self.matches(laType, moduleName.get, name.get):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprModuleSelect*(self: QualifiedToUnqualifiedSecondPass,
+                                   node: TypedExprModuleSelect) =
+  if node.constructor.kind == mvRecord and
+     self.matches(laValue, node.moduleAlias, node.constructor.vRecord.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedExprModuleSelect(node)
+
+method visitTypedPatternConstructor*(self: QualifiedToUnqualifiedSecondPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isSome and node.constructor.kind == inKnown and
+     self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: QualifiedToUnqualifiedSecondPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isSome and self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: QualifiedToUnqualifiedSecondPass, node: ConstantVar[Type]) =
+  if node.module.isSome and self.matches(laValue, node.module.get[0], node.name):
+    self.removeModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc codeActionConvertQualifiedConstructorToUnqualified*(module: LspModule,
+    importableModules: Table[string, ModuleInterface], lines: LineNumbers,
+    params: CodeActionParams, actions: var seq[CodeAction]) =
+  let first = QualifiedToUnqualifiedFirstPass(module: module,
+    importableModules: unsafeAddr importableModules, params: params, lines: lines)
+  first.visitTypedModule(module.ast.definitions)
+  if first.qualifiedConstructor.isNone: return
+  let q = first.qualifiedConstructor.get
+  let second = QualifiedToUnqualifiedSecondPass(edits: initTextEdits(lines),
+                                                qualifiedConstructor: q)
+  second.visitTypedModule(module.ast.definitions)
+  if second.edits.edits.len == 0: return
+  # The import gets the name, unless it has it already.
+  let imported = if q.layer == laValue: q.`import`.unqualifiedValues
+                 else: q.`import`.unqualifiedTypes
+  if not imported.anyIt(it.usedName == q.constructor):
+    let (position, text) = insertUnqualifiedImport(q.`import`, module.code, q.constructorImport)
+    second.edits.replace(initSrcSpan(position, position), text)
+  newCodeActionBuilder("Unqualify " & q.usedName & "." & q.constructor).kind(cakRefactor)
+    .changes(params.path, second.edits.edits).preferred(false).pushTo(actions)
+
+# -- Unqualified to qualified ----------------------------------------------------
+
+type
+  UnqualifiedConstructor = object
+    moduleName: string ## The name the module is used by.
+    constructor: UnqualifiedImport
+    layer: Layer
+
+  UnqualifiedToQualifiedFirstPass = ref object of Visit
+    module: LspModule
+    params: CodeActionParams
+    lines: LineNumbers
+    unqualifiedConstructor: Option[UnqualifiedConstructor]
+
+  UnqualifiedToQualifiedSecondPass = ref object of Visit
+    edits: TextEdits
+    unqualifiedConstructor: UnqualifiedConstructor
+
+proc fromValueConstructor(self: UnqualifiedToQualifiedFirstPass, moduleName, name: string) =
+  self.unqualifiedConstructor = none(UnqualifiedConstructor)
+  for i in self.module.ast.definitions.imports:
+    if i.module != moduleName: continue
+    for value in i.unqualifiedValues:
+      if value.usedName != name: continue
+      let used = i.usedName
+      if used.isSome:
+        self.unqualifiedConstructor = some(UnqualifiedConstructor(
+          moduleName: used.get, constructor: value, layer: laValue))
+      break
+    if self.unqualifiedConstructor.isSome: return
+
+proc fromTypeConstructor(self: UnqualifiedToQualifiedFirstPass, name: string) =
+  self.unqualifiedConstructor = none(UnqualifiedConstructor)
+  for i in self.module.ast.definitions.imports:
+    for t in i.unqualifiedTypes:
+      if t.usedName != name: continue
+      let used = i.usedName
+      if used.isSome:
+        self.unqualifiedConstructor = some(UnqualifiedConstructor(
+          moduleName: used.get, constructor: t, layer: laType))
+      break
+    if self.unqualifiedConstructor.isSome: return
+
+func moduleOfVariant(variant: ValueConstructorVariant): Option[string] =
+  case variant.kind
+  of vcModuleConstant: some(variant.vModuleConstant.module)
+  of vcModuleFn: some(variant.vModuleFn.module)
+  of vcRecord: some(variant.vRecord.module)
+  of vcLocalVariable: none(string)
+
+method visitTypeAstConstructor*(self: UnqualifiedToQualifiedFirstPass, node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let name = node.name.name
+  if not node.name.isQualified and name.isSome and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    self.fromTypeConstructor(name.get)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprVar*(self: UnqualifiedToQualifiedFirstPass, node: TypedExprVar) =
+  if within(self.params.range, srcSpanToLspRange(node.location, self.lines)):
+    let module = moduleOfVariant(node.constructor.variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedExprVar(node)
+
+method visitTypedPatternConstructor*(self: UnqualifiedToQualifiedFirstPass,
+                                     node: PatternConstructorFields[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.constructor.kind == inKnown:
+    self.fromValueConstructor(node.constructor.vKnown.module, node.name)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: UnqualifiedToQualifiedFirstPass,
+                                 node: ConstantRecord[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.recordConstructor.isSome:
+    let module = moduleOfVariant(node.recordConstructor.get[].variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: UnqualifiedToQualifiedFirstPass, node: ConstantVar[Type]) =
+  if node.module.isNone and
+     within(self.params.range, srcSpanToLspRange(node.location, self.lines)) and
+     node.constructor.isSome:
+    let module = moduleOfVariant(node.constructor.get[].variant)
+    if module.isSome: self.fromValueConstructor(module.get, node.name)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc addModuleQualifier(self: UnqualifiedToQualifiedSecondPass, location: SrcSpan) =
+  let u = self.unqualifiedConstructor
+  self.edits.replace(initSrcSpan(location.start, location.start + u.constructor.usedName.len),
+                     u.moduleName & "." & u.constructor.name)
+
+method visitTypeAstConstructor*(self: UnqualifiedToQualifiedSecondPass,
+                                node: TypeAstConstructor,
+                                inferredArgumentsTypes: Option[seq[Type]]) =
+  let name = node.name.name
+  let u = self.unqualifiedConstructor
+  if not node.name.isQualified and name.isSome and u.layer == laType and
+     u.constructor.usedName == name.get:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypeAstConstructor(node, inferredArgumentsTypes)
+
+method visitTypedExprVar*(self: UnqualifiedToQualifiedSecondPass, node: TypedExprVar) =
+  let u = self.unqualifiedConstructor
+  if u.layer == laValue and u.constructor.usedName == node.name and
+     not node.constructor.isLocalVariable:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedExprVar(node)
+
+method visitTypedPatternConstructor*(self: UnqualifiedToQualifiedSecondPass,
+                                     node: PatternConstructorFields[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedPatternConstructor(node)
+
+method visitTypedConstantRecord*(self: UnqualifiedToQualifiedSecondPass,
+                                 node: ConstantRecord[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantRecord(node)
+
+method visitTypedConstantVar*(self: UnqualifiedToQualifiedSecondPass, node: ConstantVar[Type]) =
+  let u = self.unqualifiedConstructor
+  if node.module.isNone and u.layer == laValue and u.constructor.usedName == node.name:
+    self.addModuleQualifier(node.location)
+  procCall Visit(self).visitTypedConstantVar(node)
+
+proc codeActionConvertUnqualifiedConstructorToQualified*(module: LspModule,
+    lines: LineNumbers, params: CodeActionParams, actions: var seq[CodeAction]) =
+  let first = UnqualifiedToQualifiedFirstPass(module: module, params: params, lines: lines)
+  first.visitTypedModule(module.ast.definitions)
+  if first.unqualifiedConstructor.isNone: return
+  let u = first.unqualifiedConstructor.get
+  let second = UnqualifiedToQualifiedSecondPass(edits: initTextEdits(lines),
+                                                unqualifiedConstructor: u)
+  second.visitTypedModule(module.ast.definitions)
+  if second.edits.edits.len == 0: return
+  # The name leaves the import, with the comma and spaces after it.
+  let code = module.code
+  var last = u.constructor.location.stop
+  while last < code.len and code[last] == ' ': inc last
+  if last < code.len and code[last] == ',': inc last
+  if last < code.len and code[last] == ' ': inc last
+  second.edits.delete(initSrcSpan(u.constructor.location.start, last))
+  newCodeActionBuilder("Qualify " & u.constructor.usedName & " as " & u.moduleName & "." &
+    u.constructor.name).kind(cakRefactor).changes(params.path, second.edits.edits)
+    .preferred(false).pushTo(actions)
+
+# -- Create an unknown module ----------------------------------------------------
+
+proc createUnknownModule*(module: LspModule, importableModules: Table[string, ModuleInterface],
+                          lines: LineNumbers, params: CodeActionParams,
+                          errors: seq[Error]): seq[CodeAction] =
+  ## `import wobble/woo` of a module that does not exist offers to create it.
+  var unknown = none(string)
+  for error in errors:
+    if error.kind != erUnknownModule: continue
+    if within(params.range, srcSpanToLspRange(error.vUnknownModule.location, lines)):
+      unknown = some(error.vUnknownModule.name)
+  if unknown.isNone: return
+  # A module with that last name exists: the programmer more likely wants it.
+  for name in importableModules.keys:
+    if name.split('/')[^1] == unknown.get: return
+  let folder = module.origin.folderName
+  newCodeActionBuilder("Create " & folder & "/" & unknown.get & ".gleam").kind(cakQuickFix)
+    .documentChanges(@[DocumentChange(kind: dcCreateFile,
+                                      path: folder & "/" & unknown.get & ".gleam")])
+    .pushTo(result)
