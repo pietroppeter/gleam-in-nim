@@ -1,0 +1,6 @@
+{
+ "note": "valgrind --tool=callgrind on gleamc lsp opening alii__arc and asking one hover (the session of parts two and three), instructions (Ir), inclusive. before: main after part three (PR 138); view: with the language server's view shared, not copied; after: this pull request. parser is parse::parseModule, typeChecking analyse::inferModule, buildView the language server's view of the compiled modules (inlined in the release builds after it), alloc rawAlloc and rawDealloc.",
+ "before": {"total": 21028182916, "parser": 3848733174, "typeChecking": 11515800444, "buildView": 618695302, "alloc": 2685751899},
+ "view": {"total": 20311055722, "parser": 3848798202, "typeChecking": 11515785236, "alloc": 2590734712},
+ "after": {"total": 19044159730, "parser": 2581866259, "typeChecking": 11517959056, "alloc": 2421772219}
+}

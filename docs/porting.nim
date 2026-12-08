@@ -255,6 +255,10 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   copied a pipeline at each of its steps. And a stand-in for a crate keeps the crate's costs
   as well as its behaviour: `bimap.nim` first dropped the index of the right side and made
   each insert a scan. From [Where the time goes, part three](../devlog/where-the-time-goes-part-three/).
+  Rust's `option.unwrap()` moves, Nim's `option.get` reads: `results.add item.get` copies the
+  item, so at the last use write `moveOut(item.get)` on a `var` (a `move` that JavaScript can
+  do, below). A slot upstream takes out and puts back (`self.tok0.take()`) can often be read
+  in place. From [Where the time goes, part four](../devlog/where-the-time-goes-part-four/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and
@@ -302,7 +306,7 @@ found:
 - **No `stdout` or `stderr`**: `echo` works on both.
 - **No `move` of a call's result** (`move(opt.get)`, `move deque[i]`): the backend resets the
   moved location by assigning to it, and `get(opt) = ...` is not JavaScript (a `ReferenceError`
-  when it runs). Write `take(opt.get)` of `reinterpret.nim`: a move on C, a copy on JavaScript.
+  when it runs). Write `moveOut(opt.get)` of `reinterpret.nim`: a move on C, a copy on JavaScript.
 - **`toOpenArray` copies.** On JavaScript it is a `slice`, and std/unicode's procs on a
   `string` (`runeLenAt`, `runeAt`) call their `openArray` twins through it: the whole string,
   copied at each call. Inside a loop over a source, read the bytes (`runeLenAt` over every
