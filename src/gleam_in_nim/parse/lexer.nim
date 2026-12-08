@@ -877,7 +877,7 @@ proc innerNext(lexer: var Lexer): LexResult =
   except LexicalException as exception:
     return LexResult(isOk: false, error: exception.error)
 
-  result = LexResult(isOk: true, spanned: lexer.pending[0])
+  result = LexResult(isOk: true, spanned: move lexer.pending[0])
   lexer.pending.delete(0)
 
 proc next*(lexer: var Lexer): Option[LexResult] =
@@ -886,11 +886,11 @@ proc next*(lexer: var Lexer): Option[LexResult] =
   ## As upstream, the lexer can be asked for more after an error, but some
   ## errors do not consume the offending character and will repeat forever:
   ## the parser stops at the first one.
-  let item = lexer.innerNext()
+  var item = lexer.innerNext()
   if item.isOk and item.spanned.token.kind == tkEndOfFile:
     none(LexResult)
   else:
-    some(item)
+    some(move item)
 
 iterator items*(lexer: var Lexer): LexResult =
   var item = lexer.next()

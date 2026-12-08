@@ -28,7 +28,8 @@ type
     ## recompile the top level package, reusing the information about the already
     ## compiled dependency packages.
     projectCompiler*: ProjectCompiler
-    modules*: Table[string, BuildModule] ## Information on compiled modules.
+    modules*: Table[string, ref BuildModule]
+      ## Information on compiled modules, shared with the engine's view.
     sources*: Table[string, ModuleSourceInformation]
     warnings*: VectorWarningEmitterIO ## The storage for the warning emitter.
     locker*: Locker
@@ -143,7 +144,9 @@ proc compileLocked(self: LspProjectCompiler): Outcome[seq[string], Error] =
     # Register information for the LS to use
     self.sources[module.name] = source
     let name = module.name
-    self.modules[name] = move modules[i]  # upstream moves it in
+    let built = new BuildModule
+    built[] = move modules[i]  # upstream moves it in
+    self.modules[name] = built
 
   if error.isNone:
     Outcome[seq[string], Error](kind: ocOk, vOk: compiledModules)

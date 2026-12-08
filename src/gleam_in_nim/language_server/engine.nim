@@ -40,7 +40,9 @@ type
 
   LspProject* = object
     modules*: Table[string, LspModule] ## Every compiled module with source.
-    importableModules*: Table[string, ModuleInterface]
+    sharedImportableModules*: ImportableModules
+      ## The compiler's, shared as upstream reads the compiler's: read it as
+      ## `importableModules`.
     hexDeps*: HashSet[string]
     packageName*: string ## The root package's name.
     dependencies*: HashSet[string] ## The root package's direct dependencies.
@@ -51,6 +53,9 @@ type
     sources*: Table[string, ModuleSourceInformation]
       ## Upstream `LspProjectCompiler::sources`: where every module of the
       ## project and its dependencies is, and its line numbers.
+
+template importableModules*(self: LspProject): Table[string, ModuleInterface] =
+  self.sharedImportableModules[]
 
 func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
   Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
@@ -1040,13 +1045,13 @@ proc buildView(self: LanguageServerEngine): LspProject =
   let compiler = self.compiler.projectCompiler
   let package = compiler.config.name
   for name, module in self.compiler.modules:
-    result.modules[name] = LspModule(name: name, code: module.code,
+    result.modules[name] = LspModule(name: name, build: module,
       path: self.relativeToRoot(module.inputPath), package: package, origin: module.origin,
-      ast: module.ast, lineNumbers: initLineNumbers(module.code), extra: module.extra)
+      lineNumbers: self.compiler.sources[name].lineNumbers)
   for name, source in self.compiler.sources:
     result.sources[name] = ModuleSourceInformation(path: self.relativeToRoot(source.path),
                                                    lineNumbers: source.lineNumbers)
-  result.importableModules = compiler.getImportableModules()[]
+  result.sharedImportableModules = compiler.getImportableModules()
   result.hexDeps = self.hexDeps
   result.packageName = package
   for name in compiler.config.dependencies.keys: result.dependencies.incl name

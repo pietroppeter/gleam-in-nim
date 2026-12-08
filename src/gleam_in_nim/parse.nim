@@ -140,8 +140,7 @@ const tkNone = tkEndOfFile
 
 func take[T](option: var Option[T]): Option[T] =
   ## Rust's `Option::take`: the value, leaving `None` behind.
-  result = move(option)
-  option = none(T)
+  result = move(option)  # `move` leaves the default behind, `none`
 
 func kind(token: Option[Spanned]): TokenKind =
   if token.isSome: token.get.token.kind else: tkNone
@@ -269,17 +268,19 @@ proc nextToken(p: var Parser): Option[Spanned] =
   var previousNewline = none(int)
   var nxt = none(Spanned)
   while true:
-    let item = p.tokens.next()
+    var item = p.tokens.next()
     if item.isNone:
       nxt = none(Spanned)
       break
-    let lexed = item.get
+    template lexed: untyped = item.get  # read in place, not copied
     if not lexed.isOk:
       # die on lex error
       nxt = none(Spanned)
       p.lexErrors.add lexed.error
       break
-    let (start, token, stop) = lexed.spanned
+    let start = lexed.spanned.start
+    let stop = lexed.spanned.stop
+    template token: untyped = lexed.spanned.token
     case token.kind
     # gather and skip extra
     of tkCommentNormal:
@@ -302,7 +303,7 @@ proc nextToken(p: var Parser): Option[Spanned] =
         p.extra.emptyLines.add previousNewline.get + 1
       previousNewline = some(start)
     else:
-      nxt = some(lexed.spanned)
+      nxt = some(move lexed.spanned)
       break
   p.token0 = take(p.token1)
   p.token1 = take(nxt)
@@ -330,12 +331,13 @@ proc peekToken1(p: var Parser): TokenKind =
 
 proc maybeOne(p: var Parser, token: TokenKind): Option[(int, int)] =
   ## If the next token matches the requested, consume it and return (start, end)
-  let t0 = take(p.token0)
-  if t0.isSome and t0.get.token.kind == token:
+  # Upstream takes `token0` out and puts it back when it does not match: the
+  # port looks at it in place, as taking it out costs a copy here.
+  if p.token0.isSome and p.token0.get.token.kind == token:
+    let found = (p.token0.get.start, p.token0.get.stop)
     p.advance()
-    some((t0.get.start, t0.get.stop))
+    some(found)
   else:
-    p.token0 = t0
     none((int, int))
 
 proc expectOne(p: var Parser, wanted: TokenKind): (int, int) =
@@ -364,7 +366,7 @@ proc seriesOfHasTrailingSeparator[A](
     var item = parser(p)
     if item.isNone:
       break
-    results.add take(item.get)  # each item moved, not copied
+    results.add moveOut(item.get)  # each item moved, not copied
     if sep != tkNone:
       let separator = p.maybeOne(sep)
       if separator.isSome:
@@ -870,7 +872,7 @@ proc parseBitArraySegment[A](
   var parsed = valueParser(p)
   if parsed.isNone:
     return none(BitArraySegment[A, Unit])
-  var value = take(parsed.get)
+  var value = moveOut(parsed.get)
   var options: seq[BitArrayOption[A]]
   if p.maybeOne(tkColon).isSome:
     options = p.seriesOf(
@@ -1043,7 +1045,7 @@ proc parseExpressionInner(p: var Parser, isLetBinding: bool): Option[UntypedExpr
     var unit = p.parseExpressionUnit(expressionUnitContext)
     if unit.isSome:
       p.postProcessExpressionUnit(unit.get, isLetBinding)
-      estack.add take(unit.get)
+      estack.add moveOut(unit.get)
     elif estack.len == 0:
       return none(UntypedExpr)
     else:
@@ -1494,14 +1496,14 @@ proc parseExpressionUnit(p: var Parser, context: ExpressionUnitContext): Option[
 proc parseUseAssignment(p: var Parser): Option[UntypedUseAssignment] =
   let start = if p.token0.isSome: p.token0.get.start else: 0
 
-  let pattern = p.parsePattern(ppUsePattern)
+  var pattern = p.parsePattern(ppUsePattern)
   if pattern.isNone:
     parseError(peExpectedPattern, sp(start, start))
 
   let annotation = p.parseTypeAnnotation(tkColon)
   let stop = if annotation.isSome: annotation.get.location.stop else: pattern.get.location.stop
 
-  some(UntypedUseAssignment(location: sp(start, stop), pattern: pattern.get, annotation: annotation))
+  some(UntypedUseAssignment(location: sp(start, stop), pattern: moveOut(pattern.get), annotation: annotation))
 
 proc parseUse(p: var Parser, start, stop: int): UntypedStatement =
   ## A `use` expression
@@ -1559,7 +1561,7 @@ proc parseAssignment(p: var Parser, start: int): UntypedStatement =
         message: none(UntypedExpr),
       ),
     )
-  let pattern = p.parsePattern(ppLetAssignment)
+  var pattern = p.parsePattern(ppLetAssignment)
   if pattern.isNone:
     # DUPE: 62884
     p.nextTokenUnexpected(@["A pattern"])
@@ -1568,7 +1570,7 @@ proc parseAssignment(p: var Parser, start: int): UntypedStatement =
   if equal.isNone:
     parseError(peExpectedEqual, sp(pattern.get.location.start, pattern.get.location.stop))
   let (eqS, eqE) = equal.get
-  let value = p.parseExpressionInner(true)
+  var value = p.parseExpressionInner(true)
   if value.isNone:
     if p.token0.kind == tkDiscardName:
       parseError(incorrectName(inpVariable), sp(p.token0.get.start, p.token0.get.stop))
@@ -1591,9 +1593,9 @@ proc parseAssignment(p: var Parser, start: int): UntypedStatement =
     vAssignment: box(
       UntypedAssignment(
         location: sp(start, stop),
-        value: value.get,
+        value: moveOut(value.get),
         compiledCase: CompiledCase.failure,
-        pattern: pattern.get,
+        pattern: moveOut(pattern.get),
         annotation: annotation,
         kind: kind,
       )
@@ -1639,9 +1641,9 @@ proc parseStatement(p: var Parser): Option[UntypedStatement] =
   else:
     p.token0 = t0
     p.parseStatementErrors()
-    let expression = p.parseExpression()
+    var expression = p.parseExpression()
     if expression.isSome:
-      some(UntypedStatement(kind: stExpression, vExpression: expression.get))
+      some(UntypedStatement(kind: stExpression, vExpression: moveOut(expression.get)))
     else:
       none(UntypedStatement)
 
@@ -1658,11 +1660,11 @@ proc parseStatementSequence(p: var Parser): Option[(seq[UntypedStatement], int)]
 
   # Try and parse as many expressions as possible
   while true:
-    let statement = p.parseStatement()
+    var statement = p.parseStatement()
     if statement.isNone:
       break
     stop = statement.get.location.stop
-    statements.add statement.get
+    statements.add moveOut(statement.get)
 
   if statements.len > 0:
     some((statements, stop))
@@ -1707,14 +1709,14 @@ proc parseConstructorPatternArgument(
     let stop = t1.get.stop
     p.advance()
     p.advance()
-    let value = p.parsePattern(position)
+    var value = p.parsePattern(position)
     if value.isSome:
       some(
         CallArg[UntypedPattern](
           implicit: none(ImplicitCallArgOrigin),
           location: sp(start, value.get.location.stop),
           label: some(name),
-          value: value.get,
+          value: moveOut(value.get),
         )
       )
     else:
@@ -1741,14 +1743,14 @@ proc parseConstructorPatternArgument(
     # unnamed arg
     p.token0 = t0
     p.token1 = t1
-    let value = p.parsePattern(position)
+    var value = p.parsePattern(position)
     if value.isSome:
       some(
         CallArg[UntypedPattern](
           implicit: none(ImplicitCallArgOrigin),
           location: value.get.location,
           label: none(string),
-          value: value.get,
+          value: moveOut(value.get),
         )
       )
     else:
@@ -2087,10 +2089,11 @@ proc parsePattern(p: var Parser, position: PatternPosition): Option[UntypedPatte
     var boxedTail = none(ref UntypedTailPattern)
     if tail.isSome:
       doAssert dotDotLocation.isSome, "parsed tail with no preceding `..`"
+      let tailLocation = sp(dotDotLocation.get[0], tail.get.location.stop)
       boxedTail = some(
         box(
           UntypedTailPattern(
-            location: sp(dotDotLocation.get[0], tail.get.location.stop), pattern: tail.get
+            location: tailLocation, pattern: moveOut(tail.get)
           )
         )
       )
@@ -2167,11 +2170,11 @@ proc parseRecordInClauseGuard(
   if upname.kind != tkUpName:
     return none(UntypedClauseGuard)
 
-  let record = p.parseConstRecordFinish(
+  var record = p.parseConstRecordFinish(
     moduleLocation.start, some((module, moduleLocation)), upname.get.token.name, upname.get.stop
   )
   if record.isSome:
-    some(UntypedClauseGuard(kind: cgConstant, vConstant: record.get))
+    some(UntypedClauseGuard(kind: cgConstant, vConstant: moveOut(record.get)))
   else:
     none(UntypedClauseGuard)
 
@@ -2281,10 +2284,10 @@ proc parseCaseClauseGuardUnit(p: var Parser): Option[UntypedClauseGuard] =
     return some(p.parseCaseClauseGuardBlock(start))
   else:
     p.token0 = t0
-    let constVal = p.parseConstValueUnit()
+    var constVal = p.parseConstValueUnit()
     if constVal.isSome:
       # Constant
-      return some(UntypedClauseGuard(kind: cgConstant, vConstant: constVal.get))
+      return some(UntypedClauseGuard(kind: cgConstant, vConstant: moveOut(constVal.get)))
     else:
       return none(UntypedClauseGuard)
 
@@ -2294,9 +2297,9 @@ proc parseClauseGuardInner(p: var Parser): Option[UntypedClauseGuard] =
   var lastOpStart = 0
   var lastOpEnd = 0
   while true:
-    let unit = p.parseCaseClauseGuardUnit()
+    var unit = p.parseCaseClauseGuardUnit()
     if unit.isSome:
-      estack.add unit.get
+      estack.add moveOut(unit.get)
     elif estack.len == 0:
       return none(UntypedClauseGuard)
     else:
@@ -2365,7 +2368,7 @@ proc parseCaseClause(p: var Parser): Option[UntypedClause] =
   except ParseFailure as failure:
     addMultiLineClauseHint(failure.error)
     raise
-  let then = p.parseExpression()
+  var then = p.parseExpression()
   if then.isSome:
     some(
       UntypedClause(
@@ -2373,7 +2376,7 @@ proc parseCaseClause(p: var Parser): Option[UntypedClause] =
         pattern: patterns,
         alternativePatterns: alternativePatterns,
         guard: guard,
-        then: then.get,
+        then: moveOut(then.get),
       )
     )
   elif p.token0.kind == tkDiscardName:
@@ -2390,11 +2393,12 @@ proc parseRecordUpdateArgument(p: var Parser): Option[UntypedRecordUpdateArg] =
     return none(UntypedRecordUpdateArg)
   let (start, label, _) = name.get
   let (_, stop) = p.expectOne(tkColon)
-  let value = p.parseExpression()
+  var value = p.parseExpression()
   if value.isSome:
+    let location = sp(start, value.get.location.stop)
     some(
       UntypedRecordUpdateArg(
-        label: label, location: sp(start, value.get.location.stop), value: value.get
+        label: label, location: location, value: moveOut(value.get)
       )
     )
   else:
@@ -2544,7 +2548,7 @@ proc parseFunction(
   let leftBrace = p.maybeOne(tkLeftBrace)
   if leftBrace.isSome:
     let leftBraceStart = leftBrace.get[0]
-    let someBody = p.parseStatementSequence()
+    var someBody = p.parseStatementSequence()
     let (_, rightBraceEnd) = p.expectOne(tkRightBrace)
     stop = if returnAnnotation.isSome: returnAnnotation.get.location.stop else: rparE
     if someBody.isNone:
@@ -2565,7 +2569,7 @@ proc parseFunction(
         )
       ]
     else:
-      body = someBody.get[0]
+      body = moveOut(someBody.get[0])
 
     bodyStart = some(leftBraceStart)
     endPosition = rightBraceEnd
@@ -2614,7 +2618,7 @@ proc parseFnArgument(p: var Parser): Option[ParserArg] =
     p.token0 = t0
     p.token1 = t1
 
-  let value = p.parseExpression()
+  var value = p.parseExpression()
   if value.isSome:
     let arg =
       if label.isSome:
@@ -2622,14 +2626,14 @@ proc parseFnArgument(p: var Parser): Option[ParserArg] =
           implicit: none(ImplicitCallArgOrigin),
           label: some(label.get[1]),
           location: sp(label.get[0], value.get.location.stop),
-          value: value.get,
+          value: moveOut(value.get),
         )
       else:
         CallArg[UntypedExpr](
           implicit: none(ImplicitCallArgOrigin),
           label: none(string),
           location: value.get.location,
-          value: value.get,
+          value: moveOut(value.get),
         )
     return some(ParserArg(kind: pgArg, vArg: box(arg)))
 
@@ -2704,14 +2708,15 @@ proc parseRecordConstructorField(p: var Parser): Option[RecordConstructorArg[Uni
     discard p.nextToken()
     discard p.nextToken()
     let doc = p.takeDocumentation(start)
-    let typeAst = p.parseType()
+    var typeAst = p.parseType()
     if typeAst.isNone:
       parseError(peExpectedType, sp(start, stop))
+    let location = sp(start, typeAst.get.location.stop)
     some(
       RecordConstructorArg[Unit](
         label: some((sp(start, nameEnd), nameToken.name)),
-        ast: typeAst.get,
-        location: sp(start, typeAst.get.location.stop),
+        ast: moveOut(typeAst.get),
+        location: location,
         doc: doc,
       )
     )
@@ -2944,7 +2949,7 @@ proc parseCustomType(
     if opaque:
       parseError(peOpaqueTypeAlias, sp(start, stop))
 
-    let aliased = p.parseType()
+    var aliased = p.parseType()
     if aliased.isNone:
       parseError(peExpectedType, sp(equalStart, equalEnd))
     let publicity = p.publicity(public, attributes.internal)
@@ -2960,7 +2965,7 @@ proc parseCustomType(
           alias: name,
           nameLocation: nameLocation,
           parameters: parameters,
-          typeAst: aliased.get,
+          typeAst: moveOut(aliased.get),
           deprecation: deprecation,
         ),
       )
@@ -3384,9 +3389,9 @@ proc parseConstValue(p: var Parser): Option[UntypedConstant] =
   var lastOpEnd = 0
 
   while true:
-    let unit = p.parseConstValueUnit()
+    var unit = p.parseConstValueUnit()
     if unit.isSome:
-      estack.add unit.get
+      estack.add moveOut(unit.get)
     elif estack.len == 0:
       return none(UntypedConstant)
     else:
@@ -3645,14 +3650,14 @@ proc parseConstRecordArgument(p: var Parser): Option[CallArg[UntypedConstant]] =
     p.token0 = t0
     p.token1 = t1
 
-  let value = p.parseConstValue()
+  var value = p.parseConstValue()
   if value.isSome:
     if label.isSome:
       some(
         CallArg[UntypedConstant](
           implicit: none(ImplicitCallArgOrigin),
           location: sp(label.get[0], value.get.location.stop),
-          value: value.get,
+          value: moveOut(value.get),
           label: some(label.get[1]),
         )
       )
@@ -3661,7 +3666,7 @@ proc parseConstRecordArgument(p: var Parser): Option[CallArg[UntypedConstant]] =
         CallArg[UntypedConstant](
           implicit: none(ImplicitCallArgOrigin),
           location: value.get.location,
-          value: value.get,
+          value: moveOut(value.get),
           label: none(string),
         )
       )
@@ -3700,11 +3705,11 @@ proc parseConstRecordUpdateArgument(p: var Parser): Option[RecordUpdateArg[Untyp
 
     # Check if this is label shorthand (name without colon)
     # In this case, use the name as both label and value
-    let value = p.parseConstValue()
+    var value = p.parseConstValue()
     if value.isSome and value.get.location == sp(nameStart, nameEnd):
       return some(
         RecordUpdateArg[UntypedConstant](
-          label: nameToken.name, location: sp(nameStart, nameEnd), value: value.get
+          label: nameToken.name, location: sp(nameStart, nameEnd), value: moveOut(value.get)
         )
       )
     else:
@@ -3993,13 +3998,13 @@ proc parseDefinition(p: var Parser): Option[TargetedDefinition] =
     p.token0 = t0
 
   if def.isSome and (def.get.isFunction or def.get.isCustomType):
-    some(TargetedDefinition(definition: def.get, target: attributes.target))
+    some(TargetedDefinition(definition: moveOut(def.get), target: attributes.target))
   elif def.isSome and location.isNone:
-    some(TargetedDefinition(definition: def.get, target: attributes.target))
+    some(TargetedDefinition(definition: moveOut(def.get), target: attributes.target))
   elif location.isSome and attributes.hasFunctionOnly:
     parseError(peExpectedFunctionDefinition, location.get)
   elif def.isSome:
-    some(TargetedDefinition(definition: def.get, target: attributes.target))
+    some(TargetedDefinition(definition: moveOut(def.get), target: attributes.target))
   elif location.isSome:
     parseError(peExpectedDefinition, location.get)
   else:
