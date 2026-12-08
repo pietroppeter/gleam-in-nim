@@ -14,7 +14,7 @@
 ##
 ## `--verbose` prints a line `OK ...` for each command line that is the same.
 import std/[algorithm, os, osproc, streams, strutils]
-import gleam_in_nim/clap
+import gleam_in_nim/[clap, flate, zip_writer]
 import gleam_in_nim/cli/lib
 
 proc paths(cmd: Cmd, prefix: seq[string], into: var seq[seq[string]]) =
@@ -134,6 +134,35 @@ proc normalise(text, dir: string): string =
     if at >= 0: result.add line[0 .. line.find(" in ", at)] & "in TIME\n"
     else: result.add line
 
+proc escriptSummary(escript: string): string =
+  ## The escript `tidy`: its three header lines, the names in its archive, and
+  ## whether src/gleam_in_nim/zip_writer.nim, given the same files, writes the
+  ## archive byte for byte. The BEAM files hold the path of their project, so
+  ## the two escripts differ there; for the reference's this says that the
+  ## port's archive is the one zip 8.6 writes.
+  let lines = escript.split('\n')
+  let header = lines[0 .. 2].join("\n") & "\n"
+  let archive = escript[header.len .. ^1]
+  proc u16(at: int): int = ord(archive[at]) or (ord(archive[at + 1]) shl 8)
+  proc u32(at: int): int = u16(at) or (u16(at + 2) shl 16)
+  result = header
+  var zip = ZipWriter()
+  var at = 0
+  while at + 4 <= archive.len and u32(at) == 0x04034b50:
+    let (meth, csize) = (u16(at + 8), u32(at + 18))
+    let (nameLen, extraLen) = (u16(at + 26), u16(at + 28))
+    let name = archive[at + 30 ..< at + 30 + nameLen]
+    let start = at + 30 + nameLen + extraLen
+    let content = if meth == 8: inflate(archive.toOpenArrayByte(start, start + csize - 1))
+                  else: @(archive.toOpenArrayByte(start, start + csize - 1))
+    zip.addFile(name, content)
+    result.add name & "\n"
+    at = start + csize
+  let rewritten = zip.finish()
+  let same = rewritten.len == archive.len and
+    (archive.len == 0 or equalMem(unsafeAddr rewritten[0], unsafeAddr archive[0], archive.len))
+  result.add "archive as zip_writer.nim writes it: " & $same
+
 proc tree(dir: string): string =
   var files: seq[string]
   for path in walkDirRec(dir, relative = true):
@@ -142,10 +171,7 @@ proc tree(dir: string): string =
     # step hex-client ports it).
     if path.endsWith(".lock") or path.startsWith("build/packages/"): continue
     if path.startsWith("build/"): files.add path & " (build)"
-    elif path == "tidy":
-      # The escript: its archive is stored by the port, deflated by the
-      # reference (docs/divergences.md); the header is compared.
-      files.add path & "\n" & readFile(dir / path).splitLines()[0 .. 2].join("\n")
+    elif path == "tidy": files.add path & "\n" & escriptSummary(readFile(dir / path))
     else: files.add path & "\n" & readFile(dir / path)
   files.sort()
   files.join("\n---\n")

@@ -19,6 +19,8 @@ import toml, toml_de, io, rust_debug, rust_enum, build, requirement, spdx, http_
 import hexpm/version
 import error/[type_errors, wrap]
 
+export toml.`$`  # so that `$parsed.error` shows the error as toml displays it
+
 func isValidPackageName*(name: string): bool =
   ## `^[a-z][a-z0-9_]*$`
   if name.len == 0 or name[0] notin {'a' .. 'z'}: return false

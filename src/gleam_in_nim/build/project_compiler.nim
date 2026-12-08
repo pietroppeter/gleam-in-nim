@@ -523,14 +523,14 @@ proc writePrelude(self: ProjectCompiler) =
 
 proc compileRootPackage*(self: ProjectCompiler): Outcome[Package, crateerror.Error] =
   let config = self.config
-  let outcome = self.compileGleamPackage(config, true, self.paths.root)
+  var outcome = self.compileGleamPackage(config, true, self.paths.root)
   case outcome.kind
   of ocOk:
     Outcome[Package, crateerror.Error](kind: ocOk, vOk: Package(config: config,
-      modules: outcome.vOk.modules, cachedModuleNames: outcome.vOk.cachedModuleNames))
+      modules: move outcome.vOk.modules, cachedModuleNames: outcome.vOk.cachedModuleNames))
   of ocPartialFailure:
     Outcome[Package, crateerror.Error](kind: ocPartialFailure,
-      partial: Package(config: config, modules: outcome.partial.modules,
+      partial: Package(config: config, modules: move outcome.partial.modules,
         cachedModuleNames: outcome.partial.cachedModuleNames),
       errors: outcome.errors)
   of ocTotalFailure:

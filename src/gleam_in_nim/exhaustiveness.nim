@@ -91,8 +91,11 @@ type
     names*: Names
 
 method getConstructorsForType*(
-    self: CaseEnvironment, module, name: string): Option[TypeVariantConstructors] {.base.} =
-  none(TypeVariantConstructors)
+    self: CaseEnvironment, module, name: string): ptr TypeVariantConstructors {.base.} =
+  ## Upstream returns a reference into the environment's tables, nil here for
+  ## none: a copy cost a tenth of the check on large projects (decision 0021,
+  ## the third way: the tables outlive the check of one `case`).
+  nil
 
 # -- Patterns -------------------------------------------------------------------
 
@@ -751,11 +754,11 @@ proc branchMode(self: Variable, env: CaseEnvironment): BranchMode =
       BranchMode(kind: bmoList, innerType: named.arguments[0])
     else:
       let constructors = env.getConstructorsForType(named.module, named.name)
-      doAssert constructors.isSome, "Custom type variants must exist"
+      doAssert constructors != nil, "Custom type variants must exist"
       BranchMode(
         kind: bmoNamedType,
         constructors: specialiseConstructors(
-          constructors.get, named.arguments, env.currentModule, named.module),
+          constructors[], named.arguments, env.currentModule, named.module),
         inferredVariant: named.inferredVariant)
 
 # -- The compiler ---------------------------------------------------------------------
@@ -1768,7 +1771,7 @@ proc splitBranches(
     pivotVar: Variable, branchMode: BranchMode) =
   var branches = branches
   for i in 0 ..< branches.len:
-    var branch = move branches[i]
+    var branch = take(branches[i])
     let patternCheck = branch.popCheckOnVar(pivotVar)
     if patternCheck.isNone:
       # If the branch doesn't perform any check on the pivot variable, it means

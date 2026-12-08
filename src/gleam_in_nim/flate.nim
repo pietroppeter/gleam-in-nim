@@ -169,8 +169,9 @@ proc inflate*(data: openArray[byte]): seq[byte] =
   var r = reader(data, 0)
   r.inflateInto(result)
 
-proc crc32*(data: openArray[byte]): uint32 =
-  ## The CRC-32 of gzip (RFC 1952, 8).
+proc crc32*(crc: uint32, data: openArray[byte]): uint32 =
+  ## The CRC-32 of gzip (RFC 1952, 8) of what gave `crc`, followed by `data`
+  ## (start from 0).
   var table {.global.}: array[256, uint32]
   if table[1] == 0:
     for n in 0 ..< 256:
@@ -178,9 +179,13 @@ proc crc32*(data: openArray[byte]): uint32 =
       for _ in 0 ..< 8:
         c = if (c and 1) != 0: 0xedb88320'u32 xor (c shr 1) else: c shr 1
       table[n] = c
-  var c = 0xffffffff'u32
+  var c = crc xor 0xffffffff'u32
   for b in data: c = table[(c xor uint32(b)) and 0xff] xor (c shr 8)
   c xor 0xffffffff'u32
+
+proc crc32*(data: openArray[byte]): uint32 =
+  ## The CRC-32 of gzip (RFC 1952, 8).
+  crc32(0, data)
 
 proc gunzipInto(data: openArray[byte], output: var seq[byte]) =
   const fhcrc = 2; const fextra = 4; const fname = 8; const fcomment = 16

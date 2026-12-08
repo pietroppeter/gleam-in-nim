@@ -62,6 +62,7 @@ import test_parse_extra
 import test_pretty
 import test_project_compiler
 import test_pubgrub
+import test_publish
 import test_reference_tracker
 import test_requirement
 import test_rust_debug

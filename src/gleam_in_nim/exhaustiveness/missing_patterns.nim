@@ -103,10 +103,10 @@ proc checkToTerm(self: MissingPatternsGenerator, variable: Variable, check: Runt
     let (module, typeName) = named.get
 
     let constructors = self.environment.getConstructorsForType(module, typeName)
-    doAssert constructors.isSome, "Custom type constructor must have custom type kind"
-    doAssert variant.index < constructors.get.variants.len,
+    doAssert constructors != nil, "Custom type constructor must have custom type kind"
+    doAssert variant.index < constructors[].variants.len,
       "Custom type constructor exist for type"
-    let name = constructors.get.variants[variant.index].name
+    let name = constructors[].variants[variant.index].name
 
     var fields: seq[VariantField]
     for index, fieldVariable in variant.fields:

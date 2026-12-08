@@ -1,0 +1,16 @@
+# The Rust half of the differential test of writing ZIP archives: zip 8.6's
+# ZipWriter with Gleam's features and default file options, files added as
+# compiler-cli/src/fs.rs's ZipArchive adds them (`io::copy` from the file).
+# See run.sh.
+[package]
+name = "zip-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+zip = { version = "=8.6.0", features = ["deflate"], default-features = false }
+flate2 = { version = "=1.1.9", features = ["zlib-rs"] }
+zlib-rs = "=0.6.7"
+
+[workspace]

@@ -972,9 +972,9 @@
           "id": "remaining-commands",
           "kind": "port",
           "status": "started",
-          "owner": "Port the Hex client and dependency commands",
+          "owner": "Port gleam publish and the Hex commands",
           "title": "shell, publish and the rest",
-          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys.",
+          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys. Part 1 done (publishing-a-package): the tarball, its checks and export hex-tarball, compared with the reference on real packages by tools/hextarballcheck.nim.",
           "done_when": "The remaining commands of compiler-cli reproduce the reference on their tests.",
           "components": [
             "cli",
@@ -986,16 +986,17 @@
         {
           "id": "deflate",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "A DEFLATE compressor, as Gleam's",
-          "what": "Port the compressor that Gleam's zip and tar.gz writers use (flate2, here with zlib-rs), so escripts, Hex tarballs and their checksums are the reference's byte for byte. Found by everyday-commands (post shipping-a-program): the port's escripts store their files, 20 to 40% larger, and run the same.",
+          "what": "Port the compressor that Gleam's zip and tar.gz writers use (flate2, here with zlib-rs), so escripts, Hex tarballs and their checksums are the reference's byte for byte. Found by everyday-commands (post shipping-a-program): the port's escripts store their files, 20 to 40% larger, and run the same. Done in publishing-a-package: a translation of zlib-rs 0.6.7 (decision 0022), with flate2's encoders, tar's writer and zip's deflated entries, each identical to the crate in tests/differential (deflate, tarwrite, zip).",
           "done_when": "gleam export escript writes the reference's file, byte for byte.",
           "components": [
             "cli",
             "deps"
           ],
-          "post": "",
-          "pr": ""
+          "post": "publishing-a-package",
+          "pr": "",
+          "owner": "Port gleam publish and the Hex commands"
         }
       ]
     },
@@ -1206,7 +1207,7 @@
       {
         "id": "side-speed-part-three",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes, part three",
         "what": "Found by the side quest where-the-time-goes-part-two: after its fixes, opening alii__arc still takes the port about three times the reference's time, and the profile shows the package compiler copying its BuildModules, the parser copying clauses and statements as it builds them, and typed statements copied after inference. None is in the check of exhaustiveness. Remove the copies the Rust moves or borrows (decision 0021) and measure on the same session.",
         "done_when": "The post measures alii__arc before and after against profile.json of part two, every test still passes, and its lessons are carried out or filed.",
@@ -1214,9 +1215,23 @@
           "parser",
           "build"
         ],
-        "post": "",
-        "pr": "",
+        "post": "where-the-time-goes-part-three",
+        "pr": "138",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-speed-part-four",
+        "kind": "side",
+        "status": "planned",
+        "title": "Where the time goes, part four",
+        "what": "Found by the side quest where-the-time-goes-part-three: the language server's buildView still copies every typed module into its view once per compile (a ref, as LspModule is, would share it), and the parser is now the largest part after the type checker. Profile the same alii__arc session, remove what the Rust moves or borrows (decision 0021), measure.",
+        "done_when": "The post measures alii__arc before and after against profile.json of part three, every test and the corpus outputs are unchanged, and its lessons are carried out or filed.",
+        "components": [
+          "lsp",
+          "parser"
+        ],
+        "post": "",
+        "pr": ""
       }
     ]
   }

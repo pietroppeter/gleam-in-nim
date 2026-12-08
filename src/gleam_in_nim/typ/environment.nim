@@ -766,13 +766,16 @@ proc getConstructorsForTypeOrFail*(
 
 method getConstructorsForType*(
     self: Environment, module, name: string
-): Option[TypeVariantConstructors] =
-  ## The exhaustiveness checker's question, which only wants to know whether
-  ## the constructors are there.
-  try:
-    some(self.getConstructorsForTypeOrFail(module, name))
-  except UnknownTypeConstructorFailure:
-    none(TypeVariantConstructors)
+): ptr TypeVariantConstructors =
+  ## The exhaustiveness checker's question: the constructors in place, or nil
+  ## where `getConstructorsForTypeOrFail` would fail.
+  if module.len == 0 or module == self.currentModule:
+    if name in self.moduleTypesConstructors:
+      return addr self.moduleTypesConstructors[name]
+    return nil
+  if module notin self.importableModules: return nil
+  if name notin self.importableModules[module].typesValueConstructors: return nil
+  addr self.importableModules[module].typesValueConstructors[name]
 
 proc getPossibleModulesWithValue*(self: Environment, name: string): seq[string] =
   ## The imported modules that have a value of that name that the current
@@ -883,9 +886,10 @@ proc instantiate*[H](
     var arguments: seq[Type]
     for typ in t.vNamed.arguments:
       arguments.add self.instantiate(typ, ids, hydrator)
-    var named = t.vNamed
-    named.arguments = arguments
-    Type(kind: tpNamed, vNamed: named)
+    template n: untyped = t.vNamed  # no copy of its arguments, replaced below
+    Type(kind: tpNamed, vNamed: TypeNamed(publicity: n.publicity, package: n.package,
+      module: n.module, name: n.name, arguments: move arguments,
+      inferredVariant: n.inferredVariant))
   of tpVar:
     let variable = t.vVar.typ
     case variable.kind

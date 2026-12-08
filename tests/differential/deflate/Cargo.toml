@@ -1,0 +1,14 @@
+# The Rust half of the differential test of compressing: flate2's GzEncoder
+# with Compression::default(), over zlib-rs as in the reference compiler (the
+# crate zip asks for flate2's zlib-rs feature), as publish.rs uses it. See run.sh.
+[package]
+name = "deflate-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+flate2 = { version = "=1.1.9", features = ["zlib-rs"] }
+zlib-rs = "=0.6.7"
+
+[workspace]
