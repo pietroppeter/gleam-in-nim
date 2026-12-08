@@ -7,6 +7,7 @@
 ## A snapshot is a small front matter (`source:`, `expression:`) and a body. The body is either
 ## plain text or a list of sections, each opened by a line `----- TITLE`.
 import std/[os, strutils, algorithm]
+import common
 
 type
   Section* = object
@@ -20,6 +21,7 @@ type
     sections*: seq[Section]
 
 const sectionMark = "----- "
+
 
 proc parseSnap*(content: string, path = ""): Snap =
   ## Parses the content of a `.snap` file.
@@ -54,6 +56,7 @@ proc parseSnap*(content: string, path = ""): Snap =
       body.add line
     inc i
   flush()
+  if path.len > 0: auditNote("snap", result.source, result.name)
 
 proc loadSnap*(refDir, relPath: string): Snap =
   parseSnap(readFile(refDir / relPath), relPath)
