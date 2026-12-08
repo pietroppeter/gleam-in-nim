@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZK | How much of a build is Erlang's? | A side quest after milestones M4 and M5: a clean `gleam build --target erlang` spends most of its time waiting for the Erlang compiler, about 85% for the reference and 64% for the port, so the port, three times slower at its own work, is only a third slower end to end.
+## devlog: 8 Dec 2026 ZL | How much of a build is Erlang's? | A side quest after milestones M4 and M5: a clean `gleam build --target erlang` spends most of its time waiting for the Erlang compiler, about 85% for the reference and 64% for the port, so the port, three times slower at its own work, is only a third slower end to end.
 ## kind: side
 import std/[algorithm, json, os, sequtils, strutils, tables]
 import nimib
