@@ -972,7 +972,7 @@
         {
           "id": "lsp-code-actions",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: code actions",
           "what": "The long tail of code actions.",
           "done_when": "All 1,530 language server snapshots reproduce.",
@@ -980,7 +980,8 @@
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "browser",
