@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 83,
-      "code": 48879
+      "files": 81,
+      "code": 48566
     },
     "draft": {
-      "files": 25,
-      "code": 20003
+      "files": 27,
+      "code": 20316
     },
     "verified": {
       "files": 9,
@@ -38,16 +38,16 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 7436,
-      "draft": 0,
+      "todo": 7319,
+      "draft": 117,
       "verified": 0,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 25489,
-      "draft": 16900,
+      "todo": 25293,
+      "draft": 17096,
       "verified": 8803,
       "conformant": 18836,
       "skip": 0
@@ -240,8 +240,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/compile_package.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/config.rs",
@@ -785,8 +787,10 @@
       "test": false,
       "snaps": 0,
       "cases": 1,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/build/native_file_copier.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build/native_file_copier/tests.rs",
@@ -798,8 +802,10 @@
       "test": true,
       "snaps": 0,
       "cases": 51,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_native_file_copier.nim"
+      ]
     },
     {
       "path": "compiler-core/src/build/package_compiler.rs",

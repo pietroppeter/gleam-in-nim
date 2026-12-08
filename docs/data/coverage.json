@@ -62,10 +62,10 @@
       "stage": "cli",
       "rust_code": 9518,
       "rust_tests": 2931,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "started",
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim; tools/gleamc.nim",
+      "post": "compiling-the-corpus",
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript) and the real file system (ProjectIO). Not yet: the BEAM compiler bridge, every other command."
     },
     {
       "module": "compiler-core/(lib)",
@@ -123,9 +123,9 @@
       "rust_code": 5394,
       "rust_tests": 2247,
       "status": "started",
-      "nim": "src/gleam_in_nim/build.nim, build/module.nim, build/module_loader.nim, build/package_loader.nim, build/package_loader/gleam_file.nim, build/package_loader/erlang_modules.nim, build/package_compiler.nim, build/package_compiler/inputs.nim, build/telemetry.nim, bitcode.nim, xxh3.nim",
+      "nim": "src/gleam_in_nim/build.nim, build/module.nim, build/module_loader.nim, build/package_loader.nim, build/package_loader/gleam_file.nim, build/package_loader/erlang_modules.nim, build/package_compiler.nim, build/native_file_copier.nim, build/package_compiler/inputs.nim, build/telemetry.nim, bitcode.nim, xxh3.nim",
       "post": "compiling-a-package",
-      "notes": "The package compiler (all 41 upstream test-package-compiler cases identical), the module loader and the package loader (all upstream tests of both pass), the compiled module and its doc comments, the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). gleam.toml is read by a stand-in until config.rs lands. Not yet: the project compiler, native file copying, Elixir, the telemetry beyond what the package compiler calls."
+      "notes": "The package compiler (all 41 upstream test-package-compiler cases identical), the module loader and the package loader (all upstream tests of both pass), the compiled module and its doc comments, the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). gleam.toml is read by a stand-in until config.rs lands. The native file copier (all 53 upstream tests pass). Not yet: the project compiler, Elixir, the telemetry beyond what the package compiler calls."
     },
     {
       "module": "compiler-core/call_graph",

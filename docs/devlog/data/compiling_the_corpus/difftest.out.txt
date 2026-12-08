@@ -1,0 +1,4 @@
+difftest erlang: 233 cases, 233 same, 0 different, 364.8s
+difftest javascript: 99 cases, 99 same, 0 different, 22.9s
+erlang: 233 packages from 67 repositories, 5002 files
+javascript: 99 packages from 49 repositories, 1202 files
