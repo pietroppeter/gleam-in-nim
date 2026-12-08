@@ -108,11 +108,12 @@ nbText: """
   it: `Referenced`, the lookups, `FindVariableReferences`, and `FindTypeVariableReferences`,
   which renaming will use). `RenameTarget` is there too until `rename.rs` is ported.
 - `engine.nim` gains `findReferences` and `documentHighlight`.
-- The read only features of the roadmap step *lsp-engine* are in: hover, go to definition,
-  go to type definition, find references, document highlight. What the step still holds is
-  the server loop itself (messages, files changing under it, the compiler in the loop), and
-  that needs the package compiler, which another thread is porting. The step stays open; the
-  plan thread decides whether the loop becomes a step of its own.
+- The roadmap step *lsp-engine* is done: what is under the cursor, hover, go to definition,
+  go to type definition, find references, document highlight. The server loop it also listed
+  (messages, files changing under it, the compiler in the loop) needs the package compiler,
+  which another thread is porting, so it became a step of its own, *lsp-server*, after
+  *package-compiler*. This thread goes on with *lsp-completion*: completion, rename and
+  signature help.
 
 ## Sources
 

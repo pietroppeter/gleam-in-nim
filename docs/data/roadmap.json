@@ -682,6 +682,19 @@
           "owner": "Port the package compiler"
         },
         {
+          "id": "lsp-server",
+          "kind": "port",
+          "status": "planned",
+          "title": "Language server: the server loop",
+          "what": "The server loop, the compiler in the loop, file watching and diagnostics; needs package-compiler. Split from lsp-engine when its read only features were done.",
+          "done_when": "The language server's compilation and router tests reproduce.",
+          "components": [
+            "lsp"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
           "id": "m3-stdlib-erlang",
           "kind": "tooling",
           "status": "planned",
@@ -931,21 +944,21 @@
         {
           "id": "lsp-engine",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Language server: engine, hover, go to definition, references",
-          "what": "The server loop, the compiler in the loop, and the read only features. The read only features are in (hover, go to definition and type definition, find references, document highlight: posts under-the-cursor, what-hover-knows, every-place-it-is-used); the loop waits for package-compiler.",
+          "what": "The read only features: what is under the cursor, hover, go to definition and type definition, find references, document highlight (posts under-the-cursor, what-hover-knows, every-place-it-is-used). The server loop moved to lsp-server.",
           "done_when": "The matching language server snapshots reproduce.",
           "components": [
             "lsp"
           ],
           "post": "every-place-it-is-used",
-          "pr": "",
+          "pr": "82",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-completion",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Language server: completion, rename, signature help",
           "what": "Features that need a fault tolerant tree.",
           "done_when": "The matching snapshots reproduce.",
@@ -953,7 +966,8 @@
             "lsp"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
           "id": "lsp-code-actions",
