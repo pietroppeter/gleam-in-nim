@@ -5,6 +5,7 @@ import test_ast
 import test_ast_typed
 import test_cache_metadata
 import test_call_graph
+import test_cli
 import test_config
 import test_dep_tree
 import test_dependency

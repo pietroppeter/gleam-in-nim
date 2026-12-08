@@ -180,6 +180,8 @@ type
     ekMainFunctionDoesNotSupportTarget
     ekUnableToFindProjectRoot
     ekInvalidRuntime
+    ekFormat
+    ekStandardIo
     ekDocumentationPageOutsidePackage
 
   ErrorDownloadPackageError* = object of StructVariant
@@ -206,6 +208,21 @@ type
   ErrorInvalidRuntime* = object of StructVariant
     target*: Target
     invalidRuntime*: Runtime
+
+  Unformatted* = object
+    ## `Unformatted`: a file `gleam format` would change.
+    source*: string
+    destination*: string
+    input*: string
+    output*: string
+
+  StandardIoAction* = enum
+    siaRead
+    siaWrite
+
+  ErrorStandardIo* = object of StructVariant
+    action*: StandardIoAction
+    err*: Option[string] ## `std_io_error_kind_text` of the error kind
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -353,6 +370,8 @@ type
       vMainFunctionDoesNotSupportTarget*: ErrorMainFunctionDoesNotSupportTarget
     of ekUnableToFindProjectRoot: vUnableToFindProjectRoot*: string ## its `path`
     of ekInvalidRuntime: vInvalidRuntime*: ErrorInvalidRuntime
+    of ekFormat: vFormat*: seq[Unformatted] ## its `problem_files`
+    of ekStandardIo: vStandardIo*: ErrorStandardIo
     of ekDocumentationPageOutsidePackage:
       vDocumentationPageOutsidePackage*: string ## its `path`
 
@@ -777,6 +796,25 @@ forward slash and must not end with a slash.""",
       text: "Invalid runtime for " & e.target.asPresentableStr & " target: " &
         e.invalidRuntime.asPresentableStr,
       level: Level.Error, hint: some(hint))]
+
+  of ekFormat:
+    var files: seq[string]
+    for formatted in self.vFormat: files.add "  - " & formatted.source
+    files.sort()
+    @[Diagnostic(title: "These files have not been formatted", text: files.join("\n") & "\n",
+      level: Level.Error)]
+
+  of ekStandardIo:
+    let e = self.vStandardIo
+    let err = if e.err.isSome:
+        "\nThe error message from the stdio library was:\n\n    " & e.err.get & "\n"
+      else: ""
+    let action = case e.action
+      of siaRead: "read from"
+      of siaWrite: "write to"
+    @[Diagnostic(title: "Standard IO failure",
+      text: "An error occurred while trying to " & action & ":\n\n" & err,
+      level: Level.Error)]
 
   of ekDocumentationPageOutsidePackage:
     @[Diagnostic(title: "Documentation page outside package directory",

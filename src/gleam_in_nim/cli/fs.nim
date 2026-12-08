@@ -19,12 +19,13 @@
 ##
 ## Not ported yet: downloading dependencies, archives and git.
 
-import std/[os, osproc, options, sets, streams, strtabs, strutils, times]
+import std/[algorithm, os, osproc, options, sets, streams, strtabs, strutils, times]
 when defined(posix):
   from std/posix import ENOENT
 import ../io
 import ../error as crateerror
 import ./beam_compiler
+import ../build/package_loader/gleam_file
 
 type ProjectIO* = ref object of FileSystem
   beamCompiler: ref Option[BeamCompilerInstance]
@@ -239,3 +240,30 @@ proc moduleCachesPaths*(path: string): seq[string] =
   ## The `.cache` files of a directory.
   for entry in readDir(path):
     if entry.extension == some("cache"): result.add entry
+
+proc isGleamBuildDir(path: string): bool =
+  ## `is_gleam_build_dir`: a `build` directory beside a `gleam.toml`.
+  dirExists(path) and path.lastPathPart == "build" and
+    fileExists(os.joinPath(path.parentDir, "gleam.toml"))
+
+proc gleamFiles*(dir: string): seq[string] =
+  ## `gleam_files`: every Gleam module under `dir`, ignored or not, following
+  ## links, except those of a project's `build` directory and those whose path
+  ## is not a module name. Upstream walks in the order of the file system;
+  ## the port sorts each directory, so the order is the same on every
+  ## machine (what is printed from it is sorted again).
+  proc walk(path: string, into: var seq[string]) =
+    var entries: seq[string]
+    for kind, entry in walkDir(path, relative = true):
+      # As `Utf8Path::join`: `.` joined with `src` is `./src`.
+      entries.add(if path.endsWith('/'): path & entry else: path & "/" & entry)
+    entries.sort()
+    for entry in entries:
+      if dirExists(entry):
+        if not isGleamBuildDir(entry): walk(entry, into)
+      elif fileExists(entry):
+        into.add entry
+  var all: seq[string]
+  if dirExists(dir): walk(dir, all)
+  for path in all:
+    if isGleamPath(path, dir): result.add path

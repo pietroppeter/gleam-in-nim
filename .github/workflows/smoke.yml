@@ -89,3 +89,10 @@ jobs:
       # run by the port on the BEAM, Node, Deno and Bun, each run's stderr upstream's snapshot.
       - name: Upstream's output tests, run by the port
         run: nim r -d:release tests/test_output.nim
+
+      # The command line: every command's help and the errors of wrong command lines, then
+      # format, check, export and clean on a small project, each the reference's byte for byte.
+      - name: The command line, against the reference
+        run: |
+          nim c -d:release -o:build/gleamc tools/gleamc.nim
+          GLEAM_BIN=reference/bin/gleam nim r tools/clicheck.nim
