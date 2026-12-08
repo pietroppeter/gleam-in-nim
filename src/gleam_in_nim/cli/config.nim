@@ -11,6 +11,7 @@
 
 import std/os
 import ../[config, error, manifest, paths]
+from ../io import nil
 import ../error/file_io
 import ../build/package_loader/gleam_file
 import ./fs
@@ -38,9 +39,10 @@ proc ensureConfigExists*(paths: ProjectPaths) =
     raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
       action: action(fiaRead), path: path, cause: other("File not found"))))
 
-proc packageRoot(package: ManifestPackage, projectPaths: ProjectPaths): string =
+proc packageRoot*(package: ManifestPackage, projectPaths: ProjectPaths): string =
   case package.source.kind
-  of mpsLocal: projectPaths.root / package.source.vLocal.path
+  # `Utf8Path::join`, which keeps `..` (std/os's `/` would fold it away)
+  of mpsLocal: io.joinPath(projectPaths.root, package.source.vLocal.path)
   of mpsHex, mpsGit: projectPaths.buildPackagesPackage(package.name)
 
 proc findPackageConfigForModule*(modPath: string, manifest: Manifest,
@@ -51,8 +53,8 @@ proc findPackageConfigForModule*(modPath: string, manifest: Manifest,
     # Not a Gleam package
     if "gleam" notin package.buildTools: continue
     let root = packageRoot(package, projectPaths)
-    let modulePath = root / "src" / (modPath & ".gleam")
+    let modulePath = io.joinPath(io.joinPath(root, "src"), modPath & ".gleam")
     # This package doesn't have the module we're looking for
     if not fileExists(modulePath): continue
-    return (readConfig(root / "gleam.toml"), pkDependency)
+    return (readConfig(io.joinPath(root, "gleam.toml")), pkDependency)
   (readRootConfig(projectPaths), pkRoot)

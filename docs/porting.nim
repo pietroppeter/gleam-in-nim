@@ -271,6 +271,10 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   that is looked up where the proc is *instantiated*: a loop over a type of ours compiles in a
   small test and fails when another module calls the proc. Loop over a named iterator (`ids` in
   `pubgrub/internal/arena.nim`) or over a `seq`. Found by the translation of pubgrub.
+- **Joining paths.** `Utf8Path::join` glues two paths and keeps a `..` as it is; std/os's `/`
+  and `joinPath` normalise it away (`"/app" / "../wibble"` is `/wibble`, where upstream has
+  `/app/../wibble`). Use `io.joinPath`, which is `Utf8Path::join`. Found by the audit's part two:
+  a local dependency's path lost its `..` in `cli/config.nim`.
 - **Order of a map that upstream keeps ordered.** `IndexMap` keeps insertion order, and
   `swap_indices` or `shift_remove` move entries in ways `OrderedTable` cannot: write the few
   operations used over a `seq` (as `pubgrub/internal/partial_solution.nim` does), not a

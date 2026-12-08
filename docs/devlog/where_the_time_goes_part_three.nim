@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZZ | Where the time goes, part three | The last side quest left a list of copies outside the check of exhaustiveness. This one went down it: modules copied three times on the way to the language server, a pipeline copied once for each of its steps, a scan of every name in scope at each import. Every output on the corpus is the same, and the port is a fifth faster again.
+## devlog: 8 Dec 2026 ZZB | Where the time goes, part three | The last side quest left a list of copies outside the check of exhaustiveness. This one went down it: modules copied three times on the way to the language server, a pipeline copied once for each of its steps, a scan of every name in scope at each import. Every output on the corpus is the same, and the port is a fifth faster again.
 ## kind: side
 import std/[json, math, strutils]
 import nimib
