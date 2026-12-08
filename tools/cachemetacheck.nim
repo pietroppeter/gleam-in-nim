@@ -17,7 +17,7 @@ import std/[os, osproc, parseopt, random, strutils, tables, times]
 from std/unicode import validateUtf8
 import common
 import gleam_in_nim/[build, src_span]
-import gleam_in_nim/build/cache_metadata
+import gleam_in_nim/build/package_compiler/inputs
 
 proc toHex(bytes: openArray[uint8]): string =
   for b in bytes: result.add b.toHex(2).toLowerAscii

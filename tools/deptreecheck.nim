@@ -54,9 +54,13 @@ when isMainModule:
   let answers = output.strip(leading = false).splitLines
   var same, failed, cycles = 0
   for i, graph in graphs:
-    let res = toposortDeps(graph)
-    let got = (if res.ok: "ok " & res.order.join(" ") else: "cycle " & res.error.vCycle.join(" ")).strip
-    if not res.ok: inc cycles
+    var got = ""
+    try:
+      got = "ok " & toposortDeps(graph).join(" ")
+    except DepTreeFailure as e:
+      got = "cycle " & e.error.vCycle.join(" ")
+      inc cycles
+    got = got.strip
     if got == answers[i].strip: inc same
     else:
       inc failed
