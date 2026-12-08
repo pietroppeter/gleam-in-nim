@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/build.rs
-## (`Module`, a compiled module of the build, with `attach_doc_and_module_comments`; and the codegen configurations)
+## (`Module`, a compiled module of the build, with `attach_doc_and_module_comments`; `Package`, `Compile`, `Codegen`; and the codegen configurations)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -14,7 +14,7 @@
 ## types of one name apart.
 
 import std/[algorithm, options, strutils, tables, times]
-import ../[ast, build, src_span]
+import ../[ast, build, config, src_span]
 import ../parse/extra
 import ../typ/module_interface
 
@@ -155,3 +155,31 @@ proc attachDocAndModuleComments*(self: var BuildModule) =
             customType.constructors[c].arguments[a].location.start, self.code)
           if docs.len > 0:
             customType.constructors[c].arguments[a].putDoc((docsStart, docs.join("\n")))
+
+# -- What the project compiler asks for and gives back --------------------------
+
+type
+  Compile* = enum
+    cpAll ## The default compiler behaviour, compile all packages.
+    cpDepsOnly ## Only compile the dependency packages, skipping the root package.
+
+  Codegen* = enum
+    cgAll
+    cgDepsOnly
+    cgNone
+
+  Package* = object
+    ## A compiled package: its configuration and its modules.
+    config*: PackageConfig
+    modules*: seq[BuildModule]
+    cachedModuleNames*: seq[string]
+
+func shouldCodegen*(self: Codegen, isRootPackage: bool): bool =
+  case self
+  of cgAll: true
+  of cgDepsOnly: not isRootPackage
+  of cgNone: false
+
+proc attachDocAndModuleComments*(self: var Package) =
+  for module in self.modules.mitems:
+    module.attachDocAndModuleComments()

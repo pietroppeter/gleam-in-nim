@@ -29,6 +29,7 @@ import test_metadata
 import test_package_loader
 import test_package_compiler
 import test_native_file_copier
+import test_project_compiler
 import test_javascript
 import test_rust_debug
 import test_source_maps

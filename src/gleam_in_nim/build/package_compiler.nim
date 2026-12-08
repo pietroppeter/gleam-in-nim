@@ -17,9 +17,6 @@
 ##   `Loaded`, `UncompiledModule`, `CachedWarnings`) are in
 ##   `package_compiler/inputs.nim`, a leaf module (decision 0014).
 ##
-## Not yet: making Elixir available (`elixir_libraries.rs`); a package with
-## Elixir files raises.
-##
 ## Errors: upstream returns `Outcome`; inside, a `CompileFailure` is raised for
 ## `Err(error)` and caught at the edge (porting guide).
 
@@ -29,7 +26,7 @@ import ../analyse/inferred
 import ../error as crateerror
 import ../typ/[error as typerror, module_interface, prelude, printer]
 import ../javascript
-import ./[module, native_file_copier, package_loader, telemetry]
+import ./[elixir_libraries, module, native_file_copier, package_loader, telemetry]
 import ../config
 import ./package_compiler/inputs
 import ./package_loader/gleam_file
@@ -336,9 +333,7 @@ proc copyProjectNativeFiles(self: PackageCompiler, destinationDir: string,
   # If there are any Elixir files then we need to locate Elixir
   # installed on this system for use in compilation.
   if copied.anyElixir:
-    # Upstream `ElixirLibraries::make_available` (elixir_libraries.rs), not
-    # ported yet: it asks the `elixir` executable where its libraries are.
-    raiseAssert "unported: ElixirLibraries::make_available"
+    makeAvailable(self.io, self.lib, self.subprocessStdio)
 
 const erlangEntrypointTemplate = staticRead("../templates/gleam@@main.erl")
 
