@@ -62,12 +62,7 @@ proc importedModule*(
 proc namedConstructorInScope*(self: var Names, moduleName, valueName, localAlias: string) =
   ## Record a named value in this module (`BiMap::insert` after
   ## `remove_by_right`: one key per alias, one alias per key).
-  var stale: seq[(string, string)]
-  for key, alias in self.localValueConstructors:
-    if alias == localAlias:
-      stale.add key
-  for key in stale:
-    self.localValueConstructors.del key
+  self.localValueConstructors.removeByRight(localAlias)
   self.localValueConstructors[(moduleName, valueName)] = localAlias
 
 func namedConstructor*(self: Names, module, name: string): NameContextInformation =
@@ -85,15 +80,6 @@ func namedConstructor*(self: Names, module, name: string): NameContextInformatio
       vQualified: (self.importedModules[module][0], name))
 
   NameContextInformation(kind: nciUnimported, vUnimported: (module, name))
-
-proc removeByRight(table: var BiMap[(string, string), string], alias: string) =
-  ## Upstream `BiMap::remove_by_right`.
-  var stale: seq[(string, string)]
-  for key, value in table.pairs:
-    if value == alias:
-      stale.add key
-  for key in stale:
-    table.del key
 
 proc namedTypeInScope*(self: var Names, moduleName, typeName, localAlias: string) =
   ## Record a named type in this module.

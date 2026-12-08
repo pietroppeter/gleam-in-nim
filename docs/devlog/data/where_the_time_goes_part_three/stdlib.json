@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.271676079
+  },
+  "before": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.593525678
+  },
+  "after": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.487350748
+  }
+}

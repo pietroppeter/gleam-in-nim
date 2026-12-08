@@ -120,11 +120,11 @@ proc compileLocked(self: LspProjectCompiler): Outcome[seq[string], Error] =
   # working in.
   var modules: seq[BuildModule]
   var error = none(Error)
-  let outcome = self.projectCompiler.compileRootPackage()
+  var outcome = self.projectCompiler.compileRootPackage()
   case outcome.kind
-  of ocOk: modules = outcome.vOk.modules
+  of ocOk: modules = move outcome.vOk.modules
   of ocPartialFailure:
-    modules = outcome.partial.modules
+    modules = move outcome.partial.modules
     error = some(outcome.errors)
   of ocTotalFailure: error = some(outcome.vTotalFailure)
 
@@ -133,7 +133,8 @@ proc compileLocked(self: LspProjectCompiler): Outcome[seq[string], Error] =
   for m in compiledDependencies: compiledModules.add m.inputPath
 
   # Store the compiled module information
-  for module in modules:
+  for i in 0 ..< modules.len:
+    template module: untyped = modules[i]
     let source = ModuleSourceInformation(path: module.inputPath,
                                          lineNumbers: initLineNumbers(module.code))
     # Record that this one has been compiled. This is returned by this
@@ -141,7 +142,8 @@ proc compileLocked(self: LspProjectCompiler): Outcome[seq[string], Error] =
     compiledModules.add module.inputPath
     # Register information for the LS to use
     self.sources[module.name] = source
-    self.modules[module.name] = module
+    let name = module.name
+    self.modules[name] = move modules[i]  # upstream moves it in
 
   if error.isNone:
     Outcome[seq[string], Error](kind: ocOk, vOk: compiledModules)

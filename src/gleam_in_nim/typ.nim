@@ -551,7 +551,8 @@ func equals*(a, b: Type): bool =
     return false
   case a.kind
   of tpNamed:
-    let (x, y) = (a.vNamed, b.vNamed)
+    template x: untyped = a.vNamed  # no copy
+    template y: untyped = b.vNamed
     if not (x.publicity == y.publicity and x.package == y.package and
         x.module == y.module and x.name == y.name and
         x.arguments.len == y.arguments.len and x.inferredVariant == y.inferredVariant):

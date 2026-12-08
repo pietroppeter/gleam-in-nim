@@ -213,7 +213,8 @@ proc registerFailedModule(self: var PackageModulesAnalyser, path, name, code: st
   ## Registers the given module has failed with some errors.
   self.failedModules[name] = FailedModule(names: names, path: path, src: code, errors: errors)
 
-proc intoOutcome(self: PackageModulesAnalyser): Outcome[seq[BuildModule], crateerror.Error] =
+proc intoOutcome(self: var PackageModulesAnalyser): Outcome[seq[BuildModule], crateerror.Error] =
+  # `var` and `move`: upstream takes `self` by value and moves its modules out.
   ## After typing all the modules, turn this struct into an outcome, based
   ## on the error we've ran into during the analysis of the given modules.
   # There's three possible outcomes:
@@ -223,7 +224,7 @@ proc intoOutcome(self: PackageModulesAnalyser): Outcome[seq[BuildModule], cratee
 
   # All modules could be analysed: there's no failure at all.
   if self.failedModules.len == 0:
-    return Outcome[seq[BuildModule], crateerror.Error](kind: ocOk, vOk: self.analysedModules)
+    return Outcome[seq[BuildModule], crateerror.Error](kind: ocOk, vOk: move self.analysedModules)
 
   var skipped: seq[SkippedModule]
   for module in self.skippedModules.values: skipped.add module
@@ -236,7 +237,7 @@ proc intoOutcome(self: PackageModulesAnalyser): Outcome[seq[BuildModule], cratee
 
   # There's a mix of analysed and failed modules.
   Outcome[seq[BuildModule], crateerror.Error](kind: ocPartialFailure,
-    partial: self.analysedModules, errors: error)
+    partial: move self.analysedModules, errors: error)
 
 proc analyse(self: var PackageModulesAnalyser,
              uncompiledModules: seq[UncompiledModule]): Outcome[seq[BuildModule], crateerror.Error] =
