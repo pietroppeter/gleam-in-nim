@@ -669,11 +669,11 @@ type
 
 func accessorsForVariant*(
     self: AccessorsMap, inferredVariant: Option[int]
-): Table[string, RecordAccessor] =
+): lent Table[string, RecordAccessor] =
+  # `lent`: upstream returns a reference, a copy would copy every accessor.
   if inferredVariant.isSome and inferredVariant.get < self.variantSpecificAccessors.len:
-    self.variantSpecificAccessors[inferredVariant.get]
-  else:
-    self.sharedAccessors
+    return self.variantSpecificAccessors[inferredVariant.get]
+  return self.sharedAccessors
 
 func positionalAccessors*(self: AccessorsMap, inferredVariant: int): Option[seq[Type]] =
   if inferredVariant < self.variantPositionalAccessors.len:

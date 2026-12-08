@@ -1176,16 +1176,30 @@
       {
         "id": "side-exhaustiveness-speed",
         "kind": "side",
-        "status": "started",
+        "status": "done",
         "title": "Where the time goes, part two",
         "what": "Found by the side quest hover-over-the-corpus: on alii__arc (over 100,000 lines) the port's first compile takes about four times the reference's, and almost three quarters of it is the exhaustiveness check, copying the branches it splits. Profile it there, find the copies the Rust shares, and bring the first compile closer to the reference's.",
         "done_when": "The post measures the first compile of alii__arc before and after from a committed data file, every exhaustiveness test still passes, and its lessons are carried out or filed.",
         "components": [
           "exhaustiveness"
         ],
-        "post": "",
-        "pr": "",
+        "post": "where-the-time-goes-part-two",
+        "pr": "PRNUM",
         "owner": "Port the Gleam lexer and parser to Nim"
+      },
+      {
+        "id": "side-speed-part-three",
+        "kind": "side",
+        "status": "planned",
+        "title": "Where the time goes, part three",
+        "what": "Found by the side quest where-the-time-goes-part-two: after its fixes, opening alii__arc still takes the port about three times the reference's time, and the profile shows the package compiler copying its BuildModules, the parser copying clauses and statements as it builds them, and typed statements copied after inference. None is in the check of exhaustiveness. Remove the copies the Rust moves or borrows (decision 0021) and measure on the same session.",
+        "done_when": "The post measures alii__arc before and after against profile.json of part two, every test still passes, and its lessons are carried out or filed.",
+        "components": [
+          "parser",
+          "build"
+        ],
+        "post": "",
+        "pr": ""
       }
     ]
   }

@@ -1266,15 +1266,16 @@ func descendantCandidates(trie: PrefixTrie, key: string): seq[(string, int)] =
   ## keeps the keys that start with `key`; the raw descendant may hold others.
   trie.startingWith(key)
 
-func fromChecks(_: typedesc[BranchSplitter], checks: seq[RuntimeCheck]): BranchSplitter =
+func fromChecks(_: typedesc[BranchSplitter], checks: sink seq[RuntimeCheck]): BranchSplitter =
   ## Creates a new splitter with the given starting checks.
-  for index, runtimeCheck in checks:
-    let kind = runtimeCheck.checkKind
+  var checks = checks
+  for index in 0 ..< checks.len:
+    let kind = checks[index].checkKind
     if kind.isNone: continue
     result.indices[kind.get] = index
-    result.choices.add (runtimeCheck, initDeque[Branch]())
+    result.choices.add (move checks[index], initDeque[Branch]())
 
-func addFallbackBranch(self: var BranchSplitter, branch: Branch) =
+func addFallbackBranch(self: var BranchSplitter, branch: sink Branch) =
   ## Add a fallback branch: this is a branch that is relevant to all possible
   ## paths as it could still run, no matter the result of any of the `Check`s
   ## we've stored!
@@ -1467,7 +1468,7 @@ proc newChecks(
   ## inner arguments also match the given patterns. So the new additional checks
   ## we have to add are `a0 is 1, a1 is []` (where `a0` and `a1` are the fresh
   ## variable names we use to refer to the constructor's arguments).
-  let check = afterSuccedingCheck
+  template check: untyped = afterSuccedingCheck  # no copy
   case forPattern.kind
   # These patterns never result in adding new checks. After a runtime
   # check matches on them there's nothing else to discover.
@@ -1564,7 +1565,7 @@ proc newChecks(
 
 proc addCheckedBitArrayBranch(
     self: var BranchSplitter, patternCheck: PatternCheck, tests: Deque[BitArrayTest],
-    branch: Branch, compiler: var Compiler) =
+    branch: sink Branch, compiler: var Compiler) =
   ## When we work with bit array patterns the splitter follows a different
   ## strategy to split branches: instead of trying to create a multiway
   ## decision tree with possibly many branches, we create only two branches
@@ -1643,7 +1644,7 @@ proc addCheckedBitArrayBranch(
     self.fallback.addLast branch
 
 proc addCheckedBranch(
-    self: var BranchSplitter, patternCheck: PatternCheck, branch: Branch,
+    self: var BranchSplitter, patternCheck: PatternCheck, branch: sink Branch,
     branchMode: BranchMode, compiler: var Compiler) =
   ## Given a branch and the pattern its using to check on the pivot variable,
   ## adds it to the paths where it's relevant, that is where we know from
@@ -1656,7 +1657,7 @@ proc addCheckedBranch(
   # always split the decision tree in two distinct paths based on one of
   # the bit array pattern's tests.
   if pattern.kind == ptBitArray:
-    self.addCheckedBitArrayBranch(patternCheck, pattern.vBitArray.tests, branch, compiler)
+    self.addCheckedBitArrayBranch(patternCheck, pattern.vBitArray.tests, move branch, compiler)
     return
 
   let kindOption = pattern.toRuntimeCheckKind
@@ -1703,27 +1704,32 @@ proc addCheckedBranch(
             module: pattern.vVariant.module, usedName: pattern.vVariant.usedName,
             name: pattern.vVariant.name))
 
-proc compile(self: var Compiler, branches: Deque[Branch]): Decision
+proc compile(self: var Compiler, branches: sink Deque[Branch]): Decision
 
 proc compileAllChoices(
-    self: var Compiler, choices: seq[(RuntimeCheck, Deque[Branch])]): seq[(RuntimeCheck, Decision)] =
-  for (check, branches) in choices:
-    result.add (check, self.compile(branches))
+    self: var Compiler, choices: sink seq[(RuntimeCheck, Deque[Branch])]): seq[(RuntimeCheck, Decision)] =
+  # Rust takes the choices by value and moves each one's branches into
+  # `compile`: so do we, a copy here would copy every branch below it.
+  var choices = choices
+  for i in 0 ..< choices.len:
+    result.add (move choices[i][0], self.compile(move choices[i][1]))
 
-proc splitterToSwitch(self: var Compiler, `var`: Variable, splitter: BranchSplitter): Decision =
+proc splitterToSwitch(self: var Compiler, `var`: Variable, splitter: sink BranchSplitter): Decision =
   ## Compiles the branches in a splitter down to a switch matching on a type
   ## with infinite variants (like ints, floats and strings). With a fallaback
   ## branch.
-  let choices = self.compileAllChoices(splitter.choices)
-  let lastChoice = self.compile(splitter.fallback)
+  var splitter = splitter
+  let choices = self.compileAllChoices(move splitter.choices)
+  let lastChoice = self.compile(move splitter.fallback)
   Decision(kind: deSwitch, vSwitch: DecisionSwitch(
     `var`: `var`, choices: choices, fallback: box(lastChoice),
     fallbackCheck: FallbackCheck(kind: fcInfiniteCatchAll)))
 
-proc splitterToExhaustiveSwitch(self: var Compiler, `var`: Variable, splitter: BranchSplitter): Decision =
+proc splitterToExhaustiveSwitch(self: var Compiler, `var`: Variable, splitter: sink BranchSplitter): Decision =
   ## Compiles the branches in a splitter down to a switch matching on a type
   ## with a finite known number of variants.
-  var choices = splitter.choices
+  var splitter = splitter
+  var choices = move splitter.choices
   var remaining: seq[(RuntimeCheck, Deque[Branch])]
   var fallbackBranches: Deque[Branch]
   var fallbackCheck: FallbackCheck
@@ -1736,42 +1742,43 @@ proc splitterToExhaustiveSwitch(self: var Compiler, `var`: Variable, splitter: B
     # into a single "fallback" branch to avoid bloating the generated
     # tree.
     var ignoredChecks: seq[RuntimeCheck]
-    for choice in choices:
-      if choice[0].isIgnored: ignoredChecks.add choice[0]
-      else: remaining.add choice
+    for i in 0 ..< choices.len:
+      if choices[i][0].isIgnored: ignoredChecks.add move choices[i][0]
+      else: remaining.add move choices[i]
     fallbackCheck = FallbackCheck(kind: fcCatchAll,
       vCatchAll: FallbackCheckCatchAll(ignoredChecks: ignoredChecks))
-    fallbackBranches = splitter.fallback
+    fallbackBranches = move splitter.fallback
   else:
     # Otherwise we just use the last check as the final one that
     # can be outright skipped.
     doAssert choices.len > 0, "at least one choice"
-    let (lastCheck, lastChoice) = choices.pop
+    var last = choices.pop
     fallbackCheck = FallbackCheck(kind: fcRuntimeCheck,
-      vRuntimeCheck: FallbackCheckRuntimeCheck(check: box(lastCheck)))
-    remaining = choices
-    fallbackBranches = lastChoice
+      vRuntimeCheck: FallbackCheckRuntimeCheck(check: box(last[0])))
+    remaining = move choices
+    fallbackBranches = move last[1]
 
-  let compiledChoices = self.compileAllChoices(remaining)
-  let fallback = box(self.compile(fallbackBranches))
+  let compiledChoices = self.compileAllChoices(move remaining)
+  let fallback = box(self.compile(move fallbackBranches))
   Decision(kind: deSwitch, vSwitch: DecisionSwitch(
     `var`: `var`, choices: compiledChoices, fallback: fallback, fallbackCheck: fallbackCheck))
 
 proc splitBranches(
-    self: var Compiler, splitter: var BranchSplitter, branches: Deque[Branch],
+    self: var Compiler, splitter: var BranchSplitter, branches: sink Deque[Branch],
     pivotVar: Variable, branchMode: BranchMode) =
-  for branch0 in branches:
-    var branch = branch0
+  var branches = branches
+  for i in 0 ..< branches.len:
+    var branch = move branches[i]
     let patternCheck = branch.popCheckOnVar(pivotVar)
     if patternCheck.isNone:
       # If the branch doesn't perform any check on the pivot variable, it means
       # it could still match no matter what shape `pivot_var` has. So we must
       # add it as a fallback branch, that is a branch that is still relevant
       # for all possible paths in the decision tree.
-      splitter.addFallbackBranch(branch)
+      splitter.addFallbackBranch(move branch)
       continue
 
-    let checkedPattern = self.pattern(patternCheck.get.pattern)
+    template checkedPattern: untyped = self.pattern(patternCheck.get.pattern)
     if checkedPattern.isMatchingOnUnreachableVariant(branchMode):
       self.markAsMatchingImpossibleVariant(branch)
       continue
@@ -1780,9 +1787,9 @@ proc splitBranches(
       self.markAsMatchingImpossibleSegment(branch, unreachableSegments.get)
       continue
 
-    splitter.addCheckedBranch(patternCheck.get, branch, branchMode, self)
+    splitter.addCheckedBranch(patternCheck.get, move branch, branchMode, self)
 
-proc splitAndCompileWithPivotVar(self: var Compiler, pivotVar: Variable, branches: Deque[Branch]): Decision =
+proc splitAndCompileWithPivotVar(self: var Compiler, pivotVar: Variable, branches: sink Deque[Branch]): Decision =
   # We first try and come up with a list of all the runtime checks we might
   # have to perform on the variable at runtime. In most cases it's a limited
   # number of checks that we know before hand (for example, when matching
@@ -1817,13 +1824,13 @@ proc splitAndCompileWithPivotVar(self: var Compiler, pivotVar: Variable, branche
 
   # We then split all the branches using these checks and compile the
   # choices they've been split up into.
-  var splitter = BranchSplitter.fromChecks(knownChecks)
-  self.splitBranches(splitter, branches, pivotVar, branchMode)
+  var splitter = BranchSplitter.fromChecks(move knownChecks)
+  self.splitBranches(splitter, move branches, pivotVar, branchMode)
   if branchMode.isInfinite:
     # If the branching is infinite, that means we always need to also have
     # a fallback (imagine you're pattern matching on an `Int` and put no
     # `_` at the end of the case expression).
-    self.splitterToSwitch(pivotVar, splitter)
+    self.splitterToSwitch(pivotVar, move splitter)
   elif splitter.choices.len == 0:
     # If the branching doesn't need any fallback but we ended up with no
     # checks it means we're trying to pattern match on an external type
@@ -1834,9 +1841,9 @@ proc splitAndCompileWithPivotVar(self: var Compiler, pivotVar: Variable, branche
   else:
     # Otherwise we know that one of the possible runtime checks is always
     # going to succeed and there's no need to also have a fallback branch.
-    self.splitterToExhaustiveSwitch(pivotVar, splitter)
+    self.splitterToExhaustiveSwitch(pivotVar, move splitter)
 
-proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
+proc compile(self: var Compiler, branches: sink Deque[Branch]): Decision =
   var branches = branches
   for branch in branches.mitems:
     branch.moveUnconditionalPatterns(self)
@@ -1846,7 +1853,8 @@ proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
     # exhaustive as there's nothing that could match!
     self.diagnostics.missing = true
     return Decision(kind: deFail)
-  let firstBranch = branches[0]
+  # Rust borrows the first branch; `let` would copy it (checks and body).
+  template firstBranch: untyped = branches[0]
 
   self.markAsReached(firstBranch)
 
@@ -1856,7 +1864,7 @@ proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
   # possible paths of this tree.
   let pivot = findPivotCheck(firstBranch, branches, self.environment)
   if pivot.isSome:
-    self.splitAndCompileWithPivotVar(pivot.get.`var`, branches)
+    self.splitAndCompileWithPivotVar(pivot.get.`var`, move branches)
   elif not firstBranch.hasGuard:
     # If the branch has no remaining checks, it means that we've moved all
     # its variable patterns as assignments into the body and there's no
@@ -1867,7 +1875,7 @@ proc compile(self: var Compiler, branches: Deque[Branch]): Decision =
     # matter what, all the remaining branches are just discarded and
     # we can produce a terminating node to run the body
     # unconditionally.
-    Decision.run(firstBranch.body)
+    Decision.run(move branches[0].body)
   else:
     # If we have a guard we're in this scenario:
     # `∅ if condition -> body`. We can produce a `Guard` node:

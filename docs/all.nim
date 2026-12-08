@@ -96,5 +96,6 @@ import devlog/git_add_remove_and_a_tree
 import devlog/compiler_in_the_browser
 import devlog/the_server_whole
 import devlog/hover_over_the_corpus
+import devlog/where_the_time_goes_part_two
 import devlog/the_documentation_pages
 import devlog/gleam_new_and_fix
