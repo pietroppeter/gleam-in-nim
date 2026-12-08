@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZA | Gleam's own tests, on the BEAM | Milestone M4: the port builds upstream's language tests and the standard library for Erlang, all the way to .beam files, and they pass on the BEAM; every file of the build, the .beam files included, is the reference's, byte for byte.
+## devlog: 8 Dec 2026 ZG | Gleam's own tests, on the BEAM | Milestone M4: the port builds upstream's language tests and the standard library for Erlang, all the way to .beam files, and they pass on the BEAM; every file of the build, the .beam files included, is the reference's, byte for byte.
 ## kind: tooling
 import std/[os, strutils]
 import nimib
@@ -41,7 +41,7 @@ nbText: """
   the BEAM: upstream's `test/language` reports **""" & language.report & """**, the standard
   library's tests **""" & stdlib.report & """**.
 - This time the port does the whole `gleam build`: its project compiler (ported by the thread
-  that did the package compiler, and used here before it is merged) compiles the three
+  that did the package compiler, merged just before this step) compiles the three
   packages, writes the `.app` files and the entry module, and hands the Erlang to the same
   small Erlang program the reference uses to make `.beam` files.
 - Every file of both builds is **byte for byte** the reference's: """ &
@@ -122,8 +122,7 @@ tests of both suites are written for one target only.
   file, caches aside, is compared byte for byte.
 - `.github/workflows/smoke.yml` runs it on every pull request, after the JavaScript runs, with
   the OTP 28 the workflow already installs.
-- The roadmap step *Milestone M4: run it on the BEAM* is **done**, once the project compiler
-  this step builds on is on `main`.
+- The roadmap step *Milestone M4: run it on the BEAM* is **done**.
 
 ## Sources
 
