@@ -27,6 +27,7 @@
 ##   `extension`, `fileStem`, `joinPath`, `startsWithPath`).
 import std/[options, strutils, sets, times, deques]
 import ./error/file_io
+import ./reinterpret
 export file_io
 
 type
@@ -171,7 +172,7 @@ type
 func asBytes*(self: Content): seq[byte] =
   case self.kind
   of ckBinary: self.vBinary
-  of ckText: cast[seq[byte]](self.vText)
+  of ckText: asBytes(self.vText)
 
 func text*(self: Content): Option[string] =
   case self.kind

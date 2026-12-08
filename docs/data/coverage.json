@@ -63,9 +63,9 @@
       "rust_code": 9518,
       "rust_tests": 2931,
       "status": "started",
-      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim (Untar); tools/gleamc.nim",
-      "post": "building-a-project",
-      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO). Not yet: downloading dependencies, every other command."
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim (Untar), cli/lsp.nim, cli/run.nim, cli/config.nim; tools/gleamc.nim",
+      "post": "running-the-program",
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). Not yet: downloading dependencies, every other command."
     },
     {
       "module": "compiler-core/(lib)",
@@ -422,10 +422,10 @@
       "stage": "cli",
       "rust_code": 369,
       "rust_tests": 130,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/wasm.nim, wasm/wasm_filesystem.nim, wasm/js_api.nim",
+      "post": "compiler-in-the-browser",
+      "notes": "Built with Nim's JavaScript backend, not WebAssembly. Upstream's 9 tests pass on both backends; tools/browsercheck.nim compares C and JavaScript on the corpus."
     },
     {
       "module": "erlang-generation",
@@ -482,10 +482,10 @@
       "stage": "lsp",
       "rust_code": 22647,
       "rust_tests": 31969,
-      "status": "started",
-      "nim": "src/gleam_in_nim/language_server/engine.nim, language_server/messages.nim, language_server/progress.nim, language_server/compiler.nim, language_server/router.nim, lsp_server.nim, url.nim",
+      "status": "done",
+      "nim": "src/gleam_in_nim/language_server/engine.nim, language_server/messages.nim, language_server/progress.nim, language_server/compiler.nim, language_server/router.nim, language_server/server.nim, lsp_server.nim, url.nim",
       "post": "every-place-it-is-used",
-      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Part 3 (every-place-it-is-used): find references and document highlight (reference.rs, whole), identical in all 137 recorded tests. Signature help (the-signature-as-you-type): signature_help.rs, all 26 tests identical. Rename (renaming-without-breaking): rename.rs and edits.rs (whole), the text edits of lib.rs, all 210 tests identical. Completion (what-to-type-next): completer.rs (whole), all 150 tests identical; 720 of 720 recorded tests identical. Code actions (small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks, writing-it-for-you, names-and-imports): code_action.rs whole, every action; all 974 recorded code action tests identical, 1,694 of 1,694 recorded language server tests. Folding ranges and document symbols (folding-and-symbols): all 26 tests identical, 1,720 of 1,720 recorded tests. Feedback and files (what-the-editor-is-told): feedback.rs and files.rs whole, all 11 feedback tests pass. Messages and progress (talking-to-the-editor): messages.rs and progress.rs whole, with the crate lsp-server under them and the file URLs of the crate url; 150 of 150 recorded message streams and 1,907 of 1,907 URLs as upstream. The compiler in the loop (the-compiler-in-the-loop): compiler.rs whole, the engine's constructor and compile, all 6 compilation tests. One engine per project (one-engine-per-project): router.rs whole, all 12 router tests. The tests meet the real compiler (the-tests-meet-the-real-compiler): the recorded tests now run on the engine and the project compiler, 1,720 of 1,720 identical, plus the completion test after a failed compile. Left: server.rs."
+      "notes": "Part 1 (under-the-cursor): what is under the cursor, Located with find_node and find_statement of the typed tree (upstream in compiler-core ast.rs, ast/typed.rs, ast/constant.rs and build.rs), identical to upstream at every byte of 432 language server test modules, 886 type checker test modules and 10,528 broken ones. Part 2 (what-hover-knows): hover, go to definition and go to type definition (engine.rs), identical to upstream in all 197 of its hover and definition tests, replayed on the projects the Rust tests build (recorded by tests/differential/lsp/capture.sh). Part 3 (every-place-it-is-used): find references and document highlight (reference.rs, whole), identical in all 137 recorded tests. Signature help (the-signature-as-you-type): signature_help.rs, all 26 tests identical. Rename (renaming-without-breaking): rename.rs and edits.rs (whole), the text edits of lib.rs, all 210 tests identical. Completion (what-to-type-next): completer.rs (whole), all 150 tests identical; 720 of 720 recorded tests identical. Code actions (small-fixes-first, rewriting-a-case, same-code-another-shape, giving-it-a-name, filling-in-the-blanks, writing-it-for-you, names-and-imports): code_action.rs whole, every action; all 974 recorded code action tests identical, 1,694 of 1,694 recorded language server tests. Folding ranges and document symbols (folding-and-symbols): all 26 tests identical, 1,720 of 1,720 recorded tests. Feedback and files (what-the-editor-is-told): feedback.rs and files.rs whole, all 11 feedback tests pass. Messages and progress (talking-to-the-editor): messages.rs and progress.rs whole, with the crate lsp-server under them and the file URLs of the crate url; 150 of 150 recorded message streams and 1,907 of 1,907 URLs as upstream. The compiler in the loop (the-compiler-in-the-loop): compiler.rs whole, the engine's constructor and compile, all 6 compilation tests. One engine per project (one-engine-per-project): router.rs whole, all 12 router tests. The tests meet the real compiler (the-tests-meet-the-real-compiler): the recorded tests now run on the engine and the project compiler, 1,720 of 1,720 identical, plus the completion test after a failed compile. The server, whole (the-server-whole): server.rs; 400 of 400 editor sessions recorded on the reference gleam lsp answered with the same messages."
     },
     {
       "module": "pretty-arena",

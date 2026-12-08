@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 66,
-      "code": 34486
+      "files": 61,
+      "code": 33135
     },
     "draft": {
-      "files": 39,
-      "code": 33641
+      "files": 44,
+      "code": 34992
     },
     "verified": {
       "files": 12,
@@ -38,8 +38,8 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 7039,
-      "draft": 397,
+      "todo": 6657,
+      "draft": 779,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -54,8 +54,8 @@
     },
     {
       "crate": "compiler-wasm",
-      "todo": 279,
-      "draft": 0,
+      "todo": 0,
+      "draft": 279,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 2877,
-      "draft": 13859,
+      "todo": 2187,
+      "draft": 14549,
       "verified": 340,
       "conformant": 0,
       "skip": 0
@@ -441,8 +441,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/lsp.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/new.rs",
@@ -532,8 +534,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/run.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/shell.rs",
@@ -2848,8 +2852,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/tests.rs",
@@ -2861,8 +2867,10 @@
       "test": true,
       "snaps": 0,
       "cases": 11,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_wasm.nim"
+      ]
     },
     {
       "path": "compiler-wasm/src/wasm_filesystem.rs",
@@ -2874,8 +2882,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/wasm/wasm_filesystem.nim"
+      ]
     },
     {
       "path": "erlang-generation/src/lib.rs",
@@ -3603,8 +3613,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/server.nim"
+      ]
     },
     {
       "path": "language-server/src/signature_help.rs",
@@ -3914,8 +3926,10 @@
       "test": true,
       "snaps": 23,
       "cases": 32,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "tests/test_output.nim"
+      ]
     },
     {
       "path": "test-package-compiler/src/lib.rs",

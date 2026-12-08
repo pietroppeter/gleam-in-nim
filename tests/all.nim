@@ -28,6 +28,7 @@ import test_locate
 import test_lsp
 import test_lsp_compilation
 import test_lsp_router
+import test_lsp_sessions
 import test_manifest
 import test_messages
 import test_metadata
@@ -57,3 +58,4 @@ import test_dependency
 import test_crypto
 import test_hexpm_registry
 import test_hex_downloader
+import test_wasm

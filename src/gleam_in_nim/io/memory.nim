@@ -19,16 +19,21 @@
 ##   none).
 import std/[algorithm, options, sets, strutils, tables, times]
 from std/unicode import validateUtf8
-import ../[io, strings]
+import ../[io, reinterpret, strings]
 
 type
   InMemoryFileNodeKind* = enum
     nkFile
     nkDirectory
 
+  SharedBytes* = ref object
+    ## Upstream's `Rc<RefCell<Vec<u8>>>`: a hard link shares it. A ref object
+    ## rather than a `ref seq`, which Nim's JavaScript backend cannot deref.
+    bytes*: seq[byte]
+
   InMemoryFileNode* = object
     case kind*: InMemoryFileNodeKind
-    of nkFile: vFile*: ref seq[byte]
+    of nkFile: vFile*: SharedBytes
     of nkDirectory: discard
 
   InMemoryFile* = object
@@ -44,7 +49,7 @@ const fixedTime = 663112800
   ## We use a fixed time here so that the tests are deterministic.
 
 proc defaultFile(): InMemoryFile =
-  InMemoryFile(node: InMemoryFileNode(kind: nkFile, vFile: new(seq[byte])),
+  InMemoryFile(node: InMemoryFileNode(kind: nkFile, vFile: SharedBytes()),
     modificationTime: fromUnix(fixedTime))
 
 proc directory*(): InMemoryFile =
@@ -54,7 +59,7 @@ func isDirectory*(self: InMemoryFile): bool = self.node.kind == nkDirectory
 
 proc intoContent*(self: InMemoryFile): Option[Content] =
   if self.node.kind != nkFile: return none(Content)
-  let contents = self.node.vFile[]
+  let contents = self.node.vFile.bytes
   # All null bytes are usually from when a binary file is empty, and aren't
   # particularly useful as text, so we treat them as binary.
   var allNull = true
@@ -62,7 +67,7 @@ proc intoContent*(self: InMemoryFile): Option[Content] =
     if b != 0: allNull = false
   if allNull:
     return some(Content(kind: ckBinary, vBinary: contents))
-  let text = cast[string](contents)
+  let text = asString(contents)
   if validateUtf8(text) == -1: some(Content(kind: ckText, vText: text))
   else: some(Content(kind: ckBinary, vBinary: contents))
 
@@ -123,7 +128,7 @@ method writeBytes*(self: InMemoryFileSystem, path: string, content: openArray[by
   if parent.isSome:
     self.mkdir(parent.get)
   var file = defaultFile()
-  file.node.vFile[] = @content
+  file.node.vFile.bytes = @content
   self.files[key(path)] = file
 
 method write*(self: InMemoryFileSystem, path: string, content: string) =
@@ -163,10 +168,10 @@ method canonicalise*(self: InMemoryFileSystem, path: string): string = path
 method readBytes*(self: InMemoryFileSystem, path: string): seq[byte] =
   if key(path) notin self.files or self.files[key(path)].isDirectory:
     raise fileIoError(fkFile, action(fiaOpen), path, other("file not found"))
-  self.files[key(path)].node.vFile[]
+  self.files[key(path)].node.vFile.bytes
 
 method read*(self: InMemoryFileSystem, path: string): string =
-  let text = cast[string](self.readBytes(path))
+  let text = asString(self.readBytes(path))
   let bad = validateUtf8(text)
   if bad != -1:
     # Upstream prints Rust's `FromUtf8Error`.

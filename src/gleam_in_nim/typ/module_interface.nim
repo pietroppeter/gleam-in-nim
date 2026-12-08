@@ -10,8 +10,8 @@
 ## because it holds `Warning`s: `typ/error.nim` imports the exhaustiveness
 ## checker, which imports `typ.nim`, so `typ.nim` cannot import it.
 ##
-## Not ported yet: `get_main_function`, which returns the compiler's
-## top-level `Error`.
+## `get_main_function`, which returns the compiler's top-level `Error`, is in
+## `typ/main_function.nim`.
 
 import std/[options, sets, tables]
 import ../[reference, src_span, typ]

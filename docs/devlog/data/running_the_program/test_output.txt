@@ -1,0 +1,23 @@
+  [OK] echo_bitarray
+  [OK] echo_bool
+  [OK] echo_charlist
+  [OK] echo_custom_type
+  [OK] echo_dict
+  [OK] echo_float
+  [OK] echo_nan_infinity
+  [OK] echo_function
+  [OK] echo_importing_module_named_inspect
+  [OK] echo_int
+  [OK] echo_list
+  [OK] echo_nil
+  [OK] echo_string
+  [OK] echo_tuple
+  [OK] echo_non_record_atom_tag
+  [OK] echo_circular_reference
+  [OK] echo_singleton
+  [OK] echo_with_message
+  [OK] linked_process_exit
+  [OK] stack_trace
+  [OK] invalid_module_names
+  [OK] valid_module_names
+skipped (runtime not installed): 34 runs: echo_bitarray on rtBun, echo_bitarray on rtDeno, echo_bool on rtBun, echo_bool on rtDeno, echo_charlist on rtBun, echo_charlist on rtDeno, echo_custom_type on rtBun, echo_custom_type on rtDeno, echo_dict on rtBun, echo_dict on rtDeno, echo_float on rtBun, echo_float on rtDeno, echo_nan_infinity on rtBun, echo_nan_infinity on rtDeno, echo_function on rtBun, echo_function on rtDeno, echo_importing_module_named_inspect on rtBun, echo_importing_module_named_inspect on rtDeno, echo_int on rtBun, echo_int on rtDeno, echo_list on rtBun, echo_list on rtDeno, echo_nil on rtBun, echo_nil on rtDeno, echo_string on rtBun, echo_string on rtDeno, echo_tuple on rtBun, echo_tuple on rtDeno, echo_circular_reference on rtBun, echo_circular_reference on rtDeno, echo_singleton on rtBun, echo_singleton on rtDeno, echo_with_message on rtBun, echo_with_message on rtDeno

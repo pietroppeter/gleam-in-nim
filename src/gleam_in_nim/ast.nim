@@ -722,7 +722,7 @@ type
     name*: string
     arguments*: seq[CallArg[Pattern[Type]]]
     module*: Option[(string, SrcSpan)]
-    constructor*: Inferred[PatternConstructor]
+    constructor* {.exportc: "constructor_".}: Inferred[PatternConstructor]
     spread*: Option[SrcSpan]
     typ*: Type
 
@@ -779,7 +779,7 @@ type
   BitArraySizeVariable*[Type] = object of StructVariant
     location*: SrcSpan
     name*: string
-    constructor*: Option[ref ValueConstructor]
+    constructor* {.exportc: "constructor_".}: Option[ref ValueConstructor]
     typ*: Type
 
   BitArraySizeBinaryOperator*[Type] = object of StructVariant

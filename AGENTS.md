@@ -98,6 +98,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).
+- The compiler also builds with Nim's JavaScript backend, for the browser (`src/gleam_in_nim/wasm.nim`,
+  the post *The compiler in the browser*): `nim js -d:nodejs -r tests/test_wasm.nim` runs upstream's
+  tests there (CI does), and `nim r -d:release tools/browsercheck.nim` compiles the corpus on both
+  backends and compares, byte for byte. Run it after a change that could behave differently on
+  JavaScript (the porting guide lists the traps).
 - The compiler (`src/`) needs Nim's standard library and one package, `bigints`, for integer
   literals of any size. nimib and tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun

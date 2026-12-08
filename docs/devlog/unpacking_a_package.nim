@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 ZN | Unpacking a Hex package | A Hex package is a tar file with a gzipped tar inside. The port now downloads it into Gleam's cache and unpacks it as Gleam does, with a port of Rust's tar crate, and leaves the same files on disk on 306 real packages, 600 broken ones and 27 crafted to misbehave.
+## devlog: 8 Dec 2026 ZP | Unpacking a Hex package | A Hex package is a tar file with a gzipped tar inside. The port now downloads it into Gleam's cache and unpacks it as Gleam does, with a port of Rust's tar crate, and leaves the same files on disk on 306 real packages, 600 broken ones and 27 crafted to misbehave.
 ## kind: port
 import std/[json, os, strformat, strutils, tables, tempfiles]
 import nimib

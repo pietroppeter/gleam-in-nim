@@ -223,6 +223,18 @@ method compileBeam*(self: ProjectIO, outDir, lib: string, modules: HashSet[strin
     self.beamCompiler[] = some(newBeamCompilerInstance(self))
   self.beamCompiler[].get.compile(outDir, lib, modules, stdio)
 
+proc getProjectRoot*(originalPath: string): string =
+  ## The nearest folder, from `originalPath` up, that holds a `gleam.toml`.
+  ## Raises `CompileFailure` (`UnableToFindProjectRoot`) when there is none.
+  var path = originalPath
+  while true:
+    if fileExists(path / "gleam.toml"): return path
+    let parent = path.parentDir
+    if parent.len == 0 or parent == path:
+      raise compileFailure(crateerror.Error(kind: ekUnableToFindProjectRoot,
+        vUnableToFindProjectRoot: originalPath))
+    path = parent
+
 proc moduleCachesPaths*(path: string): seq[string] =
   ## The `.cache` files of a directory.
   for entry in readDir(path):

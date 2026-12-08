@@ -19,7 +19,7 @@
 ## them.
 
 import std/[options, strformat, strutils, tables]
-import ./[diagnostic, rust_debug, rust_enum, src_span, termcolor]
+import ./[build, diagnostic, rust_debug, rust_enum, src_span, termcolor]
 import std/algorithm
 when defined(posix):
   import std/posix
@@ -160,11 +160,39 @@ type
     ekExpandTar
     ekDownloadPackageError
     ekHttp
+    ekInvalidModuleName
+    ekModuleDoesNotExist
+    ekModuleDoesNotHaveMainFunction
+    ekMainFunctionIsPrivate
+    ekMainFunctionHasWrongArity
+    ekMainFunctionDoesNotSupportTarget
+    ekUnableToFindProjectRoot
+    ekInvalidRuntime
 
   ErrorDownloadPackageError* = object of StructVariant
     packageName*: string
     packageVersion*: string
     error*: string
+
+  ErrorModuleDoesNotExist* = object of StructVariant
+    module*: string
+    suggestion*: Option[string]
+
+  ErrorModuleDoesNotHaveMainFunction* = object of StructVariant
+    module*: string
+    origin*: Origin
+
+  ErrorMainFunctionHasWrongArity* = object of StructVariant
+    module*: string
+    arity*: int
+
+  ErrorMainFunctionDoesNotSupportTarget* = object of StructVariant
+    module*: string
+    target*: Target
+
+  ErrorInvalidRuntime* = object of StructVariant
+    target*: Target
+    invalidRuntime*: Runtime
 
   ErrorParse* = object of StructVariant
     path*: string
@@ -274,6 +302,16 @@ type
     of ekExpandTar: vExpandTar*: string ## its `error`: the tar library's
     of ekDownloadPackageError: vDownloadPackageError*: ErrorDownloadPackageError
     of ekHttp: vHttp*: string ## The HTTP client's error.
+    of ekInvalidModuleName: vInvalidModuleName*: string ## its `module`
+    of ekModuleDoesNotExist: vModuleDoesNotExist*: ErrorModuleDoesNotExist
+    of ekModuleDoesNotHaveMainFunction:
+      vModuleDoesNotHaveMainFunction*: ErrorModuleDoesNotHaveMainFunction
+    of ekMainFunctionIsPrivate: vMainFunctionIsPrivate*: string ## its `module`
+    of ekMainFunctionHasWrongArity: vMainFunctionHasWrongArity*: ErrorMainFunctionHasWrongArity
+    of ekMainFunctionDoesNotSupportTarget:
+      vMainFunctionDoesNotSupportTarget*: ErrorMainFunctionDoesNotSupportTarget
+    of ekUnableToFindProjectRoot: vUnableToFindProjectRoot*: string ## its `path`
+    of ekInvalidRuntime: vInvalidRuntime*: ErrorInvalidRuntime
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -526,6 +564,74 @@ https://git-scm.com/book/en/v2/Getting-Started-Installing-Git"""
     @[Diagnostic(title: "HTTP error",
       text: "A HTTP request failed.\nThe error from the HTTP client was:\n\n    " & self.vHttp,
       level: Level.Error)]
+
+  of ekInvalidModuleName:
+    @[Diagnostic(title: "Invalid module name",
+      text: "`" & self.vInvalidModuleName & """` is not a valid module name.
+Module names can only contain lowercase letters, underscore, and
+forward slash and must not end with a slash.""",
+      level: Level.Error)]
+
+  of ekModuleDoesNotExist:
+    let e = self.vModuleDoesNotExist
+    let hint =
+      if e.suggestion.isSome: &"Did you mean `{e.suggestion.get}`?"
+      else:
+        # If the module ends with "_dev", it should be created in the "dev"
+        # directory, if it ends with "_test", it should be created in the "test"
+        # directory, and otherwise it should be created in "src" directory
+        let directory =
+          if e.module.endsWith("_dev"): "dev"
+          elif e.module.endsWith("_test"): "test"
+          else: "src"
+        &"Try creating the file `{directory}/{e.module}.gleam`."
+    @[Diagnostic(title: "Module does not exist",
+      text: &"Module `{e.module}` was not found.",
+      level: Level.Error, hint: some(hint))]
+
+  of ekModuleDoesNotHaveMainFunction:
+    let e = self.vModuleDoesNotHaveMainFunction
+    @[Diagnostic(title: "Module does not have a main function",
+      text: wrap(&"`{e.module}` does not have a main function so the module can not be run."),
+      level: Level.Error,
+      hint: some(&"Add a public `main` function to `{e.origin.folderName}/{e.module}.gleam`."))]
+
+  of ekMainFunctionIsPrivate:
+    let module = self.vMainFunctionIsPrivate
+    @[Diagnostic(title: "Module does not have a public main function",
+      text: wrap(&"`{module}` has a main function, but it is private, so it cannot be run."),
+      level: Level.Error,
+      hint: some(wrap(&"Make the `main` function in the `{module}` module public.")))]
+
+  of ekMainFunctionDoesNotSupportTarget:
+    let e = self.vMainFunctionDoesNotSupportTarget
+    @[Diagnostic(title: "Target not supported",
+      text: wrap(&"`{e.module}` has a main function, but it does not support the " &
+        &"{e.target.asPresentableStr} target, so it cannot be run."),
+      level: Level.Error)]
+
+  of ekMainFunctionHasWrongArity:
+    let e = self.vMainFunctionHasWrongArity
+    @[Diagnostic(title: "Main function has wrong arity",
+      text: wrap(&"`{e.module}.main` should take no arguments, but it takes {e.arity}."),
+      level: Level.Error,
+      hint: some("Change the function signature of main to `pub fn main() -> Nil`."))]
+
+  of ekUnableToFindProjectRoot:
+    @[Diagnostic(title: "Project not found",
+      text: wrap("We were unable to find gleam.toml.\n\nWe searched in " &
+        self.vUnableToFindProjectRoot & " and all parent directories."),
+      level: Level.Error)]
+
+  of ekInvalidRuntime:
+    let e = self.vInvalidRuntime
+    let hint = case e.target
+      of tgJavaScript: "available runtimes for JavaScript are: node, deno."
+      of tgErlang: "You can not set a runtime for Erlang. Did you mean to target JavaScript?"
+    @[Diagnostic(title: "Invalid runtime for " & e.target.asPresentableStr,
+      text: "Invalid runtime for " & e.target.asPresentableStr & " target: " &
+        e.invalidRuntime.asPresentableStr,
+      level: Level.Error, hint: some(hint))]
 
 proc skippedFilesDiagnostics*(self: Error): Table[string, Diagnostic] =
   ## `Error::skipped_files_diagnostics`: for each module skipped because an

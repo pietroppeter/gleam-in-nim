@@ -15,10 +15,10 @@
 ## `Generator` and `FunctionGenerator` are `ref` objects, because upstream
 ## lends `&mut` of them to the pattern generator (`erlang/pattern.nim`).
 
-import std/[algorithm, options, re, sequtils, sets, strutils, tables]
+import std/[algorithm, options, sequtils, sets, strutils, tables]
 from std/unicode import Rune, runeAt, toUTF8, size
 import pkg/bigints
-import ./[ast, build, erlang_generation, rust_enum, src_span, strings, typ]
+import ./[ast, build, erlang_generation, reinterpret, rust_enum, src_span, strings, typ]
 import ./parse/literals
 import ./typ/module_interface
 
@@ -93,9 +93,9 @@ type
 
   Generator* = ref object
     ## This is a structure used to generate code for an Erlang module.
-    module: ptr TypedModule
+    module: Borrowed[TypedModule]
       ## The module for which we're currently generating Erlang code.
-    lineNumbers: ptr LineNumbers
+    lineNumbers: Borrowed[LineNumbers]
     moduleSourcePath: string
       ## The relative source path to the module that's gonna be used in error
       ## messages in the generated Erlang code.
@@ -963,9 +963,9 @@ proc newGenerator*(module: TypedModule, lineNumbers: LineNumbers, moduleRoot: st
   elif srcPath.startsWith(root & "/"):
     relative = srcPath[root.len + 1 .. ^1]
   Generator(
-    module: module.unsafeAddr,
+    module: borrow(module),
     moduleSourcePath: relative.replace("\\", "\\\\"),
-    lineNumbers: lineNumbers.unsafeAddr,
+    lineNumbers: borrow(lineNumbers),
     echoUsed: false,
   )
 

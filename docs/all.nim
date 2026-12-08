@@ -82,6 +82,7 @@ import devlog/folding_and_symbols
 import devlog/what_the_editor_is_told
 import devlog/where_the_time_goes
 import devlog/how_much_is_erlang
+import devlog/running_the_program
 import devlog/talking_to_the_editor
 import devlog/gleam_tests_on_the_beam
 import devlog/the_compiler_in_the_loop
@@ -89,3 +90,5 @@ import devlog/one_engine_per_project
 import devlog/the_tests_meet_the_real_compiler
 import devlog/reading_the_hex_registry
 import devlog/unpacking_a_package
+import devlog/compiler_in_the_browser
+import devlog/the_server_whole
