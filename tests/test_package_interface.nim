@@ -11,7 +11,7 @@
 
 import std/[options, os, sets, strutils, tables, unittest]
 import gleam_in_nim/[analyse, build, package_interface, parse, uid]
-import gleam_in_nim/build/[module, package_config_standin]
+import gleam_in_nim/build/module, gleam_in_nim/[config, globset]
 import gleam_in_nim/hexpm/version
 import gleam_in_nim/typ
 import gleam_in_nim/typ/[error, module_interface, prelude]
@@ -96,9 +96,9 @@ proc compilePackage*(moduleName: Option[string], src: string,
   let config = PackageConfig(
     name: "my_package",
     version: Version.parse("11.10.9-1.wibble+build").value,
-    gleamVersion: some("1.0.0"),
+    gleamVersion: some(GleamVersion(range: Range.new("1.0.0").value)),
     target: tgErlang,
-    internalModules: some(@["internals/*"]))
+    internalModules: some(@[newGlob("internals/*").value]))
   fromPackage(config, [module], [], initTable[string, ModuleInterface]()).toPrettyJson
 
 suite "package interface: upstream's snapshots":

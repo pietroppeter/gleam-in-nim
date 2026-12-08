@@ -21,7 +21,7 @@
 
 import std/[algorithm, options, strutils, tables]
 import ./[analyse, ast, typ]
-import ./build/[module, package_config_standin]
+import ./build/module, ./config
 import ./hexpm/version
 import ./typ/[constructors, fields, module_interface]
 
@@ -574,12 +574,19 @@ proc fromPackage*(
 ): PackageInterface =
   ## Upstream `PackageInterface::from_package(package, cached_modules)`, with
   ## `package.config`, `package.modules` and `package.cached_module_names`.
-  let analysed = AnalysedPackage(name: config.name, internalModules: config.internalModules)
+  var globs = none(seq[string])
+  if config.internalModules.isSome:
+    var written: seq[string]
+    for glob in config.internalModules.get: written.add glob.glob
+    globs = some(written)
+  let analysed = AnalysedPackage(name: config.name, internalModules: globs)
   result = PackageInterface(
     name: config.name,
     version: $config.version,
     # `version.hex().to_string()`: a hex range prints as it was written.
-    gleamVersionConstraint: config.gleamVersion)
+    gleamVersionConstraint:
+      if config.gleamVersion.isSome: some($config.gleamVersion.get.range)
+      else: none(string))
   var interfaces: seq[ModuleInterface]
   for module in modules:
     interfaces.add module.ast.typeInfo
