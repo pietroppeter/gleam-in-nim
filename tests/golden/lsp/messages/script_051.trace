@@ -1,0 +1,43 @@
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+handle
+  compile please
+  request 1490115566 FindReferences
+handle
+  compile please
+  request 565711834 FindReferences
+more
+more
+handle
+  opened "/home/user/project/" "pub const name = \"café ☕\"\n"
+  compile please
+handle
+  compile please
+  request 914886901 RenameFiles
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  compile please
+  request "a b" GoToDefinition
+more
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+handle
+  compile please
+  request 368172985 DocumentSymbol
+handle
+  compile please
+  request "a b" Completion
+more
+more
+handle
+  saved "/home/user/project/src/a/b.gleam"
+  compile please
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+more
+more

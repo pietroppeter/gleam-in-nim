@@ -1,0 +1,14 @@
+handle
+  compile please
+  request 530150932 GoToTypeDefinition
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "pub const name = \"café ☕\"\n"
+  compile please
+  request 920225494 FoldingRange
+more
+handle
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request "92" DocumentSymbol
+more

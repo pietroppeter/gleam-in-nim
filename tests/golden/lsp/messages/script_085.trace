@@ -1,0 +1,23 @@
+read error
+more
+handle
+  changed "/home/user/project/src/app.gleam" "emoji 😀 and è"
+  compile please
+  request 631215861 RenameFiles
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+more
+handle
+  compile please
+  request 694334709 Rename
+more
+more
+handle
+  opened "/home/user/café/src/menu.gleam" ""
+  compile please
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please

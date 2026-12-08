@@ -1,0 +1,26 @@
+more
+handle
+  compile please
+  request 153374060 GoToTypeDefinition
+more
+handle
+  compile please
+  request 1229240947 PrepareRename
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  compile please
+  request 1117829381 SignatureHelp
+more
+more
+more
+handle
+  closed "/home/user/my project/src/app.gleam"
+  opened "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  compile please

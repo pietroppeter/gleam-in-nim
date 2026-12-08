@@ -1,0 +1,22 @@
+more
+more
+handle
+  changed "/home/user/project/" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 34172297 Completion
+handle
+  compile please
+  request "92" Format
+more
+more
+more
+more
+more
+handle
+  changed "/home/user/project/" "pub fn main() {\n  1\n}\n"
+  changed "/home/user/project/src/split.gleam" "emoji 😀 and è"
+  compile please
+  request 407659941 DocumentSymbol
+stop
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"abc\",\"result\":null}"

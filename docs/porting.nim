@@ -83,7 +83,7 @@ nbText: """
 | `Vec<T>`, `&[T]` | `seq[T]`, `openArray[T]` |
 | `Vec1<T>` | `seq[T]`. *With a `doAssert` where upstream builds it* |
 | `HashMap<K, V>`, `HashSet<K>` | `Table[K, V]`, `HashSet[K]`. *Never let their order reach the output: see the traps* |
-| `im::HashMap` (persistent) | `Table`. *A Nim table is a value: assigning it copies, which gives the same meaning; speed comes later* |
+| `im::HashMap` (persistent) | `Table`. *A Nim table is a value: assigning it copies, which gives the same meaning at the cost of the whole table. Where upstream clones one often, keep an undo log instead (`Scope` in `typ/environment.nim`, from [Where the time goes](../devlog/where-the-time-goes/))* |
 | `u16`, `u32`, `usize`, `i64` | `int`, `int`, `int`, `int64`. *Byte offsets, spans, arities and indices are `int`: the lexer and the tree settled it. `u8` and `u64` stay `uint8` and `uint64`* |
 | `BigInt` | `BigInt` from `pkg/bigints`. *The one dependency of `src/`* |
 | `"1.5".parse::<f64>()` | `parseLiteralFloat` from `parse/literals`. *Never `parseFloat`: see the traps* |
@@ -230,6 +230,13 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   shares it. Rust makes this visible (`clone()`, `&`, `&mut`), Nim does not. When upstream
   mutates through `&mut` something it got from a collection, take it with `addr` or `mitems`, or
   write it back: a silent copy is the commonest wrong translation.
+- **Copies that cost.** The same silent copy is also the commonest slow translation. `let m =
+  table[key]` copies the entry, and `for k, v in table` copies every value; upstream's
+  `.get(key)` lends a reference for free. For a big value (a `ModuleInterface`, a scope) read it
+  in place: `template m: untyped = table[key]`, or loop over `keys`. Measure before and after
+  with `tools/speed.nim`. Found by the side quest
+  [Where the time goes](../devlog/where-the-time-goes/), where such copies were more than half
+  of the type checker's time.
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

@@ -1,0 +1,32 @@
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request "92" DocumentSymbol
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 1331683479 GoToDefinition
+handle
+  compile please
+  request 499320707 FoldingRange
+handle
+  compile please
+  request "abc" RenameFiles
+handle
+  compile please
+  request 1506287736 DocumentSymbol
+more
+more
+handle
+  compile please
+  request "a b" CodeAction
+more
+handle
+  config changed "/c|/Users/me/src/app.gleam"
+  compile please
+  request 1915661143 GoToTypeDefinition
+more
+stop
+sent "Content-Length: 42\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"abc\",\"result\":null}"

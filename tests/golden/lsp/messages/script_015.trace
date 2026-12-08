@@ -1,0 +1,34 @@
+more
+handle
+  compile please
+  request 927721458 GoToDefinition
+handle
+  compile please
+  request 1490106288 FindReferences
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  opened "/home/user/project/gleam.toml" "emoji 😀 and è"
+  compile please
+more
+more
+more
+handle
+  compile please
+  request 434770790 DocumentSymbol
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request "92" DocumentSymbol
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "pub const name = \"café ☕\"\n"
+  opened "/home/user/project/src/app/router.gleam" "control \u0001\u001f end\r\n"
+  compile please
+  request 1784152782 RenameFiles
+more
+error
+sent "Content-Length: 43\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"id-7\",\"result\":null}"

@@ -18,6 +18,7 @@ import devlog/loading_a_module
 import devlog/the_cache_of_a_module
 import devlog/compiling_a_package
 import devlog/compiling_the_corpus
+import devlog/building_a_project
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -74,4 +75,10 @@ import devlog/giving_it_a_name
 import devlog/package_interface
 import devlog/filling_in_the_blanks
 import devlog/gleam_tests_on_node
+import devlog/writing_it_for_you
+import devlog/names_and_imports
+import devlog/folding_and_symbols
+import devlog/what_the_editor_is_told
+import devlog/where_the_time_goes
+import devlog/talking_to_the_editor
 import devlog/gleam_tests_on_the_beam

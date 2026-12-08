@@ -1,0 +1,6 @@
+handle
+  compile please
+  request 555347466 Hover
+more
+stop
+sent "Content-Length: 41\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"92\",\"result\":null}"

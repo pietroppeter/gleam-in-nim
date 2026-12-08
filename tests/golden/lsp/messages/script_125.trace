@@ -1,0 +1,59 @@
+more
+handle
+  closed "/home/user/project/src/split.gleam"
+  compile please
+handle
+  compile please
+  request 1142171088 FoldingRange
+more
+more
+handle
+  saved "/home/user/project/gleam.toml"
+  compile please
+  request 1485855706 FoldingRange
+handle
+  compile please
+  request 1253043788 SignatureHelp
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 96243718 PrepareRename
+more
+more
+more
+handle
+  saved "/home/user/café/src/menu.gleam"
+  saved "/home/user/project/src/app.gleam"
+  compile please
+more
+handle
+  opened "/home/user/project/gleam.toml" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request 890236976 FindReferences
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  compile please
+more
+more
+handle
+  opened "/home/user/project/src/a/b.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+more
+more
+more
+handle
+  closed "/home/user/project/src/split.gleam"
+  changed "/home/user/project/src/app.gleam" "fn wobble() { todo }"
+  compile please
+  request "92" DocumentHighlight
+more
+handle
+  opened "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please

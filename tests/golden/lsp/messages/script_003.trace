@@ -1,0 +1,49 @@
+more
+handle
+  changed "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+handle
+  compile please
+  request "a b" PrepareRename
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request "a b" Format
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+more
+handle
+  opened "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+sent "Content-Length: 171\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"cancellable\":false,\"kind\":\"begin\",\"title\":\"Downloading Gleam dependencies\"}}}"
+handle
+  compile please
+  request 1758918631 Completion
+handle
+  compile please
+  request 1566563977 FindReferences
+more
+more
+more
+handle
+  compile please
+  request "id-7" RenameFiles
+handle
+  compile please
+  request 1942705961 Hover
+more
+more
+handle
+  closed "/home/user/project/src/%zz.gleam"
+  compile please
+  request 164853488 GoToDefinition
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"

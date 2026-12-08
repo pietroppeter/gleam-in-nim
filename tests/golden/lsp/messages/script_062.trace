@@ -1,0 +1,11 @@
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request "92" GoToTypeDefinition
+handle
+  compile please
+  request "id-7" GoToDefinition
+handle
+  compile please
+  request 451053663 Rename

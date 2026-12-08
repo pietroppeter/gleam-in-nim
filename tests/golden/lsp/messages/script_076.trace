@@ -1,0 +1,12 @@
+more
+more
+more
+handle
+  opened "/home/user/project/src/app.gleam" ""
+  changed "/home/user/project/src/app.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 255972833 Format
+more
+more
+stop
+sent "Content-Length: 46\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":997942620,\"result\":null}"

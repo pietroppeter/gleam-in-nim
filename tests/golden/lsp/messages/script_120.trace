@@ -1,0 +1,64 @@
+handle
+  compile please
+  request "92" Rename
+handle
+  compile please
+  request 776065777 SignatureHelp
+handle
+  compile please
+  request 591590642 Hover
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+handle
+  compile please
+  request "abc" Hover
+handle
+  compile please
+  request 623790591 DocumentHighlight
+more
+handle
+  compile please
+  request "abc" FoldingRange
+handle
+  compile please
+  request 869162559 DocumentSymbol
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "// tab\there, quote \" and backslash \\\n"
+  compile please
+  request "a b" GoToDefinition
+more
+handle
+  config changed "/home/user/café/src/menu.gleam"
+  compile please
+more
+handle
+  changed "/home/user/project/gleam.toml" ""
+  compile please
+  request 1171204569 GoToDefinition
+more
+handle
+  compile please
+  request 1337733138 DocumentSymbol
+more
+handle
+  changed "/home/user/project/src/app.gleam" "control \u0001\u001f end\r\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+  request 529316483 GoToDefinition
+more
+more
+more
+stop
+sent "Content-Length: 108\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"token\":\"downloading-dependencies\",\"value\":{\"kind\":\"end\"}}}"
+sent "Content-Length: 43\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"id-7\",\"result\":null}"

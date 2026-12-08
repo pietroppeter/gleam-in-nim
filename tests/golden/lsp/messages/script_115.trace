@@ -1,0 +1,40 @@
+handle
+  compile please
+  request 680902507 PrepareRename
+more
+handle
+  opened "/home/user/project/" "pub const name = \"café ☕\"\n"
+  compile please
+more
+more
+more
+handle
+  config changed "/home/user/project/src/app.gleam"
+  changed "/c|/Users/me/src/app.gleam" "fn wobble() { todo }"
+  compile please
+handle
+  compile please
+  request 170711627 FindReferences
+more
+handle
+  changed "/home/user/project/" "// tab\there, quote \" and backslash \\\n"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+more
+more
+more
+handle
+  changed "/home/user/café/src/menu.gleam" "pub fn main() {\n  1\n}\n"
+  compile please
+  request 768489158 Hover
+more
+more
+more
+handle
+  saved "/home/user/project/src/app/router.gleam"
+  compile please
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+  request "a b" Rename

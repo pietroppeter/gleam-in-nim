@@ -1100,7 +1100,7 @@ proc inferModuleAccess*(
       location = moduleLocation,
       suggestions = self.environment.suggestModules(
         moduleAlias, variant(Imported, im, Value, label)))
-  let module = self.environment.importedModules[moduleAlias][1]
+  template module: untyped = self.environment.importedModules[moduleAlias][1]  # no copy
 
   var constructor: ValueConstructor
   if label in module.values and module.values[label].publicity.isImportable:
@@ -2617,7 +2617,7 @@ proc doInferValueConstructor(
         name = moduleName,
         suggestions = self.environment.suggestModules(
           moduleName, variant(Imported, im, Value, name)))
-    let importedModule = self.environment.importedModules[moduleName][1]
+    template importedModule: untyped = self.environment.importedModules[moduleName][1]  # no copy
 
     self.environment.references.registerModuleReferenceByAlias(moduleName)
 

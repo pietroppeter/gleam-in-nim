@@ -1,0 +1,11 @@
+more
+more
+handle
+  closed "/home/user/project/src/app.gleam"
+  compile please
+more
+handle
+  compile please
+  request 1680639063 PrepareRename
+more
+panic

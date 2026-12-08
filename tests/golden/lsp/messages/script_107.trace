@@ -1,0 +1,24 @@
+more
+handle
+  closed "/home/user/project/test/app_test.gleam"
+  compile please
+  request "id-7" FoldingRange
+more
+more
+more
+handle
+  changed "/home/user/project/src/app.gleam" "import gleam/io\n\npub fn main() {\n  io.println(\"Hello, Joe!\")\n}\n"
+  compile please
+more
+handle
+  compile please
+  request 1801100665 SignatureHelp
+more
+more
+more
+handle
+  saved "/home/user/project/src/app.gleam"
+  opened "/home/user/project/test/app_test.gleam" "emoji 😀 and è"
+  config changed "/home/user/my project/src/app.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"

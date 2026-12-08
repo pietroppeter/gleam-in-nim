@@ -1,0 +1,31 @@
+handle
+  compile please
+  request 1815850944 GoToDefinition
+more
+more
+handle
+  compile please
+  request 499400202 DocumentHighlight
+more
+more
+handle
+  config changed "/home/user/project/src/%zz.gleam"
+  compile please
+sent "Content-Length: 151\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":\"create-token--downloading-dependencies\",\"method\":\"window/workDoneProgress/create\",\"params\":{\"token\":\"downloading-dependencies\"}}"
+handle
+  compile please
+  request 1634376451 DocumentHighlight
+handle
+  compile please
+  request 425259207 Hover
+handle
+  compile please
+  request "id-7" Hover
+handle
+  compile please
+  request 1264856796 DocumentSymbol
+more
+handle
+  closed "/C:/Users/me/project/src/app.gleam"
+  compile please
+panic
