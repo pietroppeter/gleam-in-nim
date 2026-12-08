@@ -43,6 +43,9 @@ type
     packageName*: string ## The root package's name.
     dependencies*: HashSet[string] ## The root package's direct dependencies.
     devDependencies*: HashSet[string]
+    errors*: Table[string, seq[Error]]
+      ## The type errors of each module that failed in the last compile
+      ## (upstream the compile's `Error::Type`).
 
 func markdown(contents: string, location: SrcSpan, lineNumbers: LineNumbers): Hover =
   Hover(contents: contents, range: some(srcSpanToLspRange(location, lineNumbers)))
@@ -643,12 +646,22 @@ proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[se
   var actions: seq[CodeAction]
 
   actions.add removeUnusedImports(module, lines, params)
+  codeActionAddMissingPatterns(module, lines, params,
+                               self.errors.getOrDefault(module.name), actions)
+  actions.add removeUnreachableCaseClauses(module, lines, params)
+  actions.add collapseNestedCase(module, lines, params)
   actions.add fixBinaryOperation(module, lines, params)
   actions.add fixTruncatedBitArraySegment(module, lines, params)
   actions.add removePrivateOpaque(module, lines, params)
   codeActionUnusedValues(module, lines, params, actions)
+  codeActionInexhaustiveLetToCase(module, lines, params,
+                                  self.errors.getOrDefault(module.name), actions)
+  actions.add mergeCaseBranches(module, lines, params)
+  actions.add letAssertToCase(module, lines, params)
+  actions.add redundantTupleInCaseSubject(module, lines, params)
   actions.add useLabelShorthandSyntax(module, lines, params)
   actions.add removeEchos(module, lines, params)
+  actions.add patternMatchOnValue(module, lines, params, self.importableModules)
   actions.add discardUnusedVariable(module, lines, params)
   codeActionFixDeprecatedPipe(module, lines, params, actions)
   actions.add convertBetweenDocAndRegularComment(module, lines, params)

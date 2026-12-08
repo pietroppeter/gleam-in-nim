@@ -19,9 +19,11 @@
 ## - The `assign unused Result` and `add extra parentheses` actions, which
 ##   upstream writes in `engine.rs`, are here with the others.
 
-import std/[algorithm, options, sets, strutils, tables]
+import std/[algorithm, options, sets, strutils, tables, unicode]
 import pkg/bigints
-import ../[ast, located, rust_enum, src_span, typ]
+import ../[ast, located, rust_enum, src_span, strings, typ]
+import ../parse/lexer
+import ../typ/printer
 import ../ast/visit
 import ../typ/[error, module_interface]
 import ./[lib, reference]
@@ -669,3 +671,886 @@ proc useLabelShorthandSyntax*(module: LspModule, lines: LineNumbers,
   if self.edits.edits.len == 0: return
   newCodeActionBuilder("Use label shorthand syntax").kind(cakRefactor)
     .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Convert `let assert` and an inexhaustive `let` to a case --------------------------
+
+type
+  CaseClause = object
+    pattern: string
+    expression: string
+
+  PatternVariableFinder = ref object of Visit
+    patternVariables: seq[string]
+
+method visitTypedPatternVariable*(self: PatternVariableFinder, node: PatternVariable[Type]) =
+  self.patternVariables.add node.name
+
+method visitTypedPatternAssign*(self: PatternVariableFinder, node: PatternAssign[Type]) =
+  self.patternVariables.add node.name
+  procCall Visit(self).visitTypedPatternAssign(node)
+
+method visitTypedPatternStringPrefix*(self: PatternVariableFinder, node: PatternStringPrefix) =
+  if node.leftSideAssignment.isSome: self.patternVariables.add node.leftSideAssignment.get.name
+  if node.rightSideAssignment.kind == anVariable:
+    self.patternVariables.add node.rightSideAssignment.vVariable
+
+proc findVariablesInPattern(pattern: TypedPattern): seq[string] =
+  let finder = PatternVariableFinder()
+  finder.visitTypedPattern(pattern)
+  finder.patternVariables
+
+func codeAt(code: string, span: SrcSpan): string = code[span.start ..< span.stop]
+
+func printCaseExpression(indentSize: int, subject: string, clauses: seq[CaseClause],
+                         buffer: var string) =
+  let indent = " ".repeat(indentSize)
+  buffer.add "case " & subject & " {"
+  for clause in clauses:
+    # Each clause one level deeper than the case.
+    buffer.add "\n" & indent & "  " & clause.pattern & " -> " & clause.expression
+  # With no clauses the closing brace is on the same line.
+  if clauses.len > 0: buffer.add "\n" & indent
+  buffer.add '}'
+
+func assignedName(variables: seq[string]): string =
+  case variables.len
+  of 0: "_"
+  of 1: variables[0]
+  else: "#(" & variables.join(", ") & ")"
+
+type LetAssertToCase = ref object of Visit
+  module: LspModule
+  params: CodeActionParams
+  actions: seq[CodeAction]
+  edits: TextEdits
+
+method visitTypedAssignment*(self: LetAssertToCase, assignment: TypedAssignment) =
+  let assignmentRange = self.edits.srcSpanToLspRange(assignment.location)
+  let assignmentStartRange = self.edits.srcSpanToLspRange(
+    initSrcSpan(assignment.location.start, assignment.value.location.start))
+  self.visitTypedExpr(assignment.value)
+
+  # Only over the statement, and (for nested ones) between `let` and `=`.
+  if not (within(self.params.range, assignmentRange) and
+          overlaps(self.params.range, assignmentStartRange)):
+    return
+  # Only for `let assert`.
+  if assignment.kind.kind != akAssert: return
+  let message = assignment.kind.vAssert.message
+
+  let expr = self.module.code.codeAt(assignment.value.location)
+  let pattern = self.module.code.codeAt(assignment.pattern.location)
+  let range = self.edits.srcSpanToLspRange(assignment.location)
+  let assigned = assignedName(findVariablesInPattern(assignment.pattern))
+
+  var newText = "let " & assigned & " = "
+  let panicMessage = if message.isSome:
+                       "panic as " & self.module.code.codeAt(message.get.location)
+                     else: "panic"
+  let clauses = @[
+    # `_` is not an expression: with no variables bound, the clause gives Nil.
+    CaseClause(pattern: pattern, expression: if assigned == "_": "Nil" else: assigned),
+    CaseClause(pattern: "_", expression: panicMessage)]
+  printCaseExpression(range.start.character, expr, clauses, newText)
+
+  newCodeActionBuilder("Convert to case").kind(cakRefactorRewrite)
+    .changes(self.params.path, @[TextEdit(range: range, newText: newText)])
+    .preferred(false).pushTo(self.actions)
+
+proc letAssertToCase*(module: LspModule, lines: LineNumbers,
+                      params: CodeActionParams): seq[CodeAction] =
+  let self = LetAssertToCase(module: module, params: params, edits: initTextEdits(lines))
+  self.visitTypedModule(module.ast.definitions)
+  self.actions
+
+proc codeActionInexhaustiveLetToCase*(module: LspModule, lines: LineNumbers,
+                                      params: CodeActionParams, errors: seq[Error],
+                                      actions: var seq[CodeAction]) =
+  ## `errors` are the type errors of the module in the last compile.
+  for error in errors:
+    if error.kind != erInexhaustiveLetAssignment: continue
+    let location = error.vInexhaustiveLetAssignment.location
+    let missing = error.vInexhaustiveLetAssignment.missing
+    var textEdits = initTextEdits(lines)
+    if not within(params.range, textEdits.srcSpanToLspRange(location)): continue
+
+    let found = module.ast.findNode(location.start)
+    if found.isNone or found.get.kind != loStatement: continue
+    let statement = found.get.vStatement
+    if statement.kind != stAssignment: continue
+    let assignment = statement.vAssignment[]
+    if assignment.kind.kind != akLet: continue
+
+    let expr = module.code.codeAt(assignment.value.location)
+    let patternCode = module.code.codeAt(assignment.pattern.location)
+    let range = textEdits.srcSpanToLspRange(assignment.location)
+    let assigned = assignedName(findVariablesInPattern(assignment.pattern))
+
+    var newText = "let " & assigned & " = "
+    var clauses = @[CaseClause(pattern: patternCode,
+                               expression: if assigned == "_": "Nil" else: assigned)]
+    for pattern in missing: clauses.add CaseClause(pattern: pattern, expression: "todo")
+    printCaseExpression(range.start.character, expr, clauses, newText)
+
+    textEdits.replace(assignment.location, newText)
+    newCodeActionBuilder("Convert to case").kind(cakQuickFix)
+      .changes(params.path, textEdits.edits).preferred(true).pushTo(actions)
+
+# -- Add missing patterns -------------------------------------------------------------
+
+proc codeActionAddMissingPatterns*(module: LspModule, lines: LineNumbers,
+                                   params: CodeActionParams, errors: seq[Error],
+                                   actions: var seq[CodeAction]) =
+  for error in errors:
+    if error.kind != erInexhaustiveCaseExpression: continue
+    let location = error.vInexhaustiveCaseExpression.location
+    let missing = error.vInexhaustiveCaseExpression.missing
+    var edits = initTextEdits(lines)
+    let range = edits.srcSpanToLspRange(location)
+    if not within(params.range, range): continue
+
+    let found = module.ast.findNode(location.start)
+    if found.isNone or found.get.kind != loExpression or
+        found.get.vExpression.expression.kind != teCase: continue
+    let caseExpr = found.get.vExpression.expression.vCase
+
+    let indent = " ".repeat(countIndentation(module.code, lines, range.start.line))
+    # After the last clause, or before the closing brace when there is none.
+    let insertAt = if caseExpr.clauses.len > 0: caseExpr.clauses[^1].location.stop
+                   else: location.stop - 1
+    for pattern in missing:
+      edits.insert(insertAt, "\n" & indent & "  " & pattern & " -> todo")
+
+    # `case True {}` gets its closing brace on a line of its own.
+    if caseExpr.clauses.len == 0:
+      let lastSubjectEnd = caseExpr.subjects[^1].location.stop
+      # The opening brace, counting characters as upstream does.
+      var startBraceLocation = lastSubjectEnd
+      for r in module.code[lastSubjectEnd .. ^1].runes:
+        inc startBraceLocation
+        if r == Rune('{'): break
+      # What is blank between the last comment (or the brace) and the insertion.
+      let comment = module.extra.lastCommentBetween(startBraceLocation, insertAt)
+      let deletionStart = if comment.isSome: comment.get.stop else: startBraceLocation
+      edits.delete(initSrcSpan(deletionStart, insertAt))
+      edits.insert(insertAt, "\n" & indent)
+
+    newCodeActionBuilder("Add missing patterns").kind(cakQuickFix)
+      .changes(params.path, edits.edits).preferred(true).pushTo(actions)
+
+# -- Collapse a nested case -----------------------------------------------------------
+
+func singleExpression(expression: TypedExpr): Option[TypedExpr] =
+  ## The expression, or the single expression of a block holding only it.
+  case expression.kind
+  of teBlock:
+    let statements = expression.vBlock.statements
+    if statements.len != 1: return none(TypedExpr)
+    if statements[0].kind == stExpression: singleExpression(statements[0].vExpression)
+    else: none(TypedExpr)
+  else: some(expression)
+
+type
+  Collapsed = object
+    outerClauseSpan: SrcSpan ## The whole clause being collapsed.
+    outerGuard: Option[TypedClauseGuard]
+    matchedVariable: BoundVariable ## The variable the nested case matches on.
+    matchedPatternSpan: SrcSpan ## The pattern bringing it in scope.
+    innerClauses: seq[TypedClause]
+
+  CollapseNestedCase = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    collapsed: Option[Collapsed]
+
+proc flattenClause(self: CollapseNestedCase, clause: TypedClause): Option[Collapsed] =
+  ## The clause can be flattened when it brings variables in scope and is a
+  ## single case expression on one of them, with the cursor over the pattern
+  ## or the nested case's subject.
+  if clause.alternativePatterns.len > 0: return
+  let then = singleExpression(clause.then)
+  if then.isNone or then.get.kind != teCase: return
+  let nested = then.get.vCase
+  if nested.subjects.len != 1 or nested.subjects[0].kind != teVar: return
+  let name = nested.subjects[0].vVar.name
+
+  var variable = none(BoundVariable)
+  for pattern in clause.pattern:
+    for v in pattern.boundVariables:
+      if variable.isNone and v.variableName == name: variable = some(v)
+  if variable.isNone: return
+
+  let patternLocation = clause.pattern[0].location.merge(clause.pattern[^1].location)
+  let triggerLocation = patternLocation.merge(nested.subjects[^1].location)
+  if within(self.params.range, self.edits.srcSpanToLspRange(triggerLocation)):
+    some(Collapsed(outerClauseSpan: clause.location, outerGuard: clause.guard,
+                   matchedVariable: variable.get, matchedPatternSpan: patternLocation,
+                   innerClauses: nested.clauses))
+  else:
+    none(Collapsed)
+
+method visitTypedClause*(self: CollapseNestedCase, clause: TypedClause) =
+  let collapsed = self.flattenClause(clause)
+  if collapsed.isSome:
+    # The cursor cannot be over another one.
+    self.collapsed = collapsed
+    return
+  procCall Visit(self).visitTypedClause(clause)
+
+proc collapseNestedCase*(module: LspModule, lines: LineNumbers,
+                         params: CodeActionParams): seq[CodeAction] =
+  let self = CollapseNestedCase(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.collapsed.isNone: return
+  let c = self.collapsed.get
+  let patternText = module.code.codeAt(c.matchedPatternSpan)
+  let matchedVariableSpan = c.matchedVariable.location
+
+  # The outer pattern with the variable replaced by an inner pattern
+  # (`Ok(a)` and `1` give `Ok(1)`); alternatives cannot nest, so `2 | 3`
+  # becomes `Ok(2) | Ok(3)` further down.
+  proc patternWithVariable(content: string): string =
+    var newContent = content
+    var newPattern = patternText
+    case c.matchedVariable.name.kind
+    of bvRegular, bvListTail:
+      let trimmed = newContent.strip
+      let isLiteralList = trimmed.startsWith("[") and trimmed.endsWith("]")
+      let isDiscard = trimmed == "_"
+      var spanToReplace = matchedVariableSpan
+      if c.matchedVariable.name.kind == bvListTail and (isLiteralList or isDiscard):
+        # `..rest` cannot take `[]` or `_`: the list's items replace the tail.
+        if trimmed.len >= 2: newContent = trimmed[1 ..< trimmed.len - 1]
+        spanToReplace = c.matchedVariable.name.vListTail.tailLocation
+      let startOfPattern = spanToReplace.start - c.matchedPatternSpan.start
+      let endOfPattern = startOfPattern + (spanToReplace.stop - spanToReplace.start)
+      newPattern = newPattern[0 ..< startOfPattern] & newContent & newPattern[endOfPattern .. ^1]
+    of bvShorthandLabel:
+      # `username:` keeps its label: the pattern goes after it.
+      let at = matchedVariableSpan.stop - c.matchedPatternSpan.start
+      newPattern = newPattern[0 ..< at] & " " & newContent & newPattern[at .. ^1]
+    newPattern
+
+  var newClauses: seq[string]
+  for clause in c.innerClauses:
+    let references = newFindVariableReferences(matchedVariableSpan,
+                                               c.matchedVariable.variableName).find(clause.then)
+    var alternatives: seq[string]
+    for patterns in @[clause.pattern] & clause.alternativePatterns:
+      var patternCode = module.code.codeAt(patterns[0].location)
+      if references.len > 0:
+        patternCode = patternCode & " as " & c.matchedVariable.variableName
+      alternatives.add patternWithVariable(patternCode)
+    let newPatterns = alternatives.join(" | ")
+
+    let clauseCode = module.code.codeAt(clause.then.location)
+    var guardCode = ""
+    if c.outerGuard.isSome and clause.guard.isSome:
+      var outerCode = module.code.codeAt(c.outerGuard.get.location)
+      var innerCode = module.code.codeAt(clause.guard.get.location)
+      if boAnd.precedence > c.outerGuard.get.precedence: outerCode = "{ " & outerCode & " }"
+      if boAnd.precedence > clause.guard.get.precedence: innerCode = "{ " & innerCode & " }"
+      guardCode = " if " & outerCode & " && " & innerCode
+    elif c.outerGuard.isSome:
+      guardCode = " if " & module.code.codeAt(c.outerGuard.get.location)
+    elif clause.guard.isSome:
+      guardCode = " if " & module.code.codeAt(clause.guard.get.location)
+    newClauses.add newPatterns & guardCode & " -> " & clauseCode
+
+  let indentation = " ".repeat(self.edits.srcSpanToLspRange(c.outerClauseSpan).start.character)
+  self.edits.replace(c.outerClauseSpan, newClauses.join("\n" & indentation))
+  newCodeActionBuilder("Collapse nested case").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Merge case branches --------------------------------------------------------
+
+type
+  MergeableBranches = object
+    bodyToKeep: SrcSpan ## The body kept for every merged branch.
+    finalBody: SrcSpan ## The body of the last merged branch, where it goes.
+    patternsToMerge: seq[SrcSpan]
+
+  MergeCaseBranches = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    patternsToMerge: Option[MergeableBranches]
+
+proc clausesCanBeMerged(one, other: TypedClause): bool =
+  ## Two clauses merge when neither has a guard, they bind the same variables
+  ## with the same types, and their bodies are the same (or one is a `todo`).
+  if one.guard.isSome or other.guard.isSome: return false
+  var variablesOne, variablesOther: Table[string, Type]
+  for v in one.boundVariables: variablesOne[v.variableName] = v.typ
+  for v in other.boundVariables: variablesOther[v.variableName] = v.typ
+  for name, typ in variablesOne:
+    if name notin variablesOther or not variablesOther[name].sameAs(typ): return false
+  for name in variablesOther.keys:
+    if name notin variablesOne: return false
+  one.then.isTodoWithNoMessage or other.then.isTodoWithNoMessage or
+    one.then.syntacticallyEq(other.then)
+
+proc selectMergeableBranches(self: MergeCaseBranches,
+                             clauses: seq[TypedClause]): Option[MergeableBranches] =
+  # The clauses the selection touches, even partially, from the first one.
+  var i = 0
+  while i < clauses.len and
+      not overlaps(self.params.range, self.edits.srcSpanToLspRange(clauses[i].location)):
+    inc i
+  if i == clauses.len: return
+  var reference = clauses[i]
+  var patterns = @[reference.patternLocation]
+  var finalBody = reference.then.location
+  inc i
+  while i < clauses.len and
+      overlaps(self.params.range, self.edits.srcSpanToLspRange(clauses[i].location)):
+    let clause = clauses[i]
+    if not clausesCanBeMerged(reference, clause): break
+    patterns.add clause.patternLocation
+    finalBody = clause.then.location
+    # The body kept is the reference's: skip `todo`s when there is better.
+    if reference.then.isTodoWithNoMessage: reference = clause
+    inc i
+  if patterns.len >= 2:
+    some(MergeableBranches(finalBody: finalBody, bodyToKeep: reference.then.location,
+                           patternsToMerge: patterns))
+  else:
+    none(MergeableBranches)
+
+method visitTypedExprCase*(self: MergeCaseBranches, node: TypedExprCase) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(node.location)): return
+  let selected = self.selectMergeableBranches(node.clauses)
+  if selected.isSome: self.patternsToMerge = selected
+  # A case nested in a branch may be the one to merge.
+  procCall Visit(self).visitTypedExprCase(node)
+
+proc mergeCaseBranches*(module: LspModule, lines: LineNumbers,
+                        params: CodeActionParams): seq[CodeAction] =
+  let self = MergeCaseBranches(edits: initTextEdits(lines), params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if self.patternsToMerge.isNone: return
+  let m = self.patternsToMerge.get
+  for i in 0 ..< m.patternsToMerge.len - 1:
+    self.edits.replace(initSrcSpan(m.patternsToMerge[i].stop, m.patternsToMerge[i + 1].start),
+                       " | ")
+  self.edits.replace(m.finalBody, module.code.codeAt(m.bodyToKeep))
+  newCodeActionBuilder("Merge case branches").kind(cakRefactorRewrite)
+    .changes(params.path, self.edits.edits).preferred(false).pushTo(result)
+
+# -- Remove unreachable clauses -------------------------------------------------
+
+type
+  RemoveUnreachableCaseClauses = ref object of Visit
+    edits: TextEdits
+    params: CodeActionParams
+    unreachableClauses: HashSet[SrcSpan] ## Patterns the checker found unreachable.
+    clausesToDelete: seq[SrcSpan]
+
+func multiPatternLocation(alternative: seq[TypedPattern]): SrcSpan =
+  ## The span of one alternative, from its first subject's pattern to its last.
+  let start = if alternative.len > 0: alternative[0].location.start else: 0
+  let stop = if alternative.len > 0: alternative[^1].location.stop else: 0
+  initSrcSpan(start, stop)
+
+method visitTypedExprCase*(self: RemoveUnreachableCaseClauses, node: TypedExprCase) =
+  var isHoveringClause = false
+  for clause in node.clauses:
+    if within(self.params.range, self.edits.srcSpanToLspRange(clause.patternLocation)):
+      isHoveringClause = true
+  # The unreachable branch may be in a nested case.
+  if not isHoveringClause:
+    procCall Visit(self).visitTypedExprCase(node)
+    return
+
+  for clause in node.clauses:
+    var allPatternsAreUnreachable = true
+    var unreachablePatterns: seq[SrcSpan]
+    var previousPatternEnd = none(int)
+    var allPreviousPatternsWereDeleted = true
+    for pattern in @[clause.pattern] & clause.alternativePatterns:
+      let patternLocation = multiPatternLocation(pattern)
+      if patternLocation in self.unreachableClauses:
+        # From the end of the previous alternative to the end of this one.
+        unreachablePatterns.add:
+          if previousPatternEnd.isSome: initSrcSpan(previousPatternEnd.get, patternLocation.stop)
+          else: patternLocation
+      else:
+        # The bar left after deleted alternatives goes too.
+        if allPreviousPatternsWereDeleted and previousPatternEnd.isSome:
+          self.clausesToDelete.add initSrcSpan(previousPatternEnd.get, patternLocation.start)
+        allPreviousPatternsWereDeleted = false
+        allPatternsAreUnreachable = false
+      previousPatternEnd =
+        if pattern.len > 0: some(pattern[^1].location.stop) else: none(int)
+    if allPatternsAreUnreachable:
+      self.clausesToDelete.add clause.location
+    else:
+      self.clausesToDelete.add unreachablePatterns
+
+proc removeUnreachableCaseClauses*(module: LspModule, lines: LineNumbers,
+                                   params: CodeActionParams): seq[CodeAction] =
+  let self = RemoveUnreachableCaseClauses(edits: initTextEdits(lines), params: params)
+  for warning in module.ast.typeInfo.warnings:
+    if warning.kind == waUnreachableCasePattern:
+      self.unreachableClauses.incl warning.vUnreachableCasePattern.location
+  self.visitTypedModule(module.ast.definitions)
+  if self.clausesToDelete.len == 0: return
+  for branch in self.clausesToDelete: self.edits.delete(branch)
+  newCodeActionBuilder("Remove unreachable clauses").kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)
+
+# -- Remove redundant tuples ----------------------------------------------------
+
+type
+  RedundantTupleInCaseSubject = ref object of Visit
+    edits: TextEdits
+    code: string
+    extra: ModuleExtra
+    params: CodeActionParams
+    hovered: bool
+
+proc deleteTupleTokens(self: RedundantTupleInCaseSubject, location: SrcSpan,
+                       lastElemLocation: Option[SrcSpan]) =
+  # `#`
+  self.edits.delete(initSrcSpan(location.start, location.start + 1))
+  # `(`, the first one outside a comment
+  var lparen = -1
+  for i in location.start ..< location.stop:
+    if self.code[i] == '(' and not self.extra.isWithinComment(i):
+      lparen = i
+      break
+  doAssert lparen >= 0, "`(` not found in tuple"
+  self.edits.delete(initSrcSpan(lparen, lparen + 1))
+  # A trailing `,`, the last one outside a comment
+  if lastElemLocation.isSome:
+    let after = lastElemLocation.get.stop
+    for i in countdown(location.stop - 1, after):
+      if self.code[i] == ',' and not self.extra.isWithinComment(i):
+        self.edits.delete(initSrcSpan(i, i + 1))
+        break
+  # `)`
+  self.edits.delete(initSrcSpan(location.stop - 1, location.stop))
+
+method visitTypedExprCase*(self: RedundantTupleInCaseSubject, node: TypedExprCase) =
+  for subjectIdx, subject in node.subjects:
+    if subject.kind != teTuple: continue
+    let elements = subject.vTuple.elements
+    if elements.len == 0: continue
+    # Every clause's pattern for this subject must be a tuple or a discard.
+    var allTuplesOrDiscards = true
+    for clause in node.clauses:
+      if subjectIdx >= clause.pattern.len or
+          clause.pattern[subjectIdx].kind notin {paTuple, paDiscard}:
+        allTuplesOrDiscards = false
+    if not allTuplesOrDiscards: continue
+
+    let location = subject.vTuple.location
+    self.deleteTupleTokens(location, some(elements[^1].location))
+    for clause in node.clauses:
+      let pattern = clause.pattern[subjectIdx]
+      case pattern.kind
+      of paTuple:
+        let items = pattern.vTuple.elements
+        self.deleteTupleTokens(pattern.vTuple.location,
+          if items.len > 0: some(items[^1].location) else: none(SrcSpan))
+      of paDiscard:
+        var discards: seq[string]
+        for _ in elements: discards.add "_"
+        self.edits.replace(pattern.vDiscard.location, discards.join(", "))
+      else: doAssert false
+    self.hovered = self.hovered or
+      overlaps(self.params.range, self.edits.srcSpanToLspRange(location))
+  procCall Visit(self).visitTypedExprCase(node)
+
+proc redundantTupleInCaseSubject*(module: LspModule, lines: LineNumbers,
+                                  params: CodeActionParams): seq[CodeAction] =
+  let self = RedundantTupleInCaseSubject(edits: initTextEdits(lines), code: module.code,
+                                         extra: module.extra, params: params)
+  self.visitTypedModule(module.ast.definitions)
+  if not self.hovered: return
+  var edits = self.edits.edits
+  edits.sort(proc (a, b: TextEdit): int = (if a.range.start < b.range.start: -1
+                                          elif b.range.start < a.range.start: 1 else: 0))
+  newCodeActionBuilder("Remove redundant tuples").kind(cakRefactorRewrite)
+    .changes(params.path, edits).preferred(true).pushTo(result)
+
+# -- Names for generated code ---------------------------------------------------
+
+type NameGenerator = object
+  ## Upstream `NameGenerator`: hands out names that are not taken yet.
+  usedNames: HashSet[string]
+
+proc renameToAvoidShadowing(self: var NameGenerator, base: string): string =
+  var i = 1
+  result = base
+  while result in self.usedNames:
+    inc i
+    result = base & "_" & $i
+  self.usedNames.incl result
+
+func isValidLowercaseName(name: string): bool =
+  if name.len == 0 or name[0] notin {'a'..'z'}: return false
+  for c in name:
+    if c notin {'0'..'9', 'a'..'z', '_'}: return false
+  stringToKeyword(name).isNone
+
+proc generateNameFromType(self: var NameGenerator, typ: Type): string =
+  proc typeToBaseName(typ: Type): string =
+    let named = typ.namedTypeName
+    if named.isSome:
+      let name = toSnakeCase(named.get[1])
+      if isValidLowercaseName(name): return name
+    "value"
+  let inner = typ.listInnerType
+  var baseName: string
+  if inner.isNone:
+    baseName = typeToBaseName(typ)
+  else:
+    # `List(Pokemon)` gives `pokemons`, but `List(Glass)` stays `glass`.
+    baseName = typeToBaseName(inner.get)
+    if not baseName.endsWith('s'): baseName.add 's'
+  self.renameToAvoidShadowing(baseName)
+
+proc addUsedName(self: var NameGenerator, name: string) = self.usedNames.incl name
+
+proc reserveAllLabels(self: var NameGenerator, fieldMap: FieldMap) =
+  for label in fieldMap.fields.keys: self.addUsedName(label)
+
+proc reserveBoundVariables(self: var NameGenerator, variables: seq[BoundVariable]) =
+  for v in variables: self.addUsedName(v.variableName)
+
+# -- Pattern match on a value ---------------------------------------------------
+
+type
+  PatternLocationKind = enum plRegular, plListTail, plDiscard
+  PatternLocation = object
+    kind: PatternLocationKind
+    location: SrcSpan ## For a list tail it covers the `..` too.
+
+  PatternMatchedValueKind = enum
+    pmStatement, pmFunctionArgument, pmLetVariable, pmClausePatternVariable, pmUseVariable
+
+  PatternMatchedValue = object
+    case kind: PatternMatchedValueKind
+    of pmStatement:
+      statementLocation: SrcSpan
+      statementType: Type
+    of pmFunctionArgument:
+      arg: TypedArg
+      firstStatement: TypedStatement
+      functionRange: Range
+    of pmLetVariable, pmUseVariable:
+      variableName: string
+      variableType: Type
+      assignmentLocation: SrcSpan ## Of the whole `let` or `use`.
+    of pmClausePatternVariable:
+      clauseVariableType: Type
+      variableLocation: PatternLocation
+      clauseLocation: SrcSpan
+      boundVariables: seq[BoundVariable] ## Names the new patterns cannot take.
+
+  PatternMatchOnValue = ref object of Visit
+    module: LspModule
+    params: CodeActionParams
+    importableModules: Table[string, ModuleInterface]
+    patternVariableUnderCursor: Option[(string, PatternLocation, Type)]
+    selectedValue: Option[PatternMatchedValue]
+    edits: TextEdits
+
+proc getTypeConstructors(self: PatternMatchOnValue,
+                         typeModule, typeName: string): seq[ValueConstructor] =
+  ## The constructors of a type that the current module can use.
+  let insideCurrentModule = self.module.name == typeModule
+  var moduleInterface: ModuleInterface
+  if insideCurrentModule:
+    moduleInterface = self.module.ast.typeInfo
+  elif typeModule in self.importableModules:
+    moduleInterface = self.importableModules[typeModule]
+  else:
+    return
+  if not insideCurrentModule and moduleInterface.isInternal: return
+  if typeName notin moduleInterface.typesValueConstructors: return
+  for variant in moduleInterface.typesValueConstructors[typeName].variants:
+    if variant.name notin moduleInterface.values: continue
+    let constructor = moduleInterface.values[variant.name]
+    if insideCurrentModule or constructor.publicity.isPublic:
+      result.add constructor
+
+proc prettyConstructorName(module: LspModule, constructorModule,
+                           constructorName: string): Option[string] =
+  let info = module.ast.names.namedConstructor(constructorModule, constructorName)
+  case info.kind
+  of nciUnimported: none(string)
+  of nciUnqualified: some(info.vUnqualified)
+  of nciQualified: some(info.vQualified[0] & "." & info.vQualified[1])
+
+proc recordConstructorToDestructurePattern(self: PatternMatchOnValue,
+    constructor: ValueConstructor, names: var NameGenerator): Option[string] =
+  if constructor.variant.kind != vcRecord: return
+  let record = constructor.variant.vRecord
+  var argumentsTypes: seq[Type]
+  let fnTypes = constructor.typ.fnTypes
+  if fnTypes.isSome:
+    argumentsTypes = fnTypes.get[0]
+  else:
+    let constructorTypes = constructor.typ.constructorTypes
+    if constructorTypes.isNone: return
+    argumentsTypes = constructorTypes.get
+  var indexToLabel: Table[int, string]
+  if record.fieldMap.isSome:
+    names.reserveAllLabels(record.fieldMap.get)
+    for label, index in record.fieldMap.get.fields: indexToLabel[index] = label
+  let name = prettyConstructorName(self.module, record.module, record.name)
+  if name.isNone: return
+  var pattern = name.get
+  if record.arity == 0: return some(pattern)
+  var arguments: seq[string]
+  for i in 0 ..< record.arity:
+    if i in indexToLabel: arguments.add indexToLabel[i] & ":"
+    elif i < argumentsTypes.len: arguments.add names.generateNameFromType(argumentsTypes[i])
+    else: arguments.add names.renameToAvoidShadowing("value")
+  some(pattern & "(" & arguments.join(", ") & ")")
+
+proc typeToDestructurePatterns(self: PatternMatchOnValue, typ: Type,
+                               names: var NameGenerator): Option[seq[string]] =
+  ## The patterns covering a value of this type: one for a tuple or a record
+  ## with one constructor, one per constructor the module can use.
+  case typ.kind
+  of tpFn: return
+  of tpVar:
+    let v = typ.vVar.typ
+    if v.kind == tvLink: return self.typeToDestructurePatterns(v.vLink.typ, names)
+    return
+  of tpNamed:
+    # Matching on `Nil` is not all that useful.
+    if typ.isNilType: return
+    if typ.isList:
+      let first = names.renameToAvoidShadowing("first")
+      let rest = names.renameToAvoidShadowing("rest")
+      return some(@["[]", "[" & first & ", .." & rest & "]"])
+    var patterns: seq[string]
+    for constructor in self.getTypeConstructors(typ.vNamed.module, typ.vNamed.name):
+      let namesBefore = names
+      let pattern = self.recordConstructorToDestructurePattern(constructor, names)
+      if pattern.isSome: patterns.add pattern.get
+      names = namesBefore
+    if patterns.len > 0: some(patterns) else: none(seq[string])
+  of tpTuple:
+    let elements = typ.vTuple.elements
+    if elements.len == 0: return
+    var parts: seq[string]
+    for element in elements: parts.add names.generateNameFromType(element)
+    some(@["#(" & parts.join(", ") & ")"])
+
+proc caseOrLet(patterns: seq[string], subject, nesting: string): string =
+  if patterns.len == 1:
+    "let " & patterns[0] & " = " & subject
+  else:
+    var branches: seq[string]
+    for p in patterns: branches.add "  " & nesting & p & " -> todo"
+    "case " & subject & " {\n" & branches.join("\n") & "\n" & nesting & "}"
+
+proc matchOnFunctionArgument(self: PatternMatchOnValue, arg: TypedArg,
+                             firstStatement: TypedStatement, functionRange: Range) =
+  let argName = arg.getVariableName
+  if argName.isNone: return
+  var names = NameGenerator()
+  let patterns = self.typeToDestructurePatterns(arg.typ, names)
+  if patterns.isNone: return
+  let firstStatementLocation = firstStatement.location
+  let firstStatementRange = self.edits.srcSpanToLspRange(firstStatementLocation)
+  # On the line of the function's head it goes on a new line, nested by two.
+  let needsNewline = functionRange.start.line == firstStatementRange.start.line
+  let nesting = if needsNewline: "  " else: " ".repeat(firstStatementRange.start.character)
+  var patternMatching = caseOrLet(patterns.get, argName.get, nesting)
+  if needsNewline: patternMatching = "\n" & nesting & patternMatching
+  let hasEmptyBody = firstStatement.kind == stExpression and
+    firstStatement.vExpression.kind == teTodo and
+    firstStatement.vExpression.vTodo.kind.kind == tdEmptyFunction
+  # Nesting after it would move the closing `}` of an empty function.
+  patternMatching.add(if hasEmptyBody: "\n" else: "\n" & nesting)
+  self.edits.insert(firstStatementLocation.start, patternMatching)
+
+proc matchOnLetVariable(self: PatternMatchOnValue, variableName: string,
+                        variableType: Type, assignmentLocation: SrcSpan) =
+  var names = NameGenerator()
+  let patterns = self.typeToDestructurePatterns(variableType, names)
+  if patterns.isNone: return
+  let nesting = " ".repeat(self.edits.srcSpanToLspRange(assignmentLocation).start.character)
+  self.edits.insert(assignmentLocation.stop,
+                    "\n" & nesting & caseOrLet(patterns.get, variableName, nesting))
+
+proc matchOnStatement(self: PatternMatchOnValue, location: SrcSpan, typ: Type) =
+  var names = NameGenerator()
+  let patterns = self.typeToDestructurePatterns(typ, names)
+  if patterns.isNone: return
+  if patterns.get.len == 1:
+    self.edits.insert(location.start, "let " & patterns.get[0] & " = ")
+  else:
+    let nesting = " ".repeat(self.edits.srcSpanToLspRange(location).start.character)
+    var branches: seq[string]
+    for p in patterns.get: branches.add "  " & nesting & p & " -> todo"
+    self.edits.insert(location.start, "case ")
+    self.edits.insert(location.stop, " {\n" & branches.join("\n") & "\n" & nesting & "}")
+
+proc matchOnClauseVariable(self: PatternMatchOnValue, variableType: Type,
+                           variableLocation: PatternLocation, clauseLocation: SrcSpan,
+                           boundVariables: seq[BoundVariable]) =
+  var names = NameGenerator()
+  names.reserveBoundVariables(boundVariables)
+  var patterns: seq[string]
+  if variableLocation.kind == plListTail:
+    # A tail cannot take `[]` or `[first, ..rest]`: the patterns lose the brackets.
+    let first = names.renameToAvoidShadowing("first")
+    let rest = names.renameToAvoidShadowing("rest")
+    patterns = @["", first & ", .." & rest]
+  else:
+    let found = self.typeToDestructurePatterns(variableType, names)
+    if found.isNone: return
+    patterns = found.get
+  let nesting = " ".repeat(self.edits.srcSpanToLspRange(clauseLocation).start.character)
+  let variableStart = variableLocation.location.start - clauseLocation.start
+  let variableEnd = variableStart + (variableLocation.location.stop -
+                                     variableLocation.location.start)
+  let clauseCode = self.module.code.codeAt(clauseLocation)
+  var clauses: seq[string]
+  for pattern in patterns:
+    # A label shorthand (`label:`) needs a space before the new pattern.
+    let pattern = if variableStart == variableEnd: " " & pattern else: pattern
+    clauses.add clauseCode[0 ..< variableStart] & pattern & clauseCode[variableEnd .. ^1]
+  self.edits.replace(clauseLocation, clauses.join("\n" & nesting))
+
+method visitTypedFunction*(self: PatternMatchOnValue, fun: TypedFunction) =
+  let functionRange = self.edits.srcSpanToLspRange(
+    initSrcSpan(fun.location.start, fun.endPosition))
+  if not within(self.params.range, functionRange): return
+  for arg in fun.arguments:
+    if within(self.params.range, self.edits.srcSpanToLspRange(arg.location)) and
+        fun.body.len > 0:
+      self.selectedValue = some(PatternMatchedValue(kind: pmFunctionArgument, arg: arg,
+        firstStatement: fun.body[0], functionRange: functionRange))
+      return
+  # An anonymous function in the body may hold the argument.
+  procCall Visit(self).visitTypedFunction(fun)
+
+method visitTypedStatement*(self: PatternMatchOnValue, statement: TypedStatement) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(statement.location)): return
+  procCall Visit(self).visitTypedStatement(statement)
+  # Nothing more specific was found: the statement itself, when it can be matched.
+  if statement.kind == stExpression and self.selectedValue.isNone and
+      statement.vExpression.kind in {teCall, teModuleSelect, teRecordAccess, teTupleIndex}:
+    self.selectedValue = some(PatternMatchedValue(kind: pmStatement,
+      statementLocation: statement.location, statementType: statement.vExpression.typ))
+
+method visitTypedExprFn*(self: PatternMatchOnValue, node: TypedExprFn) =
+  let functionRange = self.edits.srcSpanToLspRange(node.location)
+  if not within(self.params.range, functionRange): return
+  for argument in node.arguments:
+    if within(self.params.range, self.edits.srcSpanToLspRange(argument.location)):
+      self.selectedValue = some(PatternMatchedValue(kind: pmFunctionArgument, arg: argument,
+        firstStatement: node.body[0], functionRange: functionRange))
+      return
+  procCall Visit(self).visitTypedExprFn(node)
+
+method visitTypedAssignment*(self: PatternMatchOnValue, assignment: TypedAssignment) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(assignment.location)): return
+  procCall Visit(self).visitTypedAssignment(assignment)
+  # Unless a variable of an assignment nested in this one was picked.
+  if self.patternVariableUnderCursor.isSome and self.selectedValue.isNone:
+    let (name, _, typ) = self.patternVariableUnderCursor.get
+    self.selectedValue = some(PatternMatchedValue(kind: pmLetVariable, variableName: name,
+      variableType: typ, assignmentLocation: assignment.location))
+
+method visitTypedClause*(self: PatternMatchOnValue, clause: TypedClause) =
+  if not within(self.params.range, self.edits.srcSpanToLspRange(clause.location)): return
+  for pattern in clause.pattern: self.visitTypedPattern(pattern)
+  for patterns in clause.alternativePatterns:
+    for pattern in patterns: self.visitTypedPattern(pattern)
+  if self.patternVariableUnderCursor.isSome:
+    let (_, variableLocation, typ) = self.patternVariableUnderCursor.get
+    self.patternVariableUnderCursor = none((string, PatternLocation, Type))
+    self.selectedValue = some(PatternMatchedValue(kind: pmClausePatternVariable,
+      clauseVariableType: typ, variableLocation: variableLocation,
+      clauseLocation: clause.location, boundVariables: clause.boundVariables))
+  else:
+    self.visitTypedExpr(clause.then)
+
+method visitTypedUse*(self: PatternMatchOnValue, use: TypedUse) =
+  let assignments = use.callbackArguments
+  if assignments.isSome:
+    for variable in assignments.get:
+      if variable.names.kind != agNamed: continue
+      let name = variable.names.vNamed.name
+      # A pattern in a use assignment becomes a `_use` variable: not offered.
+      if name.startsWith("_use"): continue
+      if within(self.params.range, self.edits.srcSpanToLspRange(variable.location)):
+        self.selectedValue = some(PatternMatchedValue(kind: pmUseVariable, variableName: name,
+          variableType: variable.typ, assignmentLocation: use.location))
+        return
+  procCall Visit(self).visitTypedUse(use)
+
+method visitTypedPatternDiscard*(self: PatternMatchOnValue, node: PatternDiscard[Type]) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.patternVariableUnderCursor = some((node.name,
+      PatternLocation(kind: plDiscard, location: node.location), node.typ))
+
+method visitTypedPatternVariable*(self: PatternMatchOnValue, node: PatternVariable[Type]) =
+  if within(self.params.range, self.edits.srcSpanToLspRange(node.location)):
+    self.patternVariableUnderCursor = some((node.name,
+      PatternLocation(kind: plRegular, location: node.location), node.typ))
+
+method visitTypedPatternCallArg*(self: PatternMatchOnValue, arg: CallArg[TypedPattern]) =
+  let name = arg.labelShorthandName
+  if name.isSome and within(self.params.range, self.edits.srcSpanToLspRange(arg.location)):
+    self.patternVariableUnderCursor = some((name.get, PatternLocation(kind: plRegular,
+      location: initSrcSpan(arg.location.stop, arg.location.stop)), arg.value.typ))
+    return
+  procCall Visit(self).visitTypedPatternCallArg(arg)
+
+method visitTypedPatternStringPrefix*(self: PatternMatchOnValue, node: PatternStringPrefix) =
+  if node.leftSideAssignment.isSome:
+    let left = node.leftSideAssignment.get
+    let location = initSrcSpan(left.nameStartPosition, left.location.stop)
+    if within(self.params.range, self.edits.srcSpanToLspRange(location)):
+      self.patternVariableUnderCursor = some((left.name,
+        PatternLocation(kind: plRegular, location: location), stringType()))
+  elif node.rightSideAssignment.kind == anVariable and
+      within(self.params.range, self.edits.srcSpanToLspRange(node.rightLocation)):
+    self.patternVariableUnderCursor = some((node.rightSideAssignment.vVariable,
+      PatternLocation(kind: plRegular, location: node.rightLocation), stringType()))
+
+method visitTypedPatternList*(self: PatternMatchOnValue, node: PatternList[Type]) =
+  if node.tail.isNone or node.tail.get.pattern.kind != paVariable or
+      not within(self.params.range, self.edits.srcSpanToLspRange(node.tail.get.location)):
+    procCall Visit(self).visitTypedPatternList(node)
+    return
+  let tail = node.tail.get
+  self.patternVariableUnderCursor = some((tail.pattern.vVariable.name,
+    PatternLocation(kind: plListTail, location: tail.location), tail.pattern.vVariable.typ))
+
+proc patternMatchOnValue*(module: LspModule, lines: LineNumbers, params: CodeActionParams,
+                          importableModules: Table[string, ModuleInterface]): seq[CodeAction] =
+  let self = PatternMatchOnValue(module: module, params: params,
+                                 importableModules: importableModules,
+                                 edits: initTextEdits(lines))
+  self.visitTypedModule(module.ast.definitions)
+  if self.selectedValue.isNone: return
+  let value = self.selectedValue.get
+  var title: string
+  case value.kind
+  of pmFunctionArgument:
+    self.matchOnFunctionArgument(value.arg, value.firstStatement, value.functionRange)
+    title = "Pattern match on argument"
+  of pmLetVariable, pmUseVariable:
+    self.matchOnLetVariable(value.variableName, value.variableType, value.assignmentLocation)
+    title = "Pattern match on variable"
+  of pmStatement:
+    self.matchOnStatement(value.statementLocation, value.statementType)
+    title = "Pattern match on value"
+  of pmClausePatternVariable:
+    title = if value.variableLocation.kind == plDiscard: "Pattern match on value"
+            else: "Pattern match on variable"
+    self.matchOnClauseVariable(value.clauseVariableType, value.variableLocation,
+                               value.clauseLocation, value.boundVariables)
+  if self.edits.edits.len == 0: return
+  newCodeActionBuilder(title).kind(cakQuickFix)
+    .changes(params.path, self.edits.edits).preferred(true).pushTo(result)

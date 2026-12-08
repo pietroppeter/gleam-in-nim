@@ -139,6 +139,7 @@ proc compileProject*(c: Case, errors: var seq[string]): LspProject =
       of ocOk: typed = some(outcome.vOk)
       of ocPartialFailure:
         errors.add s.name & ": " & $outcome.errors[0].kind
+        result.errors[s.name] = outcome.errors
         typed = some(outcome.partial)
       of ocTotalFailure:
         errors.add s.name & ": " & $outcome.vTotalFailure[0].kind
@@ -579,7 +580,10 @@ const portedActions* = [
   "Remove all `echo`s from this module", "Discard unused variable", "Add extra parentheses",
   "Convert to documentation comment", "Convert to regular comment", "Convert to `0",
   "Convert to `-", "Convert to `1", "Convert to `2", "Convert to `3", "Convert to `4",
-  "Convert to `5", "Convert to `6", "Convert to `7", "Convert to `8", "Convert to `9"]
+  "Convert to `5", "Convert to `6", "Convert to `7", "Convert to `8", "Convert to `9",
+  "Convert to case", "Add missing patterns", "Collapse nested case",
+  "Merge case branches", "Remove unreachable clauses", "Remove redundant tuples",
+  "Pattern match on"]
 
 proc isChecked*(c: Case): bool =
   ## Whether the port answers this case: its feature is ported, and for a code
