@@ -1048,6 +1048,20 @@
         "post": "two-runtimes",
         "pr": "",
         "owner": "Port the JavaScript backend"
+      },
+      {
+        "id": "side-types-in-the-wild",
+        "kind": "side",
+        "status": "started",
+        "title": "What the type checker finds in real Gleam",
+        "what": "Type every module of the corpus with the port and look at what comes out: the most polymorphic public function, the longest inferred type, the most used types, and how many annotations the checker could have worked out alone.",
+        "done_when": "The post runs the port's type checker on its page, its numbers come from that run, and its lessons are carried out or filed.",
+        "components": [
+          "typer"
+        ],
+        "post": "",
+        "pr": "",
+        "owner": "Port the Gleam lexer and parser to Nim"
       }
     ]
   }
