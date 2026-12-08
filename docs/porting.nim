@@ -100,6 +100,7 @@ nbText: """
 | `format!("{:#?}", x)`, `#[derive(Debug)]` | `debugRepr(x)` of `rust_debug`. *Prints any ported value the way Rust does, from the Nim type alone. A type that upstream prints by hand gets a `rustDebugHook`* |
 | `#[derive(Deserialize)]`, `impl Deserialize` (reading TOML) | a proc `read<Type>(v: Value): Type` over the procs of `toml_de`; a struct is a `StructSpec`. *[Decision 0016](../decisions/#0016-what-serde-does-for-gleam-s-config-types-is-a-few-shared-procs); the words and spans of the errors are serde's and toml's* |
 | `format!("{x}")` and `{x:.1}` of an `f64` | `formatFloat` of `erlang_generation` (to be moved when a second module needs it). *Never `$`: see the traps* |
+| a string literal with `\` at the end of a line | `"..." & "..."`. *The backslash joins the next line and drops its leading spaces; a line break without one stays in the text, so write it as `\n`* |
 | `panic!`, `unreachable!`, `.expect("...")` | `raiseAssert "..."`, `doAssert`. *Keep the message* |
 | `tracing::...` | leave out |
 | `#[test] fn name()` | `test "name":` in the test file of the module. *Same name, so a failure can be found upstream* |
@@ -219,6 +220,11 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
 - **Order of a hash table.** Rust's `HashMap` iterates in a random order, so upstream already
   sorts, or uses an ordered map, wherever the order can be seen in an output. Port the sort with
   its exact key. Never iterate a `Table` or a `HashSet` on the way to an output without one.
+- **A hash that disagrees with `==`.** Upstream hashes a float literal by its bits but compares
+  it as a float, so `0.0` and `-0.0` are equal with different hashes, and a `HashMap` finds one
+  from the other only when the random seed makes their hashes collide. Keep the bit hash and
+  let Nim's table compare hashes first: it gives the answer the Rust gives in almost every run
+  (`docs/divergences.md`, found by the exhaustiveness oracle).
 - **Copies.** Assigning a Nim `object`, `seq`, `string` or `Table` copies it; assigning a `ref`
   shares it. Rust makes this visible (`clone()`, `&`, `&mut`), Nim does not. When upstream
   mutates through `&mut` something it got from a collection, take it with `addr` or `mitems`, or
@@ -259,6 +265,8 @@ nim r tools/snapcorpus.nim list compiler-core/src/parse   # upstream snapshots o
 nim r tools/harvest.nim cases format/src --macro:assert_format   # upstream test cases as JSON
 nim r -d:release tools/difftest.nim format --candidate:PATH --fast:10   # compare with gleam
 nim r tools/golden.nim list | nim r tools/difftest.nim erlang --candidate:PATH --cases:-   # compare with the corpus goldens
+bash tools/exhaustoracle.sh                # the case compiler against the Rust one, on recorded cases
+bash tools/errorcheck.sh                   # the error messages against the Rust ones, on recorded errors
 tools/parsecheck.sh gen 20000 1            # the parser against the Rust parser, on random sources
 nim r tests/all.nim                        # our tests
 ```

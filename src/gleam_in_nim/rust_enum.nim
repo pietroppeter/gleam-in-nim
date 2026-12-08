@@ -36,6 +36,9 @@
 ##   tree the way Rust's `{:#?}` does) can tell `Int { .. }` from
 ##   `Function(Function { .. })`.
 
+import std/hashes
+export hashes
+
 type
   StructVariant* {.inheritable, pure.} = object
     ## The marker of the object that holds the fields of a struct variant.
@@ -48,3 +51,60 @@ func box*[T](value: sink T): ref T =
   ## Rust's `Box::new`. A `Box<T>` is a `ref T` here.
   new result
   result[] = value
+
+func derivedEq*[T: object](a, b: T): bool =
+  ## Rust's `#[derive(PartialEq)]` for an object of this shape: the same
+  ## `kind`, then every field of the active variant equal. Nim's own `==`
+  ## does not compare objects with a `case`, so a type that upstream derives
+  ## `PartialEq` for says `proc `==`(a, b: T): bool = derivedEq(a, b)`.
+  when compiles(a.kind):
+    if a.kind != b.kind: return false
+  for name, valueA in fieldPairs(a):
+    for otherName, valueB in fieldPairs(b):
+      when name == otherName:
+        if valueA != valueB: return false
+  true
+func derivedHash*[T: object](self: T): Hash =
+  ## Rust's `#[derive(Hash)]`, the same way: every field of the active variant.
+  var h: Hash = 0
+  for name, value in fieldPairs(self):
+    h = h !& hash(value)
+  !$h
+
+import std/macros
+
+macro variant*(T, prefix, name: untyped, fields: varargs[untyped]): untyped =
+  ## Builds a value of a struct variant, the way Rust writes `T::Name { .. }`:
+  ##
+  ## ```nim
+  ## variant(Error, er, EchoWithNoFollowingExpression, location = location)
+  ## # Error(kind: erEchoWithNoFollowingExpression,
+  ## #   vEchoWithNoFollowingExpression: ErrorEchoWithNoFollowingExpression(location: location))
+  ## ```
+  ##
+  ## A tuple variant takes its value as the only, unnamed, argument:
+  ## `variant(AssignName, an, Variable, name)`. A variant without data takes
+  ## none: `variant(AssignmentKind[TypedExpr], ak, Let)`.
+  let enumName = name.strVal
+  let kindIdent = ident(prefix.strVal & enumName)
+  let fieldIdent = ident("v" & enumName)
+  result = nnkObjConstr.newTree(T, nnkExprColonExpr.newTree(ident"kind", kindIdent))
+  if fields.len == 0:
+    return
+  if fields.len == 1 and fields[0].kind != nnkExprEqExpr:
+    result.add nnkExprColonExpr.newTree(fieldIdent, fields[0])
+    return
+  # The payload's type: the enum's name (without generic arguments) and the
+  # variant's, with the enum's generic arguments.
+  var payloadType: NimNode
+  if T.kind == nnkBracketExpr:
+    payloadType = nnkBracketExpr.newTree(ident(T[0].strVal & enumName))
+    for i in 1 ..< T.len:
+      payloadType.add T[i]
+  else:
+    payloadType = ident(T.strVal & enumName)
+  let payload = nnkObjConstr.newTree(payloadType)
+  for f in fields:
+    f.expectKind nnkExprEqExpr
+    payload.add nnkExprColonExpr.newTree(f[0], f[1])
+  result.add nnkExprColonExpr.newTree(fieldIdent, payload)

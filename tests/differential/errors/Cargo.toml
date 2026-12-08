@@ -1,0 +1,14 @@
+# The Rust half of the differential test of the error and warning messages: a
+# driver over upstream's type checker test helpers, built against a copy of the
+# pinned checkout (see build.sh).
+[package]
+name = "errors-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../build/errors-oracle/gleam/compiler-core" }
+serde_json = "1"
+
+[workspace]

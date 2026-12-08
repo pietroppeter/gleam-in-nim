@@ -3,20 +3,20 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 121,
-      "code": 84551
+      "files": 113,
+      "code": 75855
     },
     "draft": {
-      "files": 5,
-      "code": 4177
+      "files": 6,
+      "code": 4520
     },
     "verified": {
-      "files": 2,
-      "code": 5057
+      "files": 3,
+      "code": 5086
     },
     "conformant": {
-      "files": 11,
-      "code": 11749
+      "files": 17,
+      "code": 20073
     },
     "skip": {
       "files": 0,
@@ -46,10 +46,10 @@
     },
     {
       "crate": "compiler-core",
-      "todo": 58215,
-      "draft": 4020,
-      "verified": 5057,
-      "conformant": 2736,
+      "todo": 49519,
+      "draft": 4363,
+      "verified": 5086,
+      "conformant": 11060,
       "skip": 0
     },
     {
@@ -1078,8 +1078,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/echo.rs",
@@ -1091,8 +1093,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang/echo.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/pattern.rs",
@@ -1104,8 +1108,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/erlang/pattern.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang/tests.rs",
@@ -1507,8 +1513,10 @@
       "test": false,
       "snaps": 0,
       "cases": 13,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness.nim"
+      ]
     },
     {
       "path": "compiler-core/src/exhaustiveness/missing_patterns.rs",
@@ -1520,8 +1528,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness/missing_patterns.nim"
+      ]
     },
     {
       "path": "compiler-core/src/exhaustiveness/printer.rs",
@@ -1533,8 +1543,10 @@
       "test": false,
       "snaps": 0,
       "cases": 8,
-      "status": "todo",
-      "nim": []
+      "status": "conformant",
+      "nim": [
+        "src/gleam_in_nim/exhaustiveness/printer.nim"
+      ]
     },
     {
       "path": "compiler-core/src/hex.rs",
@@ -2351,8 +2363,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/typ/hydrator.nim"
+      ]
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
@@ -2717,8 +2731,10 @@
       "test": false,
       "snaps": 0,
       "cases": 8,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/uid.nim"
+      ]
     },
     {
       "path": "compiler-core/src/version.rs",

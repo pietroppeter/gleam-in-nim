@@ -298,3 +298,4 @@ link tuple 3 named pub wibble gleam Nil 0 0 named pub - gleam Wibble - 0 named p
 generic 5 , link var 0 ; var 1 ; var 1 ; 2
 link tuple 0 , unbound 1 , link fn 3 named pub - gleam Bool - 1 named priv - gleam/list List 0 0 named pub - gleam Int 2 0 named pub - wibble String - 0 fn 0 var 1 ; named pub - gleam Result 0 2 var 0 named pub - gleam List - 0 ; named pub - gleam String - 0 ; 0
 link named pub - gleam Int 2 3 named pub - gleam Wibble 2 0 named pub gleam_stdlib gleam UtfCodepoint 2 0 named pub - gleam Int - 0 , unbound 0 ; var 1 ; named pub - gleam BitArray - 0 ; 2
+link named pub - gleam Float - 0 , link var 0 , link tuple 1 var 0 , link var 1 ; var 3 ; var 1 ; 2

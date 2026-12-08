@@ -10,6 +10,8 @@ import devlog/the_beam
 import devlog/the_erlang_builder
 import devlog/the_same_calls_in_bytes
 import devlog/what_a_type_knows
+import devlog/types_meet
+import devlog/the_erlang_generator
 import devlog/the_erlang_term_format
 import devlog/how_we_work
 import devlog/learning_from_rewrites
@@ -42,3 +44,5 @@ import devlog/how_tidy_is_gleam
 import devlog/reading_toml
 import devlog/reading_toml_tables
 import devlog/reading_manifest
+import devlog/exhaustiveness
+import devlog/type_error_messages

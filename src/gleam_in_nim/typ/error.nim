@@ -16,6 +16,10 @@
 ## One type of `type_.rs` is here, `FieldAccessUsage`: an error holds it, and
 ## `type_.rs` (the `types` step) will import this module, not the other way
 ## round.
+##
+## `TypeFailure` is not upstream: it is how the files of the type checker
+## write a `Result<T, Error>` (the porting guide's errors), and they all
+## import this module.
 
 import std/[algorithm, options, strutils]
 import pkg/bigints
@@ -1339,26 +1343,6 @@ type
     topTodo
     topPanic
 
-  UnreachablePatternReasonKind* = enum
-    uprDuplicatePattern
-      ## The clause is unreachable because a previous pattern
-      ## matches the same case.
-    uprImpossibleVariant
-      ## The clause is unreachable because we have inferred the variant
-      ## of the custom type that we are matching on, and this matches
-      ## against one of the variants we know it isn't.
-    uprImpossibleSegments
-      ## The clause is unreachable because it is matching on a pattern segment
-      ## that we could tell is never going to match
-
-  UnreachablePatternReason* = object
-    case kind*: UnreachablePatternReasonKind
-    of uprDuplicatePattern:
-      discard
-    of uprImpossibleVariant:
-      discard
-    of uprImpossibleSegments:
-      vImpossibleSegments*: seq[ImpossibleBitArraySegmentPattern]
 
   UnknownValueConstructorErrorKind* = enum
     uvcVariable
@@ -1795,6 +1779,19 @@ func withUnifyErrorSituation*(self: sink Error, newSituation: UnifyErrorSituatio
 
 func isTodo*(self: Warning): bool =
   self.kind == waTodo
+
+# The `Err` of the type checker
+
+type
+  TypeFailure* = object of CatchableError
+    ## The `Err` of a `Result<T, Error>` of the type checker. A proc that
+    ## returns such a `Result` upstream raises it here; a proc that looks at
+    ## the `Result` upstream catches it.
+    error*: Error
+
+proc fail*(error: Error) {.noreturn.} =
+  ## Upstream's `return Err(error)`.
+  raise (ref TypeFailure)(msg: "type error", error: error)
 
 # Problems
 

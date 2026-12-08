@@ -1,4 +1,4 @@
-## devlog: 2 Dec 2026 N | Reading manifest.toml | The port reads Gleam's lock file into the compiler's own types, and when a manifest is broken it says what serde says, with the caret where toml puts it: identical to the reference on 330,000 documents.
+## devlog: 2 Dec 2026 S | Reading manifest.toml | The port reads Gleam's lock file into the compiler's own types, and when a manifest is broken it says what serde says, with the caret where toml puts it: identical to the reference on 330,000 documents.
 ## kind: port
 import std/[json, os, strutils]
 import nimib

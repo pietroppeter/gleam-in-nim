@@ -360,15 +360,15 @@
         {
           "id": "types",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Types, prelude and unification",
           "what": "Type and TypeVar, the prelude types, environment, instantiate, unify, generalise, the type printer.",
           "done_when": "Unification and printing unit tests pass.",
           "components": [
             "types"
           ],
-          "post": "",
-          "pr": "",
+          "post": "types-meet",
+          "pr": "52",
           "owner": "Port the Erlang backend foundations"
         },
         {
@@ -478,15 +478,15 @@
         {
           "id": "exhaustiveness",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Exhaustiveness and decision trees",
           "what": "Compile case expressions to decision trees; report missing and unreachable patterns.",
           "done_when": "The exhaustiveness tests pass.",
           "components": [
             "exhaustiveness"
           ],
-          "post": "",
-          "pr": "",
+          "post": "exhaustiveness",
+          "pr": "51",
           "owner": "Learn from other compiler rewrites"
         },
         {
@@ -503,7 +503,7 @@
         {
           "id": "type-errors",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Type errors",
           "what": "Every type error message, in upstream wording.",
           "done_when": "The type error snapshots reproduce.",
@@ -511,13 +511,14 @@
             "errors",
             "typer"
           ],
-          "post": "",
-          "pr": ""
+          "post": "type-error-messages",
+          "pr": "60",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "warnings",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Warnings and reference tracking",
           "what": "Unused code, deprecations, dead code detection, version inference, and their messages.",
           "done_when": "The warning snapshots reproduce.",
@@ -526,7 +527,8 @@
             "analyse"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "m2-check-parity",
@@ -565,15 +567,16 @@
         {
           "id": "erlang-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang backend: modules, functions, expressions",
           "what": "Module header, exports, functions, calls, operators, strings, lists, tuples, blocks.",
           "done_when": "The matching assert_erl snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-erlang-generator",
+          "pr": "56",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "explain-codegen",
@@ -589,28 +592,30 @@
         {
           "id": "erlang-patterns",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang backend: patterns, case, guards, bit arrays",
           "what": "Everything that pattern matches.",
           "done_when": "Case, guard, pattern and bit array snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-erlang-generator",
+          "pr": "56",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "erlang-rest",
           "kind": "port",
-          "status": "planned",
+          "status": "done",
           "title": "Erlang backend: records, type specs, docs, assert, echo",
           "what": "Record headers (.hrl), -spec and -type, documentation attributes, runtime errors, echo.",
           "done_when": "All 483 Erlang snapshots reproduce.",
           "components": [
             "erlang"
           ],
-          "post": "",
-          "pr": ""
+          "post": "the-erlang-generator",
+          "pr": "56",
+          "owner": "Port the Erlang backend foundations"
         },
         {
           "id": "hex-versions",
@@ -708,7 +713,7 @@
         {
           "id": "js-expressions",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "JavaScript: modules, imports, functions, expressions",
           "what": "The generator skeleton and the expression printer, on top of the pretty printer.",
           "done_when": "The matching assert_js snapshots reproduce.",
@@ -716,7 +721,8 @@
             "javascript"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Port the JavaScript backend"
         },
         {
           "id": "js-custom-types",

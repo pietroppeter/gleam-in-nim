@@ -20,9 +20,13 @@
 ## for `ValueConstructorVariant`, `ValueConstructor` and `Deprecation`. The few
 ## functions of `type_.rs` that the tree's own functions call (`isInt`,
 ## `fnTypes`, `constructorTypes`...) are in `typ/in_tree_functions.nim`.
-## Still to come, with the environment: `ModuleInterface`, `References`,
-## `named_type_arguments`, `unify_unbound_type`, `match_fun_type` and
-## `assert_suitable_main_function`.
+## `ModuleInterface` and `References` are in `typ/module_interface.nim`: they
+## hold warnings, and `typ/error.nim` cannot be imported here (it imports the
+## exhaustiveness checker, which imports this module). `unify_unbound_type`,
+## `match_fun_type` and `named_type_arguments`, which need the environment,
+## are in `typ/environment.nim`. Still to come, with the build: the main
+## function's checks (`get_main_function`, `assert_suitable_main_function`),
+## which return the compiler's top-level `Error`.
 ##
 ## How this differs from the Rust:
 ##
@@ -44,8 +48,9 @@
 
 import std/[hashes, tables]
 import ./ast
+import ./typ/constructors
 
-export ast
+export ast, constructors
 
 func isDeprecated*(self: Deprecation): bool =
   ## Returns `true` if the deprecation is `Deprecated`.
@@ -533,6 +538,53 @@ func sameAs*(self, other: Type): bool =
       other.vVar.typ.sameAsOtherType(self)
     of tpTuple:
       allSameAs(self.vTuple.elements, other.vTuple.elements)
+
+func equals*(a, b: TypeVar): bool
+
+func equals*(a, b: Type): bool =
+  ## Upstream's derived `PartialEq` on `Type` (`t1 == t2`): the two types are
+  ## made the same way, inferred variants and publicity included, and their
+  ## variables hold equal things. Not Nim's `==`, which on a `ref` asks
+  ## whether two values are one object. Unlike `sameAs`, a link is not the
+  ## type it links to.
+  if a.kind != b.kind:
+    return false
+  case a.kind
+  of tpNamed:
+    let (x, y) = (a.vNamed, b.vNamed)
+    if not (x.publicity == y.publicity and x.package == y.package and
+        x.module == y.module and x.name == y.name and
+        x.arguments.len == y.arguments.len and x.inferredVariant == y.inferredVariant):
+      return false
+    for i in 0 ..< x.arguments.len:
+      if not x.arguments[i].equals(y.arguments[i]):
+        return false
+    true
+  of tpFn:
+    if a.vFn.arguments.len != b.vFn.arguments.len:
+      return false
+    for i in 0 ..< a.vFn.arguments.len:
+      if not a.vFn.arguments[i].equals(b.vFn.arguments[i]):
+        return false
+    a.vFn.returns.equals(b.vFn.returns)
+  of tpVar:
+    a.vVar.typ.equals(b.vVar.typ)
+  of tpTuple:
+    if a.vTuple.elements.len != b.vTuple.elements.len:
+      return false
+    for i in 0 ..< a.vTuple.elements.len:
+      if not a.vTuple.elements[i].equals(b.vTuple.elements[i]):
+        return false
+    true
+
+func equals*(a, b: TypeVar): bool =
+  ## Upstream compares the `RefCell`s by what they hold.
+  if a.kind != b.kind:
+    return false
+  case a.kind
+  of tvUnbound: a.vUnbound.id == b.vUnbound.id
+  of tvGeneric: a.vGeneric.id == b.vGeneric.id
+  of tvLink: a.vLink.typ.equals(b.vLink.typ)
 
 func collapseLinks*(t: Type): Type =
   if t.kind == tpVar and t.vVar.typ.kind == tvLink:

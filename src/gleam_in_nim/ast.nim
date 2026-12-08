@@ -44,14 +44,14 @@
 ##   `Constant` needs it.
 ## - There is no `==` on the tree: compare two trees by their `debugRepr`.
 
-import std/[options, sets, strutils]
+import std/[options, sets, strutils, tables]
 import pkg/bigints
-import ./[analyse, build, exhaustiveness, reference, rust_enum, src_span]
+import ./[analyse, build, reference, rust_enum, src_span]
 import ./parse/literals
 import ./typ/[fields, printer]
 
-export options, bigints
-export analyse, build, exhaustiveness, reference, rust_enum, src_span
+export options, bigints, tables
+export analyse, build, reference, rust_enum, src_span
 export literals, fields, printer
 
 const
@@ -73,7 +73,8 @@ const
     ## identifier cannot end with an underscore.
 
   methodRenames* =
-    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location"}
+    {"variableName": "BoundVariable::name", "clauseLocation": "TypedClause::location",
+     "checkKind": "RuntimeCheck::kind"}
     ## The functions whose name is not the upstream one in camelCase: Nim name,
     ## Rust method. Upstream the type has a field and a method of the same
     ## name; in Nim `value.name` would always be the field.
@@ -557,6 +558,7 @@ type
 func precedence*(self: BinOp): uint8
   # Defined with the other functions, below; the two included files call it.
 
+include ./exhaustiveness/in_tree
 include ./ast/constant
 
 type
