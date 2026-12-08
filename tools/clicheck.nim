@@ -10,7 +10,9 @@
 ## binary, comparing the output of each step and, at the end of each, the
 ## files of the project (the folder `build` by the names of its files only).
 ##
-##   nim r tools/clicheck.nim [--candidate:PATH] [--list]
+##   nim r tools/clicheck.nim [--candidate:PATH] [--list] [--verbose]
+##
+## `--verbose` prints a line `OK ...` for each command line that is the same.
 import std/[algorithm, os, osproc, streams, strutils]
 import gleam_in_nim/clap
 import gleam_in_nim/cli/lib
@@ -123,8 +125,9 @@ const projectSteps: seq[(seq[string], string)] = @[
 proc normalise(text, dir: string): string =
   ## The project's folder as `$DIR`, and `Compiled in 0.02s` as `in TIME`.
   for line in text.replace(dir, "$DIR").splitLines(keepEol = true):
-    let at = line.find("Compiled in ")
-    if at >= 0: result.add line[0 ..< at] & "Compiled in TIME\n"
+    var at = line.find("Compiled in ")
+    if at < 0: at = line.find("Checked in ")
+    if at >= 0: result.add line[0 .. line.find(" in ", at)] & "in TIME\n"
     else: result.add line
 
 proc tree(dir: string): string =
@@ -138,6 +141,8 @@ proc tree(dir: string): string =
     else: files.add path & "\n" & readFile(dir / path)
   files.sort()
   files.join("\n---\n")
+
+var verbose = false
 
 proc checkProjects(reference, candidate: string, same, different: var int) =
   let root = getTempDir() / "clicheck-projects"
@@ -157,6 +162,7 @@ proc checkProjects(reference, candidate: string, same, different: var int) =
     let label = "(in a project) gleam " & args.join(" ") & (if input.len > 0: " < " & input.escape else: "")
     if want == got and wantTree == gotTree:
       inc same
+      if verbose: echo "OK ", label, " (exit ", want[2], ")"
       continue
     inc different
     echo "ERROR ", label
@@ -172,6 +178,7 @@ proc main() =
   for arg in commandLineParams():
     if arg.startsWith("--candidate:"): candidate = absolutePath(arg["--candidate:".len .. ^1])
     elif arg == "--list": list = true
+    elif arg == "--verbose": verbose = true
   let reference = getEnv("GLEAM_BIN", findExe("gleam"))
   if list:
     for c in cases(): echo c.join(" ")
@@ -186,6 +193,7 @@ proc main() =
     let got = runOne(candidate, args, dir)
     if want == got:
       inc same
+      if verbose: echo "OK gleam ", args.join(" "), " (exit ", want[2], ")"
     else:
       inc different
       echo "ERROR gleam ", args.join(" ")

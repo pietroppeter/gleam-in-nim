@@ -463,9 +463,15 @@ proc notPorted(name: string) {.noreturn.} =
   stderr.write "error: `gleam " & name & "` is not in the port yet\n"
   quit 1
 
+const portedCommands* = ["build", "check", "format", "run", "test", "dev", "compile-package",
+                         "clean", "lsp", "export javascript-prelude",
+                         "export typescript-prelude", "export package-interface"]
+  ## The commands `run` can do so far, by their path of subcommands.
+
 proc run*(m: Matches, directory: string) =
   ## `Command::run`.
   let name = m.path.join(" ")
+  if name notin portedCommands: notPorted(name)
   case name
   of "build":
     commandBuild(findProjectPaths(directory), m.optionalTarget,

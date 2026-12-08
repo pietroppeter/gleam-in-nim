@@ -211,7 +211,7 @@ proc visibleSubcommands(cmd: Cmd): seq[Cmd] =
   if cmd.sortSubcommands:
     result.sort(proc (a, b: Cmd): int = cmp(a.name, b.name))
 
-proc findSubcommand(cmd: Cmd, name: string): Cmd =
+proc findSubcommand*(cmd: Cmd, name: string): Cmd =
   for sub in cmd.subcommands:
     if sub.name == name: return sub
 
@@ -389,7 +389,7 @@ proc renderHelp*(cmd: Cmd, binName: string, useLong: bool): string =
 
 # -- Suggestions --------------------------------------------------------------------
 
-proc jaro(a, b: string): float =
+proc jaro*(a, b: string): float =
   ## strsim's `jaro`, on characters.
   let a = a.toRunes
   let b = b.toRunes
