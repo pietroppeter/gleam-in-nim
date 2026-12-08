@@ -32,7 +32,7 @@
 ##   "no token" (`None`).
 
 import std/[deques, options, sets, strutils]
-import ./[ast, typ, warning] # `typ` for what `Deprecation` can do
+import ./[ast, reinterpret, typ, warning] # `typ` for what `Deprecation` can do
 import ./error/wrap as core_error
 import ./parse/[error, extra, lexer, token]
 
@@ -364,7 +364,7 @@ proc seriesOfHasTrailingSeparator[A](
     var item = parser(p)
     if item.isNone:
       break
-    results.add move(item.get)  # each item moved, not copied
+    results.add take(item.get)  # each item moved, not copied
     if sep != tkNone:
       let separator = p.maybeOne(sep)
       if separator.isSome:
@@ -870,7 +870,7 @@ proc parseBitArraySegment[A](
   var parsed = valueParser(p)
   if parsed.isNone:
     return none(BitArraySegment[A, Unit])
-  var value = move(parsed.get)
+  var value = take(parsed.get)
   var options: seq[BitArrayOption[A]]
   if p.maybeOne(tkColon).isSome:
     options = p.seriesOf(
@@ -1043,7 +1043,7 @@ proc parseExpressionInner(p: var Parser, isLetBinding: bool): Option[UntypedExpr
     var unit = p.parseExpressionUnit(expressionUnitContext)
     if unit.isSome:
       p.postProcessExpressionUnit(unit.get, isLetBinding)
-      estack.add move(unit.get)
+      estack.add take(unit.get)
     elif estack.len == 0:
       return none(UntypedExpr)
     else:

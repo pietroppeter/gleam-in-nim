@@ -54,3 +54,11 @@ else:
     ## A borrow, as upstream's `&'a T` kept in a struct: the address of a
     ## value that outlives the struct.
   template borrow*[T](x: T): Borrowed[T] = x.unsafeAddr
+
+template take*(location: untyped): untyped =
+  ## `move location`, for a location reached through a call that returns
+  ## `var T` (`opt.get`, a `Deque`'s `[]`). Nim's JavaScript backend resets a
+  ## moved location by assigning to it, and `get(opt) = ...` is not
+  ## JavaScript: there it copies.
+  when defined(js): location
+  else: move(location)

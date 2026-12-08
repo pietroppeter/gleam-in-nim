@@ -1771,7 +1771,7 @@ proc splitBranches(
     pivotVar: Variable, branchMode: BranchMode) =
   var branches = branches
   for i in 0 ..< branches.len:
-    var branch = move branches[i]
+    var branch = take(branches[i])
     let patternCheck = branch.popCheckOnVar(pivotVar)
     if patternCheck.isNone:
       # If the branch doesn't perform any check on the pivot variable, it means
