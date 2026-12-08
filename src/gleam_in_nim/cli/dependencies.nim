@@ -1,6 +1,6 @@
 ## port-part-of: compiler-cli/src/dependencies.rs
-## (resolving and downloading Hex and path dependencies, `update`, `cleanup`,
-## `parse_gleam_add_specifier`, `Untar`; not yet git dependencies, `list`,
+## (resolving and downloading Hex, path and git dependencies, `update`, `cleanup`,
+## `parse_gleam_add_specifier`, `Untar`; not yet `list`,
 ## `tree` and `outdated`)
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -27,10 +27,9 @@
 ##   sorted by name: the resolved packages, the manifest's packages before
 ##   they are written (which sorts them anyway), and `packages.toml`, which
 ##   the reference writes in hash order.
-## - Git dependencies are not ported yet: a project that has one fails with
-##   an error that says so.
+## - `git` writes its stderr into a pipe read after its stdout.
 ## - `tracing` lines are not ported.
-import std/[algorithm, monotimes, options, os, sequtils, sets, strutils, tables, times]
+import std/[algorithm, monotimes, options, os, osproc, sequtils, sets, streams, strutils, tables, times]
 import ../[build, config, dependency, error, hex, io, manifest, paths, requirement, toml_de,
            xxh3]
 import ../config/stale_package_remover
@@ -38,7 +37,7 @@ import ../toml except Error
 import ../build/telemetry
 import ../build/package_loader/gleam_file
 import ../io/tar_http
-import ./[build_lock, fs, http, text_layout]
+import ./[beam_compiler, build_lock, fs, http, text_layout]
 import ./config as cliconfig
 
 type Untar* = ref object of TarUnpacker
@@ -236,7 +235,186 @@ proc pathDependencyConfigsUnchanged*(requirements: OrderedTable[string, Requirem
       withFileIo(fs.write(fingerprintPath, currentFingerprint))
       result = false
 
-# --- Packages provided by path (and, later, git) -------------------------------------------
+proc gitRepoDirName*(repo: string): string =
+  ## The directory of a repository's clone in `build/git`: its name and a hash.
+  var trimmed = repo
+  while trimmed.endsWith('/'): trimmed.setLen(trimmed.len - 1)
+  while trimmed.endsWith(".git"): trimmed.setLen(trimmed.len - 4)
+  var name = trimmed
+  for i in countdown(trimmed.high, 0):
+    if trimmed[i] in {'/', ':', '\\'}:
+      name = trimmed[i + 1 .. ^1]
+      break
+  if name.len == 0: name = "repo"
+  name & "-" & toHex(xxh3x64(repo)).toLowerAscii
+
+
+# --- Git dependencies --------------------------------------------------------------------
+
+type GitOutput = object
+  status: int
+  stdout, stderr: string
+
+proc gitIoError(e: ref OSError): ref CompileFailure =
+  ## `git_io_error`: `git` not installed, or another failure to start it.
+  when defined(posix):
+    if e.errorCode == 2:
+      return compileFailure(Error(kind: ekShellProgramNotFound,
+        vShellProgramNotFound: ErrorShellProgramNotFound(program: "git", os: getOs())))
+  compileFailure(Error(kind: ekShellCommand, vShellCommand: ErrorShellCommand(program: "git",
+    reason: ShellCommandFailureReason(kind: scfrIoError,
+      vIoError: stdIoErrorKindText(e.errorCode)))))
+
+proc gitOutput(dir: string, args: openArray[string]): GitOutput =
+  ## `git_command(dir).args(...).output()`: stdin closed, both outputs kept.
+  try:
+    let process = startProcess("git", dir, args, options = {poUsePath})
+    defer: process.close()
+    process.inputStream.close()
+    result.stdout = process.outputStream.readAll()
+    result.stderr = process.errorStream.readAll()
+    result.status = process.waitForExit()
+  except OSError as e:
+    raise gitIoError(e)
+
+proc executeGit(dir: string, args: openArray[string]): GitOutput =
+  ## `execute_command`: the output of a `git` that succeeded, or the error
+  ## with what it wrote to stderr.
+  result = gitOutput(dir, args)
+  if result.status != 0:
+    fail Error(kind: ekShellCommand, vShellCommand: ErrorShellCommand(program: "git",
+      reason: ShellCommandFailureReason(kind: scfrShellCommandError,
+        vShellCommandError: result.stderr)))
+
+func gitStdout(output: GitOutput): string = output.stdout.strip
+
+proc isGitWorkTreeRoot(path: string): bool = fileExists(path / ".git") or dirExists(path / ".git")
+proc isBareGitRepoRoot(path: string): bool =
+  (fileExists(path / "HEAD") or dirExists(path / "HEAD")) and
+    (fileExists(path / "objects") or dirExists(path / "objects"))
+
+proc gitStagingPath(paths: ProjectPaths, repo, packageName: string): string =
+  paths.buildGitRepo(gitRepoDirName(repo) & "-" & packageName & "-staging")
+
+type GitCheckout = object
+  commit: string
+  stagingPath: Option[string] ## `Staged`; none is `InPlace`
+
+proc cleanup(self: GitCheckout) =
+  ## The clone's dangling worktree registration is left for the next
+  ## download to prune before it adds the staging worktree again.
+  if self.stagingPath.isSome:
+    withFileIo(fs.deleteDirectory(self.stagingPath.get))
+
+type CloneFormat = enum cfWorkTree, cfBare
+
+proc prepareGitClone(clonePath, repo: string, format: CloneFormat) =
+  ## Initialises (or reuses) a clone at `clonePath` and fetches the remote.
+  let reusable = case format
+    of cfBare: isBareGitRepoRoot(clonePath)
+    of cfWorkTree: isGitWorkTreeRoot(clonePath)
+  if not reusable:
+    withFileIo(fs.deleteDirectory(clonePath))
+  withFileIo(fs.mkdir(clonePath))
+  if format == cfBare: discard executeGit(clonePath, ["init", "--bare"])
+  else: discard executeGit(clonePath, ["init"])
+  # a remote edited in gleam.toml since the clone: remove it before adding
+  # it again; failing means there was none
+  discard gitOutput(clonePath, ["remote", "remove", "origin"])
+  discard executeGit(clonePath, ["remote", "add", "origin", repo])
+  # `ext` could run shell commands written in the remote
+  discard executeGit(clonePath, ["-c", "protocol.ext.allow=never", "fetch", "origin"])
+
+proc resolveGitRef(clonePath, repo, reference: string): string =
+  ## A branch, tag, or full or partial commit hash, to a full commit hash,
+  ## without checking anything out (`origin/<ref>` for a branch).
+  for revision in [reference & "^{commit}", "origin/" & reference & "^{commit}"]:
+    let output = gitOutput(clonePath, ["rev-parse", "--verify", "--quiet", revision])
+    if output.status == 0: return gitStdout(output)
+  fail Error(kind: ekShellCommand, vShellCommand: ErrorShellCommand(program: "git",
+    reason: ShellCommandFailureReason(kind: scfrShellCommandError,
+      vShellCommandError: "Unable to resolve git ref `" & reference & "` for repository `" &
+        repo & "`\n")))
+
+proc isWithin(path, root: string): bool =
+  ## `Path::starts_with`: by whole components.
+  path == root or path.startsWith(root & DirSep) or (root.endsWith(DirSep) and path.startsWith(root))
+
+proc resolveGitSubdir(clonePath, subdir: string): Option[string] =
+  ## The subdirectory, symlinks followed, if it is a directory still inside
+  ## the checkout.
+  let source = clonePath.join(subdir)
+  if not dirExists(source): return none(string)
+  let canonicalClone = try: fs.canonicalise(clonePath) except FileIoFailure: return none(string)
+  let canonicalSubdir = try: fs.canonicalise(source) except FileIoFailure: return none(string)
+  if not canonicalSubdir.isWithin(canonicalClone): return none(string)
+  some(canonicalSubdir)
+
+proc hardlinkDirRecursive(base, current, destBase: string) =
+  for kind, path in walkDir(current):
+    let dest = destBase / path.relativePath(base)
+    case kind
+    of pcLinkToFile, pcLinkToDir: continue # never outside the source tree
+    of pcDir:
+      withFileIo(fs.mkdir(dest))
+      hardlinkDirRecursive(base, path, destBase)
+    of pcFile: withFileIo(fs.hardlink(path, dest))
+
+proc hardlinkDir(source, dest: string) =
+  ## fs.rs `hardlink_dir`.
+  hardlinkDirRecursive(source, source, dest)
+
+proc gitPathNotFound(package, path, repo: string) {.noreturn.} =
+  fail Error(kind: ekGitDependencyPathNotFound, vGitDependencyPathNotFound:
+    ErrorGitDependencyPathNotFound(package: package, path: path, repo: repo))
+
+proc downloadGitPackageInPlace(packageName, repo, reference: string,
+                               paths: ProjectPaths): GitCheckout =
+  let clonePath = paths.buildPackagesPackage(packageName)
+  prepareGitClone(clonePath, repo, cfWorkTree)
+  discard executeGit(clonePath, ["checkout", reference])
+  GitCheckout(commit: gitStdout(executeGit(clonePath, ["rev-parse", "HEAD"])))
+
+proc downloadGitPackageToStagedPath(packageName, repo, reference: string, paths: ProjectPaths,
+                                    subdir: string): GitCheckout =
+  let clonePath = paths.buildGitRepo(gitRepoDirName(repo))
+  prepareGitClone(clonePath, repo, cfBare)
+  let commit = resolveGitRef(clonePath, repo, reference)
+  # a staging worktree left by a crash: delete it and prune its registration
+  let stagingPath = gitStagingPath(paths, repo, packageName)
+  withFileIo(fs.deleteDirectory(stagingPath))
+  try: discard gitOutput(clonePath, ["worktree", "prune"])
+  except CompileFailure: discard
+  discard executeGit(clonePath, ["worktree", "add", "--force", "--detach", stagingPath, commit])
+  let source = resolveGitSubdir(stagingPath, subdir)
+  if source.isNone: gitPathNotFound(packageName, subdir, repo)
+  let packagePath = paths.buildPackagesPackage(packageName)
+  withFileIo(fs.deleteDirectory(packagePath))
+  withFileIo(fs.mkdir(packagePath))
+  hardlinkDir(source.get, packagePath)
+  GitCheckout(commit: commit, stagingPath: some(stagingPath))
+
+proc downloadGitPackage(packageName, repo, reference: string, path: Option[string],
+                        paths: ProjectPaths): GitCheckout =
+  ## Downloads a git package: a package at the root of its repository is
+  ## cloned into `build/packages/<name>`; one in a subdirectory comes from a
+  ## bare clone in `build/git`, checked out in a staging worktree and
+  ## hard-linked out of it.
+  if path.isNone: downloadGitPackageInPlace(packageName, repo, reference, paths)
+  else: downloadGitPackageToStagedPath(packageName, repo, reference, paths, path.get)
+
+proc resolveGitPathPackage(packageName, path, repo, parentPath, repoRoot: string): (string, string) =
+  ## A path dependency of a git package: its canonical location and its path
+  ## inside the repository.
+  let location = parentPath.join(path)
+  if not dirExists(location): gitPathNotFound(packageName, path, repo)
+  # the path may be a symlink out of the checkout
+  let packagePath = withFileIo(fs.canonicalise(location))
+  if not packagePath.isWithin(repoRoot): gitPathNotFound(packageName, path, repo)
+  let repoPath = if packagePath == repoRoot: "" else: packagePath.relativePath(repoRoot)
+  (packagePath, repoPath)
+
+# --- Packages provided by path or git -------------------------------------------
 
 type
   ProvidedPackageSourceKind* = enum
@@ -298,21 +476,23 @@ proc exactRange(version: Version): Range =
   doAssert parsed.isOk, "== {version} should be a valid range"
   parsed.value
 
-proc gitNotPorted(name: string) {.noreturn.} =
-  fail Error(kind: ekShellCommand, vShellCommand: ErrorShellCommand(program: "git",
-    reason: ShellCommandFailureReason(kind: scfrShellCommandError,
-      vShellCommandError: "The port does not download git dependencies yet (" & name & ")\n")))
-
 proc provideLocalPackage*(packageName, packagePath, parentPath: string, projectPaths: ProjectPaths,
                          provided: var OrderedTable[string, ProvidedPackage],
                          parents: var seq[string]): Range
 
+proc provideGitPackage*(packageName, repo, reference: string, path: Option[string],
+                       projectPaths: ProjectPaths,
+                       provided: var OrderedTable[string, ProvidedPackage],
+                       parents: var seq[string]): Range
+
 proc providePackage*(packageName, packagePath: string, source: ProvidedPackageSource,
                     projectPaths: ProjectPaths,
                     provided: var OrderedTable[string, ProvidedPackage],
-                    parents: var seq[string]): Range =
+                    parents: var seq[string], repoRoot = ""): Range =
   ## Adds the Gleam project at `packagePath` to the provided packages, and
-  ## its own path dependencies with it.
+  ## its own path and git dependencies with it. `repoRoot` is the checkout of
+  ## a git source (upstream's `SourceContext::Git`), where its path
+  ## dependencies must stay.
   if packageName in parents:
     # a cycle: the packages from the last time this one was seen
     var lastCycle: seq[string]
@@ -340,11 +520,23 @@ proc providePackage*(packageName, packagePath: string, source: ProvidedPackageSo
       of rkHex: requirement.vHex.version
       of rkPath:
         case source.kind
-        of ppsGit: gitNotPorted(name)
+        of ppsGit:
+          # another package of the same repository: locked as a git source,
+          # so that the manifest is portable
+          let (childPath, childRepoPath) = resolveGitPathPackage(
+            name, requirement.vPath.path, source.repo, packagePath, repoRoot)
+          # the root of the repository is no path, as a git dependency
+          # declared without one
+          let gitPath = if childRepoPath.len == 0: none(string) else: some(childRepoPath)
+          providePackage(name, childPath, ProvidedPackageSource(kind: ppsGit,
+            repo: source.repo, commit: source.commit, gitPath: gitPath),
+            projectPaths, provided, parents, repoRoot)
         of ppsLocal:
           provideLocalPackage(name, requirement.vPath.path, packagePath, projectPaths,
                               provided, parents)
-      of rkGit: gitNotPorted(name)
+      of rkGit:
+        provideGitPackage(name, requirement.vGit.git, requirement.vGit.`ref`,
+                          requirement.vGit.path, projectPaths, provided, parents)
     requirements[name] = version
   discard parents.pop()
   provided[config.name] = ProvidedPackage(version: config.version, source: source,
@@ -359,6 +551,26 @@ proc provideLocalPackage*(packageName, packagePath, parentPath: string, projectP
     else: withFileIo(fs.canonicalise(parentPath.join(packagePath)))
   providePackage(packageName, packagePath, ProvidedPackageSource(kind: ppsLocal, path: packagePath),
                  projectPaths, provided, parents)
+
+proc provideGitPackage*(packageName, repo, reference: string, path: Option[string],
+                       projectPaths: ProjectPaths,
+                       provided: var OrderedTable[string, ProvidedPackage],
+                       parents: var seq[string]): Range =
+  ## Provides a package from a git repository, at a ref (a branch, a tag or
+  ## a commit hash).
+  let checkout = downloadGitPackage(packageName, repo, reference, path, projectPaths)
+  # the package where its gleam.toml is, in the staging worktree: a
+  # `../sibling` path dependency is only there
+  var packagePath, repoRoot: string
+  if path.isSome and checkout.stagingPath.isSome:
+    repoRoot = withFileIo(fs.canonicalise(checkout.stagingPath.get))
+    packagePath = withFileIo(fs.canonicalise(checkout.stagingPath.get.join(path.get)))
+  else:
+    packagePath = withFileIo(fs.canonicalise(projectPaths.buildPackagesPackage(packageName)))
+    repoRoot = packagePath
+  result = providePackage(packageName, packagePath, ProvidedPackageSource(kind: ppsGit,
+    repo: repo, commit: checkout.commit, gitPath: path), projectPaths, provided, parents, repoRoot)
+  checkout.cleanup()
 
 # --- Unlocking ---------------------------------------------------------------------------
 
@@ -539,7 +751,17 @@ proc performVersionResolution(self: DependencyManager, projectPaths: ProjectPath
       of rkPath:
         provideLocalPackage(name, requirement.vPath.path, projectPaths.root, projectPaths,
                             provided, parents)
-      of rkGit: gitNotPorted(name)
+      of rkGit:
+        # a locked package keeps the commit of the manifest; otherwise the
+        # ref of gleam.toml
+        var reference = requirement.vGit.`ref`
+        if name in locked and manifest.isSome:
+          for package in manifest.get.packages:
+            if package.name == name:
+              if package.source.kind == mpsGit: reference = package.source.vGit.commit
+              break
+        provideGitPackage(name, requirement.vGit.git, reference, requirement.vGit.path,
+                          projectPaths, provided, parents)
     rootRequirements.add (name, version)
 
   var providedHexPackages: Table[string, Package]
@@ -603,19 +825,6 @@ proc resolveVersions*(self: DependencyManager, paths: ProjectPaths, config: Pack
 
 proc removeUnusedGitClones*(paths: ProjectPaths, manifest: Manifest)
 
-proc gitRepoDirName*(repo: string): string =
-  ## The directory of a repository's clone in `build/git`: its name and a hash.
-  var trimmed = repo
-  while trimmed.endsWith('/'): trimmed.setLen(trimmed.len - 1)
-  while trimmed.endsWith(".git"): trimmed.setLen(trimmed.len - 4)
-  var name = trimmed
-  for i in countdown(trimmed.high, 0):
-    if trimmed[i] in {'/', ':', '\\'}:
-      name = trimmed[i + 1 .. ^1]
-      break
-  if name.len == 0: name = "repo"
-  name & "-" & toHex(xxh3x64(repo)).toLowerAscii
-
 proc removeExtraPackages*(paths: ProjectPaths, local: LocalPackages, manifest: Manifest,
                           telemetry: Telemetry) =
   ## Deletes the packages no longer required, and their build artefacts.
@@ -662,7 +871,9 @@ proc addMissingPackages(paths: ProjectPaths, fsio: FileSystem, manifest: Manifes
   let start = getMonoTime()
   telemetry.downloadingPackage("packages")
   downloader.downloadHexPackages(missingHex, projectName)
-  for p in missingGit: gitNotPorted(p.name)
+  for p in missingGit:
+    let source = p.source.vGit
+    downloadGitPackage(p.name, source.repo, source.commit, source.path, paths).cleanup()
   telemetry.packagesDownloaded(start, missingHex.len + missingGit.len)
 
 proc resolveAndDownloadVersions*(self: DependencyManager, paths: ProjectPaths,
