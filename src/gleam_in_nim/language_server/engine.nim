@@ -64,7 +64,7 @@ func nodeAtPosition(self: LspProject, module: string, position: Position):
     Option[(LineNumbers, Located, LspModule)] =
   if module notin self.modules: return
   let m = self.modules[module]
-  let lineNumbers = initLineNumbers(m.code)
+  let lineNumbers = m.lineNumbers
   let byteIndex = lineNumbers.byteIndex(position)
   let node = m.ast.findNode(byteIndex)
   if node.isNone: return
@@ -283,7 +283,7 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
   of loUnqualifiedImport:
     let i = node.vUnqualifiedImport
     if i.module notin self.importableModules: return
-    let moduleInterface = self.importableModules[i.module]
+    template moduleInterface: untyped = self.importableModules[i.module]  # no copy
     if i.isType:
       if i.name notin moduleInterface.types: return
       let constructor = moduleInterface.types[i.name]
@@ -947,6 +947,10 @@ type
     hexDeps*: HashSet[string]
       ## Used to know if to show the "View on HexDocs" link
       ## when hovering on an imported value
+    view: LspProject
+      ## What the answers read (`project`), made once per compile: making it
+      ## copies the typed modules, too slow to do for every request.
+    viewIsFresh: bool
 
 proc newLanguageServerEngine*(config: PackageConfig, progressReporter: ProgressReporter,
                               io: FileSystemProxy, paths: ProjectPaths): LanguageServerEngine =
@@ -997,6 +1001,7 @@ proc compile(self: LanguageServerEngine): Option[crateerror.Error] =
     of ocTotalFailure: some(outcome.vTotalFailure)
 
   self.error = result
+  self.viewIsFresh = false
 
 proc takeWarnings(self: LanguageServerEngine): seq[warning.Warning] = self.compiler.takeWarnings()
 
@@ -1027,7 +1032,7 @@ proc relativeToRoot(self: LanguageServerEngine, path: string): string =
   ## part of a URI after the root.
   if path.isAbsolute: relativePath(path, self.paths.root) else: path
 
-proc project*(self: LanguageServerEngine): LspProject =
+proc buildView(self: LanguageServerEngine): LspProject =
   ## What the answers of the engine read, taken from the compiler: the modules
   ## of the root package, where every module is, the interfaces, and the
   ## type errors of the last compile (upstream these are fields of the
@@ -1049,6 +1054,13 @@ proc project*(self: LanguageServerEngine): LspProject =
   if self.error.isSome and self.error.get.kind == crateerror.ekType:
     for name, failed in self.error.get.vType.failedModules:
       result.errors[name] = failed.errors
+
+proc project*(self: LanguageServerEngine): lent LspProject =
+  ## `buildView`, made again only after a compile.
+  if not self.viewIsFresh:
+    self.view = self.buildView()
+    self.viewIsFresh = true
+  self.view
 
 proc moduleNameForPath*(self: LanguageServerEngine, path: string): Option[string] =
   ## `module_name_for_uri`: the module a file of the project holds, from its

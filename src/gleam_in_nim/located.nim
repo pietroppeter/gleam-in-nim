@@ -1174,7 +1174,7 @@ func labelDefinitionLocation(self: Located, importableModules: Table[string, Mod
   ## definitions gathered during analysis.
   let moduleName = owner.module
   if moduleName notin importableModules: return none(DefinitionLocation)
-  let module = importableModules[moduleName]
+  template module: untyped = importableModules[moduleName]  # no copy
   let key = LabelKey(owner: owner, label: label)
   if key notin module.references.labelDefinitions: return none(DefinitionLocation)
   let definitions = module.references.labelDefinitions[key]
@@ -1219,7 +1219,7 @@ func definitionLocation*(self: Located, importableModules: Table[string, ModuleI
   of loUnqualifiedImport:
     let i = self.vUnqualifiedImport
     if i.module notin importableModules: return none(DefinitionLocation)
-    let m = importableModules[i.module]
+    template m: untyped = importableModules[i.module]  # no copy
     if i.isType:
       if i.name in m.types:
         some(DefinitionLocation(module: some(i.module), span: m.types[i.name].origin))
@@ -1303,7 +1303,7 @@ func typeToDefinitionLocations(typ: Type, importableModules: Table[string, Modul
     # definition of `Dict`, followed by the definition of `Wibble` and
     # `Wobble`.
     if typ.vNamed.module notin importableModules: return
-    let module = importableModules[typ.vNamed.module]
+    template module: untyped = importableModules[typ.vNamed.module]  # no copy
     let constructor = module.getImportableType(typ.vNamed.name)
     if constructor.isNone: return
     result.add DefinitionLocation(module: some(module.name), span: constructor.get.origin)

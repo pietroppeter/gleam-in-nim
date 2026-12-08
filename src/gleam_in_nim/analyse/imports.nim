@@ -53,7 +53,7 @@ proc registerImport(self: var Importer, `import`: UntypedImport) =
       name = name,
       suggestions = self.environment.suggestModules(name, Imported(kind: imModule)))
     return
-  let moduleInfo = self.environment.importableModules[name]
+  template moduleInfo: untyped = self.environment.importableModules[name]  # no copy
 
   try:
     self.checkForInvalidImports(moduleInfo, location)

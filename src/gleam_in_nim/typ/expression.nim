@@ -1201,7 +1201,7 @@ proc inferKnownRecordAccess*(
     else:
       # A type in another module which may have fields
       if n.module in self.environment.importableModules:
-        let module = self.environment.importableModules[n.module]
+        template module: untyped = self.environment.importableModules[n.module]  # no copy
         if n.name in module.accessors:
           let a = module.accessors[n.name]
           if a.publicity.isImportable or n.module == self.environment.currentModule:
@@ -2164,7 +2164,7 @@ proc inferRecordUpdateArguments(
         else:
           # A type in another module
           if n.module in self.environment.importableModules:
-            let module = self.environment.importableModules[n.module]
+            template module: untyped = self.environment.importableModules[n.module]  # no copy
             if n.name in module.accessors:
               let accessorsMap = module.accessors[n.name]
               if accessorsMap.publicity.isImportable or n.module == self.environment.currentModule:

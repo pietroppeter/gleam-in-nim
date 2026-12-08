@@ -98,6 +98,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).
+- `python3 docs/devlog/data/hover_over_the_corpus/drive.py REFERENCE PORT OUT.json [LIMIT]
+  [PROJECT ...]` starts both language servers (`gleam lsp`, `gleamc lsp`) on the corpus projects
+  whose dependencies are downloaded, asks hover and definition at every name, and compares the
+  answers and the time. Run it after a change to the language server or to the locations of the
+  typed tree.
 - The compiler also builds with Nim's JavaScript backend, for the browser (`src/gleam_in_nim/wasm.nim`,
   the post *The compiler in the browser*): `nim js -d:nodejs -r tests/test_wasm.nim` runs upstream's
   tests there (CI does), and `nim r -d:release tools/browsercheck.nim` compiles the corpus on both

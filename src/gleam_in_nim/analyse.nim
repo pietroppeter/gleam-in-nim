@@ -825,7 +825,7 @@ proc analyseImport(
     # error here as the `Importer` that was run earlier will have
     # already emitted an error for this.
     return none(TypedImport)
-  let moduleInfo = environment.importableModules[i.module]
+  template moduleInfo: untyped = environment.importableModules[i.module]  # no copy
 
   # Modules should belong to a package that is a direct dependency of the
   # current package to be imported.
