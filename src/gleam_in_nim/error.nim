@@ -170,6 +170,19 @@ type
     ekPackagesToUpdateNotExist
     ekRemovedPackagesNotExist
     ekCannotAddSelfAsDependency
+    ekAddTar
+    ekTarFinish
+    ekZipAdd
+    ekMissingHexPublishFields
+    ekPublishNonHexDependencies
+    ekCannotPublishTodo
+    ekCannotPublishEcho
+    ekCannotPublishEmptyModules
+    ekCannotPublishWithInvalidReadme
+    ekHexPackageSquatting
+    ekCannotPublishWithDefaultMain
+    ekCannotPublishWrongVersion
+    ekTarPathOutsideOfProjectRoot
     ekAddedDependenciesAreAlreadyDevDependencies
     ekAddedDevDependenciesAreAlreadyDependencies
     ekProvidedDependencyConflict
@@ -215,6 +228,25 @@ type
   ErrorModuleDoesNotHaveMainFunction* = object of StructVariant
     module*: string
     origin*: Origin
+
+  ErrorAddTar* = object of StructVariant
+    path*, err*: string
+
+  ErrorZipAdd* = object of StructVariant
+    path*, error*: string
+
+  ErrorMissingHexPublishFields* = object of StructVariant
+    descriptionMissing*, licenceMissing*: bool
+
+  InvalidReadmeReason* = enum
+    irrMissing, irrEmpty, irrDefault
+
+  SmallVersion* = object
+    ## A version cut to bytes, as upstream keeps it in errors.
+    major*, minor*, patch*: uint8
+
+  ErrorCannotPublishWrongVersion* = object of StructVariant
+    minimumRequiredVersion*, wrongfullyAllowedVersion*: SmallVersion
 
   ErrorMainFunctionHasWrongArity* = object of StructVariant
     module*: string
@@ -377,6 +409,19 @@ type
     of ekPackagesToUpdateNotExist: vPackagesToUpdateNotExist*: seq[string]
     of ekRemovedPackagesNotExist: vRemovedPackagesNotExist*: seq[string]
     of ekCannotAddSelfAsDependency: vCannotAddSelfAsDependency*: string ## the name
+    of ekAddTar: vAddTar*: ErrorAddTar
+    of ekTarFinish: vTarFinish*: string
+    of ekZipAdd: vZipAdd*: ErrorZipAdd
+    of ekMissingHexPublishFields: vMissingHexPublishFields*: ErrorMissingHexPublishFields
+    of ekPublishNonHexDependencies: vPublishNonHexDependencies*: string ## the package
+    of ekCannotPublishTodo: vCannotPublishTodo*: seq[string] ## the unfinished modules
+    of ekCannotPublishEcho: vCannotPublishEcho*: seq[string]
+    of ekCannotPublishEmptyModules: vCannotPublishEmptyModules*: seq[string]
+    of ekCannotPublishWithInvalidReadme: vCannotPublishWithInvalidReadme*: InvalidReadmeReason
+    of ekHexPackageSquatting: discard
+    of ekCannotPublishWithDefaultMain: vCannotPublishWithDefaultMain*: string ## package_name
+    of ekCannotPublishWrongVersion: vCannotPublishWrongVersion*: ErrorCannotPublishWrongVersion
+    of ekTarPathOutsideOfProjectRoot: vTarPathOutsideOfProjectRoot*: string ## the path
     of ekAddedDependenciesAreAlreadyDevDependencies:
       vAddedDependenciesAreAlreadyDevDependencies*: seq[string]
     of ekAddedDevDependenciesAreAlreadyDependencies:
@@ -406,6 +451,15 @@ type
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
     ## exceptions inside a module, values outside).
     error*: Error
+
+func fromHexpm*(_: typedesc[SmallVersion], version: Version): SmallVersion =
+  ## `SmallVersion::from_hexpm`: each part cut to a byte (`as u8`).
+  SmallVersion(major: uint8(version.major and 0xff), minor: uint8(version.minor and 0xff),
+               patch: uint8(version.patch and 0xff))
+
+func `$`*(self: SmallVersion): string =
+  ## `to_semver_string`.
+  $self.major & "." & $self.minor & "." & $self.patch
 
 proc writeCycle(buffer: var string, cycle: openArray[string]) =
   buffer.add "\n    ┌─────┐\n"
@@ -736,6 +790,126 @@ via the Hex website: https://hex.pm/dashboard/security
     @[Diagnostic(title: "Dependency cycle",
       text: wrap("A package cannot depend on itself, so you cannot add `gleam add " &
         self.vCannotAddSelfAsDependency & "` in this project."),
+      level: Level.Error)]
+
+  of ekAddTar:
+    @[Diagnostic(title: "Failure creating tar archive",
+      text: wrap("There was a problem when attempting to add the file " & self.vAddTar.path &
+        " to a tar archive.\n\nThis was error from the tar library:\n\n    " & self.vAddTar.err),
+      level: Level.Error)]
+
+  of ekZipAdd:
+    @[Diagnostic(title: "Failure creating zip archive",
+      text: wrap("There was a problem when attempting to add the file " & self.vZipAdd.path &
+        " to a zip archive.\n\nThis was error from the zip library:\n\n    " & self.vZipAdd.error),
+      level: Level.Error)]
+
+  of ekTarFinish:
+    @[Diagnostic(title: "Failure creating tar archive",
+      text: "There was a problem when creating a tar archive.\n\n" &
+        "This was error from the tar library:\n\n    " & self.vTarFinish,
+      level: Level.Error)]
+
+  of ekMissingHexPublishFields:
+    let v = self.vMissingHexPublishFields
+    var text = "Licence information and package description are required to publish a\n" &
+      "package to Hex.\n"
+    text.add(
+      if v.descriptionMissing and v.licenceMissing:
+        "Add the licences and description fields to your gleam.toml file.\n\n" &
+          "description = \"\"\nlicences = [\"Apache-2.0\"]"
+      elif v.descriptionMissing:
+        "Add the description field to your gleam.toml file.\n\ndescription = \"\""
+      else:
+        "Add the licences field to your gleam.toml file.\n\nlicences = [\"Apache-2.0\"]")
+    @[Diagnostic(title: "Missing required package fields", text: text, level: Level.Error)]
+
+  of ekPublishNonHexDependencies:
+    @[Diagnostic(title: "Unpublished dependencies",
+      text: wrap("The package cannot be published to Hex because dependency `" &
+        self.vPublishNonHexDependencies & "` is not a Hex dependency."),
+      level: Level.Error)]
+
+  of ekCannotPublishTodo, ekCannotPublishEcho:
+    let modules = if self.kind == ekCannotPublishTodo: self.vCannotPublishTodo
+                  else: self.vCannotPublishEcho
+    var listed: seq[string]
+    for name in modules: listed.add "  - " & name
+    @[Diagnostic(title: "Cannot publish unfinished code",
+      text:
+        if self.kind == ekCannotPublishTodo:
+          "These modules contain todo expressions and cannot be published:\n\n" &
+            listed.join("\n") & "\n\nPlease remove them and try again.\n"
+        else:
+          "These modules contain echo expressions and cannot be published:\n\n" &
+            listed.join("\n") &
+            "\n\n`echo` is only meant for debug printing, please remove them and try again.\n",
+      level: Level.Error)]
+
+  of ekCannotPublishEmptyModules:
+    var listed: seq[string]
+    for name in self.vCannotPublishEmptyModules: listed.add "  - " & name
+    @[Diagnostic(title: "Cannot publish empty modules",
+      text: wrap("These modules contain no public definitions and cannot be published:\n\n" &
+        listed.join("\n") & "\n\nPlease add public functions, types, or constants to " &
+        "these modules, or remove them and try again."),
+      level: Level.Error)]
+
+  of ekCannotPublishWithInvalidReadme:
+    case self.vCannotPublishWithInvalidReadme
+    of irrDefault:
+      @[Diagnostic(title: "Cannot publish with default README",
+        text: "You appear to be attempting to publish a package with the default README\n" &
+          "generated by the `gleam new` command. That is meant as a placeholder and a\n" &
+          "published package should have its own carefully written README.\n",
+        hint: some("Update your project's README to describe it before publishing"),
+        level: Level.Error)]
+    of irrMissing:
+      @[Diagnostic(title: "Cannot publish with no README",
+        text: "You appear to be attempting to publish a package with no README.\n" &
+          "All published packages should have one.\n",
+        hint: some("Add a README to your project before publishing."),
+        level: Level.Error)]
+    of irrEmpty:
+      @[Diagnostic(title: "Cannot publish with empty README",
+        text: "You appear to be attempting to publish a package with an empty README.\n" &
+          "All published packages should have a non empty README.\n",
+        hint: some("Update your project's README to describe it before publishing"),
+        level: Level.Error)]
+
+  of ekHexPackageSquatting:
+    @[Diagnostic(title: "Invalid Hex package",
+      text: "You appear to be attempting to reserve a name on Hex rather than publishing a\n" &
+        "working package. This is against the Hex terms of service and can result in\n" &
+        "package deletion or account suspension.\n",
+      level: Level.Error)]
+
+  of ekCannotPublishWithDefaultMain:
+    @[Diagnostic(title: "Cannot publish with default main function",
+      text: wrap("Packages with the default main function cannot be published\n\n" &
+        "Remove or modify the main function that contains only:\n" &
+        "    `io.println(\"Hello from " & self.vCannotPublishWithDefaultMain & "!\")`"),
+      level: Level.Error)]
+
+  of ekCannotPublishWrongVersion:
+    let v = self.vCannotPublishWrongVersion
+    let minimum = $v.minimumRequiredVersion
+    let allowed = $v.wrongfullyAllowedVersion
+    @[Diagnostic(title: "Cannot publish package with wrong Gleam version range",
+      text: wrap("Your package uses features that require at least v" & minimum & ".\n" &
+        "But the Gleam version range specified in your `gleam.toml` would allow this " &
+        "code to run on an earlier version like v" & allowed &
+        ", resulting in compilation errors!"),
+      hint: some("Remove the version constraint from your `gleam.toml` or update it to be:" &
+        "\n\n    gleam = \">= " & minimum & "\""),
+      level: Level.Error)]
+
+  of ekTarPathOutsideOfProjectRoot:
+    @[Diagnostic(title: "Cannot add path to tar archive",
+      text: wrap("The path " & self.vTarPathOutsideOfProjectRoot & " is outside this Gleam " &
+        "project, so we cannot safely add it to the archive for publishing. If we permitted " &
+        "this then malicious actors could abuse this functionality to trick you into sharing " &
+        "your private information.\n\nMove the file into your Gleam project and try again."),
       level: Level.Error)]
 
   of ekPackagesToUpdateNotExist:

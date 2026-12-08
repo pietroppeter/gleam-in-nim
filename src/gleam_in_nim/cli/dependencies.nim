@@ -62,8 +62,12 @@ proc readEnvReadonlyApiKey*(): Option[Credentials] =
 proc fail(error: Error) {.noreturn.} = raise compileFailure(error)
 
 func join(base, path: string): string =
-  ## `Utf8Path::join`: an absolute `path` replaces `base`.
-  if path.isAbsolute: path else: base / path
+  ## `Utf8Path::join`: an absolute `path` replaces `base`. Unlike Nim's `/`,
+  ## it keeps `..` and `.` as they are, so an error names the path as
+  ## upstream does.
+  if path.isAbsolute or base.len == 0: path
+  elif base.endsWith('/'): base & path
+  else: base & "/" & path
 
 proc fileIoFailure(kind: FileKind, act: FileIoActionKind, path, cause: string) {.noreturn.} =
   fail Error(kind: ekFileIo, vFileIo: FileIoError(kind: kind, action: action(act), path: path,

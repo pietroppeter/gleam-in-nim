@@ -8,19 +8,18 @@
 
 ## (Named `exports.nim`: `export` is a keyword in Nim.)
 ##
-## `gleam export`: an escript, an Erlang shipment, the preludes, the package
-## interface and the package information. Not yet: the Hex tarball (it needs
-## `publish.rs` and a gzip compressor).
+## `gleam export`: an escript, an Erlang shipment, the Hex tarball (made by
+## `publish.nim`), the preludes, the package interface and the package
+## information.
 ##
-## The escript's archive is stored, not deflated (`../zip_writer.nim`): it
-## runs the same, and is larger than the reference's.
 
 import std/[options, os, strutils, tables]
-import ../[build, docs, javascript, package_interface, paths, zip_writer]
+import ../[build, docs, error, javascript, package_interface, paths, zip_writer]
 import ../analyse/inferred
 import ../build/[module, project_compiler]
 import ../typ/module_interface
-import ./[cli, fs]
+import ../hexpm/version
+import ./[cli, fs, publish]
 import ./build as clibuild
 
 const
@@ -57,7 +56,11 @@ proc escript*(paths: ProjectPaths) =
       # We want to copy compiled BEAM bytecode and app configuration files
       let extension = path.splitFile.ext
       if extension != ".beam" and extension != ".app": continue
-      zip.addFile(path.extractFilename, fs.readBytes(path))
+      let name = path.extractFilename
+      try:
+        zip.addFile(name, fs.readBytes(path))
+      except ZipError as e:
+        raise compileFailure(Error(kind: ekZipAdd, vZipAdd: ErrorZipAdd(path: name, error: e.msg)))
   let archive = zip.finish()
 
   let escriptPath = os.joinPath(paths.root, packageName)
@@ -111,6 +114,15 @@ proc erlangShipment*(paths: ProjectPaths) =
     "one of the following scripts:\n" &
     "    - " & entrypointFilenamePowershell & " (PowerShell script)\n" &
     "    - " & entrypointFilenamePosixShell & " (POSIX Shell script)\n\n"
+
+proc hexTarball*(paths: ProjectPaths) =
+  ## The package as `gleam publish` would send it to Hex, written to the
+  ## build directory.
+  var config = readRootConfig(paths)
+  let data = buildHexTarball(paths, config)
+  let path = paths.buildExportHexTarball(config.name, $config.version)
+  writeBytes(path, data)
+  stdout.write "\nYour hex tarball has been generated in " & path & ".\n\n"
 
 proc writeScopedPathOrStdout(paths: ProjectPaths, output: Option[string], content: string) =
   ## A path relative to the project (`Utf8Path::join`: an absolute one stays
