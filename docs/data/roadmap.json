@@ -856,7 +856,7 @@
         {
           "id": "everyday-commands",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "build, check, run, test, clean, export",
           "what": "The everyday commands. Found by the side quest how-tidy-is-gleam: compare `gleam format --check` with gleam on an untidy project too, exit code included.",
           "done_when": "test-commands and test-output cases reproduce.",
@@ -864,7 +864,8 @@
             "cli"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         },
         {
           "id": "erlang-term-format",
