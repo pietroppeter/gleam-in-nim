@@ -454,15 +454,15 @@
         {
           "id": "infer-rest",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Inference: pipes, use, todo, panic, echo",
           "what": "The remaining expression forms. Module constants (constant.rs) go with infer-patterns.",
           "done_when": "Pipe and use tests pass, and no expression form is left unported.",
           "components": [
             "typer"
           ],
-          "post": "",
-          "pr": "",
+          "post": "pipes-and-use",
+          "pr": "70",
           "owner": "Set dev practices, port the parser"
         },
         {
@@ -537,7 +537,7 @@
         {
           "id": "m2-check-parity",
           "kind": "port",
-          "status": "planned",
+          "status": "started",
           "title": "Package interface and milestone M2",
           "what": "Export public types as JSON and compare with the reference on gleam_stdlib and the corpus.",
           "done_when": "Zero differences in package interface JSON and in diagnostics.",
@@ -545,7 +545,8 @@
             "pkginterface"
           ],
           "post": "",
-          "pr": ""
+          "pr": "",
+          "owner": "Set dev practices, port the parser"
         }
       ]
     },

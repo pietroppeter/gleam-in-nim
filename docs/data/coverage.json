@@ -383,9 +383,9 @@
       "rust_code": 16838,
       "rust_tests": 20090,
       "status": "started",
-      "nim": "src/gleam_in_nim/typ.nim, typ/pretty.nim, typ/in_tree.nim, typ/in_tree_functions.nim, typ/prelude_in_tree.nim, typ/prelude.nim, typ/environment.nim, typ/module_interface.nim, typ/hydrator.nim, typ/type_printer.nim, typ/printer.nim, typ/error.nim, typ/error_in_tree.nim, typ/expression.nim, typ/expression_in_tree.nim, typ/pattern.nim, typ/fields.nim, typ/fields_in_tree.nim",
-      "post": "inferring-expressions",
-      "notes": "Part 1 (what-a-type-knows): the functions on Type and TypeVar, accessors, type constructors, pretty.rs (verified). Part 2 (types-meet): unify (checked against upstream on random pairs of types), the environment, the hydrator, the prelude, printer.rs (its 15 tests pass). Also type_/error.rs as data (typ/error.nim). Part 3 (inferring-expressions): expression.rs and pattern.rs for the expression core (literals, variables, functions, calls, let, blocks, operators, tuples, lists) and fields.rs, identical to upstream on its assert_infer tests and on 10,000 random and mutated sources. Next: case and the other patterns, custom types, use and pipes."
+      "nim": "src/gleam_in_nim/typ.nim, typ/pretty.nim, typ/in_tree.nim, typ/in_tree_functions.nim, typ/prelude_in_tree.nim, typ/prelude.nim, typ/environment.nim, typ/module_interface.nim, typ/hydrator.nim, typ/type_printer.nim, typ/printer.nim, typ/error.nim, typ/error_in_tree.nim, typ/expression.nim, typ/expression_in_tree.nim, typ/pattern.nim, typ/fields.nim, typ/fields_in_tree.nim, typ/pipe.nim",
+      "post": "pipes-and-use",
+      "notes": "Part 1 (what-a-type-knows): the functions on Type and TypeVar, accessors, type constructors, pretty.rs (verified). Part 2 (types-meet): unify (checked against upstream on random pairs of types), the environment, the hydrator, the prelude, printer.rs (its 15 tests pass). Also type_/error.rs as data (typ/error.nim). Part 3 (inferring-expressions): expression.rs and pattern.rs for the expression core (literals, variables, functions, calls, let, blocks, operators, tuples, lists) and fields.rs, identical to upstream on its assert_infer tests and on 10,000 random and mutated sources. Part 4 (pipes-and-use): pipe.rs whole and use (infer_use), identical to upstream on every source that does not need case or bit arrays. Next: case and the other patterns."
     },
     {
       "module": "compiler-core/uid",

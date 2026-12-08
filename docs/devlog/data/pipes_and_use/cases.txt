@@ -1,0 +1,48 @@
+1 |> fn(x) { x + 1 } |> fn(y) { y * 2 }
+let add = fn(a, b) { a + b }\x0A1 |> add(2)
+let add = fn(a, b) { a + b }\x0A1 |> add(_, 2)
+let add = fn(a, b) { a + b }\x0A1 |> add(2, _)
+let add = fn(a) { fn(b) { a + b } }\x0A1 |> add(2)
+let add = fn(a, b) { a + b }\x0A"a" |> add(2)
+let add = fn(a, b) { a + b }\x0A1 |> add(2.0)
+1 |> 2
+let f = fn(a, b) { a <> b }\x0A1 |> f("a")
+let f = fn(a) { a <> "!" }\x0A1 |> f
+let f = fn(a: Int, b: String) { b }\x0A1 |> f(b: "x")
+1 |> echo
+1 |> echo as "here"
+1 |> echo |> fn(x) { x + 1 }
+1 |> echo as 2
+panic |> fn(x) { x }
+1 |> panic
+1 |> todo
+let id = fn(x) { x }\x0A1 |> id |> id |> id |> id
+1 |> fn(x) { x |> fn(y) { y + x } |> fn(z) { z * 2 } }
+let f = fn(g) { g(1) }\x0Ause x <- f\x0Ax + 1
+let f = fn(g) { g(1) }\x0Ause x <- f()\x0Ax + 1
+let f = fn(a, g) { g(a) }\x0Ause x <- f("a")\x0Ax <> "b"
+let f = fn(g) { g(1, 2) }\x0Ause a, b <- f\x0Aa + b
+let f = fn(g) { g(1) }\x0Ause _ <- f\x0A2
+let f = fn(g) { g(1) }\x0Ause _x <- f\x0A2
+let f = fn(g) { g(#(1, 2)) }\x0Ause #(a, b) <- f\x0Aa + b
+let f = fn(g) { g([1]) }\x0Ause [a] <- f\x0Aa
+let f = fn(g) { g(1) }\x0Ause x: Int <- f\x0Ax
+let f = fn(g) { g(1) }\x0Ause x: String <- f\x0Ax
+let f = fn(g) { g(1) }\x0Ause x <- f
+let f = fn(g) { g(1) }\x0Ause x, y <- f\x0Ax
+let f = fn(g) { g(1, 2) }\x0Ause x <- f\x0Ax
+let f = 1\x0Ause x <- f\x0Ax
+let f = fn() { 1 }\x0Ause x <- f\x0Ax
+let f = fn(g) { g() }\x0Ause <- f\x0A1
+let f = fn(g) { g(1) }\x0Ause x <- f\x0Ause y <- f\x0Ause z <- f\x0Ax + y + z
+let f = fn(g) { g(1) }\x0Apanic\x0Ause x <- f\x0Ax
+let f = fn(g) { g(1) }\x0Ause x <- f\x0Apanic\x0Ax
+let f = fn(g) { g(1) }\x0Ause x <- f\x0Alet y = x + 1\x0Ay
+let f = fn(a, g) { g(a) }\x0Ause x <- f(1)\x0A1 |> fn(y) { x + y }
+let f = fn(g) { g("a") }\x0Ause x <- f\x0Ax + 1
+let f = fn(g: fn(Int) -> String) { g(1) }\x0Ause x <- f\x0Ax
+let f = fn(g) { g(1) }\x0Ause #(a, b) <- f\x0Aa
+use x <- nope\x0Ax
+let f = fn(a, g) { g(a) }\x0Ause x <- f(1, 2)\x0Ax
+let f = fn(g, a) { g(a) }\x0Ause x <- f(1)\x0Ax
+let f = fn(a, g) { g(a) }\x0Ause x <- f(g: 1)\x0Ax

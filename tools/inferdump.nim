@@ -20,11 +20,11 @@ import gleam_in_nim/typ
 import gleam_in_nim/typ/[environment, error, expression, prelude, pretty]
 import ./lexdump
 
-proc compileStatementSequence*(
+proc compileStatementSequenceWithWarnings*(
     statements: seq[UntypedStatement]
-): (seq[TypedStatement], seq[Error]) =
+): (seq[TypedStatement], seq[Error], seq[Warning]) =
   ## Upstream's test helper `compile_statement_sequence` (type_/tests.rs),
-  ## the one the oracle runs.
+  ## the one the oracle runs, keeping the warnings too.
   let ids = newUniqueIdGenerator()
   var modules = initTable[string, ModuleInterface]()
   modules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
@@ -47,7 +47,15 @@ proc compileStatementSequence*(
     problems,
   )
   let typed = typer.inferStatements(statements)
-  (typed, problems[].takeErrors())
+  (typed, problems[].takeErrors(), problems[].takeWarnings())
+
+proc compileStatementSequence*(
+    statements: seq[UntypedStatement]
+): (seq[TypedStatement], seq[Error]) =
+  ## Upstream's test helper `compile_statement_sequence` (type_/tests.rs),
+  ## the one the oracle runs.
+  let (typed, errors, _) = compileStatementSequenceWithWarnings(statements)
+  (typed, errors)
 
 proc dumpStatements*(source: string): string =
   ## What the oracle prints for one source, after its `== N` line.
