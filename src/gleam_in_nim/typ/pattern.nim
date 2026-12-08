@@ -244,6 +244,37 @@ proc inferMultiPattern*(
 
   typedMulti
 
+proc inferAlternativeMultiPattern*(
+    self: var PatternTyper,
+    multiPattern: UntypedMultiPattern,
+    subjects: openArray[TypedExpr],
+    location: SrcSpan,
+): seq[TypedPattern] =
+  self.mode = PatternMode(kind: pmAlternative, vAlternative: @[])
+  let typedMulti = self.inferMultiPattern(multiPattern, subjects)
+
+  if self.errorEncountered:
+    return typedMulti
+
+  case self.mode.kind
+  of pmInitial:
+    raiseAssert "Pattern mode switched from Alternative to Initial"
+  of pmAlternative:
+    let assigned = self.mode.vAlternative
+    if assigned.len < self.initialPatternVars.len:
+      for name in assigned:
+        self.initialPatternVars.excl name
+      # It is safe to take the first here as we checked the length above.
+      # Upstream walks a `HashSet`, in a random order, when more than one
+      # variable is missing.
+      var missing = ""
+      for name in self.initialPatternVars:
+        missing = name
+        break
+      self.error variant(Error, er, MissingVarInAlternativePattern,
+        location = location, name = missing)
+    typedMulti
+
 proc inferSinglePattern*(
     self: var PatternTyper, pattern: UntypedPattern, subject: TypedExpr
 ): TypedPattern =
