@@ -11,7 +11,7 @@
 ## run at a time, compilers interleaved so that a busy machine slows them alike. The
 ## JSON holds, per compiler, the median wall time of every package in seconds.
 ## The side quest *Where the time goes* made it; its post reads the JSON.
-import std/[algorithm, json, monotimes, os, osproc, strutils, tables, times]
+import std/[algorithm, json, monotimes, os, osproc, streams, strutils, tables, times]
 
 type Case = object
   id, package, lib: string

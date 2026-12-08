@@ -1,0 +1,20 @@
+before 2968622894 module_interface::eqcopy_(var<module_interface::ModuleInterface>
+before 1198681084 environment::openNewScope(ref
+before 1319602686 environment::closeScope(ref
+before 887830191 metadata::checkName(
+before 885860634 eqdup_(seq<KeyValuePair<string, module_interface::ModuleInterface>
+lookups 88969210 module_interface::eqcopy_(var<module_interface::ModuleInterface>
+lookups 1198827112 environment::openNewScope(ref
+lookups 1319981717 environment::closeScope(ref
+lookups 887825397 metadata::checkName(
+lookups 885862568 eqdup_(seq<KeyValuePair<string, module_interface::ModuleInterface>
+scope 89020444 module_interface::eqcopy_(var<module_interface::ModuleInterface>
+scope 14503288 environment::openNewScope(ref
+scope 11499750 environment::closeScope(ref
+scope 887812867 metadata::checkName(
+scope 885854444 eqdup_(seq<KeyValuePair<string, module_interface::ModuleInterface>
+names 89012221 module_interface::eqcopy_(var<module_interface::ModuleInterface>
+names 14507294 environment::openNewScope(ref
+names 11501694 environment::closeScope(ref
+names 254033688 metadata::checkName(
+names 885849504 eqdup_(seq<KeyValuePair<string, module_interface::ModuleInterface>

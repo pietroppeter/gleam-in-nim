@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.230599049
+  },
+  "before": {
+    "gleam-lang__stdlib__gleam_stdlib": 1.856617721
+  },
+  "lookups": {
+    "gleam-lang__stdlib__gleam_stdlib": 1.232718128
+  },
+  "scope": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.725936793
+  },
+  "names": {
+    "gleam-lang__stdlib__gleam_stdlib": 0.753866884
+  }
+}

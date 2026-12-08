@@ -1,4 +1,4 @@
-## devlog: 8 Dec 2026 Y | Where the time goes | A side quest after milestone M3: the port wrote the same files as gleam but took seven times as long. A profiler shows where the time went, mostly into copying what Rust only lends, and three small fixes make it more than twice as fast, with the same output.
+## devlog: 8 Dec 2026 Y | Where the time goes | A side quest after milestone M3: the port wrote the same files as gleam but took eight times as long on the standard library. A profiler shows where the time went, mostly into copying what Rust only lends, and three small fixes make it two to four times as fast, with the same output.
 ## kind: side
 import std/[algorithm, json, math, monotimes, os, strutils, tables, times]
 import nimib
@@ -81,7 +81,7 @@ block:
                  slower: total(stdlib, b) / refStdlib)
   let t = tabella(rows, rownameCol = "compiler"):
     tabHeader "Time to compile, in seconds", "compile-package --target erlang --no-beam; median of several runs each"
-    colsLabel stdlib = "gleam_stdlib", corpus = "the corpus (" & $corpusPackages & " packages)", slower = "times gleam, on stdlib"
+    colsLabel {"stdlib": "gleam_stdlib", "corpus": "the corpus (" & $corpusPackages & " packages)", "slower": "times gleam, on stdlib"}
     fmtNumber(columns = ["stdlib", "corpus"], decimals = 2)
     fmtNumber(columns = ["slower"], decimals = 1)
     tabSourceNote "One run at a time on a four-core sandbox, every compiler in turn so a busy moment slows them alike. Timing and numbers: tools/speed.nim and the files of docs/devlog/data/where_the_time_goes/."
@@ -97,6 +97,14 @@ After the fixes the differential test still finds every file identical: """ &
 private cache files aside, as for M3). Every test of the repository passes, and the type
 checker still agrees with the reference on every public type of the corpus.
 """, nkDone, "Faster, and still the same output")
+
+nbText: """
+The corpus gained more than the standard library, and almost all of it from the first fix:
+from """ & secs(beforeCorpus) & """ to """ & secs(total(corpus, "lookups")) & """ seconds. A
+likely reason, not profiled: corpus packages call into the biggest modules there are, the
+standard library's `list`, `dict` and `string`, all over their code, and each call copied the
+whole module.
+"""
 
 nbText: """
 Three findings, in the order the profiler showed them:
@@ -328,7 +336,8 @@ character by character, skipping underscores, does the same without allocating.
 The instructions went from """ & formatFloat(instructions["scope"] / 1e9, ffDecimal, 2) &
   """ to """ & formatFloat(instructions["names"] / 1e9, ffDecimal, 2) & """ billion; the time
 on gleam_stdlib from """ & secs(total(stdlib, "scope")) & """ to """ & secs(total(stdlib, "names")) &
-  """ seconds. Counting instructions says what a program does, not how long the processor
+  """ seconds, that is, no change beyond the noise; on the corpus from """ &
+  secs(total(corpus, "scope")) & """ to """ & secs(total(corpus, "names")) & """. Counting instructions says what a program does, not how long the processor
 takes to do it: small allocations of short strings come from a cache-warm free list, and a
 modern processor runs several simple instructions at once. The fix stays, because it is
 simpler as well as cheaper, but the lesson is to time with a clock before celebrating a profile.
@@ -354,7 +363,7 @@ block:
   ]
   let h = tabella(spots, rownameCol = "spot"):
     tabHeader "Share of all instructions, on gleam_stdlib", "inclusive: the hot spot and everything it calls"
-    colsLabel before = "before", after = "after the three fixes"
+    colsLabel {"after": "after the three fixes"}
     fmtPercent(columns = ["before", "after"], decimals = 0)
     tabSourceNote "callgrind on builds with -d:release --debugger:native; each line is the largest inclusive count of the hot spot's function in callgrind_annotate."
     optCssTheme()
