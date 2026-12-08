@@ -16,12 +16,12 @@
 ## answers read: the typed modules by name, their interfaces, and the set of
 ## packages that come from Hex.
 
-import std/[options, sequtils, sets, strutils, tables]
+import std/[algorithm, options, sequtils, sets, strutils, tables]
 import ../[ast, located, rust_enum, src_span, typ]
 
 import ../typ/[error, module_interface, type_printer]
-import ./[completer, lib, reference, rename, signature_help]
-export completer, lib, rename, signature_help
+import ./[code_action, completer, lib, reference, rename, signature_help]
+export code_action, completer, lib, rename, signature_help
 
 type
   Hover* = object
@@ -630,3 +630,39 @@ proc completion*(self: LspProject, moduleName: string, position: Position,
     else: some(completer.completionValues())
   of loClauseGuard: some(completer.completionValues())
   of loTypeVariable: none(seq[CompletionItem])
+
+# -- Code actions ----------------------------------------------------------------------
+
+proc codeActions*(self: LspProject, moduleName: string, range: Range): Option[seq[CodeAction]] =
+  ## Upstream `LanguageServerEngine::code_actions`, with the actions ported so
+  ## far, in upstream's order.
+  if moduleName notin self.modules: return
+  let module = self.modules[moduleName]
+  let lines = initLineNumbers(module.code)
+  let params = CodeActionParams(path: module.path, range: range)
+  var actions: seq[CodeAction]
+
+  actions.add removeUnusedImports(module, lines, params)
+  actions.add fixBinaryOperation(module, lines, params)
+  actions.add fixTruncatedBitArraySegment(module, lines, params)
+  actions.add removePrivateOpaque(module, lines, params)
+  codeActionUnusedValues(module, lines, params, actions)
+  actions.add useLabelShorthandSyntax(module, lines, params)
+  actions.add removeEchos(module, lines, params)
+  actions.add discardUnusedVariable(module, lines, params)
+  codeActionFixDeprecatedPipe(module, lines, params, actions)
+  actions.add convertBetweenDocAndRegularComment(module, lines, params)
+  actions.add convertIntToDifferentBase(module, lines, params)
+
+  # Preferred actions first, then quick fixes before refactors (a stable sort).
+  proc key(action: CodeAction): (int, int) =
+    let preferred = if action.isPreferred == some(true): 0 else: 1
+    let kind =
+      if action.kind.isNone: 7
+      else:
+        case action.kind.get
+        of cakQuickFix: 1
+        of cakRefactor, cakRefactorExtract, cakRefactorInline, cakRefactorRewrite: 2
+    (preferred, kind)
+  actions.sort(proc (a, b: CodeAction): int = cmp(key(a), key(b)))
+  if actions.len > 0: some(actions) else: none(seq[CodeAction])

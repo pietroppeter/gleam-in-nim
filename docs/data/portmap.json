@@ -3,12 +3,12 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 82,
-      "code": 47516
+      "files": 81,
+      "code": 37765
     },
     "draft": {
-      "files": 26,
-      "code": 21366
+      "files": 27,
+      "code": 31117
     },
     "verified": {
       "files": 9,
@@ -102,8 +102,8 @@
     },
     {
       "crate": "language-server",
-      "todo": 14130,
-      "draft": 2946,
+      "todo": 4379,
+      "draft": 12697,
       "verified": 0,
       "conformant": 0,
       "skip": 0
@@ -3388,8 +3388,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/language_server/code_action.nim"
+      ]
     },
     {
       "path": "language-server/src/compiler.rs",
