@@ -1,0 +1,69 @@
+## port-part-of: language-server/src/lib.rs
+## (the LSP types the port uses, `src_span_to_lsp_range`, `lsp_range_to_src_span` and `TextEdits`)
+#
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2021 The Gleam contributors
+# Ported to Nim from gleam-lang/gleam v1.19.2 (commit ed41eace), language-server/src/lib.rs.
+
+## The few `lsp_types` the engine answers with, and the conversions between
+## the compiler's byte spans and the protocol's lines and UTF-16 columns.
+
+import ../[ast, build, src_span]
+import ../typ/module_interface
+
+export src_span
+
+type
+  Range* = object
+    ## `lsp_types::Range`.
+    start*: Position
+    stop*: Position
+
+  TextEdit* = object
+    ## `lsp_types::TextEdit`.
+    range*: Range
+    newText*: string
+
+  LspModule* = object
+    ## The parts of upstream `build::Module` the engine reads.
+    name*: string
+    code*: string
+    path*: string ## Relative to the root of the project, as in a URI.
+    origin*: Origin
+    ast*: TypedModule
+    lineNumbers*: LineNumbers
+
+  TextEdits* = object
+    ## A little wrapper around LineNumbers to make it easier to build text edits.
+    lineNumbers*: LineNumbers
+    edits*: seq[TextEdit]
+
+func srcSpanToLspRange*(location: SrcSpan, lineNumbers: LineNumbers): Range =
+  let start = lineNumbers.lineAndUtf16ColumnNumber(location.start)
+  let stop = lineNumbers.lineAndUtf16ColumnNumber(location.stop)
+  Range(start: Position(line: start.line - 1, character: start.column - 1),
+        stop: Position(line: stop.line - 1, character: stop.column - 1))
+
+func lspRangeToSrcSpan*(range: Range, lineNumbers: LineNumbers): SrcSpan =
+  initSrcSpan(lineNumbers.byteIndex(range.start), lineNumbers.byteIndex(range.stop))
+
+func initTextEdits*(lineNumbers: LineNumbers): TextEdits =
+  TextEdits(lineNumbers: lineNumbers)
+
+func srcSpanToLspRange*(self: TextEdits, location: SrcSpan): Range =
+  srcSpanToLspRange(location, self.lineNumbers)
+
+func lspRangeToSrcSpan*(self: TextEdits, range: Range): SrcSpan =
+  lspRangeToSrcSpan(range, self.lineNumbers)
+
+proc replace*(self: var TextEdits, location: SrcSpan, newText: string) =
+  self.edits.add TextEdit(range: srcSpanToLspRange(location, self.lineNumbers), newText: newText)
+
+proc insert*(self: var TextEdits, at: int, newText: string) =
+  self.replace(initSrcSpan(at, at), newText)
+
+proc delete*(self: var TextEdits, location: SrcSpan) =
+  self.replace(location, "")
+
+proc deleteRange*(self: var TextEdits, range: Range) =
+  self.edits.add TextEdit(range: range, newText: "")
