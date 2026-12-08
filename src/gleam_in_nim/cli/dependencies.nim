@@ -296,14 +296,14 @@ proc isBareGitRepoRoot(path: string): bool =
   (fileExists(path / "HEAD") or dirExists(path / "HEAD")) and
     (fileExists(path / "objects") or dirExists(path / "objects"))
 
-proc gitStagingPath(paths: ProjectPaths, repo, packageName: string): string =
+proc gitStagingPath*(paths: ProjectPaths, repo, packageName: string): string =
   paths.buildGitRepo(gitRepoDirName(repo) & "-" & packageName & "-staging")
 
-type GitCheckout = object
-  commit: string
-  stagingPath: Option[string] ## `Staged`; none is `InPlace`
+type GitCheckout* = object
+  commit*: string
+  stagingPath*: Option[string] ## `Staged`; none is `InPlace`
 
-proc cleanup(self: GitCheckout) =
+proc cleanup*(self: GitCheckout) =
   ## The clone's dangling worktree registration is left for the next
   ## download to prune before it adds the staging worktree again.
   if self.stagingPath.isSome:
@@ -343,7 +343,7 @@ proc isWithin(path, root: string): bool =
   ## `Path::starts_with`: by whole components.
   path == root or path.startsWith(root & DirSep) or (root.endsWith(DirSep) and path.startsWith(root))
 
-proc resolveGitSubdir(clonePath, subdir: string): Option[string] =
+proc resolveGitSubdir*(clonePath, subdir: string): Option[string] =
   ## The subdirectory, symlinks followed, if it is a directory still inside
   ## the checkout.
   let source = clonePath.join(subdir)
@@ -406,7 +406,7 @@ proc downloadGitPackage(packageName, repo, reference: string, path: Option[strin
   if path.isNone: downloadGitPackageInPlace(packageName, repo, reference, paths)
   else: downloadGitPackageToStagedPath(packageName, repo, reference, paths, path.get)
 
-proc resolveGitPathPackage(packageName, path, repo, parentPath, repoRoot: string): (string, string) =
+proc resolveGitPathPackage*(packageName, path, repo, parentPath, repoRoot: string): (string, string) =
   ## A path dependency of a git package: its canonical location and its path
   ## inside the repository.
   let location = parentPath.join(path)
@@ -1132,11 +1132,14 @@ proc tree*(paths: ProjectPaths, options: TreeOptions) =
   packages.add root
   stdout.write listPackageAndDependenciesTree(options, packages, config.name)
 
+proc prettyPrintVersionUpdates*(versions: PackageVersionDiffs): string =
+  spaceTable(["Package", "Current", "Latest"], formatVersions(versions))
+
 proc prettyPrintOutdatedVersions*(totalPackages: int, versions: PackageVersionDiffs): string =
   let summary = $versions.len & " of " & $totalPackages &
     " packages have newer versions available."
   if versions.len == 0: summary & "\n"
-  else: summary & "\n\n" & spaceTable(["Package", "Current", "Latest"], formatVersions(versions))
+  else: summary & "\n\n" & prettyPrintVersionUpdates(versions)
 
 proc outdated*(paths: ProjectPaths) =
   ## `gleam deps outdated`.
