@@ -950,7 +950,7 @@
             "cli"
           ],
           "post": "gleam-new-and-fix",
-          "pr": "",
+          "pr": "129",
           "owner": "Port the Gleam lexer and parser to Nim"
         },
         {
