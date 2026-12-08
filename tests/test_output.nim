@@ -18,7 +18,7 @@
 import std/[options, os, osproc, streams, strutils, unittest]
 import gleam_in_nim/[build, error, io, paths]
 import gleam_in_nim/cli/[fs, run]
-import ../tools/[hexfetch, snapshots]
+import ../tools/snapshots
 
 const golden = currentSourcePath().parentDir / "golden" / "test_output"
 let work = currentSourcePath().parentDir.parentDir / "build" / "test_output"
@@ -26,11 +26,6 @@ let work = currentSourcePath().parentDir.parentDir / "build" / "test_output"
 proc runAndCaptureOutput(paths: ProjectPaths, mainModule: string,
                          target: Option[Target], runtime: Option[Runtime]): string =
   fs.deleteDirectory(paths.buildDirectory)
-  # The port does not download dependencies yet (the step hex-client): a
-  # project that has them gets them here, from the manifest that
-  # `assertOutput` put in place, before `run.setup` reads it.
-  if fileExists(paths.manifest):
-    hexDependencies(paths.root)
   let command = run.setup(paths, @[], target, runtime, some(mainModule), whSrc, true)
   let process = startProcess(command.program, paths.root, command.args,
                              options = {poUsePath})
@@ -99,9 +94,9 @@ proc assertOutput(snapshotName: string, target: Option[Target], runtime: Option[
   createDir(work)
   os.copyDir(source, path)
   # A project with dependencies: upstream's test resolves and downloads them
-  # (from Hex, the newest that fit). The port does not download yet, so the
-  # manifest the reference wrote for it, kept in manifests/, pins them and
-  # tools/hexfetch.nim fetches them.
+  # (from Hex, the newest that fit). Here the manifest the reference wrote for
+  # it, kept in manifests/, pins them, so the snapshot does not move with Hex;
+  # the port downloads those versions itself.
   let manifest = golden / "manifests" / projectName & ".toml"
   if fileExists(manifest):
     copyFile(manifest, path / "manifest.toml")

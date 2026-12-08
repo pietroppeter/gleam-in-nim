@@ -18,13 +18,13 @@
 ## Commands that are not ported yet print a line saying so and exit with 1.
 
 import std/[options, os, strutils, tables]
-import ../[build, clap, error, io, paths]
+import ../[build, clap, error, io, paths, requirement]
 import ../javascript
 import ../package_interface
 import ../analyse/inferred
 import ../typ/module_interface
 import ../build/[module, project_compiler, telemetry]
-import ./[cli, compile_package, format, fs, lsp, run]
+import ./[cli, compile_package, dependencies, format, fs, lsp, run]
 import ./new as clinew
 import ./fix as clifix
 import ./docs as clidocs
@@ -468,7 +468,8 @@ proc notPorted(name: string) {.noreturn.} =
 
 const portedCommands* = ["build", "check", "docs build", "format", "run", "test", "dev", "compile-package",
                          "clean", "lsp", "export javascript-prelude",
-                         "export typescript-prelude", "export package-interface", "new", "fix"]
+                         "export typescript-prelude", "export package-interface", "new", "fix",
+                         "deps download", "deps update", "update"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -509,6 +510,12 @@ proc run*(m: Matches, directory: string) =
     clean(findProjectPaths(directory))
   of "lsp":
     lsp.main()
+  of "deps download":
+    discard resolveAndDownload(findProjectPaths(directory), newReporter(),
+      none((seq[(string, Requirement)], bool)), @[],
+      DependencyManagerConfig(useManifest: umYes, checkMajorVersions: cmvNo))
+  of "deps update", "update":
+    dependencies.update(findProjectPaths(directory), m.getAll("packages"), newReporter())
   of "export javascript-prelude":
     writePathOrStdout(m.get("output"), PRELUDE)
   of "export typescript-prelude":

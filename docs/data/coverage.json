@@ -63,9 +63,9 @@
       "rust_code": 9518,
       "rust_tests": 2931,
       "status": "started",
-      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim (Untar), cli/lsp.nim, cli/run.nim, cli/config.nim, cli/lib.nim, cli/format.nim, cli/new.nim, cli/fix.nim; clap.nim; tools/gleamc.nim",
-      "post": "reading-the-command-line",
-      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build once the dependencies are downloaded (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). The command line (lib.rs and the part of clap it uses, clap.nim): upstream's help snapshot, and 207 command lines (every help, wrong command lines) identical to the reference; format, check, clean, export javascript-prelude, typescript-prelude and package-interface identical on an untidy project (tools/clicheck.nim, in the Smoke workflow). new and fix (new.rs and fix.rs whole; gleam-new-and-fix): 34 cases of gleam new and 18 of gleam fix recorded on the reference give the same files, output and exit code (tests/test_new.nim, tests/test_fix.nim). Not yet: downloading dependencies, export escript, erlang-shipment, hex-tarball and package-information, and the commands of the Hex client, docs, shell, add, remove, deps."
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim, cli/http.nim, cli/text_layout.nim, cli/lsp.nim, cli/run.nim, cli/config.nim, cli/lib.nim, cli/format.nim, cli/new.nim, cli/fix.nim; clap.nim; tools/gleamc.nim",
+      "post": "downloading-the-dependencies",
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). The command line (lib.rs and the part of clap it uses, clap.nim): upstream's help snapshot, and 207 command lines (every help, wrong command lines) identical to the reference; format, check, clean, export javascript-prelude, typescript-prelude and package-interface identical on an untidy project (tools/clicheck.nim, in the Smoke workflow). new and fix (new.rs and fix.rs whole; gleam-new-and-fix): 34 cases of gleam new and 18 of gleam fix recorded on the reference give the same files, output and exit code (tests/test_new.nim, tests/test_fix.nim). Dependencies resolved and downloaded (Hex and path; deps download, deps update, update; downloading-the-dependencies): 29 of 29 steps of tools/depscheck.nim identical to the reference. Not yet: git dependencies, add, remove, deps list/tree/outdated, export escript, erlang-shipment, hex-tarball and package-information, the publishing commands of the Hex client, shell."
     },
     {
       "module": "compiler-core/(lib)",
@@ -153,9 +153,9 @@
       "rust_code": 1712,
       "rust_tests": 0,
       "status": "started",
-      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim",
+      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim, config/stale_package_remover.nim",
       "post": "reading-gleam-toml",
-      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. Not yet: locked (unlocking a stale manifest) and writing the file back."
+      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. locked and the stale package remover (config/stale_package_remover.nim) with upstream's tests. Not yet: writing the file back."
     },
     {
       "module": "compiler-core/dep_tree",
@@ -254,8 +254,8 @@
       "rust_tests": 0,
       "status": "started",
       "nim": "src/gleam_in_nim/hex.nim; tar.nim (a port of the tar crate, decision 0020)",
-      "post": "unpacking-a-package",
-      "notes": "The Downloader: tarballs into the global cache, sources into build/packages. Identical to gleam-core on 306 real Hex packages, 600 broken and 27 crafted (files on disk and the error printed). Publishing, owners, retiring and API keys are not ported yet."
+      "post": "downloading-the-dependencies",
+      "notes": "The Downloader: tarballs into the global cache, sources into build/packages; identical to gleam-core on 306 real Hex packages, 600 broken and 27 crafted (unpacking-a-package). get_package_release, Error::hex, with upstream's 2 tests (downloading-the-dependencies). Publishing, owners, retiring and API keys are not ported yet."
     },
     {
       "module": "compiler-core/io",
@@ -282,10 +282,10 @@
       "stage": "build",
       "rust_code": 1000,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/manifest.nim",
-      "post": "reading-manifest",
-      "notes": "Reading manifest.toml: identical to the reference compiler on the corpus and 330,000 broken documents. Writing a manifest is not ported."
+      "post": "downloading-the-dependencies",
+      "notes": "Reading manifest.toml: identical to the reference compiler on the corpus and 330,000 broken documents. Writing it (to_toml), PackageChanges and Resolved, with upstream's tests; written manifests identical to the reference's in tools/depscheck.nim."
     },
     {
       "module": "compiler-core/metadata",
@@ -362,10 +362,10 @@
       "stage": "build",
       "rust_code": 246,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/requirement.nim",
-      "post": "reading-manifest",
-      "notes": "The type and its reading from TOML. `to_toml` is not ported."
+      "post": "downloading-the-dependencies",
+      "notes": "The type, its reading from TOML, and to_toml (how manifest.toml writes it)."
     },
     {
       "module": "compiler-core/strings",
@@ -475,7 +475,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim, hexpm.nim, hexpm/proto.nim; flate.nim, crypto/ (decision 0018)",
       "post": "reading-the-hex-registry",
-      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The repository side of the client (reading the signed registry, checking tarballs) is ported and identical to the crate on 1,510 real Hex records; the API side (publishing, accounts) is not ported yet."
+      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The repository side of the client (reading the signed registry, checking tarballs) is ported and identical to the crate on 1,510 real Hex records; of the API side, the request for one release (with ReleaseMeta, read from JSON); publishing and accounts are not ported yet."
     },
     {
       "module": "language-server",

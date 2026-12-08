@@ -913,17 +913,32 @@
         {
           "id": "hex-client",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Hex client and the dependency commands",
-          "what": "Download and unpack packages; deps, add, remove, update.",
+          "what": "Download and unpack packages; resolve and download Hex and path dependencies (`gleam build`, `gleam lsp`, `gleam deps download`, `gleam update`). Part 1 (reading-the-hex-registry): the signed registry. Part 2 (unpacking-a-package): the tar reader and the Downloader. Part 3 (downloading-the-dependencies): the dependency manager, manifest.toml written, the Hex API over HTTPS; 29 of 29 steps of real projects identical to the reference. The rest of the commands is deps-commands.",
           "done_when": "A project with Hex dependencies builds from scratch.",
           "components": [
             "deps",
             "cli"
           ],
-          "post": "",
+          "post": "downloading-the-dependencies",
           "pr": "",
-          "owner": "Set up explainer workflow and repo"
+          "owner": "Port the Hex client and dependency commands"
+        },
+        {
+          "id": "deps-commands",
+          "kind": "port",
+          "status": "started",
+          "owner": "Port the Hex client and dependency commands",
+          "title": "Git dependencies and the other dependency commands",
+          "what": "Split from hex-client once a project with Hex dependencies built from scratch: git dependencies (clone, staged checkouts, path dependencies inside a repository), `gleam add`, `gleam remove` (editing gleam.toml), `gleam deps list`, `deps tree`, `deps outdated`.",
+          "done_when": "Upstream's tests of dependencies.rs, add.rs and remove.rs pass, and tools/depscheck.nim scenarios with git dependencies and every command are identical to the reference.",
+          "components": [
+            "deps",
+            "cli"
+          ],
+          "post": "",
+          "pr": ""
         },
         {
           "id": "docs-generator",

@@ -60,12 +60,19 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   drive letter after the host removes it. In the recorded URLs, 93 of 2,000 have such a host and
   are left out of the comparison. (`url.nim`; the post *Talking to the editor*.)
 
-- **Dependencies of `gleam lsp`.** Upstream's language server resolves and downloads the
-  project's dependencies whenever it makes an engine. Until the step hex-client ports that, the
-  port's `gleamc lsp` reads `manifest.toml` as it is (the packages must already be in
-  `build/packages`), and for a project without dependencies and without a manifest writes the
-  empty manifest upstream writes. Any other project fails with an error that says so.
-  (`cli/lsp.nim`, `downloadDependencies`; the post *The server, whole*.)
+- **Git dependencies.** Not downloaded yet: a project with a git dependency fails with an error
+  that says so, where upstream clones the repository. Hex and path dependencies are resolved and
+  downloaded as upstream does, by `gleam build`, `gleam lsp`, `gleam deps download` and
+  `gleam update`. (`cli/dependencies.nim`; the post *Downloading the dependencies*.)
+
+- **The order of `build/packages/packages.toml`.** Upstream writes the packages from a
+  `HashMap`, in an order that changes from run to run; the port writes them sorted by name.
+  The tables are the same. (`cli/dependencies.nim`, `LocalPackages.toToml`.)
+
+- **Where a Hex API answer is wrong.** When the JSON of a release from the Hex API is not what
+  the client expects, serde_json's message ends with where the problem is (`at line 1 column
+  42`); the port's, read with `std/json`, ends before. Hex has not sent such an answer in our
+  runs. (`hexpm.nim`, `parseReleaseWithMeta`.)
 
 - **The order of some language server answers.** Upstream keeps the diagnostics of several
   files, completion items, references, highlights and the text edits of one file in a `HashMap`
