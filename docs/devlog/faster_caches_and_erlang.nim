@@ -207,7 +207,8 @@ The tests pass (`tests/all.nim`), and upstream's tests on Nim's JavaScript backe
 the same cache code. `tools/metadatacheck.nim`: the port reads, and writes again, all 435
 `.cache` files of the fixtures and of the corpus, and the reference compiler reads every one
 back equal to its own. `tools/difftest.nim`: the corpus compiles to the same Erlang (225 of
-225 packages) and JavaScript (95 of 95) as the reference. The output directory of the profiled build is the same as before,
+225 packages) and JavaScript (95 of 95) as the reference. `tools/projectcheck.nim` builds whole
+corpus projects with both compilers, caches included: 502 of 502 builds identical. The output directory of the profiled build is the same as before,
 `.cache` files included, at each of the rows of the table.
 """, nkDone, "Same output")
 
