@@ -1,0 +1,39 @@
+{
+  "about": "perf-lto, 9 Dec 2026. gcc 13.3.0 (Ubuntu 24.04) unless said; gcc 14.2.0 from apt. 'crash' = SIGSEGV compiling the package of repro.sh.",
+  "instructions": {
+    "about": "callgrind instructions of compile-package of gleam_stdlib to Erlang (--no-beam), the builds of bench.json",
+    "port": 1450456023,
+    "noicf": 1450747493,
+    "lto": 1289520429
+  },
+  "bisect": [
+    {"lto_objects": "none (every object compiled without -flto)", "result": "ok"},
+    {"lto_objects": "parse", "result": "ok"},
+    {"lto_objects": "parse, system", "result": "ok"},
+    {"lto_objects": "parse, ast", "result": "crash"},
+    {"lto_objects": "parse, ast, system, options", "result": "crash"},
+    {"lto_objects": "every object", "result": "crash"}
+  ],
+  "flags": [
+    {"flags": "-O0", "result": "ok"},
+    {"flags": "-O1", "result": "ok"},
+    {"flags": "-O2", "result": "crash"},
+    {"flags": "-O3", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-ra", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-sra", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-modref", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-cp -fno-ipa-bit-cp -fno-ipa-vrp", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-pure-const -fno-ipa-reference", "result": "crash"},
+    {"flags": "-O2 -fno-ipa-icf", "result": "ok"}
+  ],
+  "flags_about": "compile flags of parse and ast with -flto, every other object without; flags given only at link time change nothing, gcc records them per function",
+  "gcc14": {"lto": "crash", "same_place": true},
+  "corpus": {"build": "-d:release -d:lto -fno-ipa-icf", "erlang": [225, 225], "javascript": [95, 95]},
+  "merge": {
+    "kept": "options.some(sink BitArraySize[Unit]), parse.nim",
+    "folded": "options.some(sink BitArraySegmentTruncation), ast.nim",
+    "size": 72,
+    "pointer_in": "0x7ffff7bebbe0",
+    "pointer_out": "0xe0"
+  }
+}

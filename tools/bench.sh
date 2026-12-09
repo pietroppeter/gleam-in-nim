@@ -10,8 +10,8 @@
 #
 #   sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]
 #
-# With no variant, one: port='-d:release'. Each variant is built at the current checkout into
-# build/bench/gleamc-NAME. OUT.json gets, per compiler, the three numbers in seconds (lsp per
+# With no variant, one: port='-d:release -d:lto' (decision 0023). Each variant is built at the
+# current checkout into build/bench/gleamc-NAME. OUT.json gets, per compiler, the three numbers in seconds (lsp per
 # project), the language server answers that differ from the reference's, and the compiles that
 # failed (a failure is fast, so its times mean nothing). Needs the corpus and its goldens
 # (tools/corpus.nim fetch; tools/golden.nim run) and the reference binary ($GLEAM_BIN or
@@ -21,7 +21,7 @@ cd "$(dirname "$0")/.."
 out=$1; shift
 ref=${GLEAM_BIN:-$PWD/reference/bin/gleam}
 projects=${BENCH_LSP_PROJECTS:-alii__arc gleam-lang__website zwubs__betamine}
-[ $# -eq 0 ] && set -- "port=-d:release"
+[ $# -eq 0 ] && set -- "port=-d:release -d:lto"
 mkdir -p build/bench
 names=""
 args="reference=$ref"

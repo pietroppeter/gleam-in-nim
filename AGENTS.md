@@ -102,6 +102,9 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   is noisy here: when the reference's own times move between two runs, time the two builds in
   one `tools/speed.nim` run, where they take turns. To profile one part of a build, give
   callgrind `--toggle-collect='codegen::render*'` (the post *Faster caches and Erlang*).
+  The benchmark builds the port with link time optimisation (`-d:lto`, decision 0023), the build
+  a release would ship; `nim.cfg` turns off gcc's identical code folding, which miscompiles the
+  port under `-d:lto` (the post *Link time optimisation, and a gcc bug*).
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).

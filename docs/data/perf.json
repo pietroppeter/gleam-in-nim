@@ -100,6 +100,30 @@
         },
         "stdlib": 0.268
       }
+    },
+    {
+      "step": "perf-lto",
+      "post": "link-time-optimisation",
+      "date": "2026-12-09",
+      "build": "-d:release -d:lto (orc), gcc -fno-ipa-icf",
+      "port": {
+        "stdlib": 0.295,
+        "corpus": 23.702,
+        "lsp": {
+          "alii__arc": 4.61,
+          "gleam-lang__website": 2.62,
+          "zwubs__betamine": 2.58
+        }
+      },
+      "reference": {
+        "corpus": 15.239,
+        "lsp": {
+          "alii__arc": 3.49,
+          "gleam-lang__website": 2.74,
+          "zwubs__betamine": 2.71
+        },
+        "stdlib": 0.217
+      }
     }
   ]
 }
