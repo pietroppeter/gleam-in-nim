@@ -13,6 +13,7 @@ import std/os
 import ../[config, error, manifest, paths]
 from ../io import nil
 import ../error/file_io
+import ../config/read
 import ../build/package_loader/gleam_file
 import ./fs
 
@@ -22,11 +23,7 @@ type PackageKind* = enum
 
 proc readConfig*(configPath: string): PackageConfig =
   ## `read`.
-  let parsed = parsePackageConfig(withFileIo(fs.read(configPath)))
-  if not parsed.isOk:
-    raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile,
-      action: action(fiaParse), path: configPath, cause: other($parsed.error))))
-  parsed.value
+  deserialiseConfig(configPath, withFileIo(fs.read(configPath)))
 
 proc readRootConfig*(paths: ProjectPaths): PackageConfig =
   ## `root_config`

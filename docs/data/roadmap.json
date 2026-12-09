@@ -659,16 +659,16 @@
         {
           "id": "io-config-metadata",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "title": "Files, configuration and metadata",
-          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; what is left is config.rs's locked and writing back.",
+          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; locked came with writing manifest.toml, and PackageConfig::read closes the step.",
           "done_when": "Config tests pass; metadata round trips.",
           "components": [
             "io",
             "config",
             "metadata"
           ],
-          "post": "",
+          "post": "the-rest-of-config",
           "pr": "",
           "owner": "Research Gleam, its community and corpus"
         },
