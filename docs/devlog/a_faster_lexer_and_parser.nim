@@ -41,7 +41,7 @@ nbText: """
 - A new tool, `tools/frontbench.nim`, lexes and parses every source of the corpus (""" &
   $wall["sources"].getInt & """ files, """ & $(wall["bytes"].getInt div 1_000_000) &
   """ MB) and prints a digest of every token and every tree.
-- Seven changes, all of one family: values that were copied are now moved, and two pieces of
+- """ & $(steps.len - 1) & """ changes, measured one at a time, nearly all of one family: values that were copied are now moved, and two pieces of
   work that were done for every token are now done only when they matter. The parser does """ &
   percent(parserCut) & """ less work on the corpus, the lexer """ & percent(lexerCut) & """ less.
 - In the language server session of the earlier posts (opening `alii__arc`, one hover),
@@ -74,7 +74,7 @@ nbText: """
 Time on this machine is noisy, so each change was measured in instructions (callgrind's `Ir`)
 on a fifth of the sources, and the clock was read only at the end, on all of them.
 
-## Seven changes
+## The changes
 
 Each row is one change, on top of the rows before it.
 """
