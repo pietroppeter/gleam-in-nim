@@ -179,7 +179,10 @@ proc command*(name, doc: string, args: seq[Arg] = @[], subcommands: seq[Cmd] = @
                subcommandRequired: subcommandRequired, hidden: hidden)
   (result.about, result.longAbout) = docComment(doc, verbatim)
 
-proc isHelpOrVersion(arg: Arg): bool = arg.id in ["help", "version"]
+proc isHelpOrVersion(arg: Arg): bool =
+  ## The flags `build` adds. An option of the command may be called
+  ## `version` too (`gleam hex retire --version 1.0.0`): it is an option.
+  arg.kind == akFlag and arg.id in ["help", "version"]
 
 proc longHelpExists(cmd: Cmd): bool =
   ## `long_help_exists_`: a long about, or an argument with a long help.
@@ -556,14 +559,13 @@ proc parse*(root: Cmd, argv: seq[string], binName = ""): Matches =
         if positionals(cmd).len > 0:
           tips.add "to pass '" & token & "' as a value, use '-- " & token & "'"
         fail(ceUnknownArgument, "unexpected argument '" & token & "' found", cmd, binName, tips)
-      case arg.id
-      of "help":
-        # `write_help_err`: the long help only when there is one.
-        display(ceDisplayHelp, cmd.renderHelp(binName,
-                useLong = token == "--help" and cmd.longHelpExists), 0, true)
-      of "version":
-        display(ceDisplayVersion, cmd.name & " " & cmd.version & "\n", 0, true)
-      else: discard
+      if arg.isHelpOrVersion:
+        if arg.id == "help":
+          # `write_help_err`: the long help only when there is one.
+          display(ceDisplayHelp, cmd.renderHelp(binName,
+                  useLong = token == "--help" and cmd.longHelpExists), 0, true)
+        else:
+          display(ceDisplayVersion, cmd.name & " " & cmd.version & "\n", 0, true)
       if arg.id in seen and arg.kind != akPositional:
         fail(ceArgumentConflict, "the argument '" & arg.argDisplay &
              "' cannot be used multiple times", cmd, binName)

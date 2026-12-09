@@ -38,6 +38,8 @@ import ../build/package_loader/gleam_file
 import ../io/tar_http
 import ./[beam_compiler, build_lock, cli, fs, http, text_layout]
 import ./config as cliconfig
+import ./hex/auth
+export auth.readEnvReadonlyApiKey
 
 type Untar* = ref object of TarUnpacker
 
@@ -52,12 +54,6 @@ type
     umYes, umNo
   CheckMajorVersions* = enum
     cmvYes, cmvNo
-
-proc readEnvReadonlyApiKey*(): Option[Credentials] =
-  ## hex/auth.rs: the API key of `HEXPM_READ_API_KEY`, when it is set.
-  let apiKey = getEnv("HEXPM_READ_API_KEY").strip
-  if apiKey.len == 0: none(Credentials)
-  else: some(Credentials(kind: cApiKey, value: apiKey))
 
 proc fail(error: Error) {.noreturn.} = raise compileFailure(error)
 

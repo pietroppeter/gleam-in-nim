@@ -155,7 +155,8 @@ proc padZeroes(b: Builder, len: int) =
     var zeros: array[blockSize, byte]
     b.write(zeros.toOpenArray(0, remaining - 1))
 
-proc append(b: Builder, header: Header, data: openArray[byte]) =
+proc append*(b: Builder, header: Header, data: openArray[byte]) =
+  ## `Builder::append`: the header as it is, then the data and padding.
   b.write(header)
   b.padZeroes(b.copyData(data))
 

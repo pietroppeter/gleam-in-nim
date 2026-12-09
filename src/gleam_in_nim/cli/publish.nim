@@ -1,6 +1,5 @@
-## port-part-of: compiler-cli/src/publish.rs
-## (the Hex tarball, its checks and its metadata; the command that sends it to Hex comes with the Hex account commands)
-## port-status: draft
+## port-of: compiler-cli/src/publish.rs
+## port-status: verified
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
@@ -11,7 +10,9 @@
 ## `metadata.config` (Erlang terms), `contents.tar.gz` (the sources, the
 ## generated Erlang, `priv`, the README and licence files) and `CHECKSUM`,
 ## the SHA-256 of the three. `gleam export hex-tarball` writes it; `gleam
-## publish` sends it.
+## publish` sends it, with the HTML documentation, after a few questions:
+## the core team's password for a name starting `gleam_`, a typed promise for
+## a version below 1.0.0, a look at the repository's URL, and a last yes.
 ##
 ## The archive is the reference's byte for byte: the tar writer is a port of
 ## the tar crate (`../tar_builder.nim`) and the compressor of zlib-rs, the
@@ -35,8 +36,13 @@ import ../build/package_loader/gleam_file
 import ../hexpm/version
 import ../typ/module_interface
 import ../version_ranges
-import ./[cli, fs, new]
+import ./[cli, fs, new, http]
 import ./build as clibuild
+import ./docs as clidocs
+import ./hex/auth
+import ../hex as corehex
+import ../io as gleamio
+from ../hexpm import newConfig, HttpRequest, statusDisplay
 
 type
   Tarball* = object
@@ -64,6 +70,8 @@ type
     buildTools*: seq[string]
 
 proc fail(error: Error) {.noreturn.} = raise compileFailure(error)
+
+const corePublishPassword = "Trans rights are human rights"
 
 # -- the checks --------------------------------------------------------------------
 
@@ -367,3 +375,119 @@ proc doBuildHexTarball*(paths: ProjectPaths, config: var PackageConfig): Tarball
 
 proc buildHexTarball*(paths: ProjectPaths, config: var PackageConfig): seq[byte] =
   doBuildHexTarball(paths, config).data
+
+# -- the command ----------------------------------------------------------------------
+
+proc checkRepoUrl(config: PackageConfig, iAmSure: bool): bool =
+  ## The repository of `gleam.toml` should answer; if not, ask.
+  if config.repository.isNone: return true
+  let url = config.repository.get.url
+  let response = newHttpClient().send(HttpRequest(`method`: "GET", url: url))
+  if response.status in 200 .. 299: return true
+  echo "The repository configuration in your `gleam.toml` file does not appear to be\n" &
+    "valid, " & url & " returned status " & statusDisplay(response.status)
+  let shouldPublish = iAmSure or confirm("\nDo you wish to continue?")
+  echo ""
+  shouldPublish
+
+proc checkForVersionZero(config: PackageConfig): bool =
+  ## A version 0.x.x is published only after the user types a promise.
+  if config.version.major != 0: return true
+  echo """You are about to publish a release that is below version 1.0.0.
+
+Semantic versioning doesn't apply to version 0.x.x releases, so your
+users will not be protected from breaking changes. This can result
+in a poor user experience where packages can break unexpectedly with
+updates that would normally be safe.
+
+If your package is not ready to be used in production it should not
+be published.
+
+"""
+  let shouldPublish = confirmWithText("I am not using semantic versioning")
+  echo ""
+  shouldPublish
+
+proc checkForGleamPrefix(config: PackageConfig): bool =
+  ## A name starting `gleam_` (but not `gleam_community_`) is the core
+  ## team's: it takes their password.
+  if not config.name.startsWith("gleam_") or config.name.startsWith("gleam_community_"):
+    return true
+  echo """You are about to publish a package with a name that starts with
+the prefix `gleam_`, which is preferred for packages maintained by the
+Gleam core team.
+
+Security: do not assume the owner of a package from the name, always check
+the maintainers listed on https://hex.pm/.
+
+"""
+  let password = askPassword("Please enter the core team password to continue")
+  echo ""
+  password == corePublishPassword
+
+proc command*(paths: ProjectPaths, replace, iAmSure: bool) =
+  var config = readRootConfig(paths)
+
+  let shouldPublish = checkForGleamPrefix(config) and checkForVersionZero(config) and
+    checkRepoUrl(config, iAmSure)
+
+  checkForInvalidReadme(config, paths)
+
+  if not shouldPublish:
+    echo "Not publishing."
+    return
+
+  var tarball = doBuildHexTarball(paths, config)
+
+  checkForNameSquatting(tarball.compileResult)
+  checkForMultipleTopLevelModules(tarball.compileResult, iAmSure)
+  checkForDefaultMain(tarball.compileResult)
+
+  # Build HTML documentation
+  var dependencies = initTable[string, coredocs.Dependency]()
+  for name, dependency in tarball.dependencies: dependencies[name] = dependency
+  let docsTarball = createTarArchive(clidocs.buildDocumentation(paths, config, dependencies,
+    tarball.compileResult, dcHexPublish, tarball.cachedModules))
+
+  # Ask user if this is correct
+  if tarball.generatedFilesAdded.len > 0:
+    echo "\nGenerated files:"
+    for file in tarball.generatedFilesAdded.sorted:
+      echo "  - " & file[0]
+  echo "\nSource files:"
+  for file in tarball.srcFilesAdded.sorted:
+    echo "  - " & file
+  echo "\nName: " & config.name
+  echo "Version: " & $config.version
+
+  let confirmed = iAmSure or confirm("\nDo you wish to publish this package?")
+  if not confirmed:
+    echo "Not publishing."
+    return
+
+  let http = newHttpClient()
+  let hexConfig = newConfig()
+  let credentials = writeCredentials(
+    newHexAuthentication(http, hexConfig).getOrCreateApiCredentials())
+  printPublishing(config.name, config.version)
+
+  corehex.publishPackage(tarball.data, $config.version, config.name, credentials, hexConfig,
+                         replace, http)
+
+  printPublishingDocumentation()
+  corehex.publishDocumentation(config.name, config.version, docsTarball, credentials,
+                               hexConfig, http)
+  printPublished("package and documentation")
+  echo "\nView your package at https://hex.pm/packages/" & config.name
+
+  # Prompt the user to make a git tag if they have not.
+  let hasRepo = config.repository.isSome
+  let repositoryRoot = getGitRepositoryRoot(".")
+  if hasRepo and repositoryRoot.isSome:
+    let git = repositoryRoot.get / ".git"
+    let tagName = config.tagForVersion(config.version)
+    let gitTag = git / "refs" / "tags" / tagName
+    if not (fileExists(gitTag) or dirExists(gitTag)):
+      echo "\nPlease push a git tag for this release so source code links in the\n" &
+        "HTML documentation will work:\n\n    git tag " & tagName & "\n    git push origin " &
+        tagName & "\n"

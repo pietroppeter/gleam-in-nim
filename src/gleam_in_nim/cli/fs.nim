@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/fs.rs
-## (`ProjectIO`, the real file system, with its BEAM compiler, the free functions it calls, and the walks `gleam publish` uses; not yet archives, git)
+## (`ProjectIO`, the real file system, with its BEAM compiler, the free functions it calls, the walks `gleam publish` uses and `create_tar_archive`; not yet zip archives)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -17,7 +17,7 @@
 ## A command that cannot be started is upstream's `Error::ShellProgramNotFound`
 ## or `Error::ShellCommand`, raised as `CompileFailure`.
 ##
-## Not ported yet: downloading dependencies, archives and git.
+## Not ported yet: downloading dependencies.
 
 import std/[algorithm, os, osproc, options, sets, streams, strtabs, strutils, times]
 when defined(posix):
@@ -26,6 +26,8 @@ import ../io
 import ../error as crateerror
 import ./beam_compiler
 import ../build/package_loader/gleam_file
+import ../[gz_encoder, tar_builder]
+from ../tar import TarError
 
 type ProjectIO* = ref object of FileSystem
   beamCompiler: ref Option[BeamCompilerInstance]
@@ -282,6 +284,27 @@ proc erlangFiles*(dir: string): seq[string] =
   for path in walkFilesInFsOrder(dir, skipBuildDirs = false):
     let ext = path.splitFile.ext
     if ext == ".erl" or ext == ".hrl": result.add path
+
+proc createTarArchive*(outputs: seq[OutputFile]): seq[byte] =
+  ## `create_tar_archive`: a gzipped tar of the files, each with mode 0600
+  ## and its path as given (a path the header cannot hold is an error, there
+  ## is no long name entry). Raises `CompileFailure`.
+  var encoder = newGzEncoder()
+  var builder = newBuilder(proc (data: openArray[byte]) = encoder.write(data))
+  for file in outputs:
+    var header = newGnuHeader()
+    let content = file.content.asBytes
+    try:
+      header.setPath(file.path)
+      header.setMode(0o600)
+      header.setSize(uint64(content.len))
+      header.setCksum()
+      builder.append(header, content)
+    except TarError as e:
+      raise compileFailure(crateerror.Error(kind: ekAddTar,
+        vAddTar: ErrorAddTar(path: file.path, err: e.msg)))
+  builder.finish()
+  encoder.finish()
 
 proc getGitRepositoryRoot*(path: string): Option[string] =
   ## `get_git_repository_root`: the nearest folder, from `path` up, holding a

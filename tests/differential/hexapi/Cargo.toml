@@ -1,0 +1,16 @@
+# The Rust half of the differential test of the Hex API side of the client:
+# a driver over the hexpm crate of the pinned checkout (reference/gleam/hexpm),
+# building every request of publishing, accounts, owners and OAuth and reading
+# answers to them. See run.sh.
+[package]
+name = "hexapi-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+hexpm = { path = "../../../reference/gleam/hexpm" }
+http = "=1.5.0"
+ecow = "=0.3.0"
+
+[workspace]

@@ -1,7 +1,5 @@
-## port-part-of: compiler-core/src/hex.rs
-## (`HEXPM_PUBLIC_KEY`, `key_name`, the `Downloader` and
-## `get_package_release`; publishing, owners, retiring and API keys come with
-## the commands that use them)
+## port-of: compiler-core/src/hex.rs
+## port-status: verified
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2021 The Gleam contributors
 #
@@ -155,4 +153,68 @@ proc getPackageRelease*(name: string, version: Version, credentials: Option[Cred
   let request = apiGetPackageReleaseRequest(name, $version, credentials, config)
   let response = http.send(request)
   try: apiGetPackageReleaseResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc publishPackage*(releaseTarball: seq[byte], version, name: string,
+                     apiKey: WriteActionCredentials, config: Config, replace: bool,
+                     http: HttpClient) =
+  ## Sends the release tarball to Hex. Raises `CompileFailure`.
+  let request = apiPublishPackageRequest(releaseTarball, apiKey, config, replace)
+  let response = http.send(request)
+  try: apiPublishPackageResponse(response)
+  except ApiError as error:
+    case error.kind
+    of aeNotReplacing:
+      raise compileFailure(Error(kind: ekHexPublishReplaceRequired,
+        vHexPublishReplaceRequired: version))
+    of aeForbidden:
+      raise compileFailure(Error(kind: ekHexPublishAccessDenied,
+        vHexPublishAccessDenied: ErrorHexPublishAccessDenied(name: name, version: version)))
+    else: raise hexError(error)
+
+proc addOwner*(apiKey: WriteActionCredentials, packageName, newOwnerUsernameOrEmail: string,
+               level: OwnerLevel, config: Config, http: HttpClient) =
+  let request = apiAddOwnerRequest(packageName, newOwnerUsernameOrEmail, level, apiKey, config)
+  let response = http.send(request)
+  try: apiAddOwnerResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc transferOwner*(apiKey: WriteActionCredentials, packageName, newOwnerUsernameOrEmail: string,
+                    config: Config, http: HttpClient) =
+  let request = apiTransferOwnerRequest(packageName, newOwnerUsernameOrEmail, apiKey, config)
+  let response = http.send(request)
+  try: apiTransferOwnerResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc retireRelease*(package, version: string, reason: RetirementReason,
+                    message: Option[string], apiKey: WriteActionCredentials, config: Config,
+                    http: HttpClient) =
+  ## Upstream's own `RetirementReason` (for the command line) is the
+  ## library's, so the library's enum serves both here.
+  let request = apiRetireReleaseRequest(package, version, reason, message, apiKey, config)
+  let response = http.send(request)
+  try: apiRetireReleaseResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc unretireRelease*(package, version: string, apiKey: WriteActionCredentials,
+                      config: Config, http: HttpClient) =
+  let request = apiUnretireReleaseRequest(package, version, apiKey, config)
+  let response = http.send(request)
+  try: apiUnretireReleaseResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc removeApiKey*(hostname: string, config: Config, authKey: WriteActionCredentials,
+                   http: HttpClient) =
+  let request = apiRemoveApiKeyRequest(keyName(hostname), authKey, config)
+  let response = http.send(request)
+  try: apiRemoveApiKeyResponse(response)
+  except ApiError as error: raise hexError(error)
+
+proc publishDocumentation*(name: string, version: Version, archive: seq[byte],
+                           apiKey: WriteActionCredentials, config: Config, http: HttpClient) =
+  var request: HttpRequest
+  try: request = apiPublishDocsRequest(name, $version, archive, apiKey, config)
+  except ApiError as error: raise hexError(error)
+  let response = http.send(request)
+  try: apiPublishDocsResponse(response)
   except ApiError as error: raise hexError(error)

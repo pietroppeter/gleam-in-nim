@@ -1,0 +1,13 @@
+# The Rust half of the differential test of the age format with a passphrase
+# (compiler-core/src/encryption.rs): a driver over the age crate at the
+# version gleam v1.19.2 locks. See run.sh.
+[package]
+name = "age-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+age = { version = "=0.12.1", features = ["armor"] }
+
+[workspace]

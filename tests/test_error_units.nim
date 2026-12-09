@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/error/tests.rs
-## port-part-of-note: every test but the Windows one and the two of the Hex API
+## port-part-of-note: every test but the Windows one
 ## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -10,7 +10,7 @@
 ## errors take their path and cause from the Rust source of each test.
 
 import std/[options, os, strutils]
-import gleam_in_nim/error
+import gleam_in_nim/[error, hex, hexpm, rust_debug]
 import gleam_in_nim/error/[file_io, wrap]
 import ../tools/[harvest, snapshots]
 
@@ -97,4 +97,16 @@ block addedDevDependenciesAreAlreadyDependencies:
     Error(kind: ekAddedDevDependenciesAreAlreadyDependencies,
           vAddedDevDependenciesAreAlreadyDependencies: @["wibble", "wobble", "woo"]).prettyString)
 
-echo "error messages: 20 tests passed"
+block hexSessionRevoked:
+  # `assert_debug_snapshot!` of a diagnostic without a location.
+  let d = Error(kind: ekHexSessionRevoked).toDiagnostics[0]
+  let debug = "Diagnostic {\n    title: " & rustString(d.title) & ",\n    text: " &
+    rustString(d.text) & ",\n    level: Error,\n    location: None,\n    hint: Some(\n        " &
+    rustString(d.hint.get) & ",\n    ),\n}"
+  doAssert d.location.isNone
+  same("hex_session_revoked", debug)
+
+block hexErrorConversion:
+  doAssert hexError(apiError(aeOAuthRefreshTokenRejected)).error.kind == ekHexSessionRevoked
+
+echo "error messages: 22 tests passed"
