@@ -18,10 +18,14 @@
 ##
 ## How it differs from the Rust:
 ##
-## - Upstream's `Located<'a>` borrows the nodes of the tree (`&'a TypedExpr`).
-##   Here a `Located` holds copies of them: Nim passes a small object to a
-##   function by copy, so a pointer to a parameter can dangle. A copy is made
-##   once, for the node that is found, so the cost is small.
+## - Upstream's `Located<'a>` borrows the nodes of the tree (`&'a TypedExpr`),
+##   and so does a `Located` here: `Borrowed[T]` (decision 0021), a pointer
+##   into the module's tree, which outlives every request that reads it. A
+##   copy looked cheap (only the node found is copied) but was not: a `Located`
+##   holding the nodes by value was 880 bytes, and every level of the walk
+##   zeroed and moved one or two of them, on every node of the module before
+##   the cursor. Every node borrowed here is larger than three words, which
+##   Nim passes to a function by reference, so its address is the tree's.
 ## - `find_node` lives upstream on each type of the tree (`impl TypedExpr`,
 ##   `impl TypedPattern`, ...). Here they are all in this file, as `findNode`
 ##   overloads, because the tree's own files are included by `ast.nim` before
@@ -30,7 +34,7 @@
 ##   `ast.nim` already has an `UnqualifiedImport` (the one of the tree).
 
 import std/[options, tables]
-import ./[ast, reference, rust_enum, src_span, typ]
+import ./[ast, reference, reinterpret, rust_enum, src_span, typ]
 import ./typ/module_interface
 
 type
@@ -45,8 +49,8 @@ type
       ## ```
 
   ExpressionPositionArgumentOrLabel* = object of StructVariant
-    calledFunction*: TypedExpr
-    functionArguments*: seq[TypedCallArg]
+    calledFunction*: Borrowed[TypedExpr]
+    functionArguments*: Borrowed[seq[TypedCallArg]]
 
   ExpressionPositionUpdatedRecord* = object of StructVariant
     unchangedRecordFields*: seq[(string, Type)]
@@ -118,7 +122,7 @@ type
 
   LocatedPatternSpread* = object of StructVariant
     spreadLocation*: SrcSpan
-    pattern*: TypedPattern
+    pattern*: Borrowed[TypedPattern]
 
   LocatedStringPrefixPatternPrefixAlias* = object of StructVariant
     nameStartPosition*: int
@@ -145,11 +149,11 @@ type
     name*: string
 
   LocatedExpression* = object of StructVariant
-    expression*: TypedExpr
+    expression*: Borrowed[TypedExpr]
     position*: ExpressionPosition
 
   LocatedAnnotation* = object of StructVariant
-    ast*: TypeAst
+    ast*: Borrowed[TypeAst]
     typ*: Type
 
   LocatedTypeVariable* = object of StructVariant
@@ -207,16 +211,16 @@ type
 
   Located* = object
     case kind*: LocatedKind
-    of loPattern: vPattern*: TypedPattern
+    of loPattern: vPattern*: Borrowed[TypedPattern]
     of loPatternSpread: vPatternSpread*: LocatedPatternSpread
     of loStringPrefixPatternPrefixAlias:
       vStringPrefixPatternPrefixAlias*: LocatedStringPrefixPatternPrefixAlias
     of loStringPrefixPatternSuffix: vStringPrefixPatternSuffix*: LocatedStringPrefixPatternSuffix
-    of loStatement: vStatement*: TypedStatement
+    of loStatement: vStatement*: Borrowed[TypedStatement]
     of loExpression: vExpression*: LocatedExpression
-    of loVariantConstructorDefinition: vVariantConstructorDefinition*: TypedRecordConstructor
-    of loFunctionBody: vFunctionBody*: TypedFunction
-    of loArg: vArg*: TypedArg
+    of loVariantConstructorDefinition: vVariantConstructorDefinition*: Borrowed[TypedRecordConstructor]
+    of loFunctionBody: vFunctionBody*: Borrowed[TypedFunction]
+    of loArg: vArg*: Borrowed[TypedArg]
     of loAnnotation: vAnnotation*: LocatedAnnotation
     of loTypeVariable: vTypeVariable*: LocatedTypeVariable
     of loUnqualifiedImport: vUnqualifiedImport*: LocatedUnqualifiedImport
@@ -227,13 +231,21 @@ type
     of loRecordLabelUsage: vRecordLabelUsage*: LocatedRecordLabelUsage
     of loRecordAccessLabel: vRecordAccessLabel*: LocatedRecordAccessLabel
     of loModuleName: vModuleName*: LocatedModuleName
-    of loConstant: vConstant*: TypedConstant
-    of loClauseGuard: vClauseGuard*: TypedClauseGuard
-    of loModuleFunction: vModuleFunction*: TypedFunction
-    of loModuleConstant: vModuleConstant*: TypedModuleConstant
-    of loModuleImport: vModuleImport*: TypedImport
-    of loModuleCustomType: vModuleCustomType*: TypedCustomType
-    of loModuleTypeAlias: vModuleTypeAlias*: TypedTypeAlias
+    of loConstant: vConstant*: Borrowed[TypedConstant]
+    of loClauseGuard: vClauseGuard*: Borrowed[TypedClauseGuard]
+    of loModuleFunction: vModuleFunction*: Borrowed[TypedFunction]
+    of loModuleConstant: vModuleConstant*: Borrowed[TypedModuleConstant]
+    of loModuleImport: vModuleImport*: Borrowed[TypedImport]
+    of loModuleCustomType: vModuleCustomType*: Borrowed[TypedCustomType]
+    of loModuleTypeAlias: vModuleTypeAlias*: Borrowed[TypedTypeAlias]
+
+iterator inPlace[T](items: openArray[T]): lent T =
+  ## `for x in items`, without a copy of `items`. Iterating a field of the
+  ## tree with the `items` of `seq` (`for x in self.vCall.arguments`) copied
+  ## the whole sequence, and the subtrees in it, before the first step: a
+  ## `findNode` that walks the tree copied it all. An `openArray` is a view.
+  for i in 0 ..< items.len:
+    yield items[i]
 
 # -- Constructors ---------------------------------------------------------------
 # Short names for the variants used below, so that each `find_node` reads as
@@ -241,10 +253,10 @@ type
 
 func locatedExpression(expression: TypedExpr): Located =
   Located(kind: loExpression, vExpression: LocatedExpression(
-    expression: expression, position: ExpressionPosition(kind: epExpression)))
+    expression: borrow(expression), position: ExpressionPosition(kind: epExpression)))
 
 func locatedAnnotation(ast: TypeAst, typ: Type): Located =
-  Located(kind: loAnnotation, vAnnotation: LocatedAnnotation(ast: ast, typ: typ))
+  Located(kind: loAnnotation, vAnnotation: LocatedAnnotation(ast: borrow(ast), typ: typ))
 
 func locatedModuleName(location: SrcSpan, moduleName, moduleAlias: string,
                        layer: Layer): Located =
@@ -269,8 +281,8 @@ func findNode*(self: TypedArg, byteIndex: int): Option[Located] =
     if self.annotation.isSome:
       let found = self.annotation.get.findNode(byteIndex, self.typ)
       if found.isSome: return found
-      return some(Located(kind: loArg, vArg: self))
-    some(Located(kind: loArg, vArg: self))
+      return some(Located(kind: loArg, vArg: borrow(self)))
+    some(Located(kind: loArg, vArg: borrow(self)))
   else:
     none(Located)
 
@@ -318,11 +330,11 @@ func findNode*(self: TypedFunction, byteIndex: int): Option[Located] =
   if not self.fullLocation.contains(byteIndex):
     return none(Located)
 
-  for statement in self.body:
+  for statement in inPlace(self.body):
     let found = statement.findNode(byteIndex)
     if found.isSome: return found
 
-  for argument in self.arguments:
+  for argument in inPlace(self.arguments):
     if argument.location.contains(byteIndex):
       let label = argument.names.getLabel
       if self.name.isSome and label.isSome and label.get[1].contains(byteIndex):
@@ -334,9 +346,9 @@ func findNode*(self: TypedFunction, byteIndex: int): Option[Located] =
       if foundArgument.isSome: return foundArgument
       break
 
-  for statement in self.body:
+  for statement in inPlace(self.body):
     if statement.location.contains(byteIndex):
-      return some(Located(kind: loStatement, vStatement: statement))
+      return some(Located(kind: loStatement, vStatement: borrow(statement)))
 
   # Check if location is within the return annotation.
   if self.returnAnnotation.isSome:
@@ -346,16 +358,16 @@ func findNode*(self: TypedFunction, byteIndex: int): Option[Located] =
   # Note that the fn `.location` covers the function head, not
   # the entire statement.
   if self.location.contains(byteIndex):
-    some(Located(kind: loModuleFunction, vModuleFunction: self))
+    some(Located(kind: loModuleFunction, vModuleFunction: borrow(self)))
   elif self.fullLocation.contains(byteIndex):
-    some(Located(kind: loFunctionBody, vFunctionBody: self))
+    some(Located(kind: loFunctionBody, vFunctionBody: borrow(self)))
   else:
     none(Located)
 
 func findStatement*(self: TypedFunction, byteIndex: int): Option[TypedStatement] =
   if not self.fullLocation.contains(byteIndex):
     return none(TypedStatement)
-  for statement in self.body:
+  for statement in inPlace(self.body):
     let found = statement.findStatement(byteIndex)
     if found.isSome: return found
   none(TypedStatement)
@@ -364,19 +376,19 @@ func findNode*(self: TypedImport, byteIndex: int): Option[Located] =
   if not self.location.contains(byteIndex):
     return none(Located)
 
-  for unqualified in self.unqualifiedValues:
+  for unqualified in inPlace(self.unqualifiedValues):
     if unqualified.location.contains(byteIndex):
       return some(Located(kind: loUnqualifiedImport, vUnqualifiedImport: LocatedUnqualifiedImport(
         name: unqualified.name, module: self.module, location: unqualified.location,
         namePosition: unqualified.namePosition, asName: unqualified.asName)))
 
-  for unqualified in self.unqualifiedTypes:
+  for unqualified in inPlace(self.unqualifiedTypes):
     if unqualified.location.contains(byteIndex):
       return some(Located(kind: loUnqualifiedImport, vUnqualifiedImport: LocatedUnqualifiedImport(
         name: unqualified.name, module: self.module, location: unqualified.location,
         namePosition: unqualified.namePosition, asName: unqualified.asName)))
 
-  some(Located(kind: loModuleImport, vModuleImport: self))
+  some(Located(kind: loModuleImport, vModuleImport: borrow(self)))
 
 func findNode*(self: TypedModuleConstant, byteIndex: int): Option[Located] =
   # Check if location is within the annotation.
@@ -388,20 +400,20 @@ func findNode*(self: TypedModuleConstant, byteIndex: int): Option[Located] =
   if located.isSome: return located
 
   if self.location.contains(byteIndex):
-    some(Located(kind: loModuleConstant, vModuleConstant: self))
+    some(Located(kind: loModuleConstant, vModuleConstant: borrow(self)))
   else:
     none(Located)
 
 func findNode*(self: TypedCustomType, byteIndex: int): Option[Located] =
-  for (location, name) in self.parameters:
+  for (location, name) in inPlace(self.parameters):
     if location.contains(byteIndex):
       return some(Located(kind: loTypeVariable,
         vTypeVariable: LocatedTypeVariable(name: name, location: location)))
 
   # Check if location is within the type of one of the arguments of a constructor.
-  for constructor in self.constructors:
+  for constructor in inPlace(self.constructors):
     if constructor.location.contains(byteIndex):
-      for argument in constructor.arguments:
+      for argument in inPlace(constructor.arguments):
         if argument.location.contains(byteIndex):
           if argument.label.isSome and argument.label.get[0].contains(byteIndex):
             return some(Located(kind: loRecordLabelDefinition,
@@ -412,17 +424,17 @@ func findNode*(self: TypedCustomType, byteIndex: int): Option[Located] =
           if annotation.isSome: return annotation
           break
       return some(Located(kind: loVariantConstructorDefinition,
-        vVariantConstructorDefinition: constructor))
+        vVariantConstructorDefinition: borrow(constructor)))
 
   # Note that the custom type `.location` covers the function
   # head, not the entire statement.
   if self.fullLocation.contains(byteIndex):
-    some(Located(kind: loModuleCustomType, vModuleCustomType: self))
+    some(Located(kind: loModuleCustomType, vModuleCustomType: borrow(self)))
   else:
     none(Located)
 
 func findNode*(self: TypedTypeAlias, byteIndex: int): Option[Located] =
-  for (location, name) in self.parameters:
+  for (location, name) in inPlace(self.parameters):
     if location.contains(byteIndex):
       return some(Located(kind: loTypeVariable,
         vTypeVariable: LocatedTypeVariable(name: name, location: location)))
@@ -432,24 +444,24 @@ func findNode*(self: TypedTypeAlias, byteIndex: int): Option[Located] =
   if located.isSome: return located
 
   if self.location.contains(byteIndex):
-    some(Located(kind: loModuleTypeAlias, vModuleTypeAlias: self))
+    some(Located(kind: loModuleTypeAlias, vModuleTypeAlias: borrow(self)))
   else:
     none(Located)
 
 func findNode*(self: TypedModule, byteIndex: int): Option[Located] =
-  for definition in self.definitions.imports:
+  for definition in inPlace(self.definitions.imports):
     let found = definition.findNode(byteIndex)
     if found.isSome: return found
-  for definition in self.definitions.constants:
+  for definition in inPlace(self.definitions.constants):
     let found = definition.findNode(byteIndex)
     if found.isSome: return found
-  for definition in self.definitions.customTypes:
+  for definition in inPlace(self.definitions.customTypes):
     let found = definition.findNode(byteIndex)
     if found.isSome: return found
-  for definition in self.definitions.typeAliases:
+  for definition in inPlace(self.definitions.typeAliases):
     let found = definition.findNode(byteIndex)
     if found.isSome: return found
-  for definition in self.definitions.functions:
+  for definition in inPlace(self.definitions.functions):
     let found = definition.findNode(byteIndex)
     if found.isSome: return found
   none(Located)
@@ -457,13 +469,15 @@ func findNode*(self: TypedModule, byteIndex: int): Option[Located] =
 func findStatement*(self: TypedModule, byteIndex: int): Option[TypedStatement] =
   # Statements can only be found inside a module function, there's no
   # need to go over all the other module definitions.
-  for function in self.definitions.functions:
+  for function in inPlace(self.definitions.functions):
     let found = function.findStatement(byteIndex)
     if found.isSome: return found
   none(TypedStatement)
 
 func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
-               functionArguments: seq[TypedCallArg]): Option[Located] =
+               functionArguments: Borrowed[seq[TypedCallArg]]): Option[Located] =
+  ## `functionArguments` is borrowed by the caller: a `seq` parameter is passed
+  ## by copy of its header, so its address would not be the tree's.
   if self.implicit == some(icUse) and self.value.kind == teInvalid:
     # If a call argument is the implicit use callback then we don't
     # want to look at its arguments and body but we don't want to
@@ -478,10 +492,10 @@ func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
     # So the code below is exactly the same as
     # `TypedExpr::Fn{}.find_node()` except we do not return self as a
     # fallback.
-    for argument in self.value.vFn.arguments:
+    for argument in inPlace(self.value.vFn.arguments):
       let found = argument.findNode(byteIndex)
       if found.isSome: return found
-    for statement in self.value.vFn.body:
+    for statement in inPlace(self.value.vFn.body):
       let found = statement.findNode(byteIndex)
       if found.isSome: return found
     return none(Located)
@@ -498,7 +512,7 @@ func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
         expression: found.get.vExpression.expression,
         position: ExpressionPosition(kind: epArgumentOrLabel,
           vArgumentOrLabel: ExpressionPositionArgumentOrLabel(
-            calledFunction: calledFunction, functionArguments: functionArguments)))))
+            calledFunction: borrow(calledFunction), functionArguments: functionArguments)))))
     return found
 
   if not self.location.contains(byteIndex):
@@ -531,7 +545,7 @@ func findStatement*(self: TypedCallArg, byteIndex: int): Option[TypedStatement] 
   if self.implicit == some(icUse) and self.value.kind == teInvalid:
     return none(TypedStatement)
   if self.implicit == some(icUse) and self.value.kind == teFn:
-    for statement in self.value.vFn.body:
+    for statement in inPlace(self.value.vFn.body):
       let found = statement.findStatement(byteIndex)
       if found.isSome: return found
     return none(TypedStatement)
@@ -568,11 +582,11 @@ func findNode*(self: CallArg[TypedConstant], byteIndex: int, recordType: Type,
   labelledArgumentFindNode(self, byteIndex, recordType, variant)
 
 func findNode*(self: TypedClause, byteIndex: int): Option[Located] =
-  for pattern in self.pattern:
+  for pattern in inPlace(self.pattern):
     let found = pattern.findNode(byteIndex)
     if found.isSome: return found
-  for alternative in self.alternativePatterns:
-    for pattern in alternative:
+  for alternative in inPlace(self.alternativePatterns):
+    for pattern in inPlace(alternative):
       let found = pattern.findNode(byteIndex)
       if found.isSome: return found
   if self.guard.isSome:
@@ -593,7 +607,7 @@ func findNode*(self: TypedClauseGuard, byteIndex: int): Option[Located] =
       some(locatedModuleName(moduleSpan, self.vModuleSelect.moduleName,
         self.vModuleSelect.moduleAlias, laValue))
     else:
-      some(Located(kind: loClauseGuard, vClauseGuard: self))
+      some(Located(kind: loClauseGuard, vClauseGuard: borrow(self)))
   of cgBinaryOperator:
     let found = self.vBinaryOperator.left[].findNode(byteIndex)
     if found.isSome: found
@@ -603,7 +617,7 @@ func findNode*(self: TypedClauseGuard, byteIndex: int): Option[Located] =
   of cgFieldAccess: self.vFieldAccess.container[].findNode(byteIndex)
   of cgBlock: self.vBlock.value[].findNode(byteIndex)
   of cgConstant: self.vConstant.findNode(byteIndex)
-  of cgVar, cgInvalid: some(Located(kind: loClauseGuard, vClauseGuard: self))
+  of cgVar, cgInvalid: some(Located(kind: loClauseGuard, vClauseGuard: borrow(self)))
 
 func findNode*(self: TypedPatternBitArraySegment, byteIndex: int): Option[Located]
 
@@ -618,9 +632,9 @@ func findNode*(self: TypedPattern, byteIndex: int): Option[Located] =
   var found = none(Located)
   case self.kind
   of paInt, paFloat, paString, paVariable, paBitArraySize, paDiscard, paInvalid:
-    found = some(Located(kind: loPattern, vPattern: self))
+    found = some(Located(kind: loPattern, vPattern: borrow(self)))
   of paStringPrefix:
-    let prefix = self.vStringPrefix
+    template prefix: untyped = self.vStringPrefix  # read in place: a `let` copies the subtree
     # Handle the prefix alias: "prefix" as name
     if prefix.leftSideAssignment.isSome:
       let left = prefix.leftSideAssignment.get
@@ -635,37 +649,37 @@ func findNode*(self: TypedPattern, byteIndex: int): Option[Located] =
       return some(Located(kind: loStringPrefixPatternSuffix,
         vStringPrefixPatternSuffix: LocatedStringPrefixPatternSuffix(
           location: prefix.rightLocation, name: prefix.rightSideAssignment.vVariable)))
-    found = some(Located(kind: loPattern, vPattern: self))
+    found = some(Located(kind: loPattern, vPattern: borrow(self)))
   of paAssign:
     found = self.vAssign.pattern[].findNode(byteIndex)
-    if found.isNone: found = some(Located(kind: loPattern, vPattern: self))
+    if found.isNone: found = some(Located(kind: loPattern, vPattern: borrow(self)))
   of paConstructor:
-    let c = self.vConstructor
+    template c: untyped = self.vConstructor  # read in place: a `let` copies the subtree
     if c.module.isSome and c.constructor.kind == inKnown and c.module.get[1].contains(byteIndex):
       found = some(locatedModuleName(c.module.get[1], c.constructor.vKnown.module,
         c.module.get[0], laValue))
     elif c.spread.isSome and c.spread.get.contains(byteIndex):
       found = some(Located(kind: loPatternSpread, vPatternSpread: LocatedPatternSpread(
-        spreadLocation: c.spread.get, pattern: self)))
+        spreadLocation: c.spread.get, pattern: borrow(self))))
     else:
-      for argument in c.arguments:
+      for argument in inPlace(c.arguments):
         found = argument.findNode(byteIndex, c.typ, c.name)
         if found.isSome: break
   of paList:
-    for element in self.vList.elements:
+    for element in inPlace(self.vList.elements):
       found = element.findNode(byteIndex)
       if found.isSome: break
     if found.isNone and self.vList.tail.isSome:
       found = self.vList.tail.get.pattern.findNode(byteIndex)
   of paTuple:
-    for element in self.vTuple.elements:
+    for element in inPlace(self.vTuple.elements):
       found = element.findNode(byteIndex)
       if found.isSome: break
   of paBitArray:
-    for segment in self.vBitArray.segments:
+    for segment in inPlace(self.vBitArray.segments):
       found = segment.findNode(byteIndex)
       if found.isSome: break
-  if found.isNone: some(Located(kind: loPattern, vPattern: self))
+  if found.isNone: some(Located(kind: loPattern, vPattern: borrow(self)))
   else: found
 
 func findNode*(self: BitArrayOption[TypedPattern], byteIndex: int): Option[Located] =
@@ -682,7 +696,7 @@ func findNode*(self: TypedExprBitArraySegment, byteIndex: int): Option[Located] 
 func findNode*(self: TypedPatternBitArraySegment, byteIndex: int): Option[Located] =
   let found = self.value[].findNode(byteIndex)
   if found.isSome: return found
-  for option in self.options:
+  for option in inPlace(self.options):
     let found = option.findNode(byteIndex)
     if found.isSome: return found
   none(Located)
@@ -690,13 +704,13 @@ func findNode*(self: TypedPatternBitArraySegment, byteIndex: int): Option[Locate
 func findNode*(self: TypedConstantBitArraySegment, byteIndex: int): Option[Located] =
   let found = self.value[].findNode(byteIndex)
   if found.isSome: return found
-  for option in self.options:
+  for option in inPlace(self.options):
     let found = option.findNode(byteIndex)
     if found.isSome: return found
   none(Located)
 
 func findNode*(self: TypedUse, byteIndex: int): Option[Located] =
-  for assignment in self.assignments:
+  for assignment in inPlace(self.assignments):
     let found = assignment.pattern.findNode(byteIndex)
     if found.isSome: return found
     if assignment.annotation.isSome:
@@ -728,13 +742,13 @@ func findNode*(self: TypedStatement, byteIndex: int): Option[Located] =
     let found = self.vAssignment[].findNode(byteIndex)
     if found.isSome: found
     elif self.vAssignment.location.contains(byteIndex):
-      some(Located(kind: loStatement, vStatement: self))
+      some(Located(kind: loStatement, vStatement: borrow(self)))
     else: none(Located)
   of stAssert:
     let found = self.vAssert.findNode(byteIndex)
     if found.isSome: found
     elif self.vAssert.location.contains(byteIndex):
-      some(Located(kind: loStatement, vStatement: self))
+      some(Located(kind: loStatement, vStatement: borrow(self)))
     else: none(Located)
 
 func findStatement*(self: TypedStatement, byteIndex: int): Option[TypedStatement] =
@@ -762,16 +776,23 @@ func selfIfContainsLocation(self: TypedExpr, byteIndex: int): Option[Located] =
   if self.location.contains(byteIndex): some(locatedExpression(self))
   else: none(Located)
 
+func orSelfIfContains(found: sink Option[Located], self: TypedExpr,
+                      byteIndex: int): Option[Located] =
+  ## `found.or_else(|| self.self_if_contains_location(byte_index))`. A `sink`
+  ## so that what was found, which holds the expression it points at, is moved
+  ## on and not copied at each level of the tree it is returned through.
+  if found.isSome: found else: self.selfIfContainsLocation(byteIndex)
+
 func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
   template orSelf(found: Option[Located]): Option[Located] =
-    (let f = found; if f.isSome: f else: self.selfIfContainsLocation(byteIndex))
+    orSelfIfContains(found, self, byteIndex)
 
   case self.kind
   of teVar, teInt, teFloat, teString, teInvalid, tePositionalAccess:
     self.selfIfContainsLocation(byteIndex)
 
   of teModuleSelect:
-    let s = self.vModuleSelect
+    template s: untyped = self.vModuleSelect  # read in place: a `let` copies the subtree
     # We want to return the `ModuleSelect` only when we're hovering
     # over the selected field, not on the module part.
     let fieldSpan = SrcSpan(start: s.fieldStart, stop: s.location.stop)
@@ -789,13 +810,13 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
       found = self.vEcho.expression.get[].findNode(byteIndex)
     if found.isNone and self.vEcho.message.isSome:
       found = self.vEcho.message.get[].findNode(byteIndex)
-    orSelf(found)
+    orSelf(move found)
 
   of tePanic:
     var found = none(Located)
     if self.vPanic.message.isSome:
       found = self.vPanic.message.get[].findNode(byteIndex)
-    orSelf(found)
+    orSelf(move found)
 
   of teTodo:
     case self.vTodo.kind.kind
@@ -803,7 +824,7 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
       var found = none(Located)
       if self.vTodo.message.isSome:
         found = self.vTodo.message.get[].findNode(byteIndex)
-      orSelf(found)
+      orSelf(move found)
     else:
       # We don't want to match on todos that were implicitly inserted
       # by the compiler as it would result in confusing suggestions
@@ -813,8 +834,8 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
   of tePipeline:
     var found = self.vPipeline.firstValue.findNode(byteIndex)
     if found.isNone:
-      for (assignment, _) in self.vPipeline.assignments:
-        found = assignment.findNode(byteIndex)
+      for step in inPlace(self.vPipeline.assignments):  # `for (assignment, _)` would copy each step
+        found = step[0].findNode(byteIndex)
         if found.isSome: break
     if found.isNone:
       found = self.vPipeline.final[].findNode(byteIndex)
@@ -823,7 +844,7 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
   of teBlock:
     # Exit the search and return None if during iteration a statement
     # is found with a start index beyond the index under search.
-    for statement in self.vBlock.statements:
+    for statement in inPlace(self.vBlock.statements):
       if statement.location.start > byteIndex:
         break
       let located = statement.findNode(byteIndex)
@@ -834,7 +855,7 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
     # Exit the search and return the encompassing type (e.g., list or tuple)
     # if during iteration, an element is encountered with a start index
     # beyond the index under search.
-    for expression in self.vTuple.elements:
+    for expression in inPlace(self.vTuple.elements):
       if expression.location.start > byteIndex:
         break
       let located = expression.findNode(byteIndex)
@@ -842,7 +863,7 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
     self.selfIfContainsLocation(byteIndex)
 
   of teList:
-    for expression in self.vList.elements:
+    for expression in inPlace(self.vList.elements):
       if expression.location.start > byteIndex:
         break
       let located = expression.findNode(byteIndex)
@@ -859,23 +880,23 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
 
   of teFn:
     var found = none(Located)
-    for argument in self.vFn.arguments:
+    for argument in inPlace(self.vFn.arguments):
       found = argument.findNode(byteIndex)
       if found.isSome: break
     if found.isNone:
-      for statement in self.vFn.body:
+      for statement in inPlace(self.vFn.body):
         found = statement.findNode(byteIndex)
         if found.isSome: break
-    orSelf(found)
+    orSelf(move found)
 
   of teCall:
     var found = none(Located)
-    for argument in self.vCall.arguments:
-      found = argument.findNode(byteIndex, self.vCall.fun[], self.vCall.arguments)
+    for argument in inPlace(self.vCall.arguments):
+      found = argument.findNode(byteIndex, self.vCall.fun[], borrow(self.vCall.arguments))
       if found.isSome: break
     if found.isNone:
       found = self.vCall.fun[].findNode(byteIndex)
-    orSelf(found)
+    orSelf(move found)
 
   of teBinOp:
     let found = self.vBinOp.left[].findNode(byteIndex)
@@ -884,17 +905,17 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
 
   of teCase:
     var found = none(Located)
-    for subject in self.vCase.subjects:
+    for subject in inPlace(self.vCase.subjects):
       found = subject.findNode(byteIndex)
       if found.isSome: break
     if found.isNone:
-      for clause in self.vCase.clauses:
+      for clause in inPlace(self.vCase.clauses):
         found = clause.findNode(byteIndex)
         if found.isSome: break
-    orSelf(found)
+    orSelf(move found)
 
   of teRecordAccess:
-    let access = self.vRecordAccess
+    template access: untyped = self.vRecordAccess  # read in place: a `let` copies the subtree
     var found = access.record[].findNode(byteIndex)
     if found.isNone:
       # The label is the final part of the access, so its span
@@ -906,24 +927,25 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
           vRecordAccessLabel: LocatedRecordAccessLabel(
             location: labelLocation, fieldType: access.typ, label: access.label,
             recordType: access.record[].typ, documentation: access.documentation)))
-    orSelf(found)
+    orSelf(move found)
 
   of teTupleIndex:
     orSelf(self.vTupleIndex.tupl[].findNode(byteIndex))
 
   of teBitArray:
     var found = none(Located)
-    for segment in self.vBitArray.segments:
+    for segment in inPlace(self.vBitArray.segments):
       found = segment.findNode(byteIndex)
       if found.isSome: break
-    orSelf(found)
+    orSelf(move found)
 
   of teRecordUpdate:
-    let update = self.vRecordUpdate
+    template update: untyped = self.vRecordUpdate  # read in place: a `let` copies the subtree
     var found = none(Located)
-    for argument in update.arguments:
+    for i in 0 ..< update.arguments.len:  # `for argument in update.arguments` copied them all
+      template argument: untyped = update.arguments[i]
       if argument.implicit.isSome: continue
-      found = argument.findNode(byteIndex, update.constructor[], update.arguments)
+      found = argument.findNode(byteIndex, update.constructor[], borrow(update.arguments))
       if found.isSome: break
     if found.isNone:
       found = update.constructor[].findNode(byteIndex)
@@ -944,16 +966,19 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
       # fields that are not being updated.
       if SrcSpan(start: update.spreadStart, stop: update.updatedRecord[].location.start).contains(byteIndex):
         found = some(Located(kind: loExpression, vExpression: LocatedExpression(
-          expression: self,
+          expression: borrow(self),
           position: ExpressionPosition(kind: epUpdatedRecord,
             vUpdatedRecord: ExpressionPositionUpdatedRecord(
               unchangedRecordFields: self.unchangedRecordFields.get(@[]))))))
-    orSelf(found)
+    orSelf(move found)
 
 func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement] =
   template first(items, call: untyped): untyped =
+    # By index: a `for it in items` here, where `items` is a parameter of a
+    # template, iterated over a copy of the whole sequence.
     var found = none(TypedStatement)
-    for it {.inject.} in items:
+    for i in 0 ..< items.len:
+      template it: untyped {.inject.} = items[i]
       found = call
       if found.isSome: break
     found
@@ -964,8 +989,8 @@ func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement] =
   of tePipeline:
     var found = self.vPipeline.firstValue.findStatement(byteIndex)
     if found.isNone:
-      for (assignment, _) in self.vPipeline.assignments:
-        found = assignment.findStatement(byteIndex)
+      for step in inPlace(self.vPipeline.assignments):  # `for (assignment, _)` would copy each step
+        found = step[0].findStatement(byteIndex)
         if found.isSome: break
     if found.isNone:
       found = self.vPipeline.final[].findStatement(byteIndex)
@@ -973,7 +998,7 @@ func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement] =
   of teBlock:
     # Exit the search and return None if during iteration a statement
     # is found with a start index beyond the index under search.
-    for statement in self.vBlock.statements:
+    for statement in inPlace(self.vBlock.statements):
       if statement.location.start > byteIndex: break
       let located = statement.findStatement(byteIndex)
       if located.isSome: return located
@@ -982,13 +1007,13 @@ func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement] =
     # Exit the search and return the encompassing type (e.g., list or tuple)
     # if during iteration, an element is encountered with a start index
     # beyond the index under search.
-    for expression in self.vTuple.elements:
+    for expression in inPlace(self.vTuple.elements):
       if expression.location.start > byteIndex: break
       let located = expression.findStatement(byteIndex)
       if located.isSome: return located
     none(TypedStatement)
   of teList:
-    for expression in self.vList.elements:
+    for expression in inPlace(self.vList.elements):
       if expression.location.start > byteIndex: break
       let located = expression.findStatement(byteIndex)
       if located.isSome: return located
@@ -1031,7 +1056,7 @@ func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement] =
   of teBitArray: first(self.vBitArray.segments, it.value[].findStatement(byteIndex))
   of teRecordUpdate:
     var found = none(TypedStatement)
-    for argument in self.vRecordUpdate.arguments:
+    for argument in inPlace(self.vRecordUpdate.arguments):
       if argument.implicit.isSome: continue
       found = argument.findStatement(byteIndex)
       if found.isSome: break
@@ -1048,7 +1073,7 @@ func moduleOfVariant(variant: ValueConstructorVariant): Option[string] =
 func findNode*(self: TypedConstant, byteIndex: int): Option[Located] =
   if not self.location.contains(byteIndex):
     return none(Located)
-  let itself = Located(kind: loConstant, vConstant: self)
+  let itself = Located(kind: loConstant, vConstant: borrow(self))
 
   template orItself(found: Option[Located]): Option[Located] =
     (let f = found; if f.isSome: f else: some(itself))
@@ -1076,13 +1101,13 @@ func findNode*(self: TypedConstant, byteIndex: int): Option[Located] =
     else: some(itself)
   of coTuple:
     var found = none(Located)
-    for element in self.vTuple.elements:
+    for element in inPlace(self.vTuple.elements):
       found = element.findNode(byteIndex)
       if found.isSome: break
     orItself(found)
   of coList:
     var found = none(Located)
-    for element in self.vList.elements:
+    for element in inPlace(self.vList.elements):
       found = element.findNode(byteIndex)
       if found.isSome: break
     if found.isNone and self.vList.tail.isSome:
@@ -1091,20 +1116,20 @@ func findNode*(self: TypedConstant, byteIndex: int): Option[Located] =
   of coRecord:
     var found = none(Located)
     if self.vRecord.arguments.isSome:
-      for argument in self.vRecord.arguments.get:
+      for argument in inPlace(self.vRecord.arguments.get):
         found = argument.findNode(byteIndex, self.vRecord.typ, self.vRecord.name)
         if found.isSome: break
     orItself(found)
   of coRecordUpdate:
     var found = self.vRecordUpdate.record.base[].findNode(byteIndex)
     if found.isNone:
-      for argument in self.vRecordUpdate.arguments:
+      for argument in inPlace(self.vRecordUpdate.arguments):
         found = argument.value.findNode(byteIndex)
         if found.isSome: break
     orItself(found)
   of coBitArray:
     var found = none(Located)
-    for segment in self.vBitArray.segments:
+    for segment in inPlace(self.vBitArray.segments):
       found = segment.findNode(byteIndex)
       if found.isSome: break
     orItself(found)
@@ -1188,7 +1213,7 @@ func labelDefinitionLocation(self: Located, importableModules: Table[string, Mod
   if variant.isNone:
     if definitions.len > 0: definition = some(definitions[0])
   else:
-    for d in definitions:
+    for d in inPlace(definitions):
       if d.variant == variant:
         definition = some(d)
         break
@@ -1201,14 +1226,14 @@ func definitionLocation*(self: Located, importableModules: Table[string, ModuleI
     some(DefinitionLocation(module: none(string), span: at))
   case self.kind
   of loPatternSpread: none(DefinitionLocation)
-  of loPattern: self.vPattern.definitionLocation
+  of loPattern: self.vPattern[].definitionLocation
   of loStringPrefixPatternPrefixAlias:
     let alias = self.vStringPrefixPatternPrefixAlias
     here(SrcSpan(start: alias.nameStartPosition, stop: alias.location.stop))
   of loStringPrefixPatternSuffix: here(self.vStringPrefixPatternSuffix.location)
-  of loStatement: self.vStatement.definitionLocation
+  of loStatement: self.vStatement[].definitionLocation
   of loFunctionBody: none(DefinitionLocation)
-  of loExpression: self.vExpression.expression.definitionLocation
+  of loExpression: self.vExpression.expression[].definitionLocation
   of loModuleImport:
     some(DefinitionLocation(module: some(self.vModuleImport.module), span: SrcSpan(start: 0, stop: 0)))
   of loModuleConstant: here(self.vModuleConstant.location)
@@ -1258,16 +1283,16 @@ func definitionLocation*(self: Located, importableModules: Table[string, ModuleI
   of loTypeVariable: none(DefinitionLocation)
   of loModuleName:
     some(DefinitionLocation(module: some(self.vModuleName.moduleName), span: SrcSpan(start: 0, stop: 0)))
-  of loConstant: self.vConstant.definitionLocation
-  of loClauseGuard: self.vClauseGuard.definitionLocation
+  of loConstant: self.vConstant[].definitionLocation
+  of loClauseGuard: self.vClauseGuard[].definitionLocation
 
 func typ*(self: Located): Option[Type] =
   ## Upstream `type_`.
   case self.kind
-  of loPattern: some(self.vPattern.typ)
+  of loPattern: some(self.vPattern[].typ)
   of loStringPrefixPatternPrefixAlias, loStringPrefixPatternSuffix: some(stringType())
-  of loStatement: some(self.vStatement.typ)
-  of loExpression: some(self.vExpression.expression.typ)
+  of loStatement: some(self.vStatement[].typ)
+  of loExpression: some(self.vExpression.expression[].typ)
   of loArg: some(self.vArg.typ)
   of loLabel: some(self.vLabel.fieldType)
   of loRecordLabelDefinition: some(self.vRecordLabelDefinition.fieldType)
@@ -1276,8 +1301,8 @@ func typ*(self: Located): Option[Type] =
   of loFunctionLabelDefinition: some(self.vFunctionLabelDefinition.fieldType)
   of loFunctionLabelUsage: some(self.vFunctionLabelUsage.fieldType)
   of loAnnotation: some(self.vAnnotation.typ)
-  of loConstant: some(self.vConstant.typ)
-  of loClauseGuard: some(self.vClauseGuard.typ)
+  of loConstant: some(self.vConstant[].typ)
+  of loClauseGuard: some(self.vClauseGuard[].typ)
   of loPatternSpread, loModuleConstant, loModuleCustomType, loModuleFunction,
      loModuleImport, loModuleTypeAlias, loVariantConstructorDefinition, loFunctionBody,
      loUnqualifiedImport, loModuleName, loTypeVariable:
@@ -1307,12 +1332,12 @@ func typeToDefinitionLocations(typ: Type, importableModules: Table[string, Modul
     let constructor = module.getImportableType(typ.vNamed.name)
     if constructor.isNone: return
     result.add DefinitionLocation(module: some(module.name), span: constructor.get.origin)
-    for argument in typ.vNamed.arguments:
+    for argument in inPlace(typ.vNamed.arguments):
       result.add typeToDefinitionLocations(argument, importableModules)
   of tpFn:
     # For fn types we just get the locations of their arguments and return
     # type.
-    for argument in typ.vFn.arguments:
+    for argument in inPlace(typ.vFn.arguments):
       result.add typeToDefinitionLocations(argument, importableModules)
     result.add typeToDefinitionLocations(typ.vFn.returns, importableModules)
   of tpVar:
@@ -1323,7 +1348,7 @@ func typeToDefinitionLocations(typ: Type, importableModules: Table[string, Modul
       result = typeToDefinitionLocations(variable.vLink.typ, importableModules)
   of tpTuple:
     # In case of tuples we get the locations of the wrapped types.
-    for element in typ.vTuple.elements:
+    for element in inPlace(typ.vTuple.elements):
       result.add typeToDefinitionLocations(element, importableModules)
 
 func typeDefinitionLocations*(self: Located, importableModules: Table[string, ModuleInterface]):

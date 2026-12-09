@@ -66,14 +66,16 @@ func docOf(documentation: Option[(int, string)]): string =
 # -- The engine's answers ---------------------------------------------------------
 
 func nodeAtPosition(self: LspProject, module: string, position: Position):
-    Option[(LineNumbers, Located, LspModule)] =
+    Option[(Located, LspModule)] =
+  ## Upstream also returns the module's `LineNumbers`: here they are the
+  ## module's own (`m.lineNumbers`), read in place by the caller, as a copy of
+  ## them for each request cost more than the request.
   if module notin self.modules: return
   let m = self.modules[module]
-  let lineNumbers = m.lineNumbers
-  let byteIndex = lineNumbers.byteIndex(position)
+  let byteIndex = m.lineNumbers.byteIndex(position)
   let node = m.ast.findNode(byteIndex)
   if node.isNone: return
-  some((lineNumbers, node.get, m))
+  some((node.get, m))
 
 func definitionLocationToLspLocation(self: LspProject, lineNumbers: LineNumbers,
                                      current: LspModule,
@@ -89,7 +91,8 @@ func definitionLocationToLspLocation(self: LspProject, lineNumbers: LineNumbers,
 func gotoDefinition*(self: LspProject, module: string, position: Position): Option[Location] =
   let found = self.nodeAtPosition(module, position)
   if found.isNone: return
-  let (lineNumbers, node, m) = found.get
+  let (node, m) = found.get
+  template lineNumbers: untyped = m.lineNumbers  # read in place
   let location = node.definitionLocation(self.importableModules)
   if location.isNone: return
   self.definitionLocationToLspLocation(lineNumbers, m, location.get)
@@ -97,7 +100,8 @@ func gotoDefinition*(self: LspProject, module: string, position: Position): Opti
 func gotoTypeDefinition*(self: LspProject, module: string, position: Position): seq[Location] =
   let found = self.nodeAtPosition(module, position)
   if found.isNone: return
-  let (lineNumbers, node, m) = found.get
+  let (node, m) = found.get
+  template lineNumbers: untyped = m.lineNumbers  # read in place
   let locations = node.typeDefinitionLocations(self.importableModules)
   if locations.isNone: return
   for location in locations.get:
@@ -270,21 +274,22 @@ proc hoverForConstructor(constructor: TypedRecordConstructor, lineNumbers: LineN
 proc hover*(self: LspProject, moduleName: string, position: Position): Option[Hover] =
   let found = self.nodeAtPosition(moduleName, position)
   if found.isNone: return
-  let (lines, node, module) = found.get
+  let (node, module) = found.get
+  template lines: untyped = module.lineNumbers  # read in place
 
   case node.kind
   of loStatement: none(Hover) # TODO: hover for statement
-  of loModuleFunction: some(hoverForFunctionHead(node.vModuleFunction, lines, module))
-  of loModuleConstant: some(hoverForModuleConstant(node.vModuleConstant, lines, module))
-  of loConstant: some(hoverForConstant(node.vConstant, lines, module))
+  of loModuleFunction: some(hoverForFunctionHead(node.vModuleFunction[], lines, module))
+  of loModuleConstant: some(hoverForModuleConstant(node.vModuleConstant[], lines, module))
+  of loConstant: some(hoverForConstant(node.vConstant[], lines, module))
   of loModuleImport:
     let i = node.vModuleImport
     if i.module notin self.importableModules: return
     some(hoverForModule(self.importableModules[i.module], i.location, lines, self.hexDeps))
-  of loModuleCustomType: some(hoverForCustomType(node.vModuleCustomType, lines))
+  of loModuleCustomType: some(hoverForCustomType(node.vModuleCustomType[], lines))
   of loModuleTypeAlias: none(Hover)
   of loVariantConstructorDefinition:
-    some(hoverForConstructor(node.vVariantConstructorDefinition, lines, module))
+    some(hoverForConstructor(node.vVariantConstructorDefinition[], lines, module))
   of loUnqualifiedImport:
     let i = node.vUnqualifiedImport
     if i.module notin self.importableModules: return
@@ -300,11 +305,11 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
         else: none(ModuleInterface)
       some(hoverForImportedValue(moduleInterface.values[i.name], i.location, lines, m,
                                  i.name, module))
-  of loPattern: some(hoverForPattern(node.vPattern, lines, module))
+  of loPattern: some(hoverForPattern(node.vPattern[], lines, module))
   of loPatternSpread:
     let spread = node.vPatternSpread
     var printer = newPrinter(module.ast.names)
-    let unused = spread.pattern.unusedArguments.get(PatternUnusedArguments())
+    let unused = spread.pattern[].unusedArguments.get(PatternUnusedArguments())
     let positional = unused.positional.mapIt("- `" & printer.printType(it) & "`").join("\n")
     let labelled = unused.labelled.mapIt("- `" & it[0] & ": " & printer.printType(it[1]) & "`")
       .join("\n")
@@ -326,14 +331,14 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
     some(hoverForStringPrefixPatternVariable(node.vStringPrefixPatternSuffix.location, lines,
                                              module))
   of loExpression:
-    some(hoverForExpression(node.vExpression.expression, node.vExpression.position, lines,
+    some(hoverForExpression(node.vExpression.expression[], node.vExpression.position, lines,
                             module, self.hexDeps))
-  of loArg: some(hoverForFunctionArgument(node.vArg, lines, module))
+  of loArg: some(hoverForFunctionArgument(node.vArg[], lines, module))
   of loFunctionBody: none(Hover)
   of loAnnotation:
     let a = node.vAnnotation
     let typeConstructor = typeConstructorFromModules(self.importableModules, a.typ)
-    some(hoverForAnnotation(a.ast.location, a.typ, typeConstructor, lines, module))
+    some(hoverForAnnotation(a.ast[].location, a.typ, typeConstructor, lines, module))
   of loLabel:
     some(hoverForLabel(node.vLabel.location, node.vLabel.fieldType, none(string), lines, module))
   of loRecordLabelDefinition:
@@ -355,7 +360,7 @@ proc hover*(self: LspProject, moduleName: string, position: Position): Option[Ho
     let m = node.vModuleName
     if m.moduleName notin self.importableModules: return
     some(hoverForModule(self.importableModules[m.moduleName], m.location, lines, self.hexDeps))
-  of loClauseGuard: some(hoverForClauseGuard(node.vClauseGuard, lines, module))
+  of loClauseGuard: some(hoverForClauseGuard(node.vClauseGuard[], lines, module))
   of loTypeVariable: none(Hover)
 
 # -- References and document highlight ----------------------------------------------
@@ -372,7 +377,8 @@ proc findReferencesInScope*(self: LspProject, moduleName: string, position: Posi
                             searchScope: FindReferencesSearchScope): Option[seq[Location]] =
   let found = self.nodeAtPosition(moduleName, position)
   if found.isNone: return
-  let (lines, node, sourceModule) = found.get
+  let (node, sourceModule) = found.get
+  template lines: untyped = sourceModule.lineNumbers  # read in place
   let byteIndex = lines.byteIndex(position)
   let referenced = referenceForAstNode(node, sourceModule.name)
   if referenced.isNone: return
@@ -444,9 +450,9 @@ proc signatureHelp*(self: LspProject, moduleName: string,
                     position: Position): Option[SignatureHelp] =
   let found = self.nodeAtPosition(moduleName, position)
   if found.isNone: return
-  let (_, node, module) = found.get
+  let (node, module) = found.get
   case node.kind
-  of loExpression: forExpression(node.vExpression.expression, module.ast)
+  of loExpression: forExpression(node.vExpression.expression[], module.ast)
   else: none(SignatureHelp)
 
 # -- Rename --------------------------------------------------------------------------
@@ -460,12 +466,13 @@ proc prepareRename*(self: LspProject, moduleName: string, position: Position): O
   ## Upstream answers a `PrepareRenameResult::Range`.
   let found = self.nodeAtPosition(moduleName, position)
   if found.isNone: return
-  let (lines, node, currentModule) = found.get
+  let (node, currentModule) = found.get
+  template lines: untyped = currentModule.lineNumbers  # read in place
   let byteIndex = lines.byteIndex(position)
   let referenced = referenceForAstNode(node, currentModule.name)
   if referenced.isNone: return
   let r = referenced.get
-  template success(location: SrcSpan): Option[Range] = some(srcSpanToLspRange(location, lines))
+  template success(location: SrcSpan): Option[Range] = some(srcSpanToLspRange(location, currentModule.lineNumbers))
 
   case r.kind
   of rfLocalVariable:
@@ -517,7 +524,8 @@ proc rename*(self: LspProject, moduleName: string, position: Position,
              newName: string): RenameResult =
   let found = self.nodeAtPosition(moduleName, position)
   if found.isNone: return RenameOutcome(kind: roNoRenames).intoResult
-  let (lines, node, module) = found.get
+  let (node, module) = found.get
+  template lines: untyped = module.lineNumbers  # read in place
   let referenced = referenceForAstNode(node, module.name)
   if referenced.isNone: return RenameOutcome(kind: roNoRenames).intoResult
   let r = referenced.get
@@ -588,8 +596,8 @@ proc completion*(self: LspProject, moduleName: string, position: Position,
   of loPatternSpread, loPattern, loStringPrefixPatternPrefixAlias,
      loStringPrefixPatternSuffix: none(seq[CompletionItem])
   of loExpression:
-    let expression = node.vExpression.expression
-    let position = node.vExpression.position
+    template expression: untyped = node.vExpression.expression[]  # read in place
+    template position: untyped = node.vExpression.position
     case expression.kind
     # No completions while typing inside a string.
     of teString: none(seq[CompletionItem])
@@ -608,7 +616,7 @@ proc completion*(self: LspProject, moduleName: string, position: Position,
       if position.kind == epArgumentOrLabel:
         let p = position.vArgumentOrLabel
         some(completer.completionValues() &
-             completer.completionLabels(p.calledFunction, p.functionArguments))
+             completer.completionLabels(p.calledFunction[], p.functionArguments[]))
       elif position.kind == epExpression and expression.kind == teFn:
         # Inside a function's body the expected type is not the function's.
         some(completer.completionValues())
