@@ -72,10 +72,10 @@
       "stage": "build",
       "rust_code": 111,
       "rust_tests": 205,
-      "status": "planned",
+      "status": "done",
       "nim": "",
       "post": "",
-      "notes": ""
+      "notes": "Nothing to port but two constants: lib.rs declares the modules and the lints, and STDLIB_PACKAGE_NAME is used where upstream uses it."
     },
     {
       "module": "compiler-core/analyse",
@@ -92,20 +92,20 @@
       "stage": "parse",
       "rust_code": 10201,
       "rust_tests": 1214,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/ast.nim, ast/untyped.nim, ast/constant.nim, ast/typed.nim, ast/typed_functions.nim, ast/constant_typed.nim, ast/visit.nim, located.nim",
       "post": "the-syntax-tree",
-      "notes": "The untyped and the typed tree: every type, their functions, the visitor. find_node, find_statement and Located are in located.nim (step lsp-engine, post under-the-cursor); TypedModule came with the types step. Draft until the parser and the type checker build real trees to compare."
+      "notes": "The untyped and the typed tree: every type, their functions, the visitor; find_node, find_statement and Located in located.nim. Built by the parser and the type checker on every corpus source, and read by both backends and the language server with every output identical to the reference."
     },
     {
       "module": "compiler-core/ast_folder",
       "stage": "parse",
       "rust_code": 1751,
       "rust_tests": 0,
-      "status": "planned",
+      "status": "done",
       "nim": "",
       "post": "",
-      "notes": ""
+      "notes": "Nothing to port: ast_folder.rs is pub(crate) and nothing in compiler-core, compiler-cli or the language server calls it at the pinned commit (checked with grep on 9 Dec)."
     },
     {
       "module": "compiler-core/bit_array",
@@ -122,7 +122,7 @@
       "stage": "build",
       "rust_code": 5394,
       "rust_tests": 2247,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/build.nim, build/module.nim, build/module_loader.nim, build/package_loader.nim, build/package_loader/gleam_file.nim, build/package_loader/erlang_modules.nim, build/package_compiler.nim, build/project_compiler.nim, build/elixir_libraries.nim, build/native_file_copier.nim, build/package_compiler/inputs.nim, build/telemetry.nim, bitcode.nim, xxh3.nim",
       "post": "building-a-project",
       "notes": "The package compiler (all 41 upstream test-package-compiler cases identical), the module loader and the package loader (all upstream tests of both pass), the compiled module and its doc comments, the files of a module, Mode, SourceFingerprint (XXH3, a port of xxhash-rust) and the .cache_meta files (CacheMetadata in bitcode, a port of the crate): identical to the Rust crates on 16,197 cases (tools/cachemetacheck.nim). gleam.toml is read by config.nim (PackageConfig). The native file copier (all 53 upstream tests pass). The project compiler (all 18 upstream test-project-compiler snapshots; every project of the corpus built identical to the reference, tools/projectcheck.nim) and Elixir libraries."
@@ -152,7 +152,7 @@
       "stage": "build",
       "rust_code": 1712,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim, config/stale_package_remover.nim",
       "post": "reading-gleam-toml",
       "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. locked and the stale package remover (config/stale_package_remover.nim) with upstream's tests. gleam.toml is edited, not rewritten, by gleam add and gleam remove (cli/toml_edit.nim)."
@@ -235,7 +235,7 @@
       "status": "started",
       "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim, error/type_errors.nim",
       "post": "type-error-messages",
-      "notes": "So far: text wrapping, syntax errors (the Error::Parse arm, post syntax-errors) and type errors (the Error::Type arm: every message of the type checker, identical to the reference on all 665 recorded errors and the 623 error snapshots, post type-error-messages). The Error enum has the variants the package compiler raises, with their messages (post loading-a-module); the others come with the stages that raise them. Also edit_distance (types-meet), matched against upstream on random names."
+      "notes": "Text wrapping, syntax errors (post syntax-errors), type errors (every message of the type checker, post type-error-messages), edit_distance, and the build, dependency, Hex and command line errors that the ported commands raise. Not yet: 13 variants of the Error enum (CannotPublishLeakedInternalType, CorruptManifest, DependencyCanonicalizationFailed, DependencyResolutionError, DependencyResolutionNoSolution, FailedToOpenDocs, IncompatibleLockedVersion, JavaScriptPreludeRequired, NonUtf8Path, ProjectRootAlreadyExist, UnknownImport, VersionDoesNotMatch, ZipFinish) and the error tests that need them, for the closing part of final-audit."
     },
     {
       "module": "compiler-core/exhaustiveness",
@@ -262,10 +262,10 @@
       "stage": "build",
       "rust_code": 1067,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/io.nim, io/memory.nim, error/file_io.nim, io/tar_http.nim",
       "post": "loading-a-module",
-      "notes": "The file system traits (one ref object with methods), the camino path functions the build uses, the in-memory file system with its tests. The real file system comes with the command line."
+      "notes": "The file system traits (one ref object with methods), the camino path functions, the in-memory file system with its tests; the real file system is cli/fs.nim (ProjectIO)."
     },
     {
       "module": "compiler-core/javascript",
@@ -312,10 +312,10 @@
       "stage": "parse",
       "rust_code": 6759,
       "rust_tests": 2962,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/parse.nim, parse/literals.nim, parse/error.nim, parse/extra.nim",
       "post": "the-parser",
-      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Error messages as gleam prints them, on upstream's 203 error snapshots and on every source gleam format refuses (step parse-errors). Left: upstream's tree snapshots."
+      "notes": "The whole parser: same tree, error and warnings as the Rust parser on real and random sources (tools/parsecheck.sh). Error messages as gleam prints them, on upstream's 203 error snapshots and on every source gleam format refuses (step parse-errors). Upstream's parser tests are replayed (the audit)."
     },
     {
       "module": "compiler-core/parse/lexer",
@@ -372,20 +372,20 @@
       "stage": "errors",
       "rust_code": 183,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/strings.nim",
       "post": "",
-      "notes": "So far: escapes, UTF-16 and UTF-32 (exhaustiveness) and the changes of case (error messages)."
+      "notes": "Every function of strings.rs: escapes, UTF-16 and UTF-32, the changes of case."
     },
     {
       "module": "compiler-core/type_",
       "stage": "analyse",
       "rust_code": 16838,
       "rust_tests": 20090,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/typ.nim, typ/pretty.nim, typ/in_tree.nim, typ/in_tree_functions.nim, typ/prelude_in_tree.nim, typ/prelude.nim, typ/environment.nim, typ/module_interface.nim, typ/hydrator.nim, typ/type_printer.nim, typ/printer.nim, typ/error.nim, typ/error_in_tree.nim, typ/expression.nim, typ/expression_in_tree.nim, typ/pattern.nim, typ/fields.nim, typ/fields_in_tree.nim, typ/constant.nim, typ/guard.nim, typ/pipe.nim",
       "post": "typing-case",
-      "notes": "Part 1 (what-a-type-knows): the functions on Type and TypeVar, accessors, type constructors, pretty.rs (verified). Part 2 (types-meet): unify (checked against upstream on random pairs of types), the environment, the hydrator, the prelude, printer.rs (its 15 tests pass). Also type_/error.rs as data (typ/error.nim). Part 3 (inferring-expressions): expression.rs and pattern.rs for the expression core (literals, variables, functions, calls, let, blocks, operators, tuples, lists) and fields.rs, identical to upstream on its assert_infer tests and on 10,000 random and mutated sources. Part 4 (pipes-and-use): pipe.rs whole and use (infer_use). Part 5 (typing-case): case, clauses, guards (guard.rs), constants (constant.rs), alternative, constructor and bit array patterns; identical on upstream's tests and 10,000 random and mutated sources. Every expression form is now ported. Next: module analysis."
+      "notes": "The whole type checker: types, unification, the environment, expressions, patterns, pipes and use, case and guards, constants, module analysis. Milestone M2; every public type of every corpus package identical to the reference (tools/wildtypes.nim); upstream's type checker tests replayed (the audit, part five)."
     },
     {
       "module": "compiler-core/uid",
@@ -402,20 +402,20 @@
       "stage": "build",
       "rust_code": 8,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
+      "status": "done",
+      "nim": "src/gleam_in_nim/config.nim",
       "post": "",
-      "notes": ""
+      "notes": "COMPILER_VERSION, the version of the snapshot, is in config.nim."
     },
     {
       "module": "compiler-core/warning",
       "stage": "errors",
       "rust_code": 1646,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/warning.nim",
       "post": "warning-messages",
-      "notes": "The Warning enum and every message (to_diagnostic, pretty): identical to the reference on all 832 recorded warnings and the 348 warning snapshots (tools/errorcheck.sh). The emitters (WarningEmitter, the null and vector ones, TypeWarningEmitter) came with the package compiler (post loading-a-module). Finding the warnings is the type checker's work (the infer steps)."
+      "notes": "The Warning enum and every message (to_diagnostic, pretty): identical to the reference on all 832 recorded warnings and the 348 warning snapshots (tools/errorcheck.sh). The emitters (WarningEmitter, the null and vector ones, TypeWarningEmitter) came with the package compiler."
     },
     {
       "module": "compiler-wasm",
@@ -462,10 +462,10 @@
       "stage": "cli",
       "rust_code": 7,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
+      "status": "done",
+      "nim": "tools/gleamc.nim",
       "post": "",
-      "notes": ""
+      "notes": "main.rs calls gleam_cli::main; the port's binary is tools/gleamc.nim."
     },
     {
       "module": "hexpm",
