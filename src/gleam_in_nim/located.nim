@@ -37,6 +37,11 @@ import std/[options, tables]
 import ./[ast, reference, reinterpret, rust_enum, src_span, typ]
 import ./typ/module_interface
 
+{.push nosinks.}
+# No parameter here is a `sink`: Nim may infer one for a parameter that a
+# function passes on, and the caller then hands over a copy, on its stack. What
+# `findNode` finds borrows its parameters, so they must be the tree's own nodes.
+
 type
   ExpressionPositionKind* = enum
     epExpression
@@ -239,6 +244,20 @@ type
     of loModuleCustomType: vModuleCustomType*: Borrowed[TypedCustomType]
     of loModuleTypeAlias: vModuleTypeAlias*: Borrowed[TypedTypeAlias]
 
+when defined(checkBorrows):
+  template borrow[T](x: T): Borrowed[T] =
+    ## `-d:checkBorrows`: fail on a borrow of a value on the stack, a copy that
+    ## Nim made of a node of the tree, which the answer would outlive.
+    block:
+      let p = reinterpret.borrow(x)
+      var probe: int
+      # The stack grows down: a caller's temporary is above this frame, by less
+      # than the 8 MB the stack has; the heap is elsewhere.
+      let above = cast[int](p) - cast[int](addr probe)
+      doAssert above < 0 or above > 8_388_608,
+        "a borrow of a copy on the stack: " & astToStr(x) & " " & $cast[int](p) & " " & $cast[int](addr probe)
+      p
+
 iterator inPlace[T](items: openArray[T]): lent T =
   ## `for x in items`, without a copy of `items`. Iterating a field of the
   ## tree with the `items` of `seq` (`for x in self.vCall.arguments`) copied
@@ -279,7 +298,8 @@ func findStatement*(self: TypedExpr, byteIndex: int): Option[TypedStatement]
 func findNode*(self: TypedArg, byteIndex: int): Option[Located] =
   if self.location.contains(byteIndex):
     if self.annotation.isSome:
-      let found = self.annotation.get.findNode(byteIndex, self.typ)
+      let typ = self.typ  # not in the call: a call beside the node copies it first
+      let found = self.annotation.get.findNode(byteIndex, typ)
       if found.isSome: return found
       return some(Located(kind: loArg, vArg: borrow(self)))
     some(Located(kind: loArg, vArg: borrow(self)))
@@ -295,9 +315,13 @@ func findNode*(self: TypeAst, byteIndex: int, typ: Type): Option[Located] =
     let types = typ.fnTypes
     if types.isSome:
       let (argTypes, retType) = types.get
-      for i in 0 ..< min(self.vFn.arguments.len, argTypes.len):
-        let found = self.vFn.arguments[i].findNode(byteIndex, argTypes[i])
+      var i = 0  # in place: what is found borrows the annotation
+      for element in inPlace(self.vFn.arguments):
+        if i >= argTypes.len: break
+        let typ = argTypes[i]  # not in the call: a call beside `element` copies it first
+        let found = element.findNode(byteIndex, typ)
         if found.isSome: return found
+        inc i
       let ret = self.vFn.returns[].findNode(byteIndex, retType)
       if ret.isSome: return ret
     some(locatedAnnotation(self, typ))
@@ -305,9 +329,13 @@ func findNode*(self: TypeAst, byteIndex: int, typ: Type): Option[Located] =
     let information = typ.namedTypeInformation
     if information.isSome:
       let (moduleName, _, argTypes) = information.get
-      for i in 0 ..< min(self.vConstructor.arguments.len, argTypes.len):
-        let found = self.vConstructor.arguments[i].findNode(byteIndex, argTypes[i])
+      var i = 0  # in place: what is found borrows the annotation
+      for element in inPlace(self.vConstructor.arguments):
+        if i >= argTypes.len: break
+        let typ = argTypes[i]  # not in the call: a call beside `element` copies it first
+        let found = element.findNode(byteIndex, typ)
         if found.isSome: return found
+        inc i
       let name = self.vConstructor.name
       if name.kind == tnQualified and name.vQualified.moduleLocation.contains(byteIndex):
         return some(locatedModuleName(name.vQualified.moduleLocation, moduleName,
@@ -317,9 +345,13 @@ func findNode*(self: TypeAst, byteIndex: int, typ: Type): Option[Located] =
     let elementTypes = typ.tupleTypes
     if elementTypes.isSome:
       let types = elementTypes.get
-      for i in 0 ..< min(self.vTuple.elements.len, types.len):
-        let found = self.vTuple.elements[i].findNode(byteIndex, types[i])
+      var i = 0  # in place: what is found borrows the annotation
+      for element in inPlace(self.vTuple.elements):
+        if i >= types.len: break
+        let typ = types[i]  # not in the call: a call beside `element` copies it first
+        let found = element.findNode(byteIndex, typ)
         if found.isSome: return found
+        inc i
     some(locatedAnnotation(self, typ))
   of tyVar, tyHole:
     some(locatedAnnotation(self, typ))
@@ -352,7 +384,8 @@ func findNode*(self: TypedFunction, byteIndex: int): Option[Located] =
 
   # Check if location is within the return annotation.
   if self.returnAnnotation.isSome:
-    let located = self.returnAnnotation.get.findNode(byteIndex, self.returnType)
+    let typ = self.returnType  # not in the call: a call beside the node copies it first
+    let located = self.returnAnnotation.get.findNode(byteIndex, typ)
     if located.isSome: return located
 
   # Note that the fn `.location` covers the function head, not
@@ -393,7 +426,8 @@ func findNode*(self: TypedImport, byteIndex: int): Option[Located] =
 func findNode*(self: TypedModuleConstant, byteIndex: int): Option[Located] =
   # Check if location is within the annotation.
   if self.annotation.isSome:
-    let located = self.annotation.get.findNode(byteIndex, self.typ)
+    let typ = self.typ  # not in the call: a call beside the node copies it first
+    let located = self.annotation.get.findNode(byteIndex, typ)
     if located.isSome: return located
 
   let located = self.value[].findNode(byteIndex)
@@ -420,7 +454,8 @@ func findNode*(self: TypedCustomType, byteIndex: int): Option[Located] =
               vRecordLabelDefinition: LocatedRecordLabelDefinition(
                 location: argument.label.get[0], fieldType: argument.typ,
                 label: argument.label.get[1], typeName: self.name)))
-          let annotation = argument.ast.findNode(byteIndex, argument.typ)
+          let typ = argument.typ  # not in the call: a call beside the node copies it first
+          let annotation = argument.ast.findNode(byteIndex, typ)
           if annotation.isSome: return annotation
           break
       return some(Located(kind: loVariantConstructorDefinition,
@@ -440,7 +475,8 @@ func findNode*(self: TypedTypeAlias, byteIndex: int): Option[Located] =
         vTypeVariable: LocatedTypeVariable(name: name, location: location)))
 
   # Check if location is within the type being aliased.
-  let located = self.typeAst.findNode(byteIndex, self.typ)
+  let typ = self.typ  # not in the call: a call beside the node copies it first
+  let located = self.typeAst.findNode(byteIndex, typ)
   if located.isSome: return located
 
   if self.location.contains(byteIndex):
@@ -474,10 +510,12 @@ func findStatement*(self: TypedModule, byteIndex: int): Option[TypedStatement] =
     if found.isSome: return found
   none(TypedStatement)
 
-func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
+func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: Borrowed[TypedExpr],
                functionArguments: Borrowed[seq[TypedCallArg]]): Option[Located] =
-  ## `functionArguments` is borrowed by the caller: a `seq` parameter is passed
-  ## by copy of its header, so its address would not be the tree's.
+  ## The caller borrows `calledFunction` and `functionArguments`: a `seq`
+  ## parameter is passed as a copy of its header, and `fun[]` passed beside an
+  ## argument that is a call was copied to the stack first (Nim keeps the order
+  ## of evaluation), so neither address would be the tree's.
   if self.implicit == some(icUse) and self.value.kind == teInvalid:
     # If a call argument is the implicit use callback then we don't
     # want to look at its arguments and body but we don't want to
@@ -512,7 +550,7 @@ func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
         expression: found.get.vExpression.expression,
         position: ExpressionPosition(kind: epArgumentOrLabel,
           vArgumentOrLabel: ExpressionPositionArgumentOrLabel(
-            calledFunction: borrow(calledFunction), functionArguments: functionArguments)))))
+            calledFunction: calledFunction, functionArguments: functionArguments)))))
     return found
 
   if not self.location.contains(byteIndex):
@@ -525,15 +563,15 @@ func findNode*(self: TypedCallArg, byteIndex: int, calledFunction: TypedExpr,
   if labelLocation.isSome and not labelLocation.get.contains(byteIndex):
     labelLocation = none(SrcSpan)
 
-  let variant = calledFunction.recordConstructorVariantName
+  let variant = calledFunction[].recordConstructorVariantName
   if labelLocation.isSome and variant.isSome:
-    let recordType = calledFunction.typ.returnType
+    let recordType = calledFunction[].typ.returnType
     if recordType.isNone:
       raiseAssert "record constructors with arguments are functions"
     return some(Located(kind: loRecordLabelUsage, vRecordLabelUsage: LocatedRecordLabelUsage(
       location: labelLocation.get, fieldType: self.value.typ, label: label,
       recordType: recordType.get, variant: variant.get)))
-  let function = calledFunction.moduleFunctionName
+  let function = calledFunction[].moduleFunctionName
   if labelLocation.isSome and function.isSome:
     return some(Located(kind: loFunctionLabelUsage, vFunctionLabelUsage: LocatedFunctionLabelUsage(
       location: labelLocation.get, fieldType: self.value.typ, label: label,
@@ -714,13 +752,15 @@ func findNode*(self: TypedUse, byteIndex: int): Option[Located] =
     let found = assignment.pattern.findNode(byteIndex)
     if found.isSome: return found
     if assignment.annotation.isSome:
-      let found = assignment.annotation.get.findNode(byteIndex, assignment.pattern.typ)
+      let typ = assignment.pattern.typ  # not in the call: a call beside the node copies it first
+      let found = assignment.annotation.get.findNode(byteIndex, typ)
       if found.isSome: return found
   self.call[].findNode(byteIndex)
 
 func findNode*(self: TypedAssignment, byteIndex: int): Option[Located] =
   if self.annotation.isSome:
-    let found = self.annotation.get.findNode(byteIndex, self.pattern.typ)
+    let typ = self.pattern.typ  # not in the call: a call beside the node copies it first
+    let found = self.annotation.get.findNode(byteIndex, typ)
     if found.isSome: return found
   let found = self.pattern.findNode(byteIndex)
   if found.isSome: found
@@ -891,8 +931,10 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
 
   of teCall:
     var found = none(Located)
+    let called = borrow(self.vCall.fun[])
+    let arguments = borrow(self.vCall.arguments)
     for argument in inPlace(self.vCall.arguments):
-      found = argument.findNode(byteIndex, self.vCall.fun[], borrow(self.vCall.arguments))
+      found = argument.findNode(byteIndex, called, arguments)
       if found.isSome: break
     if found.isNone:
       found = self.vCall.fun[].findNode(byteIndex)
@@ -942,10 +984,13 @@ func findNode*(self: TypedExpr, byteIndex: int): Option[Located] =
   of teRecordUpdate:
     template update: untyped = self.vRecordUpdate  # read in place: a `let` copies the subtree
     var found = none(Located)
-    for i in 0 ..< update.arguments.len:  # `for argument in update.arguments` copied them all
-      template argument: untyped = update.arguments[i]
+    let called = borrow(update.constructor[])
+    let arguments = borrow(update.arguments)
+    for argument in inPlace(update.arguments):
+      # By index (`update.arguments[i]` through a template) Nim passed a copy of the
+      # argument to `findNode`, and what it found pointed into that copy.
       if argument.implicit.isSome: continue
-      found = argument.findNode(byteIndex, update.constructor[], borrow(update.arguments))
+      found = argument.findNode(byteIndex, called, arguments)
       if found.isSome: break
     if found.isNone:
       found = update.constructor[].findNode(byteIndex)
@@ -1357,3 +1402,4 @@ func typeDefinitionLocations*(self: Located, importableModules: Table[string, Mo
   if typ.isNone: return none(seq[DefinitionLocation])
   some(typeToDefinitionLocations(typ.get, importableModules))
 
+{.pop.}
