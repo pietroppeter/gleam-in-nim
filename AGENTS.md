@@ -98,7 +98,10 @@ the site as *For coding agents*, so a change here is reviewed like any page.
 - `sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]` runs the benchmark of the performance
   phase (the post *The benchmark and the plan*): gleam_stdlib, the corpus and three language
   server sessions, the reference against builds of the port with the given options. A
-  performance step runs it before and after and adds its result to `docs/data/perf.json`.
+  performance step runs it before and after and adds its result to `docs/data/perf.json`. Time
+  is noisy here: when the reference's own times move between two runs, time the two builds in
+  one `tools/speed.nim` run, where they take turns. To profile one part of a build, give
+  callgrind `--toggle-collect='codegen::render*'` (the post *Faster caches and Erlang*).
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).

@@ -1,4 +1,4 @@
-## devlog: 9 Dec 2026 F | Faster caches and Erlang | The second step of the performance phase: the port reads and writes its cache files with a third of the work, and writes Erlang with less than two thirds, every file the same as before.
+## devlog: 9 Dec 2026 H | Faster caches and Erlang | The second step of the performance phase: the port reads and writes its cache files with a third of the work, and writes Erlang with less than two thirds, every file the same as before.
 ## kind: port
 import std/[json, strutils]
 import nimib
@@ -158,8 +158,10 @@ none of them does the procedure assign, add to or delete from the template's sou
 
 nbNote("""
 Most of these are the same mistake as the copies of the type checker and the parser in the
-earlier steps, in a new place: the porting guide's *Copies that cost* now has the three new
-forms (a variant read with `let`, `seq[^1]`, an array literal of dereferences).
+earlier steps, in a new place. [A faster type checker](../a-faster-type-checker/), written in
+the same hours, found `seq[^1]` too, and fixed it for every sequence of the tree in
+`rust_enum.nim`; the porting guide's *Copies that cost* now also has the two other forms found
+here (a variant read with `let`, an array literal of dereferences).
 """, nkInfo, "The same copies, again")
 
 nbText: """
@@ -212,16 +214,15 @@ back equal to its own. `tools/difftest.nim`: the corpus compiles to the same Erl
 nbText: """
 ## What this changes for the port
 
-- **The porting guide** has three more forms of the silent copy in *Copies that cost*: a
-  variant read with `let`, `seq[^1]` on a value that is not a `var`, and an array literal of
-  dereferenced boxes. And a rule: a check that depends only on types is done once for every
-  type, not at every value.
+- **The porting guide** has two more forms of the silent copy in *Copies that cost*: a
+  variant read with `let`, and an array literal of dereferenced boxes. And a rule: a check
+  that depends only on types is done once for every type, not at every value.
 - **Callgrind's `--toggle-collect`** keeps a profile to one function and what it calls. It is
-  how the generator's costs showed up under the type checker's; the porting guide's line on
-  callgrind points to this post.
+  how the generator's costs showed up under the type checker's; *For coding agents* says so
+  next to the benchmark.
 - **Left for the later steps.** Most of what is left of a build is the type checker (the step
-  `perf-typer`): in this profile it copies value constructors out of the environment's tables
-  (`getVariable`), a few million instructions each time. The JavaScript generator was not part
+  `perf-typer`, [A faster type checker](../a-faster-type-checker/)): in this step's profile it
+  still copied value constructors out of the environment's tables (`getVariable`). The JavaScript generator was not part
   of this step's profile; the same three forms of copy are worth a search there.
 
 ## Sources

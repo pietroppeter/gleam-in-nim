@@ -76,6 +76,30 @@
         },
         "stdlib": 0.23
       }
+    },
+    {
+      "step": "perf-back-end",
+      "post": "faster-caches-and-erlang",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "stdlib": 0.443,
+        "corpus": 29.725,
+        "lsp": {
+          "alii__arc": 6.42,
+          "gleam-lang__website": 10.7,
+          "zwubs__betamine": 7.86
+        }
+      },
+      "reference": {
+        "corpus": 17.295,
+        "lsp": {
+          "alii__arc": 3.93,
+          "gleam-lang__website": 2.94,
+          "zwubs__betamine": 3.11
+        },
+        "stdlib": 0.268
+      }
     }
   ]
 }
