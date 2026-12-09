@@ -95,6 +95,10 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   the Erlang compiler's time (side quest *How much of a build is Erlang's?*), so measure a
   speed-up where the BEAM is not involved: `compile-package`, check, the language server, the
   JavaScript target, cached builds.
+- `sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]` runs the benchmark of the performance
+  phase (the post *The benchmark and the plan*): gleam_stdlib, the corpus and three language
+  server sessions, the reference against builds of the port with the given options. A
+  performance step runs it before and after and adds its result to `docs/data/perf.json`.
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).
