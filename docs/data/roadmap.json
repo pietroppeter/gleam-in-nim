@@ -1093,7 +1093,7 @@
           "done_when": "Milestone M7 report published.",
           "components": [],
           "post": "final-audit-closing",
-          "pr": "#136, #137, #140, #142, #145, #147, #PRNUM"
+          "pr": "#136, #137, #140, #142, #145, #147, #170"
         }
       ]
     },
