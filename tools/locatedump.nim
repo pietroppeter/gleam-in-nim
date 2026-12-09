@@ -31,10 +31,10 @@ proc definitionText(d: DefinitionLocation): string =
 proc describe(located: Located, modules: Table[string, ModuleInterface]): string =
   var body = ""
   case located.kind
-  of loPattern: body = "Pattern " & span(located.vPattern.location)
+  of loPattern: body = "Pattern " & span(located.vPattern[].location)
   of loPatternSpread:
     body = "PatternSpread " & span(located.vPatternSpread.spreadLocation) & " " &
-      span(located.vPatternSpread.pattern.location)
+      span(located.vPatternSpread.pattern[].location)
   of loStringPrefixPatternPrefixAlias:
     let a = located.vStringPrefixPatternPrefixAlias
     body = "StringPrefixPatternPrefixAlias " & $a.nameStartPosition & " " & span(a.location) &
@@ -42,26 +42,26 @@ proc describe(located: Located, modules: Table[string, ModuleInterface]): string
   of loStringPrefixPatternSuffix:
     let a = located.vStringPrefixPatternSuffix
     body = "StringPrefixPatternSuffix " & span(a.location) & " " & a.name
-  of loStatement: body = "Statement " & span(located.vStatement.location)
+  of loStatement: body = "Statement " & span(located.vStatement[].location)
   of loExpression:
     let e = located.vExpression
     var position = ""
     case e.position.kind
     of epExpression: position = "Expression"
     of epArgumentOrLabel:
-      position = "ArgumentOrLabel " & span(e.position.vArgumentOrLabel.calledFunction.location) &
-        " " & $e.position.vArgumentOrLabel.functionArguments.len
+      position = "ArgumentOrLabel " & span(e.position.vArgumentOrLabel.calledFunction[].location) &
+        " " & $e.position.vArgumentOrLabel.functionArguments[].len
     of epUpdatedRecord:
       var names: seq[string]
       for (name, _) in e.position.vUpdatedRecord.unchangedRecordFields: names.add name
       position = "UpdatedRecord [" & names.join(",") & "]"
-    body = "Expression " & span(e.expression.location) & " " & position
+    body = "Expression " & span(e.expression[].location) & " " & position
   of loVariantConstructorDefinition:
-    body = "VariantConstructorDefinition " & span(located.vVariantConstructorDefinition.location) &
-      " " & located.vVariantConstructorDefinition.name
-  of loFunctionBody: body = "FunctionBody " & span(located.vFunctionBody.location)
-  of loArg: body = "Arg " & span(located.vArg.location)
-  of loAnnotation: body = "Annotation " & span(located.vAnnotation.ast.location)
+    body = "VariantConstructorDefinition " & span(located.vVariantConstructorDefinition[].location) &
+      " " & located.vVariantConstructorDefinition[].name
+  of loFunctionBody: body = "FunctionBody " & span(located.vFunctionBody[].location)
+  of loArg: body = "Arg " & span(located.vArg[].location)
+  of loAnnotation: body = "Annotation " & span(located.vAnnotation.ast[].location)
   of loTypeVariable:
     body = "TypeVariable " & span(located.vTypeVariable.location) & " " & located.vTypeVariable.name
   of loUnqualifiedImport:
@@ -89,13 +89,13 @@ proc describe(located: Located, modules: Table[string, ModuleInterface]): string
     let m = located.vModuleName
     body = "ModuleName " & span(m.location) & " " & m.moduleName & " " & m.moduleAlias & " " &
       (if m.layer == laValue: "Value" else: "Type")
-  of loConstant: body = "Constant " & span(located.vConstant.location)
-  of loClauseGuard: body = "ClauseGuard " & span(located.vClauseGuard.location)
-  of loModuleFunction: body = "ModuleFunction " & span(located.vModuleFunction.location)
-  of loModuleConstant: body = "ModuleConstant " & span(located.vModuleConstant.location)
-  of loModuleImport: body = "ModuleImport " & span(located.vModuleImport.location)
-  of loModuleCustomType: body = "ModuleCustomType " & span(located.vModuleCustomType.location)
-  of loModuleTypeAlias: body = "ModuleTypeAlias " & span(located.vModuleTypeAlias.location)
+  of loConstant: body = "Constant " & span(located.vConstant[].location)
+  of loClauseGuard: body = "ClauseGuard " & span(located.vClauseGuard[].location)
+  of loModuleFunction: body = "ModuleFunction " & span(located.vModuleFunction[].location)
+  of loModuleConstant: body = "ModuleConstant " & span(located.vModuleConstant[].location)
+  of loModuleImport: body = "ModuleImport " & span(located.vModuleImport[].location)
+  of loModuleCustomType: body = "ModuleCustomType " & span(located.vModuleCustomType[].location)
+  of loModuleTypeAlias: body = "ModuleTypeAlias " & span(located.vModuleTypeAlias[].location)
   let definition = located.definitionLocation(modules)
   let definitionText = if definition.isNone: "-" else: definitionText(definition.get)
   let typeDefinitions = located.typeDefinitionLocations(modules)

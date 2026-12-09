@@ -1167,7 +1167,7 @@
         {
           "id": "perf-lsp",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the Gleam lexer and parser to Nim",
           "title": "A faster language server",
           "what": "What only the language server does: the compile in the loop after each change, the views it builds, each request's own work. Measured on the benchmark's session and on a replayed editing session (didChange messages from a repository's history).",
@@ -1175,8 +1175,8 @@
           "components": [
             "lsp"
           ],
-          "post": "",
-          "pr": ""
+          "post": "a-language-server-that-borrows",
+          "pr": "156"
         },
         {
           "id": "perf-lto",

@@ -264,6 +264,17 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   `moveOut(t0.get)` where `t0` is not read again. Values shifted through `Option` slots
   (upstream's `take()` chains, `tok0 = tok1.take()`) move with no hooks at all with `swap`.
   From [A faster lexer and parser](../devlog/a-faster-lexer-and-parser/).
+  `for x in aSeq` does not copy, but `for x in self.vCall.arguments` (a field of a case object,
+  read through a parameter) did, in `located.nim`: Nim binds the iterator's argument to a
+  temporary, and there the temporary was a copy of the whole sequence and its subtrees. The
+  generated C shows it (`eqcopy` before the loop); `for x in inPlace(...)`, an `openArray`
+  view, does not copy. A value that only points into the tree, as upstream's `Located<'a>`
+  does, holds `Borrowed[T]`: a copy of the node it names is cheap once, but a large value
+  returned through every level of a recursive walk is zeroed and moved at each. Take a borrow
+  in a `let` before the call: in `f(x, node[], g())` Nim reads `node[]` into a stack temporary
+  before it calls `g`, to keep the order of evaluation, and `f` borrows the temporary. A build
+  with `-d:checkBorrows` fails on such a borrow in `located.nim`. From
+  [A language server that borrows](../devlog/a-language-server-that-borrows/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

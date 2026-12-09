@@ -18,8 +18,27 @@ proc copiesOfInterfaces*(): seq[string] =
       if line.contains(copy):
         result.add relativePath(path, root) & ":" & $n & ": " & line.strip
 
+let loopOverAField = re"^\s*for\s+.+\s+in\s+(?!inPlace\(|\d)"
+
+proc loopsThatCopy*(): seq[string] =
+  ## `findNode` walks the whole module for every request of the language server. A
+  ## `for x in self.vCall.arguments` there copied the sequence, and every subtree in it, before
+  ## the first step (the post *A language server that borrows*): its loops go through
+  ## `inPlace`, a view, or count with an index.
+  let path = root / "src" / "gleam_in_nim" / "located.nim"
+  var n = 0
+  for line in lines(path):
+    inc n
+    if line.contains(loopOverAField):
+      result.add relativePath(path, root) & ":" & $n & ": " & line.strip
+
 suite "no copies that cost":
   test "no module interface is copied out of its table":
     let found = copiesOfInterfaces()
+    for f in found: echo "  ", f
+    check found.len == 0
+
+  test "findNode loops over the tree without copying it":
+    let found = loopsThatCopy()
     for f in found: echo "  ", f
     check found.len == 0
