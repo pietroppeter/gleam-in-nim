@@ -1,5 +1,4 @@
 ## port-part-of: compiler-cli/src/fs/tests.rs
-## port-part-of-note: every test but `create_tar_archive_sets_proper_permissions` (the docs tarball of `gleam publish`, not ported yet)
 ## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -10,9 +9,10 @@
 # `is_inside_git_work_tree` in cli/new.nim, `hardlink_dir` in
 # cli/dependencies.nim, `extract_distro_id` in cli/beam_compiler.nim.
 
-import std/[algorithm, os]
+import std/[algorithm, os, strutils]
 import gleam_in_nim/cli/[beam_compiler, dependencies, fs, new]
 import gleam_in_nim/build/package_loader/gleam_file
+import gleam_in_nim/[flate, io]
 
 proc tempDir(): string =
   result = getTempDir() / "gleam-in-nim-fs-" & $getCurrentProcessId()
@@ -142,4 +142,26 @@ block hardlinkDirSkipsSymlinks:
   doAssert not dirExists(dest / "escape") and not fileExists(dest / "escape")
   removeDir(base)
 
-echo "cli fs: 10 tests passed"
+block createTarArchiveSetsProperPermissions:
+  let compressed = createTarArchive(@[
+    OutputFile(content: Content(kind: ckText, vText: "Hello"), path: "./wibble.txt"),
+    OutputFile(content: Content(kind: ckBinary, vBinary: @[11'u8, 6, 7]), path: "./wobble.bin")])
+  let archive = gunzip(compressed)
+  # Walk the entries: a 512-byte header (name, then the mode in octal at
+  # 100..107), then the data padded to 512 bytes.
+  var offset = 0
+  var names: seq[string]
+  while offset + 512 <= archive.len and archive[offset] != 0:
+    var name, mode, size: string
+    for i in 0 ..< 100:
+      if archive[offset + i] == 0: break
+      name.add char(archive[offset + i])
+    for i in 100 ..< 107: mode.add char(archive[offset + i])
+    for i in 124 ..< 135: size.add char(archive[offset + i])
+    doAssert parseOctInt(mode.strip(chars = {'\0', ' '})) == 0o600,
+      "entry " & name & " has unexpected mode"
+    names.add name
+    offset += 512 + (parseOctInt(size.strip(chars = {'\0', ' '})) + 511) div 512 * 512
+  doAssert names == @["wibble.txt", "wobble.bin"], $names
+
+echo "cli fs: 11 tests passed"

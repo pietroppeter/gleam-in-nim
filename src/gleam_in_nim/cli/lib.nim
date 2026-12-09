@@ -29,6 +29,10 @@ import ./fix as clifix
 import ./docs as clidocs
 import ./exports  # `export` is a keyword in Nim
 import ./build as clibuild
+import ./publish as clipublish
+import ./hex as clihex
+import ./owner as cliowner
+from ../hexpm import RetirementReason, OwnerLevel
 
 const CompilerVersion* = "1.19.2"
 
@@ -440,7 +444,9 @@ const portedCommands* = ["build", "check", "docs build", "format", "run", "test"
                          "export javascript-prelude", "export typescript-prelude",
                          "export package-interface", "export package-information", "new", "fix",
                          "deps download", "deps update", "update", "add", "remove",
-                         "deps list", "deps tree", "deps outdated"]
+                         "deps list", "deps tree", "deps outdated", "publish", "docs publish",
+                         "docs remove", "hex retire", "hex unretire", "hex revert",
+                         "hex owner add", "hex owner transfer", "hex authenticate"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -522,6 +528,31 @@ proc run*(m: Matches, directory: string) =
       skipGithub: m.has("skip_github")), CompilerVersion)
   of "fix":
     clifix.run(findProjectPaths(directory))
+  of "publish":
+    clipublish.command(findProjectPaths(directory), m.has("replace"), m.has("yes"))
+  of "docs publish":
+    clidocs.publish(findProjectPaths(directory))
+  of "docs remove":
+    clidocs.remove(m.get("package").get, m.get("version").get)
+  of "hex retire":
+    let reason = case m.get("reason").get
+      of "other": rrOther
+      of "invalid": rrInvalid
+      of "security": rrSecurity
+      of "deprecated": rrDeprecated
+      else: rrRenamed
+    clihex.retire(m.get("package").get, m.get("version").get, reason, m.get("message"))
+  of "hex unretire":
+    clihex.unretire(m.get("package").get, m.get("version").get)
+  of "hex revert":
+    clihex.revert(findProjectPaths(directory), m.get("package"), m.get("version"))
+  of "hex owner add":
+    let level = if m.get("level").get == "full": olFull else: olMaintainer
+    cliowner.add(m.get("package").get, m.get("username_or_email").get, level)
+  of "hex owner transfer":
+    cliowner.transfer(m.get("package").get, m.get("username_or_email").get)
+  of "hex authenticate":
+    clihex.authenticate()
   else:
     notPorted(name)
 

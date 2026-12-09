@@ -94,3 +94,14 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   a device file found in `src` or `priv` with its own kind of entry. The port's tar writer has
   only regular files and directories, and fails with an error naming the file. A package
   carries none of these. (`tar_builder.nim`.)
+
+- **Opening the browser to sign in to Hex.** Upstream opens the Hex sign-in page with the
+  crate opener: `$BROWSER`, otherwise `xdg-open`, otherwise a copy of the xdg-open script the
+  crate carries. The port tries the first two and, like upstream when the script fails, says
+  nothing; the page's address is printed either way. WSL's browser is not ported.
+  (`cli/hex/auth.nim`, `openBrowser`.)
+
+- **The scrypt work factor of a stored Hex token.** age picks it by timing scrypt on the
+  machine, aiming at one second; the port's scrypt is about 1.8 times slower than the crate's,
+  so it picks a factor one step lower more often. Either compiler reads the other's file
+  (decision 0023). (`age.nim`, `targetScryptWorkFactor`.)

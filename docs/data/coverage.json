@@ -63,9 +63,9 @@
       "rust_code": 9518,
       "rust_tests": 2931,
       "status": "started",
-      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim, cli/http.nim, cli/text_layout.nim, cli/add.nim, cli/remove.nim, cli/toml_edit.nim, cli/lsp.nim, cli/run.nim, cli/config.nim, cli/lib.nim, cli/format.nim, cli/exports.nim, cli/new.nim, cli/fix.nim, cli/publish.nim; clap.nim, zip_writer.nim, tar_builder.nim, gz_encoder.nim, zlib_rs/deflate.nim; tools/gleamc.nim",
+      "nim": "src/gleam_in_nim/cli/compile_package.nim, cli/fs.nim, cli/build.nim, cli/build_lock.nim, cli/beam_compiler.nim, cli/cli.nim, cli/dependencies.nim, cli/http.nim, cli/text_layout.nim, cli/add.nim, cli/remove.nim, cli/toml_edit.nim, cli/lsp.nim, cli/run.nim, cli/config.nim, cli/lib.nim, cli/format.nim, cli/exports.nim, cli/new.nim, cli/fix.nim, cli/publish.nim, cli/hex.nim, cli/hex/auth.nim, cli/owner.nim, cli/docs.nim; clap.nim, zip_writer.nim, tar_builder.nim, gz_encoder.nim, zlib_rs/deflate.nim; tools/gleamc.nim",
       "post": "shipping-a-program",
-      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). The command line (lib.rs and the part of clap it uses, clap.nim): upstream's help snapshot, and 207 command lines (every help, wrong command lines) identical to the reference; format, check, clean, export javascript-prelude, typescript-prelude and package-interface identical on an untidy project (tools/clicheck.nim, in the Smoke workflow). new and fix (new.rs and fix.rs whole; gleam-new-and-fix): 34 cases of gleam new and 18 of gleam fix recorded on the reference give the same files, output and exit code (tests/test_new.nim, tests/test_fix.nim). export escript (its zip deflated as zip 8.6 does, 154 of 154 archives identical to the crate), erlang-shipment, package-information, compile-package with BEAM files: all 12 of upstream's test-commands pass (tests/test_commands.nim, in the Smoke workflow); a build with a rebar3 and a mix dependency gives the reference's files. Dependencies resolved and downloaded (Hex, path and git; deps download, deps update, update; downloading-the-dependencies), add, remove, deps list, tree and outdated (git-add-remove-and-a-tree): 59 of 59 commands of tools/depscheck.nim identical to the reference. export hex-tarball (the tarball part of publish.rs; publishing-a-package): upstream's 10 tests, the tarballs of real Hex packages and of the corpus projects identical to the reference's, but for the order of the requirements, which is random upstream. Not yet: the rest of publish (talking to Hex), the Hex account commands, shell."
+      "notes": "compile-package (identical to the reference on every corpus package, Erlang --no-beam and JavaScript), build (identical build directories on every corpus project, both targets), the build lock, the progress lines, the BEAM compiler bridge and the real file system (ProjectIO), and lsp (the language server over standard input and output; the-server-whole). run, test and dev (run.rs whole): all 20 of upstream's test-output cases give the snapshot's output on the BEAM, Node, Deno and Bun (tests/test_output.nim, in the Smoke workflow). The command line (lib.rs and the part of clap it uses, clap.nim): upstream's help snapshot, and 207 command lines (every help, wrong command lines) identical to the reference; format, check, clean, export javascript-prelude, typescript-prelude and package-interface identical on an untidy project (tools/clicheck.nim, in the Smoke workflow). new and fix (new.rs and fix.rs whole; gleam-new-and-fix): 34 cases of gleam new and 18 of gleam fix recorded on the reference give the same files, output and exit code (tests/test_new.nim, tests/test_fix.nim). export escript (its zip deflated as zip 8.6 does, 154 of 154 archives identical to the crate), erlang-shipment, package-information, compile-package with BEAM files: all 12 of upstream's test-commands pass (tests/test_commands.nim, in the Smoke workflow); a build with a rebar3 and a mix dependency gives the reference's files. Dependencies resolved and downloaded (Hex, path and git; deps download, deps update, update; downloading-the-dependencies), add, remove, deps list, tree and outdated (git-add-remove-and-a-tree): 59 of 59 commands of tools/depscheck.nim identical to the reference. export hex-tarball (the tarball part of publish.rs; publishing-a-package): upstream's 10 tests, the tarballs of real Hex packages and of the corpus projects identical to the reference's, but for the order of the requirements, which is random upstream. publish, docs publish and remove, hex retire, unretire, revert, owner add and transfer, authenticate, and signing in (hex.rs, owner.rs, hex/auth.rs; talking-to-hex): 45 scenarios run by both compilers against a local stand-in for Hex, with a terminal for the prompts, give the same output, requests and files (tests/differential/hexcli), and credentials stored by either are read by the other. Not yet: shell."
     },
     {
       "module": "compiler-core/(lib)",
@@ -212,10 +212,10 @@
       "stage": "build",
       "rust_code": 41,
       "rust_tests": 0,
-      "status": "planned",
-      "nim": "",
-      "post": "",
-      "notes": ""
+      "status": "done",
+      "nim": "src/gleam_in_nim/encryption.nim; age.nim, crypto/ (decision 0023)",
+      "post": "talking-to-hex",
+      "notes": "encryption.rs whole, on a port of the part of the crate age 0.12.1 Gleam uses (a passphrase, armored). Encrypting with one side and decrypting with the other works both ways, and 3,375 broken files give the same result or the same kind of error as the crate (tests/differential/age)."
     },
     {
       "module": "compiler-core/erlang",
@@ -252,10 +252,10 @@
       "stage": "build",
       "rust_code": 454,
       "rust_tests": 0,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/hex.nim; tar.nim (a port of the tar crate, decision 0020)",
-      "post": "downloading-the-dependencies",
-      "notes": "The Downloader: tarballs into the global cache, sources into build/packages; identical to gleam-core on 306 real Hex packages, 600 broken and 27 crafted (unpacking-a-package). get_package_release, Error::hex, with upstream's 2 tests (downloading-the-dependencies). Publishing, owners, retiring and API keys are not ported yet."
+      "post": "talking-to-hex",
+      "notes": "The Downloader: tarballs into the global cache, sources into build/packages; identical to gleam-core on 306 real Hex packages, 600 broken and 27 crafted (unpacking-a-package). get_package_release, Error::hex, with upstream's 2 tests (downloading-the-dependencies). Publishing, documentation, owners, retiring and API keys (talking-to-hex): the whole file."
     },
     {
       "module": "compiler-core/io",
@@ -472,10 +472,10 @@
       "stage": "build",
       "rust_code": 3046,
       "rust_tests": 1711,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/hexpm/version.nim, hexpm/version/lexer.nim, hexpm/version/parser.nim, version_ranges.nim, hexpm.nim, hexpm/proto.nim; flate.nim, crypto/ (decision 0018)",
       "post": "reading-the-hex-registry",
-      "notes": "So far: versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The repository side of the client (reading the signed registry, checking tarballs) is ported and identical to the crate on 1,510 real Hex records; of the API side, the request for one release (with ReleaseMeta, read from JSON); publishing and accounts are not ported yet."
+      "notes": "Versions and requirements, identical to the Rust crate on 2.4 million random cases; their ranges are now the translation of the crate version-ranges (decision 0017). The repository side of the client (reading the signed registry, checking tarballs) is ported and identical to the crate on 1,510 real Hex records; of the API side, the request for one release (with ReleaseMeta, read from JSON); and the rest of the API (publishing a release or its documentation, retiring, owners, API keys, OAuth, the user): every request and answer of 2,725 cases identical to the crate, upstream's 50 tests in src/tests.rs pass (talking-to-hex)."
     },
     {
       "module": "language-server",

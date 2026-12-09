@@ -1,0 +1,5 @@
+files written by rust, decrypted by rust: 40 of 40 round trips
+files written by rust, decrypted by nim: 40 of 40 round trips
+files written by nim, decrypted by rust: 40 of 40 round trips
+files written by nim, decrypted by nim: 40 of 40 round trips
+mutants: 3375 of 3375 identical (1116 Io, 950 InvalidHeader, 686 UnknownFormat, 257 OK, 154 DecryptionFailed, 123 ExcessiveWork, 56 NoMatchingKeys, 33 InvalidMac)

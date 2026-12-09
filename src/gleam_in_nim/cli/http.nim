@@ -16,7 +16,8 @@
 ## says so). Like reqwest, it trusts the system's certificates, adds the one
 ## of `GLEAM_CACERTS_PATH` when it is set, and goes through the proxy of
 ## `HTTPS_PROXY` (or `https_proxy`, `ALL_PROXY`) unless `NO_PROXY` lists the
-## host. Android's own trust store is not ported. The client is made anew
+## host. Like reqwest, a request without an `accept` header gets `*/*`.
+## Android's own trust store is not ported. The client is made anew
 ## for each request, where upstream keeps one in a `OnceLock`.
 import std/[options, os, strutils, uri]
 import ../[error, hexpm, io]
@@ -88,6 +89,8 @@ method send*(self: CliHttpClient, request: HttpRequest): HttpResponse =
     defer: client.close()
     let headers = newHttpHeaders()
     for (key, value) in request.headers: headers.add(key, value)
+    # reqwest's default headers, put in when the request has none of its own
+    if not headers.hasKey("accept"): headers["accept"] = "*/*"
     var body = newString(request.body.len)
     for i, b in request.body: body[i] = char(b)
     let response =
