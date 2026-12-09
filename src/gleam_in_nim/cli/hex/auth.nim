@@ -19,18 +19,14 @@
 ##
 ## - The tokio runtime is gone: requests are sent one after the other, and
 ##   the poll waits with `sleep`.
-## - `opener::open_browser` is ported for what Gleam needs: `$BROWSER` when it
-##   is set, otherwise `xdg-open`. Upstream falls back to a copy of the
-##   xdg-open script that the crate carries; the port does not carry it, and
-##   says nothing if `xdg-open` cannot be started (upstream's fallback runs
-##   detached, so its failure is silent too). WSL's browser is not ported.
+## - `opener::open_browser` is `opener.nim` (Linux and other Unixes, not WSL).
 ## - `credentials.toml` is written as `toml::to_string` writes this struct:
 ##   the four strings in toml_writer's default style (a multi-line basic
 ##   string for the armored token).
 
-import std/[nativesockets, options, os, osproc, strutils]
+import std/[nativesockets, options, os, strutils]
 from std/unicode import runeLen
-import ../../[encryption, error, hexpm, paths, toml_de]
+import ../../[encryption, error, hexpm, opener, paths, toml_de]
 from ../../toml import `$`
 import ../../crypto/sha2
 import ../../error/file_io
@@ -69,23 +65,6 @@ proc writeCredentials*(credentials: Credentials): WriteActionCredentials
 proc newHexAuthentication*(http: HttpClient, hexConfig: Config): HexAuthentication =
   HexAuthentication(http: http, localPassword: none(string), hexConfig: hexConfig)
 
-# --- opener::open_browser -------------------------------------------------------
-
-proc openBrowser(uri: string): bool =
-  ## Starts the browser on `uri`, detached; false when it cannot be started.
-  let browser = getEnv("BROWSER")
-  try:
-    if existsEnv("BROWSER"):
-      discard startProcess(browser, args = [uri], options = {poUsePath, poDaemon})
-    else:
-      try:
-        discard startProcess("xdg-open", args = [uri], options = {poUsePath, poDaemon})
-      except OSError:
-        discard
-    true
-  except OSError:
-    false
-
 proc sendUserToOauthVerificationUrl(deviceAuthorisation: OAuthDeviceAuthorisation) =
   ## The code first, then Enter opens the browser, so the browser window does
   ## not hide the code.
@@ -94,12 +73,12 @@ proc sendUserToOauthVerificationUrl(deviceAuthorisation: OAuthDeviceAuthorisatio
     "\n\nVerify this code matches what is shown in your browser.\n\nPress Enter to open " & uri
   var line: string
   discard stdin.readLine(line)
-  if not openBrowser(uri):
+  if openBrowser(uri).isSome:
     echo "\nFailed to open the browser, please navigate to " & uri
 
 # --- credentials.toml -----------------------------------------------------------
 
-func tomlString(s: string): string =
+func tomlString*(s: string): string =
   ## toml_writer's `TomlStringBuilder::as_default` for the strings written
   ## here: a basic string when nothing needs escaping and there is no newline,
   ## a literal one when only backslashes or double quotes would, a multi-line

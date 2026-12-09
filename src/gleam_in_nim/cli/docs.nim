@@ -1,5 +1,5 @@
-## port-part-of: compiler-cli/src/docs.rs
-## (`remove`, `build`, `build_documentation` and `publish`; not yet `open_docs`)
+## port-of: compiler-cli/src/docs.rs
+## (`remove`, `build`, `open_docs`, `build_documentation` and `publish`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -14,7 +14,7 @@
 ## Errors: `CompileFailure` is raised, as in `build.nim`.
 
 import std/[options, tables, times]
-import ../[build, config, docs, io, manifest, package_interface, paths]
+import ../[build, config, docs, error, io, manifest, opener, package_interface, paths]
 import ../analyse/inferred
 import ../build/[module, project_compiler]
 import ../typ/module_interface
@@ -68,6 +68,14 @@ proc buildDocumentation*(paths: ProjectPaths, config: PackageConfig,
     vText: fromPackage(compiled.config, compiled.modules, compiled.cachedModuleNames,
                        cachedModules[]).toPrettyJson))
 
+proc openDocs(path: string) =
+  ## Opens the indicated path in the default program configured by the system
+  ## (`opener::open`: `xdg-open`).
+  let failed = opener.open(path)
+  if failed.isSome:
+    raise compileFailure(Error(kind: ekFailedToOpenDocs,
+      vFailedToOpenDocs: ErrorFailedToOpenDocs(path: path, error: $failed.get)))
+
 proc build*(paths: ProjectPaths, options: BuildOptions, renderingTimestamp = getTime()) =
   let config = readRootConfig(paths)
 
@@ -116,6 +124,9 @@ proc build*(paths: ProjectPaths, options: BuildOptions, renderingTimestamp = get
 
   let indexHtml = io.joinPath(output, "index.html")
   echo "\nThe documentation for " & config.name & " has been rendered to \n" & indexHtml
+
+  if options.open:
+    openDocs(indexHtml)
 
 proc publish*(paths: ProjectPaths) =
   let config = readRootConfig(paths)

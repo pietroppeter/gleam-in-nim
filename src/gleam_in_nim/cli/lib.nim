@@ -32,6 +32,8 @@ import ./build as clibuild
 import ./publish as clipublish
 import ./hex as clihex
 import ./owner as cliowner
+import ./shell as clishell
+import ./panic
 from ../hexpm import RetirementReason, OwnerLevel
 
 const CompilerVersion* = "1.19.2"
@@ -446,7 +448,7 @@ const portedCommands* = ["build", "check", "docs build", "format", "run", "test"
                          "deps download", "deps update", "update", "add", "remove",
                          "deps list", "deps tree", "deps outdated", "publish", "docs publish",
                          "docs remove", "hex retire", "hex unretire", "hex revert",
-                         "hex owner add", "hex owner transfer", "hex authenticate"]
+                         "hex owner add", "hex owner transfer", "hex authenticate", "shell"]
   ## The commands `run` can do so far, by their path of subcommands.
 
 proc run*(m: Matches, directory: string) =
@@ -460,7 +462,6 @@ proc run*(m: Matches, directory: string) =
   of "check":
     commandCheck(findProjectPaths(directory), m.optionalTarget)
   of "docs build":
-    # `--open` is accepted; opening a browser is not ported (cli/docs.nim).
     clidocs.build(findProjectPaths(directory),
                   clidocs.BuildOptions(open: m.has("open"), target: m.optionalTarget))
   of "format":
@@ -553,6 +554,8 @@ proc run*(m: Matches, directory: string) =
     cliowner.transfer(m.get("package").get, m.get("username_or_email").get)
   of "hex authenticate":
     clihex.authenticate()
+  of "shell":
+    clishell.command(findProjectPaths(directory))
   else:
     notPorted(name)
 
@@ -589,3 +592,8 @@ proc main*() =
     # The file system's `Error::FileIo`, outside the build.
     stderr.write Error(kind: ekFileIo, vFileIo: failure.error).prettyString
     quit 1
+  except Exception as bug:
+    # A Defect, or an exception nothing else catches: a bug in the port, where
+    # upstream would panic (`panic::add_handler`). Rust exits with 101 then.
+    printCompilerBugMessage(bug)
+    quit 101
