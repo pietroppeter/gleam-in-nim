@@ -74,7 +74,8 @@ type
 
 func newErlangModuleName*(gleamModuleName: string): ErlangModuleName =
   ## `ErlangModuleName::new`
-  ErlangModuleName(name: gleamModuleName.replace("/", "@"))
+  if '/' notin gleamModuleName: ErlangModuleName(name: gleamModuleName)
+  else: ErlangModuleName(name: gleamModuleName.replace("/", "@"))
 
 func erlang*(_: typedesc[ErlangModuleName]): ErlangModuleName = ErlangModuleName(name: "erlang")
 func binary*(_: typedesc[ErlangModuleName]): ErlangModuleName = ErlangModuleName(name: "binary")
@@ -652,12 +653,12 @@ template invalid(self: ErlangSourceBuilder, expected: string) =
   ## `invalid_code_for_position!(self, expected)`
   invalidCodeForPosition(self.errorWithPosition(expected))
 
-template top(self: ErlangSourceBuilder): untyped = self.position[^1]
+template top(self: ErlangSourceBuilder): untyped = self.position[self.position.high]
   ## `self.position.last_mut()`, when there is one.
 
 func isAt(self: ErlangSourceBuilder, kind: ErlangSourceBuilderPositionKind): bool =
   ## Whether the last position is of this kind.
-  self.position.len > 0 and self.position[^1].kind == kind
+  self.position.len > 0 and self.position[self.position.high].kind == kind
 
 # The helpers upstream declares after the trait implementation come first here,
 # because Nim wants a proc declared before its use. They are in upstream's order.
@@ -779,6 +780,8 @@ func escapeLiteralStringContent(content: string): string =
   # Upstream uses the regular expression `(\\+)(u)` and a replacement function.
   # `\\u`-s should not be affected, so that "\\u..." is not converted to
   # "\\x...": a `u` becomes an `x` only after an odd number of backslashes.
+  if '\\' notin content: return content
+  result = newStringOfCap(content.len)
   var i = 0
   while i < content.len:
     if content[i] == '\\':
@@ -795,6 +798,7 @@ func escapeLiteralStringContent(content: string): string =
       inc i
 
 func isErlangReservedWord(name: string): bool =
+  if name.len > 7: return false # the longest is `andalso`; most names are longer
   case name
   of "!", "receive", "bnot", "div", "rem", "band", "bor", "bxor", "bsl", "bsr", "not", "and",
      "or", "xor", "orelse", "andalso", "when", "end", "fun", "try", "catch", "after", "begin",
@@ -819,9 +823,29 @@ func quoteAtomName(name: string): string =
     # Escape because of characters contained
     "'" & name & "'"
 
+proc addInt(code: var string, number: BigInt) =
+  ## `$number`, without the long division of `bigints` when the number fits
+  ## a machine integer, as nearly every literal does.
+  when not defined(js):
+    let small = toInt[int64](number)
+    if small.isSome:
+      code.addInt small.get
+      return
+  code.add $number
+
+proc addAtom(code: var string, name: string) =
+  ## `code.add quoteAtomName(name)`, without the string in between.
+  if isErlangReservedWord(name) or not atomNameRegexIsMatch(name):
+    code.add '\''
+    code.add name
+    code.add '\''
+  else:
+    code.add name
+
 proc pushIndentation(self: var ErlangSourceBuilder) =
-  for _ in 0 ..< self.indentation:
-    self.code.add ' '
+  let start = self.code.len
+  self.code.setLen start + self.indentation
+  for i in start ..< self.code.len: self.code[i] = ' '
 
 proc popLeftoverItems(self: var ErlangSourceBuilder) =
   ## This has to be called before any `new_x` function. This takes care of
@@ -1329,7 +1353,7 @@ proc escapeStringContent(self: ErlangSourceBuilder, content: string): string =
   if self.position.len == 0:
     raiseAssert "escaping string in the top level scope"
 
-  case self.position[^1].kind
+  case self.position[self.position.high].kind
   of posFunctionSpec, posTypeSpec, posFunctionType, posNamedType, posUnionType,
      posRecordAttribute, posTupleType:
     self.invalid("escaping string")
@@ -1368,7 +1392,7 @@ proc newCaseClause(self: var ErlangSourceBuilder) =
     self.indentation += INDENT
   else:
     self.code.add ";\n\n"
-  self.code.add " ".repeat(self.indentation)
+  self.pushIndentation()
 
 proc newMapField(self: var ErlangSourceBuilder) =
   self.popLeftoverItems()
@@ -1380,7 +1404,7 @@ proc newMapField(self: var ErlangSourceBuilder) =
     self.code.add '\n'
   else:
     self.code.add ",\n"
-  self.code.add " ".repeat(self.indentation)
+  self.pushIndentation()
 
 proc newClauseGuard(self: var ErlangSourceBuilder) =
   self.popLeftoverItems()
@@ -1496,7 +1520,12 @@ proc docContent(self: var ErlangSourceBuilder, content: DocContent) =
   # all sorts of unescaped characters.
   of dcString:
     self.code.add "~\""
-    self.code.add content.vString.replace("\\", "\\\\").replace("\"", "\\\"")
+    # `.replace("\\", "\\\\").replace("\"", "\\\"")`, in one pass.
+    for c in content.vString:
+      case c
+      of '\\': self.code.add "\\\\"
+      of '"': self.code.add "\\\""
+      else: self.code.add c
     self.code.add '"'
 
 
@@ -1549,7 +1578,7 @@ proc moduleDeclaration*(self: var ErlangSourceBuilder, moduleName: ErlangModuleN
   ## Adds to the module a `-module` attribute with the given name.
   self.newTopLevelForm()
   self.code.add "-module("
-  self.code.add quoteAtomName(moduleName.name)
+  self.code.addAtom(moduleName.name)
   self.code.add ").\n"
 
 proc intoOutput*(self: var ErlangSourceBuilder): string =
@@ -1591,7 +1620,7 @@ proc exportAttribute*(self: var ErlangSourceBuilder, exported: openArray[(string
     else:
       self.code.add ", "
 
-    self.code.add quoteAtomName(name)
+    self.code.addAtom(name)
     self.code.add '/'
     self.code.add $arity
   self.code.add "]).\n"
@@ -1624,7 +1653,7 @@ proc exportTypeAttribute*(self: var ErlangSourceBuilder, exported: openArray[(st
     else:
       self.code.add ", "
 
-    self.code.add quoteAtomName(name)
+    self.code.addAtom(name)
     self.code.add '/'
     self.code.add $arity
   self.code.add "]).\n"
@@ -1738,7 +1767,7 @@ proc startRecordAttribute*(self: var ErlangSourceBuilder, recordName: string): U
   ## ```
   self.newTopLevelForm()
   self.code.add "-record("
-  self.code.add quoteAtomName(recordName)
+  self.code.addAtom(recordName)
   self.code.add ", {"
   self.indentation += INDENT
   self.position.add inRecordAttribute(first = true)
@@ -1785,7 +1814,7 @@ proc startFunctionSpec*(self: var ErlangSourceBuilder, name: string, arity: int)
   ## ```
   self.newTopLevelForm()
   self.code.add "\n-spec "
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.position.add inFunctionSpec()
 
 proc endFunctionSpec*(self: var ErlangSourceBuilder, functionSpec: Unit) =
@@ -1824,7 +1853,7 @@ proc startTypeSpec*(self: var ErlangSourceBuilder, opaque: bool, name: string,
   self.newTopLevelForm()
   self.code.add '\n'
   self.code.add(if opaque: "-opaque " else: "-type ")
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.code.add '('
 
   var first = true
@@ -1938,7 +1967,7 @@ proc startCustomNamedType*(self: var ErlangSourceBuilder, name: string): Unit =
   ## ```
   self.newType()
   self.position.add inNamedType(first = true)
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.code.add '('
 
 proc endNamedType*(self: var ErlangSourceBuilder, namedType: Unit) =
@@ -1966,9 +1995,9 @@ proc startRemoteNamedType*(self: var ErlangSourceBuilder, module: ErlangModuleNa
   ## ```
   self.newType()
   self.position.add inNamedType(first = true)
-  self.code.add quoteAtomName(module.name)
+  self.code.addAtom(module.name)
   self.code.add ':'
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.code.add '('
 
 proc endRemoteNamedType*(self: var ErlangSourceBuilder, namedType: Unit) =
@@ -2073,7 +2102,7 @@ proc literalAtomType*(self: var ErlangSourceBuilder, name: string) =
   ## () -> nil.
   ## ```
   self.newType()
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
 
 proc startFunction*(self: var ErlangSourceBuilder, location: SrcSpan, name: string, arity: int,
                     argumentsNames: openArray[(SrcSpan, string)]): Unit =
@@ -2102,7 +2131,7 @@ proc startFunction*(self: var ErlangSourceBuilder, location: SrcSpan, name: stri
   ## ```
   self.newTopLevelForm()
   self.code.add '\n'
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.code.add '('
 
   var first = true
@@ -2222,9 +2251,9 @@ proc startRemoteCall*(self: var ErlangSourceBuilder, location: SrcSpan, module: 
   self.wrapIfBeingCalled()
 
   self.newExpression()
-  self.code.add quoteAtomName(module.name)
+  self.code.addAtom(module.name)
   self.code.add ':'
-  self.code.add quoteAtomName(function)
+  self.code.addAtom(function)
   self.position.add inFunctionCall(
     expected = expectCallArguments(first = true), calledItemNeedsWrapping = false)
 
@@ -2723,9 +2752,9 @@ proc functionReference*(self: var ErlangSourceBuilder, location: SrcSpan,
   self.newExpression()
   self.code.add "fun "
   if module.isSome:
-    self.code.add quoteAtomName(module.get.name)
+    self.code.addAtom(module.get.name)
     self.code.add ':'
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
   self.code.add '/'
   self.code.add $arity
 
@@ -2854,7 +2883,7 @@ proc atomPattern*(self: var ErlangSourceBuilder, location: SrcSpan, name: string
   ## % ^^ This here!
   ## ```
   self.newPattern()
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
 
 proc startTuplePattern*(self: var ErlangSourceBuilder, location: SrcSpan): Unit =
   ## This starts a tuple pattern.
@@ -2999,7 +3028,7 @@ proc intExpression*(self: var ErlangSourceBuilder, location: SrcSpan, number: Bi
   ## ```
   self.doNotWrapIfSegmentValueOrSize()
   self.newExpression()
-  self.code.add $number
+  self.code.addInt number
 
 proc floatExpression*(self: var ErlangSourceBuilder, location: SrcSpan, number: float64) =
   ## This creates a float literal from the given value.
@@ -3034,7 +3063,7 @@ proc atomExpression*(self: var ErlangSourceBuilder, location: SrcSpan, name: str
   ## wibble.
   ## ```
   self.newExpression()
-  self.code.add quoteAtomName(name)
+  self.code.addAtom(name)
 
 
 # --- ErlangBinaryBuilder ------------------------------------------------------------------------
@@ -3412,12 +3441,12 @@ template invalid(self: ErlangBinaryBuilder, expected: string) =
   ## `invalid_code_for_position!(self, expected)`
   invalidCodeForPosition(self.errorWithPosition(expected))
 
-template top(self: ErlangBinaryBuilder): untyped = self.position[^1]
+template top(self: ErlangBinaryBuilder): untyped = self.position[self.position.high]
   ## `self.current_position()`, when there is one.
 
 func isAt(self: ErlangBinaryBuilder, kind: BinaryBuilderPositionKind): bool =
   ## Whether the last position is of this kind.
-  self.position.len > 0 and self.position[^1].kind == kind
+  self.position.len > 0 and self.position[self.position.high].kind == kind
 
 proc popCurrentPosition(self: var ErlangBinaryBuilder) =
   ## Upstream this returns the position, an `Option`. Here the callers read
@@ -4669,7 +4698,7 @@ proc floatPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, number: flo
 
 proc isSegmentValue(self: ErlangBinaryBuilder): bool =
   ## (upstream writes this `match` twice, in `string_pattern` and in `string`)
-  self.isAt(bpBitArraySegment) and self.position[^1].vBitArraySegment.expected.kind == bsValue
+  self.isAt(bpBitArraySegment) and self.position[self.position.high].vBitArraySegment.expected.kind == bsValue
 
 proc stringPattern*(self: var ErlangBinaryBuilder, location: SrcSpan, content: string) =
   # With strings we want to be careful. If a string is generated as the

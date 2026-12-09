@@ -286,6 +286,13 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   suggestions walk every importable module. A type is never changed once built (only its
   variables are), so a step that would rebuild it unchanged (`instantiate` of a type with no
   generic variable) returns it. From [A faster type checker](../devlog/a-faster-type-checker/).
+  `let x = expression.vCall` copies the variant's whole subtree when the argument is not a
+  `var`: write `template x: untyped = expression.vCall` (or `let x {.cursor.} = ...`; a template
+  named `variant` or `value` can clash with a macro or a field, use the cursor there).
+  `for side in [a[], b[]]` copies both trees into the array: loop over the refs. A check that
+  depends only on types (a name, a variant) is done once for every type, not at every value
+  (`metadata.nim`'s `checkShapesOnce`). From
+  [Faster caches and Erlang](../devlog/faster-caches-and-erlang/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and
