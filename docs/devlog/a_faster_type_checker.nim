@@ -254,6 +254,17 @@ block:
     optCssTheme()
   nbTable u
 
+proc fewer(a, b: float): string = $int(round(100 * (a - b) / a))
+nbText: """
+The corpus build takes """ & fewer(before["port"]["corpus"].getFloat, after["port"]["corpus"].getFloat) &
+  """ per cent less time, and the session of `alii__arc`, which is mostly the compile of the
+project when it opens, """ & fewer(before["port"]["lsp"]["alii__arc"].getFloat,
+  after["port"]["lsp"]["alii__arc"].getFloat) & """ per cent less. The standard library and the
+other two sessions moved by less than a tenth, about as much as gleam's own times moved between
+the two runs: their typing was a small share to begin with, and the rest of their time is in the
+other steps of the phase.
+"""
+
 nbNote("""
 Every output is the same. The corpus difftest finds the port's Erlang and JavaScript identical
 to the reference's on every package with goldens; `tools/wildtypes.nim` types every package
