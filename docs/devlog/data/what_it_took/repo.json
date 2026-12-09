@@ -1,0 +1,90 @@
+{
+ "head": "a484a8b",
+ "commits": {
+  "total": 563,
+  "merges": 252,
+  "by_day": {
+   "2026-11-12": 114,
+   "2026-12-02": 170,
+   "2026-12-08": 234,
+   "2026-12-09": 45
+  },
+  "hours_by_day": {
+   "2026-11-12": 6,
+   "2026-12-02": 6,
+   "2026-12-08": 19,
+   "2026-12-09": 13
+  },
+  "authors": {
+   "Pietro Peterlongo": 162,
+   "Claude": 401
+  },
+  "by_hand": [
+   "Initial commit"
+  ],
+  "model_trailers": {
+   "Claude Opus 5.5": 328,
+   "Claude Fable 5.2": 99
+  }
+ },
+ "insertions_first_parent": 800380,
+ "nim": {
+  "src": {
+   "files": 205,
+   "lines": 106417,
+   "code": 78520
+  },
+  "tests": {
+   "files": 111,
+   "lines": 13343,
+   "code": 10416
+  },
+  "tools": {
+   "files": 60,
+   "lines": 11085,
+   "code": 8918
+  },
+  "docs": {
+   "files": 139,
+   "lines": 33616,
+   "code": 26111
+  }
+ },
+ "rust": {
+  "code": 135313,
+  "tests": 98868,
+  "modules": 45
+ },
+ "posts": {
+  "total": 113,
+  "kinds": {
+   "research": 19,
+   "port": 74,
+   "side": 10,
+   "tooling": 8,
+   "plan": 2
+  },
+  "by_day": {
+   "12 Nov 2026": 24,
+   "2 Dec 2026": 21,
+   "8 Dec 2026": 58,
+   "9 Dec 2026": 10
+  }
+ },
+ "decisions": 24,
+ "upstream_tests": {
+  "total": 6283,
+  "replayed": 6210
+ },
+ "roadmap": {
+  "phases": 8,
+  "steps": 82,
+  "done": 79,
+  "milestones": 8,
+  "open": [
+   "io-config-metadata",
+   "remaining-commands",
+   "final-audit"
+  ]
+ }
+}

@@ -1,0 +1,1150 @@
+[
+ {
+  "number": 1,
+  "created": "2026-11-12T04:03:36Z",
+  "merged": "2026-11-12T04:04:45Z",
+  "state": "closed",
+  "title": "Roadmap: the workflow step is done"
+ },
+ {
+  "number": 2,
+  "created": "2026-11-12T04:05:49Z",
+  "merged": "2026-11-12T07:40:22Z",
+  "state": "closed",
+  "title": "The port plan: reference pin, roadmap, and two explainers"
+ },
+ {
+  "number": 3,
+  "created": "2026-11-12T04:05:53Z",
+  "merged": "2026-11-12T04:09:48Z",
+  "state": "closed",
+  "title": "Devlog: The BEAM, explained"
+ },
+ {
+  "number": 4,
+  "created": "2026-11-12T04:06:00Z",
+  "merged": "2026-11-12T04:07:32Z",
+  "state": "closed",
+  "title": "Gleam, its people, its decisions, and a corpus of real programs"
+ },
+ {
+  "number": 5,
+  "created": "2026-11-12T04:07:22Z",
+  "merged": "2026-11-12T04:11:11Z",
+  "state": "closed",
+  "title": "Devlog: Elm, the other parent"
+ },
+ {
+  "number": 6,
+  "created": "2026-11-12T04:09:27Z",
+  "merged": "2026-11-12T04:12:20Z",
+  "state": "closed",
+  "title": "Other rewrites, and how this port is developed: two posts, decisions, porting guide, port tools"
+ },
+ {
+  "number": 7,
+  "created": "2026-11-12T04:12:42Z",
+  "merged": "2026-11-12T12:27:18Z",
+  "state": "closed",
+  "title": "Port the lexer, with an oracle to check it token for token"
+ },
+ {
+  "number": 8,
+  "created": "2026-11-12T07:33:54Z",
+  "merged": "2026-11-12T07:35:12Z",
+  "state": "closed",
+  "title": "Roadmap page: milestones, done-when and owner"
+ },
+ {
+  "number": 9,
+  "created": "2026-11-12T07:35:20Z",
+  "merged": "2026-11-12T12:31:11Z",
+  "state": "closed",
+  "title": "Link checker and drift counter, in CI"
+ },
+ {
+  "number": 10,
+  "created": "2026-11-12T07:36:29Z",
+  "merged": "2026-11-12T12:42:17Z",
+  "state": "closed",
+  "title": "Licence: Apache-2.0 for the whole repository"
+ },
+ {
+  "number": 11,
+  "created": "2026-11-12T07:40:05Z",
+  "merged": "2026-11-12T12:25:16Z",
+  "state": "closed",
+  "title": "Port the pretty printer, with its explainer"
+ },
+ {
+  "number": 12,
+  "created": "2026-11-12T07:40:13Z",
+  "merged": "2026-11-12T12:41:08Z",
+  "state": "closed",
+  "title": "Port the Erlang term format encoder"
+ },
+ {
+  "number": 13,
+  "created": "2026-11-12T12:26:37Z",
+  "merged": "2026-11-12T12:28:10Z",
+  "state": "closed",
+  "title": "Every page shows its nimib source; devlog posts show their letter"
+ },
+ {
+  "number": 14,
+  "created": "2026-11-12T12:34:18Z",
+  "merged": "2026-11-12T12:36:44Z",
+  "state": "closed",
+  "title": "What a lexer is: first post of a from-scratch series on compiler stages"
+ },
+ {
+  "number": 15,
+  "created": "2026-11-12T12:37:49Z",
+  "merged": "2026-11-12T12:40:53Z",
+  "state": "closed",
+  "title": "Reference outputs for the corpus, with their explainer"
+ },
+ {
+  "number": 16,
+  "created": "2026-11-12T12:39:34Z",
+  "merged": "2026-11-12T14:45:30Z",
+  "state": "closed",
+  "title": "Port the error renderer, with its explainer"
+ },
+ {
+  "number": 17,
+  "created": "2026-11-12T12:40:15Z",
+  "merged": "2026-11-12T12:43:47Z",
+  "state": "closed",
+  "title": "Erlang in CI: run compiled output on the BEAM and on Node"
+ },
+ {
+  "number": 18,
+  "created": "2026-11-12T12:41:43Z",
+  "merged": "2026-11-12T12:46:55Z",
+  "state": "closed",
+  "title": "What a parser is: part two of the series on compiler stages"
+ },
+ {
+  "number": 19,
+  "created": "2026-11-12T12:47:48Z",
+  "merged": "2026-11-12T12:49:14Z",
+  "state": "closed",
+  "title": "Names and scopes: part three of the series on compiler stages"
+ },
+ {
+  "number": 20,
+  "created": "2026-11-12T12:47:49Z",
+  "merged": "2026-11-12T12:51:26Z",
+  "state": "closed",
+  "title": "The untyped syntax tree, line numbers and ModuleExtra"
+ },
+ {
+  "number": 21,
+  "created": "2026-11-12T12:53:34Z",
+  "merged": "2026-11-12T12:54:58Z",
+  "state": "closed",
+  "title": "What a type checker is: part four of the series (and a fix for two posts lettered R)"
+ },
+ {
+  "number": 22,
+  "created": "2026-11-12T12:53:49Z",
+  "merged": "2026-11-12T17:31:47Z",
+  "state": "closed",
+  "title": "difftest: compare a candidate with the corpus goldens (--cases)"
+ },
+ {
+  "number": 23,
+  "created": "2026-11-12T17:34:02Z",
+  "merged": "2026-12-02T14:02:29Z",
+  "state": "closed",
+  "title": "Port Hex versions and requirements, with their explainer"
+ },
+ {
+  "number": 24,
+  "created": "2026-11-12T17:34:36Z",
+  "merged": "2026-12-02T10:17:40Z",
+  "state": "closed",
+  "title": "Checking a case: part five of the series on compiler stages"
+ },
+ {
+  "number": 25,
+  "created": "2026-11-12T17:36:37Z",
+  "merged": null,
+  "state": "closed",
+  "title": "Hex versions and requirements, with the set of ranges under them"
+ },
+ {
+  "number": 26,
+  "created": "2026-11-12T17:37:15Z",
+  "merged": "2026-11-12T17:38:08Z",
+  "state": "closed",
+  "title": "How the Gleam compiler is made: tabelline tables and a row for Roc"
+ },
+ {
+  "number": 27,
+  "created": "2026-11-12T17:47:50Z",
+  "merged": "2026-11-12T17:49:35Z",
+  "state": "closed",
+  "title": "Port the Erlang source builder, with an oracle that replays calls on the real one"
+ },
+ {
+  "number": 28,
+  "created": "2026-12-02T10:14:41Z",
+  "merged": "2026-12-02T10:31:21Z",
+  "state": "closed",
+  "title": "Roadmap: owners for the steps in progress, and the rule to claim a step first"
+ },
+ {
+  "number": 29,
+  "created": "2026-12-02T10:14:49Z",
+  "merged": "2026-12-02T10:18:18Z",
+  "state": "closed",
+  "title": "Side quests: Along the way, the post kind side, and their rule"
+ },
+ {
+  "number": 30,
+  "created": "2026-12-02T10:24:14Z",
+  "merged": "2026-12-02T10:29:16Z",
+  "state": "closed",
+  "title": "Port the parser, checked tree for tree against the Rust parser"
+ },
+ {
+  "number": 31,
+  "created": "2026-12-02T10:26:25Z",
+  "merged": "2026-12-02T10:34:10Z",
+  "state": "closed",
+  "title": "What code generation is: part six of the series on compiler stages"
+ },
+ {
+  "number": 32,
+  "created": "2026-12-02T10:27:10Z",
+  "merged": "2026-12-02T13:59:06Z",
+  "state": "closed",
+  "title": "Port the formatter, with its explainer"
+ },
+ {
+  "number": 33,
+  "created": "2026-12-02T10:29:16Z",
+  "merged": "2026-12-02T10:34:44Z",
+  "state": "closed",
+  "title": "Port the typed syntax tree and its visitor"
+ },
+ {
+  "number": 34,
+  "created": "2026-12-02T10:31:46Z",
+  "merged": "2026-12-02T13:51:41Z",
+  "state": "closed",
+  "title": "Roadmap: claim infer-core"
+ },
+ {
+  "number": 35,
+  "created": "2026-12-02T10:34:03Z",
+  "merged": "2026-12-02T13:56:41Z",
+  "state": "closed",
+  "title": "The resolver's oracle, and what it found about the reference"
+ },
+ {
+  "number": 36,
+  "created": "2026-12-02T13:53:20Z",
+  "merged": "2026-12-02T14:19:04Z",
+  "state": "closed",
+  "title": "Port the Erlang abstract format builder, with its explainer"
+ },
+ {
+  "number": 37,
+  "created": "2026-12-02T13:59:26Z",
+  "merged": "2026-12-02T14:07:46Z",
+  "state": "closed",
+  "title": "Port source maps, with their explainer"
+ },
+ {
+  "number": 38,
+  "created": "2026-12-02T14:01:44Z",
+  "merged": "2026-12-02T14:08:23Z",
+  "state": "closed",
+  "title": "Syntax errors as gleam prints them (milestone M1)"
+ },
+ {
+  "number": 39,
+  "created": "2026-12-02T14:03:23Z",
+  "merged": "2026-12-02T14:04:44Z",
+  "state": "closed",
+  "title": "Roadmap: claim the step that reads TOML"
+ },
+ {
+  "number": 40,
+  "created": "2026-12-02T14:05:30Z",
+  "merged": "2026-12-02T14:45:26Z",
+  "state": "closed",
+  "title": "Type inference, part one: the analysis oracle and the type errors as data"
+ },
+ {
+  "number": 41,
+  "created": "2026-12-02T14:08:03Z",
+  "merged": "2026-12-02T14:11:56Z",
+  "state": "closed",
+  "title": "Roadmap: claim exhaustiveness"
+ },
+ {
+  "number": 42,
+  "created": "2026-12-02T14:09:01Z",
+  "merged": "2026-12-02T14:19:08Z",
+  "state": "closed",
+  "title": "Roadmap: types is started"
+ },
+ {
+  "number": 43,
+  "created": "2026-12-02T14:11:24Z",
+  "merged": "2026-12-02T14:13:13Z",
+  "state": "closed",
+  "title": "Fix main: the syntax errors post is letter I"
+ },
+ {
+  "number": 44,
+  "created": "2026-12-02T14:14:35Z",
+  "merged": "2026-12-02T14:18:02Z",
+  "state": "closed",
+  "title": "Side quest: how tidy is real Gleam?"
+ },
+ {
+  "number": 45,
+  "created": "2026-12-02T14:29:10Z",
+  "merged": "2026-12-08T06:19:22Z",
+  "state": "closed",
+  "title": "pubgrub, in Nim: the solver under Gleam's resolver"
+ },
+ {
+  "number": 46,
+  "created": "2026-12-02T14:29:35Z",
+  "merged": "2026-12-02T14:33:07Z",
+  "state": "closed",
+  "title": "Reading TOML, part one: port toml_parser, checked against the crate"
+ },
+ {
+  "number": 47,
+  "created": "2026-12-02T14:36:03Z",
+  "merged": "2026-12-02T14:39:40Z",
+  "state": "closed",
+  "title": "Types, part 1: what a type knows"
+ },
+ {
+  "number": 48,
+  "created": "2026-12-02T14:48:07Z",
+  "merged": "2026-12-02T14:55:42Z",
+  "state": "closed",
+  "title": "typ/expression: the tree's part moves to an included file"
+ },
+ {
+  "number": 49,
+  "created": "2026-12-02T14:53:36Z",
+  "merged": "2026-12-02T14:57:20Z",
+  "state": "closed",
+  "title": "Reading TOML, part two: the toml crate's tables and error messages, checked against gleam"
+ },
+ {
+  "number": 50,
+  "created": "2026-12-02T14:57:14Z",
+  "merged": "2026-12-02T15:00:41Z",
+  "state": "closed",
+  "title": "typ/error: TypeFailure, the Err of the type checker"
+ },
+ {
+  "number": 51,
+  "created": "2026-12-02T15:01:40Z",
+  "merged": "2026-12-02T15:09:27Z",
+  "state": "closed",
+  "title": "Exhaustiveness: the case compiler, missing patterns, and an oracle over the reference"
+ },
+ {
+  "number": 52,
+  "created": "2026-12-02T15:12:18Z",
+  "merged": "2026-12-02T15:18:06Z",
+  "state": "closed",
+  "title": "Types, part 2: unify, the environment, the hydrator, the prelude"
+ },
+ {
+  "number": 53,
+  "created": "2026-12-02T15:18:51Z",
+  "merged": "2026-12-02T15:50:24Z",
+  "state": "closed",
+  "title": "Roadmap: claim erlang-expressions"
+ },
+ {
+  "number": 54,
+  "created": "2026-12-02T15:28:11Z",
+  "merged": "2026-12-08T06:04:37Z",
+  "state": "closed",
+  "title": "Reading TOML, part three: manifest.toml into the compiler's types, with serde's errors"
+ },
+ {
+  "number": 55,
+  "created": "2026-12-02T15:29:13Z",
+  "merged": "2026-12-08T06:03:00Z",
+  "state": "closed",
+  "title": "Inference: the expression core"
+ },
+ {
+  "number": 56,
+  "created": "2026-12-02T16:01:07Z",
+  "merged": "2026-12-02T16:09:27Z",
+  "state": "closed",
+  "title": "The Erlang code generator, whole and byte identical"
+ },
+ {
+  "number": 57,
+  "created": "2026-12-02T16:10:04Z",
+  "merged": "2026-12-02T16:17:26Z",
+  "state": "closed",
+  "title": "Roadmap: claim js-expressions"
+ },
+ {
+  "number": 58,
+  "created": "2026-12-02T16:34:28Z",
+  "merged": "2026-12-02T16:52:51Z",
+  "state": "closed",
+  "title": "Roadmap: claim type-errors and warnings"
+ },
+ {
+  "number": 59,
+  "created": "2026-12-02T16:50:37Z",
+  "merged": "2026-12-08T06:14:45Z",
+  "state": "closed",
+  "title": "JavaScript backend: the generator and TypeScript declarations, byte-identical"
+ },
+ {
+  "number": 60,
+  "created": "2026-12-02T16:56:26Z",
+  "merged": "2026-12-02T17:04:45Z",
+  "state": "closed",
+  "title": "Every type error, word for word"
+ },
+ {
+  "number": 61,
+  "created": "2026-12-08T05:57:22Z",
+  "merged": "2026-12-08T06:06:08Z",
+  "state": "closed",
+  "title": "Roadmap: claim infer-custom-types and module-analysis"
+ },
+ {
+  "number": 62,
+  "created": "2026-12-08T06:01:22Z",
+  "merged": "2026-12-08T06:12:13Z",
+  "state": "closed",
+  "title": "Every warning, word for word"
+ },
+ {
+  "number": 63,
+  "created": "2026-12-08T06:03:17Z",
+  "merged": "2026-12-08T06:33:23Z",
+  "state": "closed",
+  "title": "Roadmap: claim infer-patterns"
+ },
+ {
+  "number": 64,
+  "created": "2026-12-08T06:05:58Z",
+  "merged": "2026-12-08T06:09:19Z",
+  "state": "closed",
+  "title": "Inference: field access and record update (first part of infer-custom-types)"
+ },
+ {
+  "number": 65,
+  "created": "2026-12-08T06:13:28Z",
+  "merged": "2026-12-08T06:20:03Z",
+  "state": "closed",
+  "title": "Roadmap: claim infer-rest"
+ },
+ {
+  "number": 66,
+  "created": "2026-12-08T06:15:29Z",
+  "merged": "2026-12-08T06:15:35Z",
+  "state": "closed",
+  "title": "Roadmap: claim side quest One typed tree, two runtimes"
+ },
+ {
+  "number": 67,
+  "created": "2026-12-08T06:28:58Z",
+  "merged": "2026-12-08T06:32:36Z",
+  "state": "closed",
+  "title": "Side quest: One typed tree, two runtimes"
+ },
+ {
+  "number": 68,
+  "created": "2026-12-08T06:35:44Z",
+  "merged": "2026-12-08T06:35:47Z",
+  "state": "closed",
+  "title": "Roadmap: claim package-compiler"
+ },
+ {
+  "number": 69,
+  "created": "2026-12-08T06:36:22Z",
+  "merged": "2026-12-08T07:02:48Z",
+  "state": "closed",
+  "title": "Resolver: Gleam's side, and the post Why no version fits"
+ },
+ {
+  "number": 70,
+  "created": "2026-12-08T06:37:00Z",
+  "merged": "2026-12-08T06:40:35Z",
+  "state": "closed",
+  "title": "Pipes and use: the type checker's sugar"
+ },
+ {
+  "number": 71,
+  "created": "2026-12-08T06:38:48Z",
+  "merged": "2026-12-08T06:53:54Z",
+  "state": "closed",
+  "title": "Inference: patterns and case"
+ },
+ {
+  "number": 72,
+  "created": "2026-12-08T06:46:12Z",
+  "merged": "2026-12-08T06:48:57Z",
+  "state": "closed",
+  "title": "Roadmap: claim m2-check-parity"
+ },
+ {
+  "number": 73,
+  "created": "2026-12-08T06:53:36Z",
+  "merged": "2026-12-08T07:05:44Z",
+  "state": "closed",
+  "title": "Typing a whole module: analyse.rs, imports, call graph, dep_tree"
+ },
+ {
+  "number": 74,
+  "created": "2026-12-08T07:02:01Z",
+  "merged": "2026-12-08T09:18:24Z",
+  "state": "closed",
+  "title": "Loading a module: io, cache metadata, module loader"
+ },
+ {
+  "number": 75,
+  "created": "2026-12-08T07:03:27Z",
+  "merged": "2026-12-08T07:14:58Z",
+  "state": "closed",
+  "title": "Roadmap: claim hex-client"
+ },
+ {
+  "number": 76,
+  "created": "2026-12-08T07:03:50Z",
+  "merged": "2026-12-08T07:07:16Z",
+  "state": "closed",
+  "title": "Roadmap: claim side quest, types in real Gleam"
+ },
+ {
+  "number": 77,
+  "created": "2026-12-08T07:22:07Z",
+  "merged": "2026-12-08T16:26:10Z",
+  "state": "closed",
+  "title": "Hex client: reading the signed registry"
+ },
+ {
+  "number": 78,
+  "created": "2026-12-08T08:21:39Z",
+  "merged": "2026-12-08T08:25:06Z",
+  "state": "closed",
+  "title": "Side quest: what the type checker finds in real Gleam"
+ },
+ {
+  "number": 79,
+  "created": "2026-12-08T08:25:50Z",
+  "merged": "2026-12-08T08:42:38Z",
+  "state": "closed",
+  "title": "Roadmap: claim lsp-engine"
+ },
+ {
+  "number": 80,
+  "created": "2026-12-08T08:51:45Z",
+  "merged": "2026-12-08T08:55:11Z",
+  "state": "closed",
+  "title": "Language server, part 1: what is under the cursor"
+ },
+ {
+  "number": 81,
+  "created": "2026-12-08T09:07:44Z",
+  "merged": "2026-12-08T09:12:03Z",
+  "state": "closed",
+  "title": "Language server, part 2: hover and go to definition"
+ },
+ {
+  "number": 82,
+  "created": "2026-12-08T09:17:16Z",
+  "merged": "2026-12-08T09:25:34Z",
+  "state": "closed",
+  "title": "Language server, part 3: find references and document highlight"
+ },
+ {
+  "number": 83,
+  "created": "2026-12-08T09:32:31Z",
+  "merged": "2026-12-08T09:36:33Z",
+  "state": "closed",
+  "title": "Language server: signature help"
+ },
+ {
+  "number": 84,
+  "created": "2026-12-08T09:45:58Z",
+  "merged": "2026-12-08T09:55:07Z",
+  "state": "closed",
+  "title": "Rename: 210 of 210 upstream tests identical"
+ },
+ {
+  "number": 85,
+  "created": "2026-12-08T09:54:12Z",
+  "merged": "2026-12-08T10:01:05Z",
+  "state": "closed",
+  "title": "The cache of a module: metadata and the package loader"
+ },
+ {
+  "number": 86,
+  "created": "2026-12-08T10:01:31Z",
+  "merged": "2026-12-08T10:17:55Z",
+  "state": "closed",
+  "title": "Completion: 150 of 150 upstream tests identical (lsp-completion done)"
+ },
+ {
+  "number": 87,
+  "created": "2026-12-08T10:21:30Z",
+  "merged": "2026-12-08T10:41:58Z",
+  "state": "closed",
+  "title": "Code actions, part 1: the small fixes"
+ },
+ {
+  "number": 88,
+  "created": "2026-12-08T10:22:42Z",
+  "merged": "2026-12-08T10:29:22Z",
+  "state": "closed",
+  "title": "Compiling a package: package_compiler.rs and codegen.rs"
+ },
+ {
+  "number": 89,
+  "created": "2026-12-08T10:29:54Z",
+  "merged": "2026-12-08T10:52:55Z",
+  "state": "closed",
+  "title": "Reading gleam.toml: PackageConfig, spdx, URIs and globs"
+ },
+ {
+  "number": 90,
+  "created": "2026-12-08T10:29:54Z",
+  "merged": "2026-12-08T10:29:58Z",
+  "state": "closed",
+  "title": "Claim m3-stdlib-erlang"
+ },
+ {
+  "number": 91,
+  "created": "2026-12-08T10:47:13Z",
+  "merged": "2026-12-08T10:54:00Z",
+  "state": "closed",
+  "title": "Code actions, part 2: case expressions"
+ },
+ {
+  "number": 92,
+  "created": "2026-12-08T11:07:18Z",
+  "merged": "2026-12-08T11:10:47Z",
+  "state": "closed",
+  "title": "Code actions, part 3: same code, another shape"
+ },
+ {
+  "number": 93,
+  "created": "2026-12-08T11:10:10Z",
+  "merged": "2026-12-08T11:14:55Z",
+  "state": "closed",
+  "title": "Milestone M3: the standard library and the corpus, compiled by the port"
+ },
+ {
+  "number": 94,
+  "created": "2026-12-08T11:15:28Z",
+  "merged": "2026-12-08T11:18:20Z",
+  "state": "closed",
+  "title": "Roadmap: claim the project compiler step"
+ },
+ {
+  "number": 95,
+  "created": "2026-12-08T11:19:31Z",
+  "merged": "2026-12-08T11:43:42Z",
+  "state": "closed",
+  "title": "Roadmap: claim the side quest Where the time goes"
+ },
+ {
+  "number": 96,
+  "created": "2026-12-08T11:28:16Z",
+  "merged": "2026-12-08T11:31:54Z",
+  "state": "closed",
+  "title": "Code actions, part 4: giving it a name"
+ },
+ {
+  "number": 97,
+  "created": "2026-12-08T11:34:30Z",
+  "merged": "2026-12-08T11:41:27Z",
+  "state": "closed",
+  "title": "Package interface and milestone M2: what a package offers"
+ },
+ {
+  "number": 98,
+  "created": "2026-12-08T11:43:51Z",
+  "merged": "2026-12-08T11:43:55Z",
+  "state": "closed",
+  "title": "Roadmap: claim m5-js-parity"
+ },
+ {
+  "number": 99,
+  "created": "2026-12-08T11:48:24Z",
+  "merged": "2026-12-08T11:54:25Z",
+  "state": "closed",
+  "title": "Code actions, part 5: filling in the blanks"
+ },
+ {
+  "number": 100,
+  "created": "2026-12-08T12:02:50Z",
+  "merged": "2026-12-08T12:09:26Z",
+  "state": "closed",
+  "title": "Milestone M5: Gleam's own tests, compiled by the port, on Node"
+ },
+ {
+  "number": 101,
+  "created": "2026-12-08T12:11:13Z",
+  "merged": "2026-12-08T12:11:17Z",
+  "state": "closed",
+  "title": "Roadmap: claim m4-run-on-beam"
+ },
+ {
+  "number": 102,
+  "created": "2026-12-08T12:13:08Z",
+  "merged": "2026-12-08T12:22:14Z",
+  "state": "closed",
+  "title": "Code actions, part 6: writing it for you (840 of 840 tests identical)"
+ },
+ {
+  "number": 103,
+  "created": "2026-12-08T12:21:52Z",
+  "merged": "2026-12-08T12:28:27Z",
+  "state": "closed",
+  "title": "Code actions, part 7: names and imports (all 974 code action tests identical)"
+ },
+ {
+  "number": 104,
+  "created": "2026-12-08T12:40:22Z",
+  "merged": "2026-12-08T12:45:27Z",
+  "state": "closed",
+  "title": "Language server: folds and outlines (1,720 of 1,720 tests identical)"
+ },
+ {
+  "number": 105,
+  "created": "2026-12-08T12:48:50Z",
+  "merged": "2026-12-08T12:55:26Z",
+  "state": "closed",
+  "title": "Language server: what the editor is told"
+ },
+ {
+  "number": 106,
+  "created": "2026-12-08T13:06:00Z",
+  "merged": "2026-12-08T13:18:16Z",
+  "state": "closed",
+  "title": "Side quest: Where the time goes (the port, two to four times faster)"
+ },
+ {
+  "number": 107,
+  "created": "2026-12-08T13:18:28Z",
+  "merged": "2026-12-08T13:27:48Z",
+  "state": "closed",
+  "title": "Language server: talking to the editor"
+ },
+ {
+  "number": 108,
+  "created": "2026-12-08T14:30:11Z",
+  "merged": "2026-12-08T14:36:47Z",
+  "state": "closed",
+  "title": "gleam build, by the port: the project compiler"
+ },
+ {
+  "number": 109,
+  "created": "2026-12-08T14:47:33Z",
+  "merged": "2026-12-08T14:51:21Z",
+  "state": "closed",
+  "title": "Milestone M4: Gleam's own tests, built by the port, on the BEAM"
+ },
+ {
+  "number": 110,
+  "created": "2026-12-08T14:50:17Z",
+  "merged": "2026-12-08T15:05:25Z",
+  "state": "closed",
+  "title": "Language server: the compiler in the loop"
+ },
+ {
+  "number": 111,
+  "created": "2026-12-08T14:52:06Z",
+  "merged": "2026-12-08T14:52:10Z",
+  "state": "closed",
+  "title": "Roadmap: claim side quest side-beam-share"
+ },
+ {
+  "number": 112,
+  "created": "2026-12-08T14:55:27Z",
+  "merged": "2026-12-08T15:13:19Z",
+  "state": "closed",
+  "title": "One table, shared: module interfaces by reference (project compiler done)"
+ },
+ {
+  "number": 113,
+  "created": "2026-12-08T15:14:36Z",
+  "merged": "2026-12-08T15:14:45Z",
+  "state": "closed",
+  "title": "Claim: the compiler in the browser"
+ },
+ {
+  "number": 114,
+  "created": "2026-12-08T15:16:10Z",
+  "merged": "2026-12-08T15:30:20Z",
+  "state": "closed",
+  "title": "Language server: one engine per project"
+ },
+ {
+  "number": 115,
+  "created": "2026-12-08T15:57:32Z",
+  "merged": "2026-12-08T15:57:40Z",
+  "state": "closed",
+  "title": "Claim everyday-commands"
+ },
+ {
+  "number": 116,
+  "created": "2026-12-08T15:58:13Z",
+  "merged": "2026-12-08T16:04:49Z",
+  "state": "closed",
+  "title": "Language server: the tests meet the real compiler"
+ },
+ {
+  "number": 117,
+  "created": "2026-12-08T16:02:21Z",
+  "merged": "2026-12-08T16:06:41Z",
+  "state": "closed",
+  "title": "Side quest: how much of a build is Erlang's?"
+ },
+ {
+  "number": 118,
+  "created": "2026-12-08T16:36:53Z",
+  "merged": "2026-12-08T16:43:30Z",
+  "state": "closed",
+  "title": "The compiler in the browser: the port on Nim's JavaScript backend"
+ },
+ {
+  "number": 119,
+  "created": "2026-12-08T16:37:56Z",
+  "merged": "2026-12-08T17:20:20Z",
+  "state": "closed",
+  "title": "gleam run, test and dev, with upstream's output tests"
+ },
+ {
+  "number": 120,
+  "created": "2026-12-08T16:47:11Z",
+  "merged": "2026-12-08T16:47:18Z",
+  "state": "closed",
+  "title": "Claim: the HTML documentation generator"
+ },
+ {
+  "number": 121,
+  "created": "2026-12-08T16:55:51Z",
+  "merged": "2026-12-08T17:02:59Z",
+  "state": "closed",
+  "title": "Language server: the server, whole"
+ },
+ {
+  "number": 122,
+  "created": "2026-12-08T17:04:47Z",
+  "merged": "2026-12-08T17:11:15Z",
+  "state": "closed",
+  "title": "Roadmap: claim the side quest Hover over the corpus"
+ },
+ {
+  "number": 123,
+  "created": "2026-12-08T17:31:40Z",
+  "merged": "2026-12-08T17:38:18Z",
+  "state": "closed",
+  "title": "Hex client: unpacking a package (tar, the Downloader)"
+ },
+ {
+  "number": 124,
+  "created": "2026-12-08T17:47:41Z",
+  "merged": "2026-12-08T18:02:26Z",
+  "state": "closed",
+  "title": "The HTML documentation generator, and gleamc docs build"
+ },
+ {
+  "number": 125,
+  "created": "2026-12-08T18:01:24Z",
+  "merged": "2026-12-08T18:38:37Z",
+  "state": "closed",
+  "title": "The gleam command line, as clap reads it; format, check, clean and export"
+ },
+ {
+  "number": 126,
+  "created": "2026-12-08T18:17:15Z",
+  "merged": "2026-12-08T18:24:49Z",
+  "state": "closed",
+  "title": "Hover over the corpus (side quest)"
+ },
+ {
+  "number": 127,
+  "created": "2026-12-08T18:17:53Z",
+  "merged": "2026-12-08T18:24:52Z",
+  "state": "closed",
+  "title": "Roadmap: claim gleam new and gleam fix"
+ },
+ {
+  "number": 128,
+  "created": "2026-12-08T18:35:14Z",
+  "merged": "2026-12-08T19:30:48Z",
+  "state": "closed",
+  "title": "Download dependencies: manifest, Hex over HTTPS, deps download and update"
+ },
+ {
+  "number": 129,
+  "created": "2026-12-08T18:51:42Z",
+  "merged": "2026-12-08T19:01:30Z",
+  "state": "closed",
+  "title": "gleam new and gleam fix"
+ },
+ {
+  "number": 130,
+  "created": "2026-12-08T19:01:59Z",
+  "merged": "2026-12-08T19:11:29Z",
+  "state": "closed",
+  "title": "Roadmap: claim side-exhaustiveness-speed"
+ },
+ {
+  "number": 131,
+  "created": "2026-12-08T19:18:57Z",
+  "merged": "2026-12-08T20:35:47Z",
+  "state": "closed",
+  "title": "Shipping a program: export escript and erlang-shipment, upstream's command tests"
+ },
+ {
+  "number": 132,
+  "created": "2026-12-08T19:59:57Z",
+  "merged": "2026-12-08T20:09:35Z",
+  "state": "closed",
+  "title": "Git dependencies, gleam add, remove, deps list, tree and outdated"
+ },
+ {
+  "number": 133,
+  "created": "2026-12-08T20:10:21Z",
+  "merged": "2026-12-08T20:16:38Z",
+  "state": "closed",
+  "title": "Roadmap: claim remaining-commands"
+ },
+ {
+  "number": 134,
+  "created": "2026-12-08T20:22:46Z",
+  "merged": "2026-12-08T20:32:31Z",
+  "state": "closed",
+  "title": "Side quest: where the time goes, part two"
+ },
+ {
+  "number": 135,
+  "created": "2026-12-08T20:36:37Z",
+  "merged": "2026-12-08T20:54:16Z",
+  "state": "closed",
+  "title": "Roadmap: claim side-speed-part-three"
+ },
+ {
+  "number": 136,
+  "created": "2026-12-08T20:36:37Z",
+  "merged": "2026-12-08T20:51:33Z",
+  "state": "closed",
+  "title": "Roadmap: claim final-audit"
+ },
+ {
+  "number": 137,
+  "created": "2026-12-08T21:13:13Z",
+  "merged": "2026-12-08T21:26:03Z",
+  "state": "closed",
+  "title": "The audit, part one: a ledger of upstream's tests"
+ },
+ {
+  "number": 138,
+  "created": "2026-12-08T21:34:13Z",
+  "merged": "2026-12-08T21:56:18Z",
+  "state": "closed",
+  "title": "Side quest: where the time goes, part three"
+ },
+ {
+  "number": 139,
+  "created": "2026-12-08T21:42:02Z",
+  "merged": "2026-12-08T21:54:40Z",
+  "state": "closed",
+  "title": "Publishing a package: the tarball, and DEFLATE as Gleam does"
+ },
+ {
+  "number": 140,
+  "created": "2026-12-08T21:47:07Z",
+  "merged": "2026-12-08T22:27:53Z",
+  "state": "closed",
+  "title": "The audit, part two: a better ledger, 53 more upstream tests, a path bug"
+ },
+ {
+  "number": 141,
+  "created": "2026-12-08T21:57:04Z",
+  "merged": null,
+  "state": "closed",
+  "title": "Roadmap: claim side-speed-part-four"
+ },
+ {
+  "number": 142,
+  "created": "2026-12-08T22:55:41Z",
+  "merged": "2026-12-08T23:08:26Z",
+  "state": "closed",
+  "title": "The audit, part three: sources in variables, targets, versions"
+ },
+ {
+  "number": 143,
+  "created": "2026-12-08T23:02:45Z",
+  "merged": "2026-12-08T23:15:32Z",
+  "state": "closed",
+  "title": "Side quest: where the time goes, part four"
+ },
+ {
+  "number": 144,
+  "created": "2026-12-08T23:32:59Z",
+  "merged": "2026-12-08T23:45:17Z",
+  "state": "closed",
+  "title": "Eighteen tests left: the audit's language server and parser leftovers"
+ },
+ {
+  "number": 145,
+  "created": "2026-12-08T23:44:52Z",
+  "merged": "2026-12-08T23:57:29Z",
+  "state": "closed",
+  "title": "The audit, part four: find_node, the commands' tests, tests in comments"
+ },
+ {
+  "number": 146,
+  "created": "2026-12-08T23:49:36Z",
+  "merged": "2026-12-09T00:02:15Z",
+  "state": "closed",
+  "title": "Roadmap: add and claim side-every-request"
+ },
+ {
+  "number": 147,
+  "created": "2026-12-09T00:20:36Z",
+  "merged": "2026-12-09T00:33:13Z",
+  "state": "closed",
+  "title": "The audit, part five: several modules, and JavaScript"
+ },
+ {
+  "number": 148,
+  "created": "2026-12-09T01:42:48Z",
+  "merged": null,
+  "state": "open",
+  "title": "Talking to Hex: gleam publish, the Hex account commands, signing in"
+ },
+ {
+  "number": 149,
+  "created": "2026-12-09T03:07:38Z",
+  "merged": "2026-12-09T03:20:20Z",
+  "state": "closed",
+  "title": "Side quest: every request, everywhere"
+ },
+ {
+  "number": 150,
+  "created": "2026-12-09T09:43:10Z",
+  "merged": "2026-12-09T09:55:42Z",
+  "state": "closed",
+  "title": "Roadmap: phase 7, Performance, and milestone M8"
+ },
+ {
+  "number": 151,
+  "created": "2026-12-09T10:21:32Z",
+  "merged": "2026-12-09T10:37:14Z",
+  "state": "closed",
+  "title": "Roadmap: claim perf-front-end"
+ },
+ {
+  "number": 152,
+  "created": "2026-12-09T10:57:19Z",
+  "merged": "2026-12-09T11:44:26Z",
+  "state": "closed",
+  "title": "A faster lexer and parser (perf-front-end)"
+ },
+ {
+  "number": 153,
+  "created": "2026-12-09T11:44:41Z",
+  "merged": "2026-12-09T12:25:28Z",
+  "state": "closed",
+  "title": "Roadmap: claim perf-lsp"
+ },
+ {
+  "number": 154,
+  "created": "2026-12-09T12:01:42Z",
+  "merged": "2026-12-09T12:14:18Z",
+  "state": "closed",
+  "title": "The benchmark and the plan (perf-plan)"
+ },
+ {
+  "number": 155,
+  "created": "2026-12-09T12:15:33Z",
+  "merged": "2026-12-09T12:27:07Z",
+  "state": "closed",
+  "title": "Roadmap: claim perf-back-end"
+ },
+ {
+  "number": 156,
+  "created": "2026-12-09T13:39:25Z",
+  "merged": "2026-12-09T13:52:23Z",
+  "state": "closed",
+  "title": "perf-lsp: a language server that borrows"
+ },
+ {
+  "number": 157,
+  "created": "2026-12-09T13:52:59Z",
+  "merged": "2026-12-09T14:05:50Z",
+  "state": "closed",
+  "title": "Roadmap: claim perf-typer"
+ },
+ {
+  "number": 158,
+  "created": "2026-12-09T15:12:23Z",
+  "merged": "2026-12-09T15:25:15Z",
+  "state": "closed",
+  "title": "A faster type checker (perf-typer)"
+ },
+ {
+  "number": 159,
+  "created": "2026-12-09T15:25:52Z",
+  "merged": "2026-12-09T15:38:36Z",
+  "state": "closed",
+  "title": "Roadmap: claim perf-allocator"
+ },
+ {
+  "number": 160,
+  "created": "2026-12-09T16:10:53Z",
+  "merged": "2026-12-09T16:31:10Z",
+  "state": "closed",
+  "title": "perf-back-end: faster caches and Erlang"
+ },
+ {
+  "number": 161,
+  "created": "2026-12-09T16:31:49Z",
+  "merged": "2026-12-09T16:45:15Z",
+  "state": "closed",
+  "title": "Claim perf-lto"
+ },
+ {
+  "number": 162,
+  "created": "2026-12-09T17:30:46Z",
+  "merged": "2026-12-09T17:43:55Z",
+  "state": "closed",
+  "title": "perf-allocator: fewer allocations"
+ },
+ {
+  "number": 163,
+  "created": "2026-12-09T18:21:53Z",
+  "merged": "2026-12-09T18:34:34Z",
+  "state": "closed",
+  "title": "perf-lto: link time optimisation, and a gcc bug"
+ },
+ {
+  "number": 164,
+  "created": "2026-12-09T18:56:27Z",
+  "merged": "2026-12-09T19:09:06Z",
+  "state": "closed",
+  "title": "How close it got (perf-report, milestone M8)"
+ }
+]
