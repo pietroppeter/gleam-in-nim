@@ -1,0 +1,29 @@
+{
+  "about": "The benchmark of the performance phase (post the-benchmark, tools/bench.sh): seconds, median of runs. stdlib: compile-package of gleam_stdlib (9 runs); corpus: compile-package of every corpus package with goldens (3 runs); lsp: a language server session per project, drive.py of every-request-everywhere at 2000 names (3 runs). Each later step adds an entry with its post.",
+  "entries": [
+    {
+      "step": "perf-plan",
+      "post": "the-benchmark",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "stdlib": 0.408,
+        "corpus": 38.123,
+        "lsp": {
+          "alii__arc": 6.27,
+          "gleam-lang__website": 9.08,
+          "zwubs__betamine": 6.19
+        }
+      },
+      "reference": {
+        "stdlib": 0.255,
+        "corpus": 15.128,
+        "lsp": {
+          "alii__arc": 3.025,
+          "gleam-lang__website": 2.47,
+          "zwubs__betamine": 2.38
+        }
+      }
+    }
+  ]
+}

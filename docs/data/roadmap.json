@@ -1089,7 +1089,7 @@
         {
           "id": "perf-plan",
           "kind": "plan",
-          "status": "started",
+          "status": "done",
           "owner": "Plan the compiler port",
           "title": "The benchmark and the plan",
           "what": "Asked by Pietro on 9 Dec: after the port, an effort to make it fast. One benchmark for the whole phase, run by tools/speed.nim and kept in docs/data/perf.json: gleam_stdlib, the corpus build, and a language server session (opening alii__arc and the requests of every-request), each against the reference, on the clock and in instructions. Then the cheap wins of the build itself, measured: -d:danger, --mm:arc against orc, link time optimisation, profile guided optimisation with gcc. Ends with the order of the steps below, from a fresh profile.",
@@ -1097,7 +1097,7 @@
           "components": [
             "build"
           ],
-          "post": "",
+          "post": "the-benchmark",
           "pr": ""
         },
         {
@@ -1149,8 +1149,8 @@
         {
           "id": "perf-back-end",
           "kind": "port",
-          "status": "planned",
-          "owner": "",
+          "status": "started",
+          "owner": "Audit the finished port",
           "title": "Faster code generation and caches",
           "what": "What a build does after typing: the Erlang and JavaScript generators and the pretty printer under them, the .cache and .cache_meta files written and read again, the files written, and the start of the program.",
           "done_when": "The build's share after typing is lower, measured on the corpus build; difftest and projectcheck identical.",
@@ -1162,18 +1162,33 @@
             "io"
           ],
           "post": "",
-          "pr": ""
+          "pr": "#155"
         },
         {
           "id": "perf-lsp",
           "kind": "port",
-          "status": "planned",
-          "owner": "",
+          "status": "started",
+          "owner": "Port the Gleam lexer and parser to Nim",
           "title": "A faster language server",
           "what": "What only the language server does: the compile in the loop after each change, the views it builds, each request's own work. Measured on the benchmark's session and on a replayed editing session (didChange messages from a repository's history).",
           "done_when": "The session of the benchmark is faster, and lspcheck and every-request still answer as the reference does.",
           "components": [
             "lsp"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
+          "id": "perf-lto",
+          "kind": "port",
+          "status": "planned",
+          "owner": "",
+          "title": "Why link time optimisation crashes",
+          "what": "Found by the-benchmark: a build with -flto crashes in parse.expectBitArraySize (a copy of the BitArraySize case object in nimAsgnStrV2) on 48 corpus packages; without LTO memcheck is clean and ASAN hides it. Find whether it is undefined behaviour in the port, in Nim's generated C or in gcc, fix or work around it, then measure what LTO is worth.",
+          "done_when": "A -flto build compiles the whole corpus identically to the reference; its benchmark is in perf.json, and the build options are decided from it.",
+          "components": [
+            "build",
+            "parser"
           ],
           "post": "",
           "pr": ""
