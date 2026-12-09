@@ -34,6 +34,8 @@ type
   Milestone* = object
     ## A point where the port can prove something about itself: reached `after` a phase, by `proof`.
     id*, title*, after*, proof*: string
+    reached*: string   ## the date it was reached, empty while it is not
+    post*, evidence*, open*: string   ## the post that reached it, other evidence, what it waits on
 
 const dataDir = docsDir / "data"
 
@@ -93,7 +95,9 @@ proc loadMilestones*(): seq[Milestone] =
   ## The milestones of the roadmap (`milestones` in roadmap.json), or none.
   let j = parseFile(dataDir / "roadmap.json")
   for m in j{"milestones"}.getElems:
-    result.add Milestone(id: m["id"].getStr, title: m["title"].getStr, after: m{"after"}.getStr, proof: m{"proof"}.getStr)
+    result.add Milestone(id: m["id"].getStr, title: m["title"].getStr, after: m{"after"}.getStr, proof: m{"proof"}.getStr,
+                         reached: m{"reached"}.getStr, post: m{"post"}.getStr, evidence: m{"evidence"}.getStr,
+                         open: m{"open"}.getStr)
 
 func done*(p: Phase): int =
   ## How many steps of the phase are done.

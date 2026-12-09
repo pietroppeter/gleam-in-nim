@@ -10,49 +10,64 @@
       "id": "M1",
       "title": "Format parity",
       "after": "1",
-      "proof": "gleam-in-nim format prints byte for byte what gleam format prints, on the 918 upstream formatter tests, on gleam_stdlib and on the corpus."
+      "proof": "gleam-in-nim format prints byte for byte what gleam format prints, on the 918 upstream formatter tests, on gleam_stdlib and on the corpus.",
+      "reached": "2026-12-02",
+      "post": "syntax-errors"
     },
     {
       "id": "M2",
       "title": "Check parity",
       "after": "2",
-      "proof": "Same errors and warnings as the reference on the upstream type checker tests; same package interface JSON as gleam export package-interface on gleam_stdlib and the corpus."
+      "proof": "Same errors and warnings as the reference on the upstream type checker tests; same package interface JSON as gleam export package-interface on gleam_stdlib and the corpus.",
+      "reached": "2026-12-08",
+      "post": "package-interface"
     },
     {
       "id": "M3",
       "title": "The standard library compiles to Erlang",
       "after": "3",
-      "proof": "compile-package --target erlang --no-beam gives byte identical .erl and .hrl files for gleam_stdlib and the corpus; the 483 upstream Erlang snapshots reproduce."
+      "proof": "compile-package --target erlang --no-beam gives byte identical .erl and .hrl files for gleam_stdlib and the corpus; the 483 upstream Erlang snapshots reproduce.",
+      "reached": "2026-12-08",
+      "post": "compiling-the-corpus"
     },
     {
       "id": "M4",
       "title": "It runs on the BEAM",
       "after": "3",
-      "proof": "In CI, with Erlang/OTP installed, the output of the port passes upstream's test/language suite and gleam_stdlib's own tests."
+      "proof": "In CI, with Erlang/OTP installed, the output of the port passes upstream's test/language suite and gleam_stdlib's own tests.",
+      "reached": "2026-12-08",
+      "post": "gleam-tests-on-the-beam"
     },
     {
       "id": "M5",
       "title": "JavaScript parity",
       "after": "4",
-      "proof": "Byte identical .mjs and .d.mts for gleam_stdlib and the corpus; the 843 upstream JavaScript snapshots reproduce; test/language passes on Node."
+      "proof": "Byte identical .mjs and .d.mts for gleam_stdlib and the corpus; the 843 upstream JavaScript snapshots reproduce; test/language passes on Node.",
+      "reached": "2026-12-08",
+      "post": "gleam-tests-on-node"
     },
     {
       "id": "M6",
       "title": "A real build tool",
       "after": "5",
-      "proof": "gleam-in-nim new, add, build, test and run work on a fresh project with Hex dependencies, with no reference binary involved."
+      "proof": "gleam-in-nim new, add, build, test and run work on a fresh project with Hex dependencies, with no reference binary involved.",
+      "reached": "2026-12-09",
+      "evidence": "`tools/m6check.sh`: with the port alone, gleam new, add (a Hex package), build, test and run on JavaScript, and on Erlang where OTP 27 or later is installed; the Smoke workflow runs upstream's test-output and test-commands on the BEAM."
     },
     {
       "id": "M7",
       "title": "Port complete",
       "after": "6",
-      "proof": "Every row of the coverage map is verified or listed as an intentional divergence; the language server answers an editor."
+      "proof": "Every row of the coverage map is verified or listed as an intentional divergence; the language server answers an editor.",
+      "open": "Waits on the closing part of final-audit, after remaining-commands (gleam shell) and the last Error variants of error.rs."
     },
     {
       "id": "M8",
       "title": "Close to the reference",
       "after": "7",
-      "proof": "One benchmark (gleam_stdlib, the corpus build, a language server session) compares the port with gleam 1.19.2; every step of phase 7 narrowed the gap, and what is left is explained."
+      "proof": "One benchmark (gleam_stdlib, the corpus build, a language server session) compares the port with gleam 1.19.2; every step of phase 7 narrowed the gap, and what is left is explained.",
+      "reached": "2026-12-09",
+      "post": "how-close-it-got"
     }
   ],
   "phases": [
@@ -661,7 +676,7 @@
           "kind": "port",
           "status": "done",
           "title": "Files, configuration and metadata",
-          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; locked came with writing manifest.toml, and PackageConfig::read closes the step.",
+          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; what is left is config.rs's locked and writing back. Closed on 9 Dec by the plan thread: locked and the stale package remover came with the dependency steps, the manifest is written by deps download (PR 128), gleam.toml is edited by add and remove (PR 132), every upstream test of config.rs is replayed (the audit, part five), and the metadata round trips on 435 cache files (tools/metadatacheck.nim). PackageConfig::read, the last function, came in PR 167.",
           "done_when": "Config tests pass; metadata round trips.",
           "components": [
             "io",
@@ -977,16 +992,16 @@
         {
           "id": "remaining-commands",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port gleam publish and the Hex commands",
           "title": "shell, publish and the rest",
-          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys. Part 1 done (publishing-a-package): the tarball, its checks and export hex-tarball, compared with the reference on real packages by tools/hextarballcheck.nim. Part 2 done (talking-to-hex): the Hex API side of hexpm, signing in (OAuth, the token encrypted with age, decision 0023), publish, docs publish and remove, hex retire, unretire, revert, owner and authenticate, run by both compilers against a local stand-in for Hex (tests/differential/hexcli).",
+          "what": "Publishing and the rest (the HTML documentation generator is its own step, docs-generator; gleam new and gleam fix are new-and-fix; export escript and erlang-shipment and package-information come with PR 131). In parts: 1. the package tarball and gleam publish (export hex-tarball); 2. the Hex account commands (hex retire, unretire, revert, owner, docs publish and remove); 3. gleam shell and what is left. Hex is only ever talked to through recorded or local answers: no real publishes, no real API keys. Part 1 done (publishing-a-package): the tarball, its checks and export hex-tarball, compared with the reference on real packages by tools/hextarballcheck.nim. Part 2 done (talking-to-hex): the Hex API side of hexpm, signing in (OAuth, the token encrypted with age, decision 0023), publish, docs publish and remove, hex retire, unretire, revert, owner and authenticate, run by both compilers against a local stand-in for Hex (tests/differential/hexcli). Part 3 done (odds-and-ends): gleam shell, docs build --open, the compiler bug message, and upstream's manifest_toml test.",
           "done_when": "The remaining commands of compiler-cli reproduce the reference on their tests.",
           "components": [
             "cli",
             "deps"
           ],
-          "post": "",
+          "post": "odds-and-ends",
           "pr": ""
         },
         {

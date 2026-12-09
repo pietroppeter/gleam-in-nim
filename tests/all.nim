@@ -61,6 +61,7 @@ import test_native_file_copier
 import test_new
 import test_no_copies
 import test_package_compiler
+import test_panic
 import test_package_interface
 import test_package_loader
 import test_parse

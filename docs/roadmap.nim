@@ -37,14 +37,23 @@ if milestones.len > 0:
 ## Milestones
 
 A milestone is a point where the port can prove something about itself against the reference.
-Each is reached at the end of a phase.
+Each closes a phase, and is reached when its proof holds, even if a step of that phase is still
+open (the phase tables below say which).
 """
   block:
     type Row = object
       milestone, phase, status: string
     var rows: seq[Row]
     for m in milestones:
-      rows.add Row(milestone: &"**{m.id} · {m.title}**<br>{m.proof}", phase: m.after, status: status(phaseStatus(m.after)))
+      var text = &"**{m.id} · {m.title}**<br>{m.proof}"
+      if m.reached.len > 0:
+        let post = if m.post.len > 0 and hasPost(m.post): &", in [the post](../devlog/{m.post}/)" else: ""
+        text.add &"<br>*Reached* {m.reached}{post}."
+        if m.evidence.len > 0: text.add &" {m.evidence}"
+      elif m.open.len > 0:
+        text.add &"<br>*Open:* {m.open}"
+      let st = if m.reached.len > 0: stDone else: phaseStatus(m.after)
+      rows.add Row(milestone: text, phase: m.after, status: status(st))
     let t = tabella(rows):
       colsLabel {"milestone": "milestone, and its proof", "phase": "after phase"}
       fmtMarkdown "milestone"

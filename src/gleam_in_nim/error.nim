@@ -186,6 +186,7 @@ type
     ekHexPublishAccessDenied
     ekFailedToEncryptLocalHexApiKey
     ekFailedToDecryptLocalHexApiKey
+    ekFailedToOpenDocs
     ekTarPathOutsideOfProjectRoot
     ekAddedDependenciesAreAlreadyDevDependencies
     ekAddedDevDependenciesAreAlreadyDependencies
@@ -278,6 +279,10 @@ type
   ErrorHexPublishAccessDenied* = object of StructVariant
     name*: string
     version*: string
+
+  ErrorFailedToOpenDocs* = object of StructVariant
+    path*: string
+    error*: string
 
   ErrorStandardIo* = object of StructVariant
     action*: StandardIoAction
@@ -433,6 +438,7 @@ type
     of ekHexPublishAccessDenied: vHexPublishAccessDenied*: ErrorHexPublishAccessDenied
     of ekFailedToEncryptLocalHexApiKey: vFailedToEncryptLocalHexApiKey*: string ## `detail`
     of ekFailedToDecryptLocalHexApiKey: discard
+    of ekFailedToOpenDocs: vFailedToOpenDocs*: ErrorFailedToOpenDocs
     of ekTarPathOutsideOfProjectRoot: vTarPathOutsideOfProjectRoot*: string ## the path
     of ekAddedDependenciesAreAlreadyDevDependencies:
       vAddedDependenciesAreAlreadyDevDependencies*: seq[string]
@@ -925,6 +931,13 @@ via the Hex website: https://hex.pm/dashboard/security
       text: wrap("A problem was encountered encrypting the local Hex API key with the " &
         "given password.\nThe error from the encryption library was:\n\n    " &
         self.vFailedToEncryptLocalHexApiKey),
+      level: Level.Error)]
+
+  of ekFailedToOpenDocs:
+    let e = self.vFailedToOpenDocs
+    @[Diagnostic(title: "Failed to open docs",
+      text: "An error occurred while trying to open the docs:\n\n    " & e.path & "\n" &
+        "\nThe error message from the library was:\n\n    " & e.error & "\n",
       level: Level.Error)]
 
   of ekFailedToDecryptLocalHexApiKey:

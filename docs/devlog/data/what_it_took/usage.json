@@ -1,0 +1,41 @@
+{
+  "note": "Cumulative usage of each thread's session, from the last result event of its transcript (modelUsage), read on 9 Dec 2026 about 21:00 UTC. cost_usd is what the session itself reported, at list price. Tokens: input = uncached input, cache_read, write_5m and write_1h = prompt-cache reads and writes, output includes thinking. searches = web searches.",
+  "prices": {
+    "_source": "Anthropic list prices per million tokens, as of November 2026; cache writes are 1.25x input (5 minutes) and 2x input (1 hour), web search $10 per 1,000",
+    "claude-fable-5-2": {"input": 8.0, "output": 40.0, "cache_read": 0.20, "write_5m": 10.0, "write_1h": 16.0},
+    "claude-opus-5-5":  {"input": 4.0, "output": 20.0, "cache_read": 0.20, "write_5m": 5.0, "write_1h": 8.0},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "write_5m": 0.125, "write_1h": 0.20},
+    "search": 0.01
+  },
+  "threads": [
+    {"thread": "Plan the compiler port", "models": {
+      "claude-fable-5-2": {"input": 14320, "cache_read": 82341165, "write_5m": 13300, "write_1h": 1922051, "output": 395202, "searches": 0, "cost_usd": 63.28},
+      "claude-opus-5-5": {"input": 7877, "cache_read": 169619928, "write_5m": 7666, "write_1h": 3309262, "output": 422559, "searches": 0, "cost_usd": 68.92}}},
+    {"thread": "Audit the port, speed up its back end", "models": {
+      "claude-fable-5-2": {"input": 8886, "cache_read": 78706227, "write_5m": 3157, "write_1h": 1679770, "output": 420445, "searches": 0, "cost_usd": 59.54},
+      "claude-opus-5-5": {"input": 47146, "cache_read": 542407966, "write_5m": 318512, "write_1h": 5060712, "output": 1374758, "searches": 0, "cost_usd": 178.24},
+      "claude-haiku-5-5": {"input": 163282, "cache_read": 76629, "write_5m": 118080, "write_1h": 0, "output": 32188, "searches": 9, "cost_usd": 0.14}}},
+    {"thread": "Port the Gleam lexer and parser to Nim", "models": {
+      "claude-fable-5-2": {"input": 16922, "cache_read": 53560817, "write_5m": 368, "write_1h": 1811562, "output": 318909, "searches": 0, "cost_usd": 52.59},
+      "claude-opus-5-5": {"input": 71098, "cache_read": 858671435, "write_5m": 17763, "write_1h": 6730776, "output": 2076311, "searches": 0, "cost_usd": 267.48}}},
+    {"thread": "Port gleam publish and the Hex commands", "models": {
+      "claude-fable-5-2": {"input": 5594, "cache_read": 62244268, "write_5m": 1694, "write_1h": 1780109, "output": 271673, "searches": 0, "cost_usd": 51.86},
+      "claude-opus-5-5": {"input": 34467, "cache_read": 368992015, "write_5m": 7748, "write_1h": 4306818, "output": 1160096, "searches": 0, "cost_usd": 131.63}}},
+    {"thread": "Port the HTML docs generator", "models": {
+      "claude-fable-5-2": {"input": 14046, "cache_read": 68434666, "write_5m": 574, "write_1h": 2052585, "output": 416480, "searches": 0, "cost_usd": 63.31},
+      "claude-opus-5-5": {"input": 63981, "cache_read": 594797890, "write_5m": 25072, "write_1h": 4959083, "output": 1635819, "searches": 0, "cost_usd": 191.73}}},
+    {"thread": "Research Gleam, its community and corpus", "models": {
+      "claude-fable-5-2": {"input": 3161, "cache_read": 53888018, "write_5m": 433, "write_1h": 1687926, "output": 225818, "searches": 0, "cost_usd": 46.85},
+      "claude-opus-5-5": {"input": 17053, "cache_read": 123833037, "write_5m": 618, "write_1h": 2011287, "output": 382033, "searches": 0, "cost_usd": 48.57},
+      "claude-haiku-5-5": {"input": 185584, "cache_read": 0, "write_5m": 0, "write_1h": 0, "output": 12627, "searches": 14, "cost_usd": 0.16}}},
+    {"thread": "Explain compiler stages from scratch", "models": {
+      "claude-fable-5-2": {"input": 2716, "cache_read": 41751474, "write_5m": 472, "write_1h": 1223005, "output": 216212, "searches": 0, "cost_usd": 36.59}}},
+    {"thread": "Add side quests to the port", "models": {
+      "claude-fable-5-2": {"input": 60, "cache_read": 4276326, "write_5m": 0, "write_1h": 274275, "output": 15756, "searches": 0, "cost_usd": 5.87}}}
+  ],
+  "not_counted": {
+    "coordinator": "its counter restarts with every turn, so no total exists",
+    "this post": "Estimate the effort of the port: about $7 when Pietro asked, before this addition",
+    "elsewhere": "the thread on a prompt for another project"
+  }
+}
