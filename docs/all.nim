@@ -104,6 +104,7 @@ import devlog/every_request_everywhere
 import devlog/a_faster_lexer_and_parser
 import devlog/the_benchmark
 import devlog/a_language_server_that_borrows
+import devlog/a_faster_type_checker
 import devlog/the_documentation_pages
 import devlog/gleam_new_and_fix
 import devlog/shipping_a_program

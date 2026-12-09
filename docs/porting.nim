@@ -275,6 +275,17 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   before it calls `g`, to keep the order of evaluation, and `f` borrows the temporary. A build
   with `-d:checkBorrows` fails on such a borrow in `located.nim`. From
   [A language server that borrows](../devlog/a-language-server-that-borrows/).
+  `xs[^1]` on a `seq` that is not `var` is system's `[]` for an `openArray`, which returns
+  the element by value: `statements[^1].location` copied a whole statement and the tree under
+  it. `rust_enum.nim` adds two overloads for a `seq` that return a borrow, and every module
+  that imports `ast` gets them. `let statement = statements[i]` and `let clauses =
+  clauses.get` in a walk copy too: name the place with a `template`. A slice handed to a
+  callee (`untyped[i .. ^1]`) is a copy; `toOpenArray` is a view. An error upstream builds and
+  throws away (a record access first tries a module access, and keeps its error only if the
+  record access fails too) is built where it is used, when building it costs: the module
+  suggestions walk every importable module. A type is never changed once built (only its
+  variables are), so a step that would rebuild it unchanged (`instantiate` of a type with no
+  generic variable) returns it. From [A faster type checker](../devlog/a-faster-type-checker/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

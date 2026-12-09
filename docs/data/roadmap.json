@@ -1103,7 +1103,7 @@
         {
           "id": "perf-typer",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the Gleam lexer and parser to Nim",
           "title": "A faster type checker",
           "what": "The type checker is about three fifths of a language server session (part four of where-the-time-goes). Upstream's algorithms with Nim's costs: unification and type variable links, instantiate and generalise, environment lookups, the errors that record access builds and throws away (every record access first tries a module access), exceptions as Result.",
@@ -1112,8 +1112,8 @@
             "typer",
             "analyse"
           ],
-          "post": "",
-          "pr": ""
+          "post": "a-faster-type-checker",
+          "pr": "158"
         },
         {
           "id": "perf-allocator",

@@ -50,6 +50,32 @@
         },
         "stdlib": 0.198
       }
+    },
+    {
+      "step": "perf-typer",
+      "post": "a-faster-type-checker",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "corpus": 30.304,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 4.01,
+          "gleam-lang__website": 2.32,
+          "zwubs__betamine": 2.27
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.374
+      },
+      "reference": {
+        "corpus": 13.367,
+        "lsp": {
+          "alii__arc": 2.86,
+          "gleam-lang__website": 2.14,
+          "zwubs__betamine": 2.1
+        },
+        "stdlib": 0.23
+      }
     }
   ]
 }
