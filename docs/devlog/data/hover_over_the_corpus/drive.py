@@ -94,14 +94,16 @@ def session(root, limit, seed=1912):
 
 
 def split(raw):
-    out = []
-    while raw:
-        head, _, rest = raw.partition(b"\r\n\r\n")
-        if not head:
+    """The messages of a stream, read by offset (slicing off the rest after each
+    message was quadratic on the long streams of every_request_everywhere)."""
+    out, at = [], 0
+    while at < len(raw):
+        end = raw.find(b"\r\n\r\n", at)
+        if end < 0:
             break
-        length = int(head.split(b":")[1])
-        out.append(json.loads(rest[:length].decode()))
-        raw = rest[length:]
+        length = int(raw[at:end].split(b":")[1])
+        out.append(json.loads(raw[end + 4:end + 4 + length].decode()))
+        at = end + 4 + length
     return out
 
 
