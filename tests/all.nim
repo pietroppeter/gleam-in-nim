@@ -55,6 +55,7 @@ import test_manifest_errors
 import test_manifest_writing
 import test_messages
 import test_metadata
+import test_module_infer_deps
 import test_module_loader
 import test_native_file_copier
 import test_new
