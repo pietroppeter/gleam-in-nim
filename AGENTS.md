@@ -130,6 +130,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by
   file, the `#[test]` functions nothing in the port replays. A step that ports a file checks that
   its tests are in. `docs/devlog/data/final_audit/regenerate.sh` runs the whole audit.
+- `bash docs/devlog/data/final_audit/closing.sh [CHECK ...]` runs every comparison of the port
+  with the reference, one after the other (a few hours; name checks to run only those), and
+  writes a summary to `build/closing/summary.txt` (the post *The audit, closing*). Run it before
+  a release and after a change that touches many stages. The corpus dumps of some checks take
+  gigabytes: it deletes them as it goes, and a full disk shows up as checks that fail in seconds.
 - `sh tools/m6check.sh [GLEAMC]` is the proof of milestone M6: with the port alone, `gleam new`,
   `add` (a Hex package), `build`, `test` and `run`, on JavaScript and, where `erl` is installed, on
   Erlang. It needs a `build/gleamc` built with `-d:ssl`.

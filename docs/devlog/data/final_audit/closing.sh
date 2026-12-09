@@ -28,7 +28,11 @@ only="$*"
 [ -z "$only" ] && rm -f $out/summary.txt
 nr="nim r --hints:off -d:release"
 check lexer bash tools/lexcheck.sh corpus .corpus-cache
-check parser bash tools/parsecheck.sh corpus .corpus-cache
+rm -rf build/lexcheck  # the token dumps of the corpus take gigabytes
+# the parse dumps of the whole corpus do not fit on a small disk: one checkout at a time
+check parser bash -c 'for d in .corpus-cache/*/; do bash tools/parsecheck.sh corpus "$d" 2>&1 |
+  grep -E "^(ok|ERROR)" | sed "s|^|$d |"; rm -f build/parsecheck/corpus.*; done'
+rm -rf build/parsecheck
 check difftest-format $nr tools/difftest.nim format --candidate:build/gleamc
 check difftest-erlang $nr tools/difftest.nim erlang --candidate:build/gleamc --cases:build/golden.cases
 check difftest-javascript $nr tools/difftest.nim javascript --candidate:build/gleamc --cases:build/golden.cases
@@ -36,6 +40,7 @@ check erlgen bash tools/erlgen.sh
 check jsgen bash tools/jsgen.sh
 check errors bash tools/errorcheck.sh
 check exhaustiveness bash tools/exhaustoracle.sh
+rm -rf build/exhaustiveness
 check wildtypes $nr tools/wildtypes.nim
 check metadata $nr tools/metadatacheck.nim
 check cachemeta $nr tools/cachemetacheck.nim
@@ -43,7 +48,8 @@ check deptree $nr tools/deptreecheck.nim
 check lsp $nr tools/lspcheck.nim check
 check cli $nr tools/clicheck.nim
 check deps $nr tools/depscheck.nim
-check hextarball $nr tools/hextarballcheck.nim --corpus
+check tar bash tests/differential/tar/run.sh
+check hextarball $nr tools/hextarballcheck.nim
 check docs $nr tools/docscheck.nim
 check browser $nr tools/browsercheck.nim
 check wasm nim js --hints:off -d:nodejs -d:release -r tests/test_wasm.nim

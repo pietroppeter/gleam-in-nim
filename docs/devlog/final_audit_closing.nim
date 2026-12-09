@@ -188,6 +188,20 @@ block:
   nbTable t
 
 nbText: """
+Two things went wrong on the way, neither in the port.
+
+- **The disk filled up.** The parser check writes the tree of every corpus file twice, once
+  per parser, and compares the two files: on the whole corpus that is more than the sandbox's
+  disk, so every check after it failed for lack of space. `closing.sh` now runs the parser
+  check one checkout at a time and deletes each tool's dumps once it has its answer.
+- **One `.abstr` file of the corpus came out different.** `tools/abstrcheck.sh` checks the
+  port's Erlang builder by taking each `.abstr` file the reference writes, turning it back into
+  builder calls (an escript), and replaying them. A bit array holding a single UTF-8 string,
+  used as a segment of another bit array (`<<<<"abc"/utf8>>/bits>>`, in the package `arc`),
+  was turned back into the wrong call. The port's own compile of that module writes the
+  reference's file byte for byte; the escript was fixed, and all the files now rebuild
+  identical.
+
 ## Size
 
 The binaries, side by side: the reference as released, the port as a release would build it

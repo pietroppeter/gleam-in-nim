@@ -1,2 +1,28 @@
 check	what it compares	result	verdict
-lexer	the tokens of every .gleam file of the corpus, against upstream's lexer (tools/lexcheck.sh)	20,405 files, 38,944,102 token lines identical	same
+lexer	the tokens of every .gleam file of the corpus, against upstream's lexer (tools/lexcheck.sh)	20,405 files, 38,944,102 lines of tokens identical	same
+format	gleam format on every source of the corpus (tools/difftest.nim format)	3,424 of 3,424 identical	same
+Erlang, corpus	compile-package --target erlang of every corpus package, against the reference's goldens (tools/difftest.nim)	225 of 225 packages identical	same
+JavaScript, corpus	compile-package --target javascript, the same way	95 of 95 packages identical	same
+Erlang generator	upstream's code generator tests: the port's generator and upstream's on the same typed modules (tools/erlgen.sh)	1,732 modules identical, 468 snapshots reproduced	same
+JavaScript generator	the same for JavaScript and TypeScript declarations (tools/jsgen.sh)	1,259 modules and 2,075 declaration files identical, 815 snapshots reproduced	same
+type errors and warnings	the messages of upstream's type checker tests, against the reference's (tools/errorcheck.sh)	686 errors and 859 warnings identical; 979 snapshots hold the reference's messages	same
+exhaustiveness	the case compiler's answers on upstream's modules (tools/exhaustoracle.sh)	684 of 684 identical	same
+types of the corpus	every public type of every corpus module, against the reference's interface.json (tools/wildtypes.nim)	945 modules of 225 packages, 8,615 types identical	same
+module caches	the port's .cache files, read back by upstream's code (tools/metadatacheck.nim)	435 of 435 read back equal, 0 errors	same
+cache metadata	fingerprints and .cache_meta files, against upstream's crates (tools/cachemetacheck.nim)	23,643 cases: 19,233 identical, 4,410 differ only in the order of a hash map	same
+module order	the order in which modules compile, on random graphs, against upstream's dep_tree.rs (tools/deptreecheck.nim)	20,000 of 20,000 identical	same
+language server tests	upstream's language server tests replayed through the port (tools/lspcheck.nim)	1,720 of 1,720 identical	same
+command line	every help and error of the command line, and format, check, export and clean on a project (tools/clicheck.nim)	235 of 235 identical	same
+dependencies	resolving and downloading dependencies in 59 steps of small projects (tools/depscheck.nim)	59 of 59 steps identical	same
+parser	the syntax tree of every .gleam file of the corpus, against upstream's parser (tools/parsecheck.sh, one checkout at a time)	20,405 files, 209,192,589 lines of trees and errors identical	same
+documentation	gleam docs build of every corpus package (tools/docscheck.nim)	251 of 251 builds identical: 7,416 files, 1,392 pages	same
+the compiler in the browser	the compiler built for JavaScript against the compiler built for C, on the corpus (tools/browsercheck.nim)	306 of 306 compilations identical	same
+upstream's browser tests	compiler-wasm's tests, on Node (tests/test_wasm.nim)	9 of 9 pass	same
+Erlang abstract format	every .abstr file the reference writes for the corpus, rebuilt by the port's builder (tools/abstrcheck.sh)	377 files, 18,970,641 bytes identical	same
+Gleam's test suites, BEAM	upstream's test/language and gleam_stdlib's tests, compiled by the port and run (tools/porttests.nim --target erlang)	491 and 1,551 tests pass; 296 generated files identical	same
+Gleam's test suites, Node	the same on JavaScript	489 and 1,540 tests pass; 160 generated files identical	same
+a fresh project	new, add (a Hex package), build, test and run with the port alone (tools/m6check.sh)	all work, on JavaScript and Erlang	same
+an editor session	every request the language server answers, at 100 names of each of 64 corpus projects, both servers side by side (every_request_everywhere/drive.py)	75,436 of 75,436 answers identical	same
+unpacking Hex packages	unpacking real, broken and crafted Hex tarballs, against gleam-core's Downloader (tests/differential/tar/run.sh)	942 of 942 cases identical	same
+publishing	gleam export hex-tarball of real Hex packages (tools/hextarballcheck.nim)	20 packages: 10 identical, 5 identical but for the order of the requirements (a listed divergence), 5 the same error	same
+whole projects	gleam build of every corpus project, on both targets, every file of build/ compared (tools/projectcheck.nim)	502 of 502 builds identical	same
