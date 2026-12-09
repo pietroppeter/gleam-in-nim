@@ -1,0 +1,61 @@
+{
+ "cases": [
+  {
+   "case": "shell",
+   "args": [
+    "shell"
+   ],
+   "same": true,
+   "exit": 0,
+   "stderr": "  Resolving versions\n  Compiling shelltest\n   Compiled in <time>\n    Running Erlang shell\n",
+   "opened": ""
+  },
+  {
+   "case": "shell, no erl",
+   "args": [
+    "shell"
+   ],
+   "same": true,
+   "exit": 1,
+   "stderr": "  Resolving versions\n  Compiling shelltest\n   Compiled in <time>\n    Running Erlang shell\nerror: Shell command failure\n\nThere was a problem when running the shell command `erl`.\n\nThe error from the shell command library was:\n\n    Could not find the stdio stream\n\n",
+   "opened": ""
+  },
+  {
+   "case": "docs build --open",
+   "args": [
+    "docs",
+    "build",
+    "--open"
+   ],
+   "same": true,
+   "exit": 0,
+   "stderr": "  Resolving versions\n   Checking shelltest\n    Checked in <time>\n Generating documentation\n",
+   "opened": "<project>/build/dev/docs/shelltest/index.html\n"
+  },
+  {
+   "case": "docs build --open, no xdg-open",
+   "args": [
+    "docs",
+    "build",
+    "--open"
+   ],
+   "same": true,
+   "exit": 0,
+   "stderr": "  Resolving versions\n   Checking shelltest\n    Checked in <time>\n Generating documentation\n",
+   "opened": ""
+  },
+  {
+   "case": "a compiler bug",
+   "args": [
+    "docs",
+    "build"
+   ],
+   "same": true,
+   "exit": 101,
+   "stderr": "  Resolving versions\n   Checking shelltest\n    Checked in <time>\n Generating documentation\nerror: Fatal compiler bug!\n\nThis is a bug in the Gleam compiler, sorry!\n\nPlease report this crash to https://github.com/gleam-lang/gleam/issues/new\nand include this error message with your report.\n\nPanic: <where and what>\nGleam version: 1.19.2\nOperating system: linux\n\nIf you can also share your code and say what file you were editing or any\nsteps to reproduce the crash that would be a great help.\n\nYou may also want to try again with the `GLEAM_LOG=trace` environment\nvariable set.\n\n",
+   "opened": ""
+  }
+ ],
+ "same": 5,
+ "total": 5
+}

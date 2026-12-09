@@ -95,11 +95,17 @@ reason ([decision 0003](#0003-the-pinned-compiler-and-its-tests-are-the-specific
   only regular files and directories, and fails with an error naming the file. A package
   carries none of these. (`tar_builder.nim`.)
 
-- **Opening the browser to sign in to Hex.** Upstream opens the Hex sign-in page with the
-  crate opener: `$BROWSER`, otherwise `xdg-open`, otherwise a copy of the xdg-open script the
-  crate carries. The port tries the first two and, like upstream when the script fails, says
-  nothing; the page's address is printed either way. WSL's browser is not ported.
-  (`cli/hex/auth.nim`, `openBrowser`.)
+- **Opening the browser or the documentation.** Upstream opens the Hex sign-in page and
+  `gleam docs build --open` with the crate opener 0.8.5: `$BROWSER` (for the sign-in), otherwise
+  `xdg-open`, otherwise a copy of the xdg-open script the crate carries, run with `sh`. The port
+  (`opener.nim`) does the first two and, where upstream would run its script, gives up silently,
+  as upstream does when the script fails (it is not waited for). WSL, macOS and Windows are not
+  ported.
+
+- **Where a compiler bug happened.** Upstream's message for a panic names the Rust file and line
+  (`Panic: .../parse.rs:2256`). The port's bugs are Nim exceptions; a release build keeps no
+  stack trace, so the line is left out, as upstream does for a panic without a location, and
+  the message is Nim's (`value out of range: ...`). (`cli/panic.nim`.)
 
 - **The scrypt work factor of a stored Hex token.** age picks it by timing scrypt on the
   machine, aiming at one second; the port's scrypt is about 1.8 times slower than the crate's,

@@ -12,6 +12,7 @@
 import std/[importutils, options, os, sequtils, unittest]
 import ../src/gleam_in_nim/hexpm/version {.all.}
 import differential/hexpm_version/driver
+from ../src/gleam_in_nim/cli/hex/auth import tomlString
 
 privateAccess(Token)
 
@@ -107,3 +108,14 @@ suite "hexpm version: what the cases cannot reach":
     check cmp(a, b) == 0
     check Version.parse("1.0.0-rc1").value < Version.parse("1.0.0").value
     check Version.parse("1.0.0").value.isPre == false
+
+  test "manifest_toml":
+    # `toml::to_string` of a `HashMap<String, Version>`: each version is
+    # serialised as its string, one `key = "value"` line per entry, in the
+    # map's order (either, upstream accepts both).
+    var manifest = ""
+    for (name, version) in [("gleam_stdlib", Version.new(0, 17, 1)), ("thingy", Version.new(0, 1, 0))]:
+      manifest.add name & " = " & tomlString($version) & "\n"
+    let expected1 = "thingy = \"0.1.0\"\ngleam_stdlib = \"0.17.1\"\n"
+    let expected2 = "gleam_stdlib = \"0.17.1\"\nthingy = \"0.1.0\"\n"
+    check manifest == expected1 or manifest == expected2

@@ -3,16 +3,16 @@
   "code": 105534,
   "totals": {
     "todo": {
-      "files": 39,
-      "code": 25359
+      "files": 36,
+      "code": 25066
     },
     "draft": {
-      "files": 52,
-      "code": 36451
+      "files": 53,
+      "code": 36655
     },
     "verified": {
-      "files": 26,
-      "code": 15875
+      "files": 28,
+      "code": 15964
     },
     "conformant": {
       "files": 22,
@@ -38,9 +38,9 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 3239,
-      "draft": 2139,
-      "verified": 2058,
+      "todo": 2946,
+      "draft": 2343,
+      "verified": 2147,
       "conformant": 0,
       "skip": 0
     },
@@ -314,8 +314,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "draft",
+      "nim": [
+        "src/gleam_in_nim/cli/docs.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/export.rs",
@@ -519,8 +521,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/panic.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/publish.rs",
@@ -577,8 +581,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/shell.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/text_layout.rs",

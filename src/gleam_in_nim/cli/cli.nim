@@ -44,7 +44,7 @@ proc useColour(): bool =
   else:
     false
 
-proc stderrBuffer(): Buffer =
+proc stderrBuffer*(): Buffer =
   ## The buffer of `stderr_buffer_writer`.
   if useColour(): Buffer.ansi else: Buffer.noColor
 
