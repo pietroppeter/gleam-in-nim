@@ -8,10 +8,11 @@
 # Included by `missing_patterns.nim`, after `Term`: see the top of that file.
 
 type Printer* = object
-  names: Names
+  names: Borrowed[Names]
+    ## Upstream borrows the names; a copy cost a table per `let assert`.
   currentModule: string ## This is the module that is being currently analysed.
 
-func newPrinter*(currentModule: string, names: Names): Printer =
+func newPrinter*(currentModule: string, names: Borrowed[Names]): Printer =
   Printer(currentModule: currentModule, names: names)
 
 func print(self: Printer, term: Term, terms: seq[Term], mapping: Table[int, int],
@@ -60,7 +61,7 @@ func print(self: Printer, term: Term, terms: seq[Term], mapping: Table[int, int]
       buffer.add '_'
       return
 
-    let context = self.names.namedConstructor(variant.module, variant.name)
+    let context = self.names[].namedConstructor(variant.module, variant.name)
     let (module, name) =
       case context.kind
       of nciQualified: (some(context.vQualified[0]), context.vQualified[1])

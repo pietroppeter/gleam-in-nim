@@ -150,7 +150,7 @@ proc analysedPackage(config: PackageConfig): AnalysedPackage =
   AnalysedPackage(name: config.name, gleamVersion: gleamVersion, internalModules: globs)
 
 proc inferModule(self: PackageModulesAnalyser, path, code: string, origin: Origin,
-                 moduleAst: UntypedModule): Outcome[TypedModule, seq[typerror.Error]] =
+                 moduleAst: sink UntypedModule): Outcome[TypedModule, seq[typerror.Error]] =
   ## Performs type inference for the given untyped module.
   let lineNumbers = initLineNumbers(code)
   let emitter = newTypeWarningEmitter(path, code, self.warnings)
@@ -165,7 +165,7 @@ proc inferModule(self: PackageModulesAnalyser, path, code: string, origin: Origi
     devDependencies: self.devDependencies,
     targetSupport: self.targetSupport,
     packageConfig: analysedPackage(self.packageConfig),
-  ).inferModule(moduleAst, lineNumbers, path)
+  ).inferModule(move moduleAst, lineNumbers, path)
 
 proc skipIfErroringDependencies(self: var PackageModulesAnalyser, path, name, code: string,
                                 dependencies: seq[(string, SrcSpan)]): bool =
@@ -240,7 +240,7 @@ proc intoOutcome(self: var PackageModulesAnalyser): Outcome[seq[BuildModule], cr
     partial: move self.analysedModules, errors: error)
 
 proc analyse(self: var PackageModulesAnalyser,
-             uncompiledModules: seq[UncompiledModule]): Outcome[seq[BuildModule], crateerror.Error] =
+             uncompiledModules: sink seq[UncompiledModule]): Outcome[seq[BuildModule], crateerror.Error] =
   # Insert the prelude
   # DUPE: preludeinsertion
   # TODO: Currently we do this here and also in the tests. It would be better
@@ -248,7 +248,8 @@ proc analyse(self: var PackageModulesAnalyser,
   # place.
   self.moduleInterfaces[PRELUDE_MODULE_NAME] = buildPrelude(self.ids)
 
-  for uncompiled in uncompiledModules:
+  var uncompiledModules = uncompiledModules
+  for uncompiled in uncompiledModules.mitems:
     # We first need to check if the module can actually be compiled.
     # If we weren't able to compile one of the modules it depends on, then
     # we have to skip this one to avoid reporting false errors.
@@ -257,7 +258,7 @@ proc analyse(self: var PackageModulesAnalyser,
       continue
 
     let outcome = self.inferModule(uncompiled.path, uncompiled.code, uncompiled.origin,
-                                   uncompiled.ast)
+                                   move uncompiled.ast)
     case outcome.kind
     of ocOk:
       # In case of success we register the typed module and its
@@ -533,7 +534,7 @@ proc compile*(self: PackageCompiler, warnings: WarningEmitter,
       codegenRequired, artefactDirectory, self.target.target, self.config.name,
       staleModules, alreadyDefinedModules, incompleteModules[])
 
-    let loaded = if self.compileModules: loader.run() else: Loaded()
+    var loaded = if self.compileModules: loader.run() else: Loaded()
 
     var cachedModuleNames: seq[string]
 
@@ -560,7 +561,7 @@ proc compile*(self: PackageCompiler, warnings: WarningEmitter,
     # Type check the modules that are new or have changed
     var analyser = newPackageModulesAnalyser(self, warnings, existingModules,
                                              incompleteModules)
-    let outcome = analyser.analyse(loaded.toCompile)
+    let outcome = analyser.analyse(move loaded.toCompile)
 
     var modules: seq[BuildModule]
     case outcome.kind

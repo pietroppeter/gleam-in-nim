@@ -46,7 +46,7 @@
 
 import std/[algorithm, options, sets, tables, unicode]
 import ../analyse/inferred
-import ../[build, exhaustiveness, reference_tracker, src_span, typ, uid, version_ranges]
+import ../[build, exhaustiveness, reference_tracker, reinterpret, src_span, typ, uid, version_ranges]
 import ../hexpm/version
 import ../error/edit_distance
 import ./[error, module_interface, type_printer]
@@ -226,7 +226,11 @@ iterator keys*(self: Scope): string =
 func len*(self: Scope): int {.inline.} = self.table.len
 
 proc `[]=`*(self: var Scope, name: string, value: sink ValueConstructor) =
-  self.trail.add (name, (if name in self.table: some(self.table[name]) else: none(ValueConstructor)))
+  # The old value moves to the trail: it is replaced right after.
+  var old = none(ValueConstructor)
+  self.table.withValue(name, slot):
+    old = some(move slot[])
+  self.trail.add (name, move old)
   self.table[name] = value
 
 proc setType*(self: var Scope, name: string, typ: Type) =
@@ -527,7 +531,7 @@ proc insertLocalVariable*(
 proc insertVariable*(
     self: Environment,
     name: string,
-    variant: ValueConstructorVariant,
+    variant: sink ValueConstructorVariant,
     typ: Type,
     publicity: Publicity,
     deprecation: Deprecation,
@@ -537,7 +541,7 @@ proc insertVariable*(
     publicity: publicity, deprecation: deprecation, variant: variant, typ: typ
   )
 
-proc insertModuleValue*(self: Environment, name: string, value: ValueConstructor) =
+proc insertModuleValue*(self: Environment, name: string, value: sink ValueConstructor) =
   ## Insert a value into the current module.
   ## Errors if the module already has a value with that name.
   self.moduleValues[name] = value
@@ -545,6 +549,12 @@ proc insertModuleValue*(self: Environment, name: string, value: ValueConstructor
 proc getVariable*(self: Environment, name: string): Option[ValueConstructor] =
   ## Lookup a variable in the current scope.
   if name in self.scope: some(self.scope[name]) else: none(ValueConstructor)
+
+proc getVariableRef*(self: Environment, name: string): Borrowed[ValueConstructor] =
+  ## `get_variable` as upstream has it, a reference into the scope (nil for
+  ## none): valid until the scope is next written. `getVariable` copies.
+  self.scope.table.withValue(name, value):
+    result = value[].borrow
 
 proc incrementUsage*(self: Environment, name: string) =
   ## Increments an entity's usage in the current or nearest enclosing scope

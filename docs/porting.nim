@@ -293,6 +293,19 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   depends only on types (a name, a variant) is done once for every type, not at every value
   (`metadata.nim`'s `checkShapesOnce`). From
   [Faster caches and Erlang](../devlog/faster-caches-and-erlang/).
+  Rust moves by default and Nim moves only the last use of a local: a field of a parameter
+  (`uncompiled.ast`), a value behind `let` (`parsed.value.module`), an element of a table or a
+  `seq`, and a value an iterator yields are copied unless the code says `move`. Follow the
+  value upstream moves from owner to owner (the tree from the parser to the type checker, the
+  environment's tables into the module's interface) and give each step a `sink` parameter and
+  a `move`. A value about to be overwritten moves out first (`Scope`'s undo trail). A closure
+  that captures a variable allocates its environment at each call: in a hot loop pass a
+  template instead (`binarySearchIt`). Count allocations with valgrind's DHAT on a
+  `-d:useMalloc` build, and group them by the code that copies (`sites.py` in the data of
+  the post). A `ref` type that can only form trees, as upstream's `Arc` assumes (a type: the
+  occurs check keeps a variable out of the type it links to), is `{.acyclic.}`, so ORC's cycle
+  collector does not track it; a cycle through it would leak, as upstream's would. From
+  [Fewer allocations](../devlog/fewer-allocations/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

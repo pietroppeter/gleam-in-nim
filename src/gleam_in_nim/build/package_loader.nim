@@ -17,7 +17,7 @@
 ## `CompileFailure`.
 
 import std/[algorithm, options, sets, tables]
-import ../[build, dep_tree, error, io, metadata, paths, src_span, typ, uid, warning]
+import ../[build, dep_tree, error, io, metadata, paths, reinterpret, src_span, typ, uid, warning]
 import ../typ/module_interface
 import ./module_loader
 import ./package_compiler/inputs
@@ -125,12 +125,12 @@ proc ensureGleamModuleDoesNotOverwriteStandardErlangModule(input: Input) =
 proc loadCachedModule(self: PackageLoader, info: CachedModule): ModuleInterface =
   let cacheFiles = newCacheFiles(self.artefactDirectory, info.name)
   let bytes = withFileIo(self.io.readBytes(cacheFiles.cachePath))
-  let decoded = metadata.decode(bytes, self.ids)
+  var decoded = metadata.decode(bytes, self.ids)
   if decoded.isNone:
     raise compileFailure(Error(kind: ekFileIo, vFileIo: FileIoError(
       kind: fkFile, action: action(fiaParse), path: cacheFiles.cachePath,
       cause: FileIoCause(kind: ficCacheMetadataFormatIncorrect))))
-  result = decoded.get
+  result = moveOut(decoded.get)
 
   # Discard warnings if they should not be cached
   if not self.cachedWarnings.shouldUse:
@@ -202,14 +202,14 @@ proc loadStaleModule(self: PackageLoader, cached: CachedModule): UncompiledModul
              self.packageName, mtime, self.warnings)
 
 proc convertDepsTreeError(self: PackageLoader, e: DepTreeError,
-                          depLocationMap: Table[string, Input]): Error =
+                          depLocationMap: Table[string, Borrowed[Input]]): Error =
   let modules = e.vCycle
   var located: seq[(string, ImportCycleLocationDetails)]
   for i, module in modules:
     # cycles are in order of reference so get next in list or loop back to first
     let indexOfImported = if i == 0: modules.len - 1 else: i - 1
     let importedModule = modules[indexOfImported]
-    let input = depLocationMap[module]
+    let input = depLocationMap[module][]
     var details: ImportCycleLocationDetails
     case input.kind
     of inNew:
@@ -247,11 +247,13 @@ proc run*(self: PackageLoader): Loaded =
     self.staleModules.add(module)
 
   # Determine order in which modules are to be processed
-  var depLocationMap: Table[string, Input]
+  var depLocationMap: Table[string, Borrowed[Input]]
+    ## Upstream borrows the inputs; a copy cost a module's tree each.
   var deps: seq[(string, seq[string])]
-  for (_, module) in inputs.values:
+  for entry in inputs.values:
+    template module: untyped = entry[1]
     let name = module.name
-    depLocationMap[name] = module
+    depLocationMap[name] = module.borrow
     deps.add (name, module.dependencies)
   # Making sure that the module order is deterministic, to prevent different
   # compilations of the same project compiling in different orders. This could impact
@@ -268,14 +270,15 @@ proc run*(self: PackageLoader): Loaded =
   # the caches need to be invalidated because their dependencies have
   # changed.
   for name in sequence:
-    let (_, input) = inputs[name]
-    inputs.del name
+    var entry: typeof(inputs[name])
+    discard inputs.pop(name, entry)
+    template input: untyped = entry[1]
 
     case input.kind
     of inNew:
       # A new uncached module is to be compiled
       self.staleModules.add(input.vNew.name)
-      result.toCompile.add input.vNew[]
+      result.toCompile.add move input.vNew[]
     of inCached:
       let module = input.vCached
       if self.staleModules.includesAny(module.dependencies):

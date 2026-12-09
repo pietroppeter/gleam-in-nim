@@ -105,6 +105,7 @@ import devlog/a_faster_lexer_and_parser
 import devlog/the_benchmark
 import devlog/a_language_server_that_borrows
 import devlog/a_faster_type_checker
+import devlog/fewer_allocations
 import devlog/faster_caches_and_erlang
 import devlog/link_time_optimisation
 import devlog/the_documentation_pages

@@ -1,0 +1,203 @@
+{
+ "about": "gleam_stdlib and alii__arc compiled with compile-package (Erlang target, --no-beam, dependencies from build/dev/erlang). dhat: valgrind --tool=dhat on a -d:useMalloc build, every block allocated (before: main at c74416c; after: this step). sites: sites.py over those files. names: the blocks allocated by the lexer for names (lexName). callgrind: instructions (Ir) of -d:release --debugger:native builds, summarised by cgsum.py (inclusive costs of rawAlloc, rawDealloc and the cycle collector, rememberCycle; calls counted from their callers). stdlib.copies: after the copies and allocations, before the acyclic types. arena: a -d:useMalloc build run on glibc malloc and on bump.c (LD_PRELOAD), against the Nim allocator build; times and peak memory from run.py (5 runs each, taking turns).",
+ "dhat": {
+  "beforeBackEnd": 3130750,
+  "before": {
+   "blocks": 1818515,
+   "bytes": 467697326,
+   "peakBlocks": 295445,
+   "peakBytes": 62300746
+  },
+  "after": {
+   "blocks": 1511779,
+   "bytes": 404814042,
+   "peakBlocks": 239669,
+   "peakBytes": 48782979
+  }
+ },
+ "sites": {
+  "before": {
+   "total": 1818515,
+   "sites": {
+    "the names of a module, copied for each missing-patterns printer": 21604,
+    "an integer of the cache format, read through a new seq": 60747,
+    "a closure for each search of the comments": 9836,
+    "whole syntax trees: parsed, loaded, grouped, ordered": 109350,
+    "module interfaces: decoded, then built from the environment": 92691,
+    "values of the scope: looked up, then replaced": 45856
+   }
+  },
+  "after": {
+   "total": 1511779,
+   "sites": {
+    "the names of a module, copied for each missing-patterns printer": 470,
+    "an integer of the cache format, read through a new seq": 0,
+    "a closure for each search of the comments": 0,
+    "whole syntax trees: parsed, loaded, grouped, ordered": 3003,
+    "module interfaces: decoded, then built from the environment": 30534,
+    "values of the scope: looked up, then replaced": 22462
+   }
+  }
+ },
+ "names": {
+  "blocks": 25271,
+  "bytes": 381329
+ },
+ "callgrind": {
+  "stdlib": {
+   "before": {
+    "alloc": 94388799,
+    "allocCalls": 1814850,
+    "dealloc": 49749250,
+    "deallocCalls": 1698520,
+    "cycles": 57218020,
+    "cyclesCalls": 1300467,
+    "total": 1450569766
+   },
+   "after": {
+    "alloc": 80565513,
+    "allocCalls": 1508114,
+    "dealloc": 41656820,
+    "deallocCalls": 1392047,
+    "cycles": 10786220,
+    "cyclesCalls": 255351,
+    "total": 1263155568
+   },
+   "copies": 1312082713
+  },
+  "arc": {
+   "before": {
+    "alloc": 1221861672,
+    "allocCalls": 22985016,
+    "dealloc": 628144231,
+    "deallocCalls": 21343590,
+    "cycles": 482810117,
+    "cyclesCalls": 13646616,
+    "total": 15986226482
+   },
+   "after": {
+    "alloc": 1077765020,
+    "allocCalls": 19842209,
+    "dealloc": 544562547,
+    "deallocCalls": 18202204,
+    "cycles": 96403362,
+    "cyclesCalls": 2577178,
+    "total": 14307982305
+   }
+  }
+ },
+ "arena": {
+  "instructions": {
+   "nim": 1263155568,
+   "malloc": 1535206452,
+   "region": 1172010500
+  },
+  "runs": {
+   "stdlib": {
+    "nim": {
+     "s": [
+      0.2394,
+      0.2258,
+      0.2125,
+      0.2063,
+      0.2243
+     ],
+     "rssKb": [
+      87160,
+      87208,
+      87336,
+      87008,
+      87368
+     ]
+    },
+    "malloc": {
+     "s": [
+      0.3054,
+      0.2644,
+      0.2456,
+      0.249,
+      0.3068
+     ],
+     "rssKb": [
+      67368,
+      66856,
+      66512,
+      67096,
+      66840
+     ]
+    },
+    "region": {
+     "s": [
+      0.4029,
+      0.364,
+      0.3586,
+      0.3377,
+      0.3509
+     ],
+     "rssKb": [
+      439164,
+      438588,
+      438700,
+      439164,
+      439088
+     ]
+    }
+   },
+   "arc": {
+    "nim": {
+     "s": [
+      3.4398,
+      3.1815,
+      3.4493,
+      3.5177,
+      3.0203
+     ],
+     "rssKb": [
+      1243544,
+      1243612,
+      1243588,
+      1243692,
+      1243448
+     ]
+    },
+    "malloc": {
+     "s": [
+      3.3209,
+      3.5348,
+      4.3315,
+      3.8451,
+      3.5184
+     ],
+     "rssKb": [
+      865976,
+      866044,
+      865724,
+      865952,
+      866052
+     ]
+    },
+    "region": {
+     "s": [
+      5.172,
+      5.1138,
+      4.8458,
+      4.7701,
+      4.4559
+     ],
+     "rssKb": [
+      5723196,
+      5722560,
+      5723008,
+      5722516,
+      5722724
+     ]
+    }
+   }
+  }
+ },
+ "speed": {
+  "about": "tools/speed.nim on gleam_stdlib, the two builds taking turns, median of 5, seconds",
+  "main": 0.27,
+  "allocator": 0.24
+ }
+}

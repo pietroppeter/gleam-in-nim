@@ -106,7 +106,10 @@ type
   TypeTuple* = object of StructVariant
     elements*: seq[Type]
 
-  TypeObj* = object
+  TypeObj* {.acyclic.} = object
+    ## Acyclic, as upstream's `Arc` assumes: types are trees whose variables
+    ## link only to other types (the unifier's occurs check), so ORC need not
+    ## look for cycles through them (the post *Fewer allocations*).
     case kind*: TypeKind
     of tpNamed: vNamed*: TypeNamed
     of tpFn: vFn*: TypeFn
@@ -146,7 +149,7 @@ type
   TypeVarGeneric* = object of StructVariant
     id*: uint64
 
-  TypeVarObj* = object
+  TypeVarObj* {.acyclic.} = object
     case kind*: TypeVarKind
     of tvUnbound: vUnbound*: TypeVarUnbound
     of tvLink: vLink*: TypeVarLink

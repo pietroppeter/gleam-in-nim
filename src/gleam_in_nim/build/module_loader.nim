@@ -32,7 +32,7 @@ proc readSource*(io: FileSystem, target: Target, origin: Origin, path, name,
   let code = withFileIo(io.read(path))
 
   var parserWarnings: ParserWarnings
-  let parsed = parseModule(code, parserWarnings)
+  var parsed = parseModule(code, parserWarnings)
   if not parsed.isOk:
     raise compileFailure(Error(kind: ekParse,
       vParse: ErrorParse(path: path, src: code, error: parsed.error)))
@@ -44,8 +44,8 @@ proc readSource*(io: FileSystem, target: Target, origin: Origin, path, name,
     emitter.emit Warning(kind: wkDetachedDocComment,
       vDetachedDocComment: WarningDetachedDocComment(path: path, src: code, location: detached))
 
-  var ast = parsed.value.module
-  let extra = parsed.value.extra
+  var ast = move parsed.value.module
+  let extra = move parsed.value.extra
   let dependencies = ast.dependencies(target)
 
   ast.name = name
@@ -58,7 +58,7 @@ proc readSource*(io: FileSystem, target: Target, origin: Origin, path, name,
     path: path,
     name: name,
     code: code,
-    ast: ast,
+    ast: move ast,
   )
 
 proc readSource(self: ModuleLoader, path, name: string, mtime: Time): UncompiledModule =
@@ -87,9 +87,9 @@ func cached(self: ModuleLoader, file: GleamFile, meta: CacheMetadata): CachedMod
     name: file.moduleName,
   )
 
-proc newInput(module: UncompiledModule): Input =
+proc newInput(module: sink UncompiledModule): Input =
   let boxed = new UncompiledModule
-  boxed[] = module
+  boxed[] = move module
   Input(kind: inNew, vNew: boxed)
 
 proc load*(self: ModuleLoader, file: GleamFile): Input =

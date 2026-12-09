@@ -1136,7 +1136,7 @@ func erlangName*[Info, Definitions](self: Module[Info, Definitions]): string =
 func isFor*(self: TargetedDefinition, target: Target): bool =
   self.target.isNone or self.target.get == target
 
-iterator iterDefinitions*(self: UntypedModule, target: Target): UntypedDefinition =
+iterator iterDefinitions*(self: UntypedModule, target: Target): lent UntypedDefinition =
   for definition in self.definitions:
     if definition.isFor(target):
       yield definition.definition
@@ -1902,6 +1902,20 @@ func initGroupedDefinitions*(
   ## Upstream `GroupedDefinitions::new`.
   for definition in definitions:
     result.add definition
+
+proc takeGroupedDefinitions*(self: var UntypedModule, target: Target): GroupedDefinitions =
+  ## `GroupedDefinitions::new(module.into_iter_definitions(target))`: moves the
+  ## definitions out of the module, as upstream does, instead of copying them.
+  for targeted in self.definitions.mitems:
+    if targeted.isFor(target):
+      template d: untyped = targeted.definition
+      case d.kind
+      of dfImport: result.imports.add move d.vImport
+      of dfFunction: result.functions.add move d.vFunction
+      of dfTypeAlias: result.typeAliases.add move d.vTypeAlias
+      of dfCustomType: result.customTypes.add move d.vCustomType
+      of dfModuleConstant: result.constants.add move d.vModuleConstant
+  self.definitions.setLen 0
 
 func isExpression*[T, E](self: Statement[T, E]): bool =
   ## Returns `true` if the statement is `Expression`.
