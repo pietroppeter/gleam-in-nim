@@ -1181,8 +1181,8 @@
         {
           "id": "perf-lto",
           "kind": "port",
-          "status": "planned",
-          "owner": "",
+          "status": "started",
+          "owner": "Audit the finished port",
           "title": "Why link time optimisation crashes",
           "what": "Found by the-benchmark: a build with -flto crashes in parse.expectBitArraySize (a copy of the BitArraySize case object in nimAsgnStrV2) on 48 corpus packages; without LTO memcheck is clean and ASAN hides it. Find whether it is undefined behaviour in the port, in Nim's generated C or in gcc, fix or work around it, then measure what LTO is worth.",
           "done_when": "A -flto build compiles the whole corpus identically to the reference; its benchmark is in perf.json, and the build options are decided from it.",
