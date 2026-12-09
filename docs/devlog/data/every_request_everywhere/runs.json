@@ -5380,5 +5380,5387 @@
     }
    }
   ]
+ },
+ {
+  "names": 400,
+  "note": "drive.py with LIMIT 400, the same 64 projects; run in two parts (9 projects, then the other 55) after the driver's quadratic split stalled the first attempt.",
+  "projects": [
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 90,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 252,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 252,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 226,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 189,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 49,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/foldingRange": {
+      "answered": 49,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/formatting": {
+      "answered": 49,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/hover": {
+      "answered": 302,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 212,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 189,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 296,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 24,
+      "identical": 270,
+      "requests": 270
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "CrowdHailer__plinth",
+    "seconds": {
+     "port": 8.88,
+     "reference": 4.54
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 255,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 325,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 355,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/foldingRange": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/formatting": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/hover": {
+      "answered": 393,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 364,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 355,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 377,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 159,
+      "identical": 238,
+      "requests": 238
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "DanielleMaywood__glexer",
+    "seconds": {
+     "port": 11.41,
+     "reference": 5.4
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 294,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 334,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 334,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 268,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/foldingRange": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/formatting": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/hover": {
+      "answered": 381,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 297,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 268,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 371,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 130,
+      "identical": 294,
+      "requests": 294
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "MystPi__pprint",
+    "seconds": {
+     "port": 16.63,
+     "reference": 3.96
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 289,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 301,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/foldingRange": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/formatting": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/hover": {
+      "answered": 391,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 301,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 117,
+      "identical": 300,
+      "requests": 300
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "TanklesXL__glint",
+    "seconds": {
+     "port": 21.38,
+     "reference": 4.27
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 316,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 170,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/foldingRange": {
+      "answered": 170,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/formatting": {
+      "answered": 170,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/hover": {
+      "answered": 389,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 347,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 363,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 4,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 129,
+      "identical": 261,
+      "requests": 261
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "alii__arc",
+    "seconds": {
+     "port": 190.28,
+     "reference": 44.99
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 184,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 250,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 250,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 244,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 273,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 345,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 273,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 329,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 110,
+      "identical": 293,
+      "requests": 293
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "bcpeinhardt__simplifile",
+    "seconds": {
+     "port": 4.67,
+     "reference": 2.33
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 294,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 8,
+      "identical": 8,
+      "requests": 8
+     },
+     "textDocument/foldingRange": {
+      "answered": 8,
+      "identical": 8,
+      "requests": 8
+     },
+     "textDocument/formatting": {
+      "answered": 8,
+      "identical": 8,
+      "requests": 8
+     },
+     "textDocument/hover": {
+      "answered": 391,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 343,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 378,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 124,
+      "identical": 262,
+      "requests": 262
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "bgwdotdev__shore",
+    "seconds": {
+     "port": 15.59,
+     "reference": 8.1
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 351,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 268,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 16,
+      "identical": 16,
+      "requests": 16
+     },
+     "textDocument/foldingRange": {
+      "answered": 16,
+      "identical": 16,
+      "requests": 16
+     },
+     "textDocument/formatting": {
+      "answered": 16,
+      "identical": 16,
+      "requests": 16
+     },
+     "textDocument/hover": {
+      "answered": 388,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 290,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 350,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 3,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 119,
+      "identical": 268,
+      "requests": 268
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "dusty-phillips__glimpse",
+    "seconds": {
+     "port": 42.01,
+     "reference": 8.15
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 298,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 261,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 230,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/foldingRange": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/formatting": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/hover": {
+      "answered": 383,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 259,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 230,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 328,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 138,
+      "identical": 238,
+      "requests": 238
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "facundoolano__news.olano.dev",
+    "seconds": {
+     "port": 20.91,
+     "reference": 5.44
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 292,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 292,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 301,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 335,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/foldingRange": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/formatting": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/hover": {
+      "answered": 396,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 322,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 335,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 373,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 150,
+      "identical": 267,
+      "requests": 267
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gertvv__gl_wasm",
+    "seconds": {
+     "port": 49.78,
+     "reference": 11.45
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 259,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/foldingRange": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/formatting": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/hover": {
+      "answered": 388,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 310,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 362,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 3,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 164,
+      "identical": 302,
+      "requests": 302
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "giacomocavalieri__birdie",
+    "seconds": {
+     "port": 16.36,
+     "reference": 7.79
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 117,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/completion": {
+      "answered": 127,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/completion@end": {
+      "answered": 127,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/definition": {
+      "answered": 85,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/documentHighlight": {
+      "answered": 120,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 154,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/prepareRename": {
+      "answered": 129,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/references": {
+      "answered": 120,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/rename": {
+      "answered": 143,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 170,
+      "requests": 170
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 61,
+      "identical": 92,
+      "requests": 92
+     },
+     "textDocument/typeDefinition": {
+      "answered": 170,
+      "identical": 170,
+      "requests": 170
+     }
+    },
+    "project": "giacomocavalieri__edit_distance",
+    "seconds": {
+     "port": 1.93,
+     "reference": 1.82
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 293,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 291,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 291,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 334,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 395,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 335,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 334,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 371,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 137,
+      "identical": 325,
+      "requests": 325
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "giacomocavalieri__glam",
+    "seconds": {
+     "port": 13.01,
+     "reference": 4.36
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 260,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 244,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 379,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 362,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 6,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 152,
+      "identical": 320,
+      "requests": 320
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "giacomocavalieri__prng",
+    "seconds": {
+     "port": 5.17,
+     "reference": 3.53
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 314,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 259,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 259,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 218,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 262,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/foldingRange": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/formatting": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/hover": {
+      "answered": 387,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 262,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 313,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 5,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 149,
+      "identical": 261,
+      "requests": 261
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "giacomocavalieri__squirrel",
+    "seconds": {
+     "port": 31.84,
+     "reference": 9.35
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 185,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 351,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 351,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 276,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 295,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 395,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 295,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 389,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 156,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-community__ansi",
+    "seconds": {
+     "port": 7.97,
+     "reference": 4.02
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 300,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 300,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 268,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 258,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/foldingRange": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/formatting": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/hover": {
+      "answered": 385,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 287,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 258,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 351,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 7,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 152,
+      "identical": 251,
+      "requests": 251
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-community__colour",
+    "seconds": {
+     "port": 7.77,
+     "reference": 4.15
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 306,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 306,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 188,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 334,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 137,
+      "identical": 293,
+      "requests": 293
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-community__maths",
+    "seconds": {
+     "port": 16.87,
+     "reference": 8.88
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 367,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 144,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 144,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 113,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 119,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 383,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 132,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 119,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 160,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 46,
+      "identical": 274,
+      "requests": 274
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__awesome-gleam",
+    "seconds": {
+     "port": 5.83,
+     "reference": 2.42
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 143,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/completion": {
+      "answered": 180,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/completion@end": {
+      "answered": 180,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/definition": {
+      "answered": 135,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/documentHighlight": {
+      "answered": 163,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 220,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/prepareRename": {
+      "answered": 167,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/references": {
+      "answered": 163,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/rename": {
+      "answered": 206,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/signatureHelp": {
+      "answered": 5,
+      "identical": 255,
+      "requests": 255
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 99,
+      "identical": 188,
+      "requests": 188
+     },
+     "textDocument/typeDefinition": {
+      "answered": 255,
+      "identical": 255,
+      "requests": 255
+     }
+    },
+    "project": "gleam-lang__crypto",
+    "seconds": {
+     "port": 2.7,
+     "reference": 1.97
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 15,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 19,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 19,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 17,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 9,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 16,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 9,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 20,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 8,
+      "identical": 50,
+      "requests": 50
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__developer-survey",
+    "seconds": {
+     "port": 7.75,
+     "reference": 1.51
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 129,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 275,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 275,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 238,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 234,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/foldingRange": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/formatting": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/hover": {
+      "answered": 344,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 268,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 234,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 330,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 41,
+      "identical": 315,
+      "requests": 315
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__erlang",
+    "seconds": {
+     "port": 4.01,
+     "reference": 2.49
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 159,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/completion": {
+      "answered": 207,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/completion@end": {
+      "answered": 207,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/definition": {
+      "answered": 189,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/documentHighlight": {
+      "answered": 108,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/documentSymbol": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/foldingRange": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/formatting": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/hover": {
+      "answered": 222,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/prepareRename": {
+      "answered": 158,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/references": {
+      "answered": 108,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/rename": {
+      "answered": 207,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/signatureHelp": {
+      "answered": 6,
+      "identical": 230,
+      "requests": 230
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 97,
+      "identical": 150,
+      "requests": 150
+     },
+     "textDocument/typeDefinition": {
+      "answered": 230,
+      "identical": 230,
+      "requests": 230
+     }
+    },
+    "project": "gleam-lang__example-echo-server",
+    "seconds": {
+     "port": 10.22,
+     "reference": 2.34
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 278,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 313,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 313,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 320,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 391,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 327,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 320,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 359,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 10,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 163,
+      "identical": 332,
+      "requests": 332
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__example-lisp-interpreter",
+    "seconds": {
+     "port": 8.06,
+     "reference": 4.79
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 332,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 253,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 253,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 223,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 180,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 13,
+      "identical": 13,
+      "requests": 13
+     },
+     "textDocument/foldingRange": {
+      "answered": 13,
+      "identical": 13,
+      "requests": 13
+     },
+     "textDocument/formatting": {
+      "answered": 13,
+      "identical": 13,
+      "requests": 13
+     },
+     "textDocument/hover": {
+      "answered": 371,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 221,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 180,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 4,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 113,
+      "identical": 164,
+      "requests": 164
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__example-todomvc",
+    "seconds": {
+     "port": 20.11,
+     "reference": 5.33
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 71,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/completion": {
+      "answered": 223,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/completion@end": {
+      "answered": 223,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/definition": {
+      "answered": 197,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/documentHighlight": {
+      "answered": 179,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/documentSymbol": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/foldingRange": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/formatting": {
+      "answered": 2,
+      "identical": 2,
+      "requests": 2
+     },
+     "textDocument/hover": {
+      "answered": 260,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/prepareRename": {
+      "answered": 193,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/references": {
+      "answered": 179,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/rename": {
+      "answered": 257,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 346,
+      "requests": 346
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 15,
+      "identical": 232,
+      "requests": 232
+     },
+     "textDocument/typeDefinition": {
+      "answered": 346,
+      "identical": 346,
+      "requests": 346
+     }
+    },
+    "project": "gleam-lang__fetch",
+    "seconds": {
+     "port": 2.66,
+     "reference": 1.61
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 355,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 340,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 340,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 274,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 267,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 274,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 369,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 27,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 173,
+      "identical": 283,
+      "requests": 283
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__hexpm",
+    "seconds": {
+     "port": 4.78,
+     "reference": 2.45
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 235,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 288,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 288,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 243,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 301,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 5,
+      "identical": 5,
+      "requests": 5
+     },
+     "textDocument/foldingRange": {
+      "answered": 5,
+      "identical": 5,
+      "requests": 5
+     },
+     "textDocument/formatting": {
+      "answered": 5,
+      "identical": 5,
+      "requests": 5
+     },
+     "textDocument/hover": {
+      "answered": 394,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 301,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 367,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 127,
+      "identical": 268,
+      "requests": 268
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__http",
+    "seconds": {
+     "port": 6.81,
+     "reference": 3.72
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 243,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 262,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 363,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 293,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 349,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 90,
+      "identical": 250,
+      "requests": 250
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__httpc",
+    "seconds": {
+     "port": 9.89,
+     "reference": 3.71
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 62,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/completion": {
+      "answered": 237,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/completion@end": {
+      "answered": 237,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/definition": {
+      "answered": 158,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/documentHighlight": {
+      "answered": 170,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/documentSymbol": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/foldingRange": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/formatting": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/hover": {
+      "answered": 296,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/prepareRename": {
+      "answered": 226,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/references": {
+      "answered": 170,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/rename": {
+      "answered": 281,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 380,
+      "requests": 380
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 16,
+      "identical": 338,
+      "requests": 338
+     },
+     "textDocument/typeDefinition": {
+      "answered": 380,
+      "identical": 380,
+      "requests": 380
+     }
+    },
+    "project": "gleam-lang__javascript",
+    "seconds": {
+     "port": 2.35,
+     "reference": 1.1
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 105,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/completion": {
+      "answered": 256,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/completion@end": {
+      "answered": 256,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/definition": {
+      "answered": 220,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/documentHighlight": {
+      "answered": 215,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 312,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/prepareRename": {
+      "answered": 250,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/references": {
+      "answered": 215,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/rename": {
+      "answered": 304,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 395,
+      "requests": 395
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 58,
+      "identical": 302,
+      "requests": 302
+     },
+     "textDocument/typeDefinition": {
+      "answered": 395,
+      "identical": 395,
+      "requests": 395
+     }
+    },
+    "project": "gleam-lang__json",
+    "seconds": {
+     "port": 2.65,
+     "reference": 1.81
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 295,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 295,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 242,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 231,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 65,
+      "identical": 65,
+      "requests": 65
+     },
+     "textDocument/foldingRange": {
+      "answered": 65,
+      "identical": 65,
+      "requests": 65
+     },
+     "textDocument/formatting": {
+      "answered": 65,
+      "identical": 65,
+      "requests": 65
+     },
+     "textDocument/hover": {
+      "answered": 378,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 238,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 231,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 316,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 4,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 120,
+      "identical": 265,
+      "requests": 265
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__language-tour",
+    "seconds": {
+     "port": 12.28,
+     "reference": 4.14
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 236,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 297,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 297,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 275,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 253,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/foldingRange": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/formatting": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/hover": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 314,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 253,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 364,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 76,
+      "identical": 278,
+      "requests": 278
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__otp",
+    "seconds": {
+     "port": 6.39,
+     "reference": 3.01
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 293,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 330,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 330,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/foldingRange": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/formatting": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/hover": {
+      "answered": 391,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 285,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 5,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 160,
+      "identical": 268,
+      "requests": 268
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__packages",
+    "seconds": {
+     "port": 38.07,
+     "reference": 9.28
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 273,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 312,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 312,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 237,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/foldingRange": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/formatting": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/hover": {
+      "answered": 395,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 248,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 237,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 328,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 10,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 100,
+      "identical": 252,
+      "requests": 252
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__playground",
+    "seconds": {
+     "port": 7.49,
+     "reference": 5.62
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 201,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 283,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 283,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 195,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 19,
+      "identical": 19,
+      "requests": 19
+     },
+     "textDocument/foldingRange": {
+      "answered": 19,
+      "identical": 19,
+      "requests": 19
+     },
+     "textDocument/formatting": {
+      "answered": 19,
+      "identical": 19,
+      "requests": 19
+     },
+     "textDocument/hover": {
+      "answered": 376,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 349,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 99,
+      "identical": 316,
+      "requests": 316
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__stdlib",
+    "seconds": {
+     "port": 10.56,
+     "reference": 3.63
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 265,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/foldingRange": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/formatting": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/hover": {
+      "answered": 385,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 311,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 347,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 10,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 132,
+      "identical": 271,
+      "requests": 271
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__time",
+    "seconds": {
+     "port": 10.58,
+     "reference": 5.15
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 387,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 256,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 256,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 267,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 166,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/foldingRange": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/formatting": {
+      "answered": 12,
+      "identical": 12,
+      "requests": 12
+     },
+     "textDocument/hover": {
+      "answered": 399,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 157,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 166,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 170,
+      "identical": 225,
+      "requests": 225
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-lang__website",
+    "seconds": {
+     "port": 83.41,
+     "reference": 21.55
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 276,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 327,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 327,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 272,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 274,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/foldingRange": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/formatting": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/hover": {
+      "answered": 381,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 287,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 274,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 349,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 144,
+      "identical": 272,
+      "requests": 272
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "gleam-wisp__wisp",
+    "seconds": {
+     "port": 18.26,
+     "reference": 6.41
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 263,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 311,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 311,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 227,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 265,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/foldingRange": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/formatting": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/hover": {
+      "answered": 391,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 329,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 265,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 356,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 12,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 135,
+      "identical": 305,
+      "requests": 305
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "hayleigh-dot-dev__nibble",
+    "seconds": {
+     "port": 8.8,
+     "reference": 5.33
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 235,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 321,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 20,
+      "identical": 20,
+      "requests": 20
+     },
+     "textDocument/foldingRange": {
+      "answered": 20,
+      "identical": 20,
+      "requests": 20
+     },
+     "textDocument/formatting": {
+      "answered": 20,
+      "identical": 20,
+      "requests": 20
+     },
+     "textDocument/hover": {
+      "answered": 389,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 344,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 319,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 380,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 73,
+      "identical": 225,
+      "requests": 225
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "inoas__gleam-cake",
+    "seconds": {
+     "port": 37.3,
+     "reference": 7.74
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 23,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/completion": {
+      "answered": 20,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/completion@end": {
+      "answered": 20,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/definition": {
+      "answered": 21,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/documentHighlight": {
+      "answered": 25,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 28,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/prepareRename": {
+      "answered": 23,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/references": {
+      "answered": 25,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/rename": {
+      "answered": 28,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 37,
+      "requests": 37
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 7,
+      "identical": 28,
+      "requests": 28
+     },
+     "textDocument/typeDefinition": {
+      "answered": 37,
+      "identical": 37,
+      "requests": 37
+     }
+    },
+    "project": "lpil__argv",
+    "seconds": {
+     "port": 0.23,
+     "reference": 0.26
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 1,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/completion": {
+      "answered": 21,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/completion@end": {
+      "answered": 21,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/definition": {
+      "answered": 17,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/documentHighlight": {
+      "answered": 14,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 25,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/prepareRename": {
+      "answered": 17,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/references": {
+      "answered": 14,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/rename": {
+      "answered": 25,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 49,
+      "requests": 49
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 0,
+      "identical": 42,
+      "requests": 42
+     },
+     "textDocument/typeDefinition": {
+      "answered": 49,
+      "identical": 49,
+      "requests": 49
+     }
+    },
+    "project": "lpil__envoy",
+    "seconds": {
+     "port": 0.26,
+     "reference": 0.41
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 239,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 313,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 313,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 232,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 385,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 284,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 347,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 174,
+      "identical": 284,
+      "requests": 284
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__filepath",
+    "seconds": {
+     "port": 5.54,
+     "reference": 3.96
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 346,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 281,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 281,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 269,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 390,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 323,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 315,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 361,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 7,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 151,
+      "identical": 318,
+      "requests": 318
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__glance",
+    "seconds": {
+     "port": 25.5,
+     "reference": 7.39
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 256,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 306,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 306,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 270,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 271,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/foldingRange": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/formatting": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/hover": {
+      "answered": 386,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 289,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 271,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 352,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 123,
+      "identical": 270,
+      "requests": 270
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__gleeunit",
+    "seconds": {
+     "port": 4.76,
+     "reference": 2.08
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 167,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/completion": {
+      "answered": 239,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/completion@end": {
+      "answered": 239,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/definition": {
+      "answered": 176,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/documentHighlight": {
+      "answered": 226,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/documentSymbol": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/foldingRange": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/formatting": {
+      "answered": 3,
+      "identical": 3,
+      "requests": 3
+     },
+     "textDocument/hover": {
+      "answered": 287,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/prepareRename": {
+      "answered": 234,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/references": {
+      "answered": 226,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/rename": {
+      "answered": 242,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 344,
+      "requests": 344
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 135,
+      "identical": 192,
+      "requests": 192
+     },
+     "textDocument/typeDefinition": {
+      "answered": 344,
+      "identical": 344,
+      "requests": 344
+     }
+    },
+    "project": "lpil__houdini",
+    "seconds": {
+     "port": 4.87,
+     "reference": 1.18
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 275,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 262,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 262,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 252,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 333,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 392,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 332,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 333,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 352,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 144,
+      "identical": 268,
+      "requests": 268
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__jot",
+    "seconds": {
+     "port": 20.43,
+     "reference": 10.83
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 117,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/completion": {
+      "answered": 154,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/completion@end": {
+      "answered": 154,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/definition": {
+      "answered": 115,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/documentHighlight": {
+      "answered": 139,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 185,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/prepareRename": {
+      "answered": 145,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/references": {
+      "answered": 139,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/rename": {
+      "answered": 176,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 185,
+      "requests": 185
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 66,
+      "identical": 123,
+      "requests": 123
+     },
+     "textDocument/typeDefinition": {
+      "answered": 185,
+      "identical": 185,
+      "requests": 185
+     }
+    },
+    "project": "lpil__justin",
+    "seconds": {
+     "port": 2.8,
+     "reference": 1.57
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 309,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 296,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 296,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 252,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 290,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 384,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 293,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 290,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 328,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 161,
+      "identical": 287,
+      "requests": 287
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__paddlefish",
+    "seconds": {
+     "port": 20.08,
+     "reference": 7.52
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 239,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 212,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 380,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 310,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 307,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 364,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 4,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 143,
+      "identical": 313,
+      "requests": 313
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__pog",
+    "seconds": {
+     "port": 11.22,
+     "reference": 4.8
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 98,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/completion": {
+      "answered": 145,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/completion@end": {
+      "answered": 145,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/definition": {
+      "answered": 107,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/documentHighlight": {
+      "answered": 122,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 178,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/prepareRename": {
+      "answered": 143,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/references": {
+      "answered": 122,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/rename": {
+      "answered": 171,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 183,
+      "requests": 183
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 43,
+      "identical": 134,
+      "requests": 134
+     },
+     "textDocument/typeDefinition": {
+      "answered": 183,
+      "identical": 183,
+      "requests": 183
+     }
+    },
+    "project": "lpil__snag",
+    "seconds": {
+     "port": 2.96,
+     "reference": 1.33
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 10,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/completion": {
+      "answered": 47,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/completion@end": {
+      "answered": 47,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/definition": {
+      "answered": 37,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/documentHighlight": {
+      "answered": 42,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 60,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/prepareRename": {
+      "answered": 43,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/references": {
+      "answered": 42,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/rename": {
+      "answered": 59,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 95,
+      "requests": 95
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 1,
+      "identical": 84,
+      "requests": 84
+     },
+     "textDocument/typeDefinition": {
+      "answered": 95,
+      "identical": 95,
+      "requests": 95
+     }
+    },
+    "project": "lpil__splitter",
+    "seconds": {
+     "port": 0.74,
+     "reference": 0.36
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 214,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 287,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 287,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 361,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 49,
+      "identical": 182,
+      "requests": 182
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__sqlight",
+    "seconds": {
+     "port": 5.11,
+     "reference": 2.85
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 308,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 311,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 311,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 256,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 329,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/foldingRange": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/formatting": {
+      "answered": 1,
+      "identical": 1,
+      "requests": 1
+     },
+     "textDocument/hover": {
+      "answered": 395,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 322,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 329,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 4,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 207,
+      "identical": 345,
+      "requests": 345
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lpil__tom",
+    "seconds": {
+     "port": 14.27,
+     "reference": 6.28
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 321,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 321,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 261,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 26,
+      "identical": 26,
+      "requests": 26
+     },
+     "textDocument/foldingRange": {
+      "answered": 26,
+      "identical": 26,
+      "requests": 26
+     },
+     "textDocument/formatting": {
+      "answered": 26,
+      "identical": 26,
+      "requests": 26
+     },
+     "textDocument/hover": {
+      "answered": 390,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 331,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 107,
+      "identical": 293,
+      "requests": 293
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "lustre-labs__lustre",
+    "seconds": {
+     "port": 36.69,
+     "reference": 10.25
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 322,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 228,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 241,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/foldingRange": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/formatting": {
+      "answered": 4,
+      "identical": 4,
+      "requests": 4
+     },
+     "textDocument/hover": {
+      "answered": 375,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 258,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 241,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 314,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 127,
+      "identical": 306,
+      "requests": 306
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "massivefermion__birl",
+    "seconds": {
+     "port": 13.49,
+     "reference": 3.95
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 260,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 299,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 230,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/foldingRange": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/formatting": {
+      "answered": 7,
+      "identical": 7,
+      "requests": 7
+     },
+     "textDocument/hover": {
+      "answered": 384,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 305,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 353,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 8,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 92,
+      "identical": 296,
+      "requests": 296
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "mooreryan__gleam_qcheck",
+    "seconds": {
+     "port": 20.23,
+     "reference": 6.3
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 239,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 288,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 255,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/foldingRange": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/formatting": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/hover": {
+      "answered": 369,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 312,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 255,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 349,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 92,
+      "identical": 256,
+      "requests": 256
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "rawhat__glisten",
+    "seconds": {
+     "port": 9.71,
+     "reference": 3.52
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 279,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 298,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 298,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 276,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 278,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/foldingRange": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/formatting": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/hover": {
+      "answered": 384,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 306,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 278,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 354,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 107,
+      "identical": 263,
+      "requests": 263
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "rawhat__mist",
+    "seconds": {
+     "port": 19.05,
+     "reference": 7.24
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 372,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 263,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/foldingRange": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/formatting": {
+      "answered": 15,
+      "identical": 15,
+      "requests": 15
+     },
+     "textDocument/hover": {
+      "answered": 361,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 280,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 282,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 336,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 165,
+      "identical": 297,
+      "requests": 297
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "schurhammer__gig",
+    "seconds": {
+     "port": 35.22,
+     "reference": 9.44
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 249,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 289,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 289,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 285,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 323,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/foldingRange": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/formatting": {
+      "answered": 9,
+      "identical": 9,
+      "requests": 9
+     },
+     "textDocument/hover": {
+      "answered": 396,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 360,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 323,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 384,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 0,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 165,
+      "identical": 361,
+      "requests": 361
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "schurhammer__gleamy_structures",
+    "seconds": {
+     "port": 6.29,
+     "reference": 4.33
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 304,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 303,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 23,
+      "identical": 23,
+      "requests": 23
+     },
+     "textDocument/foldingRange": {
+      "answered": 23,
+      "identical": 23,
+      "requests": 23
+     },
+     "textDocument/formatting": {
+      "answered": 23,
+      "identical": 23,
+      "requests": 23
+     },
+     "textDocument/hover": {
+      "answered": 392,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 329,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 286,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 370,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 1,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 136,
+      "identical": 248,
+      "requests": 248
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "vshakitskiy__ewe",
+    "seconds": {
+     "port": 34.53,
+     "reference": 9.17
+    }
+   },
+   {
+    "methods": {
+     "textDocument/codeAction": {
+      "answered": 318,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion": {
+      "answered": 314,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/completion@end": {
+      "answered": 314,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/definition": {
+      "answered": 331,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentHighlight": {
+      "answered": 244,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/documentSymbol": {
+      "answered": 63,
+      "identical": 63,
+      "requests": 63
+     },
+     "textDocument/foldingRange": {
+      "answered": 63,
+      "identical": 63,
+      "requests": 63
+     },
+     "textDocument/formatting": {
+      "answered": 63,
+      "identical": 63,
+      "requests": 63
+     },
+     "textDocument/hover": {
+      "answered": 398,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/prepareRename": {
+      "answered": 317,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/references": {
+      "answered": 244,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/rename": {
+      "answered": 351,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp": {
+      "answered": 2,
+      "identical": 400,
+      "requests": 400
+     },
+     "textDocument/signatureHelp@paren": {
+      "answered": 96,
+      "identical": 229,
+      "requests": 229
+     },
+     "textDocument/typeDefinition": {
+      "answered": 400,
+      "identical": 400,
+      "requests": 400
+     }
+    },
+    "project": "zwubs__betamine",
+    "seconds": {
+     "port": 151.49,
+     "reference": 28.76
+    }
+   }
+  ]
  }
 ]

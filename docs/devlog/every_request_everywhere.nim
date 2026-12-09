@@ -1,4 +1,4 @@
-## devlog: 9 Dec 2026 A | Every request, everywhere | The corpus editor session of Hover over the corpus, now with every request the language server answers: references, rename, completion, signature help, highlights, code actions, symbols, folding and formatting. On a sample of every corpus project, the port's answers match the reference's on every request.
+## devlog: 9 Dec 2026 C | Every request, everywhere | The corpus editor session of Hover over the corpus, now with every request the language server answers: references, rename, completion, signature help, highlights, code actions, symbols, folding and formatting. On a sample of every corpus project, the port's answers match the reference's on every request.
 ## kind: side
 import std/[algorithm, json, strutils, tables]
 import nimib
@@ -45,7 +45,7 @@ nbText: """
   the same editor session on every corpus project, and compared the hover and the
   definition of every name. This side quest asks **every** request the server answers at a
   position or for a whole module, on the same projects.
-- The largest run asked """ & fmt(large.names) & """ names in each of """ & $large.projects &
+- The largest run asked up to """ & fmt(large.names) & """ names in each of """ & $large.projects &
 """ projects, """ & fmt(large.requests) & """ requests in all. **""" & fmt(large.identical) &
 """** answers are identical to the reference's, byte for byte once the parts upstream keeps
   in no fixed order are sorted. """ & fmt(large.answered) & """ of the requests got an
@@ -121,6 +121,11 @@ nbText: """
 - **Nothing to fix.** The language server's upstream tests, the recorded sessions of *The
   server, whole* and now the corpus agree. The final audit can count the language server as
   checked on real code, and this post tells it so.
+- **A tool's cost counts too.** The first run with 400 names stalled for two hours on one
+  project. The servers were fine: the driver read their answers by slicing the rest of the
+  stream after each message, which is quadratic, and with completions everywhere the stream
+  is hundreds of megabytes. The hover driver had the same `split`. Both now read by offset,
+  and the project takes seconds.
 - **The driver stays.** `drive.py` is listed in `AGENTS.md` beside the hover driver, to run
   after a change to the language server.
 

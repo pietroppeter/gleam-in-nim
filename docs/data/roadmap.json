@@ -1238,14 +1238,14 @@
         "id": "side-every-request",
         "kind": "side",
         "owner": "Port the Gleam lexer and parser to Nim",
-        "status": "started",
+        "status": "done",
         "title": "Every request, everywhere",
         "what": "Proposed by the side quests hover-over-the-corpus and where-the-time-goes-part-three: the editor session of hover-over-the-corpus, with every request the language server answers at a position (references, rename, completion, signature help, highlights, code actions, type definition) and every request on a whole module (folding, symbols, formatting), on the corpus against the reference. Each difference is fixed or recorded in divergences.md, for the final audit.",
         "done_when": "The post reports, per method, how many answers on the corpus (or a stated sample of it) are identical to the reference's, and every difference is fixed or recorded as a divergence.",
         "components": [
           "lsp"
         ],
-        "post": "",
+        "post": "every-request-everywhere",
         "pr": ""
       }
     ]
