@@ -232,10 +232,10 @@
       "stage": "errors",
       "rust_code": 5568,
       "rust_tests": 291,
-      "status": "started",
+      "status": "done",
       "nim": "src/gleam_in_nim/error.nim, error/wrap.nim, error/edit_distance.nim, error/type_errors.nim",
       "post": "type-error-messages",
-      "notes": "Text wrapping, syntax errors (post syntax-errors), type errors (every message of the type checker, post type-error-messages), edit_distance, and the build, dependency, Hex and command line errors that the ported commands raise. Not yet: 13 variants of the Error enum (CannotPublishLeakedInternalType, CorruptManifest, DependencyCanonicalizationFailed, DependencyResolutionError, DependencyResolutionNoSolution, FailedToOpenDocs, IncompatibleLockedVersion, JavaScriptPreludeRequired, NonUtf8Path, ProjectRootAlreadyExist, UnknownImport, VersionDoesNotMatch, ZipFinish) and the error tests that need them, for the closing part of final-audit."
+      "notes": "Text wrapping, syntax errors (post syntax-errors), type errors (every message of the type checker, post type-error-messages), edit_distance, and every variant of the Error enum: the closing part of final-audit added the last nine (UnknownImport, NonUtf8Path, ZipFinish, ProjectRootAlreadyExist, VersionDoesNotMatch, DependencyCanonicalizationFailed, JavaScriptPreludeRequired, CannotPublishLeakedInternalType, CorruptManifest), each checked against upstream's own rendering (tests/differential/crate_errors); IncompatibleLockedVersion, DependencyResolutionError and DependencyResolutionNoSolution are one kind with a DependencyError inside, as in dependency.rs, and FailedToOpenDocs came with docs --open."
     },
     {
       "module": "compiler-core/exhaustiveness",

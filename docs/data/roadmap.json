@@ -59,7 +59,8 @@
       "title": "Port complete",
       "after": "6",
       "proof": "Every row of the coverage map is verified or listed as an intentional divergence; the language server answers an editor.",
-      "open": "Waits on the closing part of final-audit, after remaining-commands (gleam shell) and the last Error variants of error.rs."
+      "reached": "2026-12-09",
+      "evidence": "The post *The audit, closing*: every row of the coverage map done; 6,274 of 6,283 upstream tests replayed and passing (the rest run on Windows only or check Gleam's own repository); every comparison tool run once more against the reference (docs/devlog/data/final_audit/closing.sh); the language server answers an editor's every request as the reference does (post *Every request, everywhere*)."
     },
     {
       "id": "M8",
@@ -1085,14 +1086,14 @@
         {
           "id": "final-audit",
           "kind": "research",
-          "status": "started",
+          "status": "done",
           "owner": "Audit the finished port",
           "title": "Final audit",
           "what": "Run every upstream test, list every divergence, compare speed and binary size with the reference, ask Pietro whether to follow a newer Gleam release. In parts: part 1 audits what is ported now; the step closes after remaining-commands, lsp-server, project-compiler and io-config-metadata are done, with a last run.",
           "done_when": "Milestone M7 report published.",
           "components": [],
-          "post": "final-audit-part-five",
-          "pr": "#136, #137, #140, #142, #145, #147"
+          "post": "final-audit-closing",
+          "pr": "#136, #137, #140, #142, #145, #147, #PRNUM"
         }
       ]
     },

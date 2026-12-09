@@ -1,0 +1,2 @@
+check	what it compares	result	verdict
+lexer	the tokens of every .gleam file of the corpus, against upstream's lexer (tools/lexcheck.sh)	20,405 files, 38,944,102 token lines identical	same

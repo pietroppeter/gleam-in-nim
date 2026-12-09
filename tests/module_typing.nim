@@ -18,7 +18,10 @@ type DependencyModule* = tuple[package, name, src: string]
 proc typeModule*(src: string, target = tgErlang, support = tsEnforced,
                  deps: seq[DependencyModule] = @[],
                  gleamVersion = none(Ranges[Version]),
-                 name = "test_module"): Outcome[TypedModule, seq[Error]] =
+                 name = "test_module",
+                 warnings: WarningSink = nil): Outcome[TypedModule, seq[Error]] =
+  ## `warnings` gets the module's warnings (not its dependencies'), as upstream's
+  ## `get_warnings` does; by default they are dropped.
   let ids = newUniqueIdGenerator()
   let modules = newTable[string, ModuleInterface]()
   modules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
@@ -46,7 +49,7 @@ proc typeModule*(src: string, target = tgErlang, support = tsEnforced,
   module.name = name
   ModuleAnalyzerConstructor(
     target: target, ids: ids, origin: orSrc, importableModules: modules,
-    warnings: ignore, directDependencies: directDependencies,
+    warnings: (if warnings.isNil: ignore else: warnings), directDependencies: directDependencies,
     devDependencies: toHashSet(["dev_dependency"]), targetSupport: tsEnforced,
     packageConfig: AnalysedPackage(name: "thepackage", gleamVersion: gleamVersion),
   ).inferModule(module, initLineNumbers(src), "")

@@ -100,9 +100,7 @@ proc command*(options: CompilePackage) =
         output: if options.skipBeamCompilation: eoTextual else: eoBinary)
     of tgJavaScript:
       if options.javascriptPrelude.isNone:
-        # Upstream `Error::JavaScriptPreludeRequired`, not in the port's
-        # `Error` yet.
-        raiseAssert "unported: Error::JavaScriptPreludeRequired"
+        fail Error(kind: ekJavaScriptPreludeRequired)
       TargetCodegenConfiguration(kind: tcJavaScript, emitTypescriptDefinitions: false,
         emitSourceMaps: false, preludeLocation: options.javascriptPrelude.get)
 

@@ -15,6 +15,7 @@ import test_cli_config
 import test_cli_fs
 import test_codegen
 import test_config
+import test_crate_errors
 import test_crypto
 import test_dep_tree
 import test_dependencies
@@ -42,6 +43,7 @@ import test_hydrator
 import test_infer
 import test_io
 import test_javascript
+import test_last_units
 import test_lexer
 import test_lexer_golden
 import test_locate
