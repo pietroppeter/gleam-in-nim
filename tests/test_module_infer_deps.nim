@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/type_/tests.rs
-## port-part-of-note: the `assert_module_infer!` tests that load other modules first, from every file of compiler-core/src/type_/tests/
+## port-part-of-note: the `assert_module_infer!` tests that load other modules first, and the `assert_js_module_infer!` tests, from every file of compiler-core/src/type_/tests/
 ## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -26,12 +26,13 @@ for line in readFile(golden).splitLines:
   for d in c["deps"]: deps.add (d[0].getStr, d[1].getStr, d[2].getStr)
   var expected: seq[(string, string)]
   for e in c["expected"]: expected.add (e[0].getStr, e[1].getStr)
-  let outcome = typeModule(c["src"].getStr, tgErlang, tsNotEnforced, deps)
+  let target = if c["target"].getStr == "javascript": tgJavaScript else: tgErlang
+  let outcome = typeModule(c["src"].getStr, target, tsNotEnforced, deps)
   let test = c["test"].getStr
   doAssert outcome.kind == ocOk, test & ": should successfully infer"
   let got = outcome.vOk.publicValueTypes
   doAssert got == expected, test & "\n  got:      " & $got & "\n  expected: " & $expected
   auditNote("case", c["file"].getStr, test)
   inc count
-doAssert count == 15, $count
-echo "module infer with dependencies: ", count, " tests passed"
+doAssert count == 24, $count
+echo "module infer (with dependencies, or for JavaScript): ", count, " tests passed"
