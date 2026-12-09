@@ -17,7 +17,8 @@ type DependencyModule* = tuple[package, name, src: string]
 
 proc typeModule*(src: string, target = tgErlang, support = tsEnforced,
                  deps: seq[DependencyModule] = @[],
-                 gleamVersion = none(Ranges[Version])): Outcome[TypedModule, seq[Error]] =
+                 gleamVersion = none(Ranges[Version]),
+                 name = "test_module"): Outcome[TypedModule, seq[Error]] =
   let ids = newUniqueIdGenerator()
   let modules = newTable[string, ModuleInterface]()
   modules[PRELUDE_MODULE_NAME] = buildPrelude(ids)
@@ -42,7 +43,7 @@ proc typeModule*(src: string, target = tgErlang, support = tsEnforced,
   let parsed = parseModule(src, parserWarnings)
   doAssert parsed.isOk, src
   var module = parsed.value.module
-  module.name = "test_module"
+  module.name = name
   ModuleAnalyzerConstructor(
     target: target, ids: ids, origin: orSrc, importableModules: modules,
     warnings: ignore, directDependencies: directDependencies,
