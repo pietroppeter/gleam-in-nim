@@ -264,6 +264,14 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   `moveOut(t0.get)` where `t0` is not read again. Values shifted through `Option` slots
   (upstream's `take()` chains, `tok0 = tok1.take()`) move with no hooks at all with `swap`.
   From [A faster lexer and parser](../devlog/a-faster-lexer-and-parser/).
+  `let x = expression.vCall` copies the variant's whole subtree when the argument is not a
+  `var`: write `template x: untyped = expression.vCall` (or `let x {.cursor.} = ...`; a template
+  named `variant` or `value` can clash with a macro or a field, use the cursor there).
+  `aSeq[^1]` on a value that is not a `var` copies the element: `aSeq[aSeq.high]` does not.
+  `for side in [a[], b[]]` copies both trees into the array: loop over the refs. A check that
+  depends only on types (a name, a variant) is done once for every type, not at every value
+  (`metadata.nim`'s `checkShapesOnce`). From
+  [Faster caches and Erlang](../devlog/faster-caches-and-erlang/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

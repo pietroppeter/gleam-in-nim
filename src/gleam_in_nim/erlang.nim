@@ -2351,7 +2351,7 @@ proc constantStringConcatenate[B](self: FunctionGenerator, builder: var B,
   var items = @[left, right]
   let bitArray = builder.startBitArray(location)
   while items.len > 0:
-    template segment: untyped = items[0]
+    let segment = items[0]
     items.delete(0)
     # When concatenating constant strings we flatten out all
     # strings that are being concatenated: so that
