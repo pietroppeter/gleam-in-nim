@@ -13,7 +13,7 @@ STREAM construction, HKDF and HMAC with SHA-256, and the ASCII armor. The file i
 `~/.cache/gleam/hex/hexpm/credentials.toml`, and the same file is read by whichever compiler
 the user runs next, so the port must read what the reference wrote and write what it reads.
 
-[Decision 0018](#0018-hex-client-primitives-are-written-here) wrote the hashes, signatures and
+[Decision 0018](#0018-the-hex-client-s-hashes-signatures-and-gzip-are-written-here-only-tls-comes-from-the-system) wrote the hashes, signatures and
 gzip of the Hex client in Nim, from their standards, and kept only TLS outside. Nim's standard
 library has none of these primitives either.
 

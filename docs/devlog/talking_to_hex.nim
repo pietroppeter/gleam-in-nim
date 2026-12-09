@@ -50,7 +50,7 @@ nbText: fmt"""
   for you to approve, and gets a token back. It keeps that token in a file, encrypted with a
   password you choose, in the format of the tool *age*. The port now reads and writes that
   file: age, scrypt, ChaCha20-Poly1305 and HKDF in Nim, {ageCode} lines
-  ([decision 0023](../../decisions/#0023-the-hex-token-encryption-is-written-here)).
+  ([decision 0023](../../decisions/#0023-the-encryption-of-the-hex-token-age-with-a-passphrase-is-written-here-too)).
 - **Checked, piece by piece, against the Rust crates**: every request the Hex client builds
   and every answer it reads, {api["identical"].getInt} of {api["cases"].getInt} cases identical;
   {mutSame} of {mutTotal} broken encrypted files give the same answer as the crate age, down to
@@ -144,7 +144,7 @@ nbCode:
 nbNote("""
 None of this is in Nim's standard library, and the compiler depends on one package only
 (`bigints`). So, like the hashes and the gzip of the Hex client
-([decision 0018](../../decisions/#0018-hex-client-primitives-are-written-here)), it is written
+([decision 0018](../../decisions/#0018-the-hex-client-s-hashes-signatures-and-gzip-are-written-here-only-tls-comes-from-the-system)), it is written
 here from the RFCs, checked against their test vectors, and then against the crate: each side
 encrypts and the other decrypts, and both are fed the crate's own files broken in every way
 we could think of (armor lines cut, headers with a byte changed, stanzas swapped, payloads

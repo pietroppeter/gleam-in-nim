@@ -1,18 +1,18 @@
 {
   "pin": "1.19.2",
-  "code": 105584,
+  "code": 105534,
   "totals": {
     "todo": {
-      "files": 47,
-      "code": 28563
+      "files": 39,
+      "code": 25359
     },
     "draft": {
       "files": 52,
       "code": 36451
     },
     "verified": {
-      "files": 19,
-      "code": 12721
+      "files": 26,
+      "code": 15875
     },
     "conformant": {
       "files": 22,
@@ -38,17 +38,17 @@
     },
     {
       "crate": "compiler-cli",
-      "todo": 4760,
+      "todo": 3239,
       "draft": 2139,
-      "verified": 537,
+      "verified": 2058,
       "conformant": 0,
       "skip": 0
     },
     {
       "crate": "compiler-core",
-      "todo": 20075,
+      "todo": 19599,
       "draft": 19323,
-      "verified": 11844,
+      "verified": 12270,
       "conformant": 18836,
       "skip": 0
     },
@@ -94,9 +94,9 @@
     },
     {
       "crate": "hexpm",
-      "todo": 1474,
+      "todo": 267,
       "draft": 4,
-      "verified": 0,
+      "verified": 1207,
       "conformant": 871,
       "skip": 0
     },
@@ -399,8 +399,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/hex.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/hex/auth.rs",
@@ -412,8 +414,10 @@
       "test": false,
       "snaps": 0,
       "cases": 2,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/hex/auth.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/http.rs",
@@ -500,8 +504,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/owner.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/panic.rs",
@@ -526,8 +532,10 @@
       "test": false,
       "snaps": 0,
       "cases": 6,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/cli/publish.nim"
+      ]
     },
     {
       "path": "compiler-cli/src/remove.rs",
@@ -1145,8 +1153,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/encryption.nim"
+      ]
     },
     {
       "path": "compiler-core/src/erlang.rs",
@@ -1638,8 +1648,10 @@
       "test": false,
       "snaps": 0,
       "cases": 2,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/hex.nim"
+      ]
     },
     {
       "path": "compiler-core/src/io.rs",
@@ -2211,8 +2223,8 @@
       "path": "compiler-core/src/parse.rs",
       "crate": "compiler-core",
       "component": "parse",
-      "lines": 5542,
-      "code": 4594,
+      "lines": 5544,
+      "code": 4596,
       "fns": 126,
       "test": false,
       "snaps": 0,
@@ -2368,8 +2380,8 @@
       "path": "compiler-core/src/type_.rs",
       "crate": "compiler-core",
       "component": "type_",
-      "lines": 1851,
-      "code": 1446,
+      "lines": 1850,
+      "code": 1445,
       "fns": 104,
       "test": false,
       "snaps": 0,
@@ -2479,19 +2491,6 @@
       "nim": [
         "src/gleam_in_nim/typ/hydrator.nim"
       ]
-    },
-    {
-      "path": "compiler-core/src/type_/oracle.rs",
-      "crate": "compiler-core",
-      "component": "type_",
-      "lines": 59,
-      "code": 51,
-      "fns": 1,
-      "test": false,
-      "snaps": 0,
-      "cases": 0,
-      "status": "todo",
-      "nim": []
     },
     {
       "path": "compiler-core/src/type_/pattern.rs",
@@ -3305,8 +3304,10 @@
       "test": false,
       "snaps": 0,
       "cases": 0,
-      "status": "todo",
-      "nim": []
+      "status": "verified",
+      "nim": [
+        "src/gleam_in_nim/hexpm.nim"
+      ]
     },
     {
       "path": "hexpm/src/proto.rs",
