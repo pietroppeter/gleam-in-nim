@@ -130,6 +130,9 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by
   file, the `#[test]` functions nothing in the port replays. A step that ports a file checks that
   its tests are in. `docs/devlog/data/final_audit/regenerate.sh` runs the whole audit.
+- `sh tools/m6check.sh [GLEAMC]` is the proof of milestone M6: with the port alone, `gleam new`,
+  `add` (a Hex package), `build`, `test` and `run`, on JavaScript and, where `erl` is installed, on
+  Erlang. It needs a `build/gleamc` built with `-d:ssl`.
 - `nim r tools/clicheck.nim` compares the command line of `build/gleamc` with the reference's
   (every help, wrong command lines, then format, check, export and clean on a small project);
   `nim r -d:release tests/test_commands.nim` runs upstream's test-commands (needs OTP 27 or
