@@ -147,7 +147,7 @@ expr({string, L, Chars}) ->
     call([string, loc(L), literal(Chars)]);
 expr({bin, L, Segments}) ->
     [call([start_bit_array, loc(L)]),
-     [segment(S, fun expr/1) || S <- Segments],
+     [segment(S, fun segment_expr/1) || S <- Segments],
      call([end_bit_array])];
 expr({block, L, Statements}) ->
     [call([start_block, loc(L)]), [expr(S) || S <- Statements], call([end_block])];
@@ -177,6 +177,14 @@ clause({clause, L, [P], Guards, Body}) ->
          [[G]] -> [call([start_clause_guard]), expr(G), call([end_clause_guard])]
      end,
      call([end_clause_guards]), [expr(S) || S <- Body], call([end_clause_body])].
+
+%% A bit array inside a segment stays a bit array, even when it holds one UTF-8 string
+%% (`<<<<"abc"/utf8>>/bits>>`): there the `string` call would write a charlist.
+segment_expr({bin, L, Segments}) ->
+    [call([start_bit_array, loc(L)]),
+     [segment(S, fun segment_expr/1) || S <- Segments],
+     call([end_bit_array])];
+segment_expr(E) -> expr(E).
 
 segment({bin_element, L, Value, Size, Specifiers}, Value_) ->
     [call([bit_array_segment, loc(L)]), Value_(Value),

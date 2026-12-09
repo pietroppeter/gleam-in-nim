@@ -1,0 +1,16 @@
+# The Rust half of the test of the `Error` variants nothing can make a command fail with in a
+# test: a driver that builds each one with fixed values and prints `pretty_string` (see run.sh).
+[package]
+name = "crate-errors-driver"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gleam-core = { path = "../../../reference/gleam/compiler-core" }
+camino = "1"
+src-span = { path = "../../../reference/gleam/src-span" }
+ecow = "0.3"
+serde_json = "1"
+
+[workspace]

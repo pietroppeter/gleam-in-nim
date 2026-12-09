@@ -1,0 +1,4 @@
+binary	bytes
+reference gleam 1.19.2 (release build, static, not stripped)	29436616
+port gleamc (nim c -d:release -d:lto -d:ssl)	17624480
+port gleamc, stripped	15601192

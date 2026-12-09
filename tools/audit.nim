@@ -33,6 +33,16 @@ type
     replayed: seq[string]
     missing: seq[string]
     windows: seq[string]
+    repository: seq[string]
+
+const repositoryChecks = [
+  ## Upstream tests of Gleam's own repository, not of the compiler: they read its `deny.toml`,
+  ## its `licences/` folder and the SPDX header of every file it holds. The port has no Cargo
+  ## dependencies to licence, and its own files say where they come from with `## port-of:`
+  ## headers (tools/portmap.nim), so there is nothing of these to replay.
+  ("compiler-core/src/tests.rs", "licence_files_exist_in_repo"),
+  ("compiler-core/src/tests.rs", "rust_advisories_ignore_deadlines"),
+  ("compiler-core/src/tests.rs", "all_files_have_copyright_notice")]
 
 proc upstreamTests(refDir: string): seq[UpTest] =
   ## Every `#[test]` function, by file. Attributes between `#[test]` and `fn` are skipped.
@@ -269,6 +279,7 @@ proc main() =
     rows[t.file].tests.add t.name
     if hit: rows[t.file].replayed.add t.name
     elif t.windows: rows[t.file].windows.add t.name
+    elif (t.file, t.name) in repositoryChecks: rows[t.file].repository.add t.name
     else: rows[t.file].missing.add t.name
   var files: seq[FileRow]
   for r in rows.values: files.add r
@@ -282,19 +293,22 @@ proc main() =
     var c = byCrate.getOrDefault(crate)
     byCrate[crate] = (c[0] + r.tests.len, c[1] + r.replayed.len)
   var windowsOnly = 0
-  for r in files: windowsOnly += r.windows.len
+  var repositoryOnly = 0
+  for r in files:
+    windowsOnly += r.windows.len
+    repositoryOnly += r.repository.len
   var res = %*{"pin": pinOf(refDir), "tests": total, "replayed": replayed, "windows": windowsOnly,
-               "crates": newJObject(), "files": newJArray()}
+               "repository": repositoryOnly, "crates": newJObject(), "files": newJArray()}
   for crate, c in byCrate: res["crates"][crate] = %*{"tests": c[0], "replayed": c[1]}
   for r in files:
     res["files"].add %*{"file": r.file, "tests": r.tests.len, "replayed": r.replayed.len,
-                        "missing": r.missing, "windows": r.windows}
+                        "missing": r.missing, "windows": r.windows, "repository": r.repository}
   for crate, c in byCrate:
     echo crate.alignLeft(24), ($c[1]).align(6), " of ", ($c[0]).align(5)
   if args.len > 1:
     writeFile(args[1], res.pretty & "\n")
     echo "wrote ", args[1]
   echo replayed, " of ", total, " upstream tests read by a replay of the port; ", windowsOnly,
-    " more run on Windows only"
+    " more run on Windows only, ", repositoryOnly, " check Gleam's own repository"
 
 main()

@@ -207,6 +207,15 @@ type
     ekInvalidProjectName
     ekOutputFilesAlreadyExist
     ekGitInitialization
+    ekUnknownImport
+    ekNonUtf8Path
+    ekZipFinish
+    ekProjectRootAlreadyExist
+    ekVersionDoesNotMatch
+    ekDependencyCanonicalizationFailed
+    ekJavaScriptPreludeRequired
+    ekCannotPublishLeakedInternalType
+    ekCorruptManifest
 
   InvalidProjectNameReason* = enum
     ipnFormat
@@ -283,6 +292,21 @@ type
   ErrorFailedToOpenDocs* = object of StructVariant
     path*: string
     error*: string
+
+  UnknownImportDetails* = object
+    module*: string
+    location*: SrcSpan
+    path*: string
+    src*: string
+    modules*: seq[string]
+
+  ErrorUnknownImport* = object of StructVariant
+    `import`*: string
+    details*: ref UnknownImportDetails ## boxed upstream too
+
+  ErrorVersionDoesNotMatch* = object of StructVariant
+    tomlVer*: string
+    appVer*: string
 
   ErrorStandardIo* = object of StructVariant
     action*: StandardIoAction
@@ -464,6 +488,15 @@ type
     of ekInvalidProjectName: vInvalidProjectName*: ErrorInvalidProjectName
     of ekOutputFilesAlreadyExist: vOutputFilesAlreadyExist*: seq[string] ## its `file_names`
     of ekGitInitialization: vGitInitialization*: string ## its `error`
+    of ekUnknownImport: vUnknownImport*: ErrorUnknownImport
+    of ekNonUtf8Path: vNonUtf8Path*: string ## its `path`, as `to_string_lossy` shows it
+    of ekZipFinish: vZipFinish*: string ## the zip writer's error
+    of ekProjectRootAlreadyExist: vProjectRootAlreadyExist*: string ## its `path`
+    of ekVersionDoesNotMatch: vVersionDoesNotMatch*: ErrorVersionDoesNotMatch
+    of ekDependencyCanonicalizationFailed: vDependencyCanonicalizationFailed*: string ## package
+    of ekJavaScriptPreludeRequired, ekCorruptManifest: discard
+    of ekCannotPublishLeakedInternalType: vCannotPublishLeakedInternalType*: seq[string]
+      ## its `unfinished` modules
 
   CompileFailure* = object of CatchableError
     ## Raised inside the build for upstream's `Err(error)` (porting guide:
@@ -1119,6 +1152,65 @@ forward slash and must not end with a slash.""",
       text: "An error occurred while trying make a git repository for this project:\n\n    " &
         self.vGitInitialization,
       level: Level.Error)]
+
+  of ekUnknownImport:
+    let e = self.vUnknownImport
+    let d = e.details
+    @[Diagnostic(title: "Unknown import",
+      text: wrap("The module `" & d.module & "` is trying to import the module `" & e.`import` &
+        "`, but it cannot be found."),
+      level: Level.Error,
+      location: some(Location(
+        label: Label(text: didYouMean(e.`import`, d.modules), span: d.location),
+        path: d.path, src: d.src)))]
+
+  of ekNonUtf8Path:
+    @[Diagnostic(title: "Non UTF-8 Path Encountered",
+      text: "Encountered a non UTF-8 path '" & self.vNonUtf8Path &
+        "', but only UTF-8 paths are supported.",
+      level: Level.Error)]
+
+  of ekZipFinish:
+    @[Diagnostic(title: "Failure creating zip archive",
+      text: "There was a problem when creating a zip archive.\n\nThis was error from the " &
+        "zip library:\n\n    " & self.vZipFinish,
+      level: Level.Error)]
+
+  of ekProjectRootAlreadyExist:
+    @[Diagnostic(title: "Project folder already exists",
+      text: "Project folder root:\n\n  " & self.vProjectRootAlreadyExist,
+      level: Level.Error)]
+
+  of ekVersionDoesNotMatch:
+    let e = self.vVersionDoesNotMatch
+    @[Diagnostic(title: "Version does not match",
+      text: "The version in gleam.toml \"" & e.tomlVer & "\" does not match the version in\n" &
+        "your app.src file \"" & e.appVer & "\".",
+      level: Level.Error)]
+
+  of ekDependencyCanonicalizationFailed:
+    @[Diagnostic(title: "Failed to create canonical path",
+      text: "Local package `" & self.vDependencyCanonicalizationFailed &
+        "` has no canonical path",
+      level: Level.Error)]
+
+  of ekJavaScriptPreludeRequired:
+    @[Diagnostic(title: "JavaScript prelude required",
+      text: "The --javascript-prelude flag must be given when compiling to JavaScript.",
+      level: Level.Error)]
+
+  of ekCannotPublishLeakedInternalType:
+    @[Diagnostic(title: "Cannot publish unfinished code",
+      text: "These modules leak internal types in their public API and cannot be published:\n\n" &
+        self.vCannotPublishLeakedInternalType.mapIt("  - " & it).join("\n") &
+        "\n\nPlease make sure internal types do not appear in public functions and try again.\n",
+      level: Level.Error)]
+
+  of ekCorruptManifest:
+    @[Diagnostic(title: "Corrupt manifest.toml",
+      text: "The `manifest.toml` file is corrupt.",
+      level: Level.Error,
+      hint: some("Please run `gleam update` to fix it."))]
 
   of ekFormat:
     var files: seq[string]

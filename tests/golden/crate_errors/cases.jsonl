@@ -1,0 +1,12 @@
+{"name":"UnknownImport","pretty":"error: Unknown import\n  ┌─ src/app.gleam:1:8\n  │\n1 │ import wibble/wobble\n  │        ^^^^^^^^^^^^^ Did you mean `wibble/wobbles`?\n\nThe module `app` is trying to import the module `wibble/wobble`, but it\ncannot be found.\n\n"}
+{"name":"UnknownImportNoSuggestion","pretty":"error: Unknown import\n  ┌─ src/app.gleam:1:8\n  │\n1 │ import wibble/wobble\n  │        ^^^^^^^^^^^^^\n\nThe module `app` is trying to import the module `wibble/wobble`, but it\ncannot be found.\n\n"}
+{"name":"NonUtf8Path","pretty":"error: Non UTF-8 Path Encountered\n\nEncountered a non UTF-8 path '/home/user/project', but only UTF-8 paths are supported.\n\n"}
+{"name":"ZipFinish","pretty":"error: Failure creating zip archive\n\nThere was a problem when creating a zip archive.\n\nThis was error from the zip library:\n\n    invalid archive\n\n"}
+{"name":"ProjectRootAlreadyExist","pretty":"error: Project folder already exists\n\nProject folder root:\n\n  my_project\n\n"}
+{"name":"VersionDoesNotMatch","pretty":"error: Version does not match\n\nThe version in gleam.toml \"1.0.0\" does not match the version in\nyour app.src file \"1.0.1\".\n\n"}
+{"name":"DependencyCanonicalizationFailed","pretty":"error: Failed to create canonical path\n\nLocal package `wibble` has no canonical path\n\n"}
+{"name":"JavaScriptPreludeRequired","pretty":"error: JavaScript prelude required\n\nThe --javascript-prelude flag must be given when compiling to JavaScript.\n\n"}
+{"name":"CannotPublishLeakedInternalType","pretty":"error: Cannot publish unfinished code\n\nThese modules leak internal types in their public API and cannot be published:\n\n  - app/one\n  - app/two\n\nPlease make sure internal types do not appear in public functions and try again.\n\n\n"}
+{"name":"CorruptManifest","pretty":"error: Corrupt manifest.toml\n\nThe `manifest.toml` file is corrupt.\n\nHint: Please run `gleam update` to fix it.\n\n"}
+{"name":"IncompatibleLockedVersion","pretty":"error: Incompatible locked version\n\nThere is an incompatiblity between a version specified in\nmanifest.toml and a version range specified in gleam.toml:\n\n    An incompatible version of wibble is locked\n\n"}
+{"name":"DependencyResolutionError","pretty":"error: Dependency resolution failed\n\nAn error occurred while choosing the version of wibble: boom\n\n"}
