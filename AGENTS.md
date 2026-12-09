@@ -103,6 +103,11 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   whose dependencies are downloaded, asks hover and definition at every name, and compares the
   answers and the time. Run it after a change to the language server or to the locations of the
   typed tree.
+- `python3 docs/devlog/data/every_request_everywhere/drive.py REFERENCE PORT OUT.json [LIMIT]
+  [PROJECT ...]` does the same with every request the server answers at a name (references,
+  rename, completion, signature help, highlights, code actions, type definition) and for each
+  module (folding, symbols, formatting), at LIMIT names per project (100 by default), and
+  compares the answers request by request.
 - `tools/audit.nim` keeps the ledger of upstream's tests (the post *The audit, part one*): run
   `nim r -d:release tests/all.nim` (and the Smoke-only tests) with `GLEAM_AUDIT_LOG=build/audit.log`
   set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by
