@@ -10,9 +10,10 @@ nb.usePost()
 
 const data = currentSourcePath().parentDir / "data" / "link_time_optimisation"
 
-# bench.json: tools/bench.sh with three builds of the port (plain, without identical code
-# folding, with link time optimisation and without folding). findings.json: what the hunt for
-# the crash tried, and the callgrind counts of a gleam_stdlib compile with the same builds.
+# bench.json: tools/bench.sh on main after perf-allocator, -d:release and -d:release -d:lto,
+# both without gcc's identical code folding (nim.cfg). bench-before-allocator.json: the first
+# run, before perf-allocator merged, which also had a build with the folding on.
+# findings.json: what the hunt for the crash tried, and callgrind counts of a gleam_stdlib compile.
 let bench = parseJson(readFile(data / "bench.json"))
 let found = parseJson(readFile(data / "findings.json"))
 
@@ -20,6 +21,7 @@ proc secs(x: float): string = formatFloat(x, ffDecimal, 2)
 proc percent(x: float): string = formatFloat(x * 100, ffDecimal, 1) & "%"
 proc percent2(x: float): string = formatFloat(x * 100, ffDecimal, 2) & "%"
 proc ins(build: string): float = found["instructions"][build].getBiggestInt.float
+proc insBefore(build: string): float = found["instructions"]["before_allocator"][build].getBiggestInt.float
 proc b(build, what: string): float = bench[build][what].getFloat
 proc billions(x: float): string = formatFloat(x / 1e9, ffDecimal, 2)
 let corpusE = found["corpus"]["erlang"]
@@ -37,7 +39,7 @@ nbText: """
   skipping what it took for padding. Seven of those bytes were the top of a string's pointer:
   `0x7ffff7bebbe0` came out as `0xe0`.
 - Turning the folding off (`-fno-ipa-icf`) fixes it, and costs nothing measurable:
-  """ & percent2(ins("noicf") / ins("port") - 1) & """ more instructions on a standard library
+  """ & percent2(insBefore("noicf") / insBefore("port") - 1) & """ more instructions on a standard library
   compile. With it, the optimised build compiles the corpus exactly as the reference does:
   """ & $corpusE[0].getInt & """ of """ & $corpusE[1].getInt & """ packages to Erlang, """ &
   $corpusJ[0].getInt & """ of """ & $corpusJ[1].getInt & """ to JavaScript.
@@ -175,11 +177,14 @@ nbText: """
 The fix is one option: `-fno-ipa-icf`, compiling and linking. It goes in `nim.cfg` for every
 gcc build, not only for `-d:lto`: inside one C file the same merge can happen without link
 time optimisation, and there it might not crash to tell us. Its cost is
-""" & percent2(ins("noicf") / ins("port") - 1) & """ more instructions on the standard library.
+""" & percent2(insBefore("noicf") / insBefore("port") - 1) & """ more instructions on the standard library.
 
 With it, the `-d:lto` build compiled the corpus identically to the reference (`tools/difftest.nim`,
-both targets), and the benchmark (`tools/bench.sh`) ran three builds of the port: as before,
-without the folding, and with link time optimisation and without the folding.
+both targets). The benchmark (`tools/bench.sh`) ran twice: first with three builds of the port
+(as before, without the folding, and with link time optimisation), which showed that the
+folding is not worth anything; then, because the step that cut the port's allocations merged
+in the meantime and made every build faster, once more on top of it, with and without link
+time optimisation, both without the folding. The table is the second run.
 """
 
 block:
@@ -187,7 +192,7 @@ block:
     build, instructions, stdlib, corpus, arc, website, betamine: string
   var rows: seq[Row]
   for (build, name) in [("reference", "the reference gleam"), ("port", "-d:release"),
-                        ("noicf", "-d:release, no folding"), ("lto", "-d:release -d:lto, no folding")]:
+                        ("lto", "-d:release -d:lto")]:
     let lsp = bench[build]["lsp"]
     rows.add Row(build: name,
       instructions: (if build == "reference": "" else: billions(ins(build))),
@@ -195,8 +200,8 @@ block:
       arc: secs(lsp["alii__arc"].getFloat), website: secs(lsp["gleam-lang__website"].getFloat),
       betamine: secs(lsp["zwubs__betamine"].getFloat))
   let t = tabella(rows, rownameCol = "build"):
-    tabHeader "The benchmark, three builds of the port", "seconds; instructions in billions"
-    tabSourceNote "tools/bench.sh (stdlib median of 9, corpus median of 3 per package, summed; language server sessions median of 3). Instructions: callgrind, compile-package of gleam_stdlib."
+    tabHeader "The benchmark, with and without link time optimisation", "seconds; instructions in billions"
+    tabSourceNote "tools/bench.sh on main after perf-allocator, both builds without identical code folding (stdlib median of 9, corpus median of 3 per package, summed; language server sessions median of 3). Instructions: callgrind, compile-package of gleam_stdlib."
     optCssTheme()
   nbTable t
 
@@ -205,7 +210,8 @@ Link time optimisation does """ & percent(1 - ins("lto") / ins("port")) & """ le
 the standard library, and the clock agrees for the compiles: """ &
 percent(1 - b("lto", "stdlib") / b("port", "stdlib")) & """ less on the standard library, """ &
 percent(1 - b("lto", "corpus") / b("port", "corpus")) & """ less on the corpus. The language
-server sessions moved by less than the noise of this machine, in both directions. It is not the
+server sessions moved little and not all the same way (one by a tenth, two by about 1%), which
+on this machine is within the noise. It is not the
 step that closes the gap with the reference, and it was never going to be: what is left is in
 how the port does its work, which the other steps of the phase are about. But it is free once
 it is safe, and a release of the port can have it.
@@ -230,6 +236,7 @@ builds with `-d:lto`.
 ## Sources
 
 - The data: [`bench.json`](https://github.com/pietroppeter/gleam-in-nim/blob/main/docs/devlog/data/link_time_optimisation/bench.json),
+  [`bench-before-allocator.json`](https://github.com/pietroppeter/gleam-in-nim/blob/main/docs/devlog/data/link_time_optimisation/bench-before-allocator.json),
   [`findings.json`](https://github.com/pietroppeter/gleam-in-nim/blob/main/docs/devlog/data/link_time_optimisation/findings.json)
   and [`layout.txt`](https://github.com/pietroppeter/gleam-in-nim/blob/main/docs/devlog/data/link_time_optimisation/layout.txt).
 - gcc's commit for bug 113359, [r14-9841, "ICF&SRA: Make ICF and SRA agree on padding"](https://inbox.sourceware.org/gcc-cvs/20240408165701.42E513858404@sourceware.org/T/),

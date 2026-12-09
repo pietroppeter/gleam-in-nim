@@ -133,22 +133,22 @@
       "date": "2026-12-09",
       "build": "-d:release -d:lto (orc), gcc -fno-ipa-icf",
       "port": {
-        "stdlib": 0.295,
-        "corpus": 23.702,
+        "stdlib": 0.281,
+        "corpus": 20.468,
         "lsp": {
-          "alii__arc": 4.61,
-          "gleam-lang__website": 2.62,
-          "zwubs__betamine": 2.58
+          "alii__arc": 3.44,
+          "gleam-lang__website": 2.14,
+          "zwubs__betamine": 2.16
         }
       },
       "reference": {
-        "corpus": 15.239,
+        "corpus": 15.321,
         "lsp": {
-          "alii__arc": 3.49,
-          "gleam-lang__website": 2.74,
-          "zwubs__betamine": 2.71
+          "alii__arc": 3.11,
+          "gleam-lang__website": 2.55,
+          "zwubs__betamine": 2.53
         },
-        "stdlib": 0.217
+        "stdlib": 0.261
       }
     }
   ]
