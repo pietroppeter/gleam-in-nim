@@ -1,0 +1,14 @@
+{
+  "about": "callgrind (instructions, Ir) on one language server session of gleam-lang__website: open, then hover and definition at 2000 names (4000 requests), the session of tools/bench.sh, with build/lsp removed first. Builds: -d:release --debugger:native of tools/gleamc.nim. total: the whole session; requests: server.handleRequest, inclusive; findNode: located.findNode(TypedModule), inclusive; compile: compiler.compileLocked, inclusive (opening the project, its dependencies included). Every build answered every request as the first did (cmp of the whole output). loopsInPlace: the loops of located.nim that go through inPlace (grep -c on in inPlace). locatedBytesBefore, optionBytesBefore: sizeof(Located) and sizeof(Option[Located]) before the change, printed by a scratch program on main.",
+  "arcOpenOnly": {"about": "alii__arc with one name (2 requests), drive.py of hover_over_the_corpus, two runs, seconds, build of tools/bench.sh", "reference": [2.4, 2.9], "port": [4.9, 4.4]},
+  "loopsInPlace": 53,
+  "locatedBytesBefore": 880,
+  "optionBytesBefore": 888,
+  "steps": [
+    {"change": "Before (main after the lexer and parser step)", "total": 39593116687, "requests": 31535035047, "findNode": 29921736049, "compile": 7572972851},
+    {"change": "Loops over the tree read it in place", "total": 17375357370, "requests": 9317614461, "findNode": 7704246771, "compile": 7572972934},
+    {"change": "Located borrows what it found", "total": 12426591171, "requests": 4369031324, "findNode": 2772028472, "compile": 7572856030},
+    {"change": "Line numbers read in place", "total": 11816600616, "requests": 3758826389, "findNode": 2772028472, "compile": 7572873773},
+    {"change": "Borrows taken before the call (the crash fixed)", "total": 11500477830, "requests": 3442634805, "findNode": 2455963237, "compile": 7572873953}
+  ]
+}

@@ -118,8 +118,8 @@ func getImportableType*(self: ModuleInterface, name: string): Option[TypeConstru
 func publicValueNames*(self: ModuleInterface): seq[string] =
   ## In the order of the table: upstream's is a `HashMap`'s, random. Who
   ## shows the names sorts them.
-  for name, value in self.values:
-    if value.publicity.isImportable:
+  for name in self.values.keys:  # `pairs` would copy every value
+    if self.values[name].publicity.isImportable:
       result.add name
 
 func publicTypeNames*(self: ModuleInterface): seq[string] =

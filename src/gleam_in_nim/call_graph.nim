@@ -185,21 +185,21 @@ proc statement(self: var CallGraphBuilder, statement: UntypedStatement) =
   of stExpression:
     self.expression(statement.vExpression)
   of stAssignment:
-    let assignment = statement.vAssignment
+    template assignment: untyped = statement.vAssignment  # `let` would copy
     self.expression(assignment.value)
     self.pattern(assignment.pattern)
     if assignment.kind.kind == akAssert and assignment.kind.vAssert.message.isSome:
       self.expression(assignment.kind.vAssert.message.get)
   of stUse:
-    let use = statement.vUse
+    template use: untyped = statement.vUse  # `let` would copy
     self.expression(use.call[])
     for assignment in use.assignments:
       self.pattern(assignment.pattern)
   of stAssert:
-    let assert = statement.vAssert
-    self.expression(assert.value)
-    if assert.message.isSome:
-      self.expression(assert.message.get)
+    template assertion: untyped = statement.vAssert  # `let` would copy
+    self.expression(assertion.value)
+    if assertion.message.isSome:
+      self.expression(assertion.message.get)
 
 proc statements(self: var CallGraphBuilder, statements: seq[UntypedStatement]) =
   let names = self.mark
@@ -229,7 +229,7 @@ proc expression(self: var CallGraphBuilder, expression: UntypedExpr) =
       self.expression(expression.vPanic.message.get[])
 
   of ueEcho:
-    let v = expression.vEcho
+    template v: untyped = expression.vEcho  # `let` would copy
     if v.expression.isSome:
       self.expression(v.expression.get[])
     if v.message.isSome:
@@ -294,7 +294,7 @@ proc expression(self: var CallGraphBuilder, expression: UntypedExpr) =
     self.restore names
 
   of ueCase:
-    let v = expression.vCase
+    template v: untyped = expression.vCase  # `let` would copy the whole case
     for subject in v.subjects:
       self.expression(subject)
     if v.clauses.isSome:

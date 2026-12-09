@@ -412,7 +412,7 @@ proc debugFmt*[T](x: T, indent: string, into: var string) =
         debugFmt(item, indent & step, into)
         into.add ",\n"
       into.add indent & "]"
-  elif T is ref:
+  elif T is ref or T is ptr:  # a `ptr` is a borrow (`Borrowed`), printed as Rust prints `&T`
     doAssert not x.isNil, "a nil ref in a tree: use Option for none"
     debugFmt(x[], indent, into)
   elif T is tuple:

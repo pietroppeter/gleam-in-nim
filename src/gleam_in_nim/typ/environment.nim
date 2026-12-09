@@ -880,13 +880,25 @@ proc instantiate*[H](
   ## Instantiate converts generic variables into unbound ones. `hydrator` is
   ## upstream's `&Hydrator` (generic here, because `typ/hydrator.nim` imports
   ## this module): only its `isRigid` is asked.
+  ##
+  ## Upstream builds a new `Arc` for every named, function and tuple type.
+  ## A type is never changed after it is built (only its variables are), so
+  ## when nothing inside changed this returns `t` itself: the same type,
+  ## without copying its strings.
   mixin isRigid
   case t.kind
   of tpNamed:
-    var arguments: seq[Type]
-    for typ in t.vNamed.arguments:
-      arguments.add self.instantiate(typ, ids, hydrator)
     template n: untyped = t.vNamed  # no copy of its arguments, replaced below
+    if n.arguments.len == 0:
+      return t
+    var arguments: seq[Type]
+    var unchanged = true
+    for typ in n.arguments:
+      let instantiated = self.instantiate(typ, ids, hydrator)
+      unchanged = unchanged and instantiated == typ  # the same `ref`
+      arguments.add instantiated
+    if unchanged:
+      return t
     Type(kind: tpNamed, vNamed: TypeNamed(publicity: n.publicity, package: n.package,
       module: n.module, name: n.name, arguments: move arguments,
       inferredVariant: n.inferredVariant))
@@ -896,7 +908,7 @@ proc instantiate*[H](
     of tvLink:
       return self.instantiate(variable.vLink.typ, ids, hydrator)
     of tvUnbound:
-      return Type(kind: tpVar, vVar: TypeVarFields(typ: variable))
+      return t  # upstream: a new `Arc` around the same variable
     of tvGeneric:
       let id = variable.vGeneric.id
       if id in ids:
@@ -910,16 +922,27 @@ proc instantiate*[H](
         # original name for the final unbound variable.
         self.deferredTypeVariableAliases.add (id, v)
         return v
-    Type(kind: tpVar, vVar: TypeVarFields(typ: variable))
+    t  # a rigid generic: upstream a new `Arc` around the same variable
   of tpFn:
     var arguments: seq[Type]
+    var unchanged = true
     for typ in t.vFn.arguments:
-      arguments.add self.instantiate(typ, ids, hydrator)
-    fnType(arguments, self.instantiate(t.vFn.returns, ids, hydrator))
+      let instantiated = self.instantiate(typ, ids, hydrator)
+      unchanged = unchanged and instantiated == typ
+      arguments.add instantiated
+    let returns = self.instantiate(t.vFn.returns, ids, hydrator)
+    if unchanged and returns == t.vFn.returns:
+      return t
+    fnType(arguments, returns)
   of tpTuple:
     var elements: seq[Type]
+    var unchanged = true
     for typ in t.vTuple.elements:
-      elements.add self.instantiate(typ, ids, hydrator)
+      let instantiated = self.instantiate(typ, ids, hydrator)
+      unchanged = unchanged and instantiated == typ
+      elements.add instantiated
+    if unchanged:
+      return t
     tupleType(elements)
 
 proc initUsage*(

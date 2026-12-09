@@ -914,12 +914,14 @@ proc moveUnconditionalPatterns(self: var Branch, compiler: var Compiler) =
     var keep = true
     block loop:
       while true:
-        let pattern = compiler.pattern(check.pattern)
-        case pattern.kind
+        let patternId = check.pattern
+        # Read in place: a `let` would copy the pattern on every turn.
+        template current: untyped = compiler.pattern(patternId)
+        case current.kind
         # Variable patterns always match, so we move those to the body
         # and remove them from the branch's checks.
         of ptVariable:
-          self.body.assign(pattern.vVariable.name, check.`var`)
+          self.body.assign(current.vVariable.name, check.`var`)
           keep = false
           break loop
         # A discard pattern always matches, but since the value is not
@@ -933,15 +935,15 @@ proc moveUnconditionalPatterns(self: var Branch, compiler: var Compiler) =
         # So we replace the assignment pattern with the one it's wrapping
         # and try again.
         of ptAssign:
-          self.body.assign(pattern.vAssign.name, check.`var`)
-          check.pattern = pattern.vAssign.pattern
+          self.body.assign(current.vAssign.name, check.`var`)
+          check.pattern = current.vAssign.pattern
         # There's a special case of assignments when it comes to string
         # prefix patterns. We can give a name to a literal prefix like this:
         # `"0" as digit <> rest`.
         # We also want to move this special case of an assignment to the
         # branch body!
         of ptStringPrefix:
-          let prefixPattern = pattern.vStringPrefix
+          let prefixPattern = current.vStringPrefix
           if prefixPattern.prefixName.isNone:
             break loop
           # Move the literal prefix assignment to this branch's
@@ -965,7 +967,7 @@ proc moveUnconditionalPatterns(self: var Branch, compiler: var Compiler) =
           # body, like a size check. There's nothing to pop in that
           # case, so we leave the shared pattern alone rather than
           # copying it into an identical one.
-          let tests0 = pattern.vBitArray.tests
+          template tests0: untyped = current.vBitArray.tests  # copied below only if needed
           if not (tests0.len == 0 or tests0[0].bindsOrDiscardsValue):
             break loop
 
@@ -1031,7 +1033,7 @@ proc moveUnconditionalPatterns(self: var Branch, compiler: var Compiler) =
           self.body.assignStringSlice(
             # Patterns live in an arena shared by every branch, so the
             # rest name is cloned rather than taken out of it.
-            pattern.vStringPrefixSlice.restName, check.`var`, pattern.vStringPrefixSlice.prefix)
+            current.vStringPrefixSlice.restName, check.`var`, current.vStringPrefixSlice.prefix)
           keep = false
           break loop
 
@@ -1152,7 +1154,29 @@ proc specialiseVar(self: ConstructorSpecialiser, typ: TypeVar): TypeVar =
     else:
       TypeVar(kind: tvGeneric, vGeneric: TypeVarGeneric(id: typ.vGeneric.id))
 
+func hasNoVariables(typ: Type): bool =
+  ## Whether `typ` holds no type variable (the return type of a function
+  ## aside, which `specialiseType` keeps as it is).
+  case typ.kind
+  of tpNamed:
+    for argument in typ.vNamed.arguments:
+      if not argument.hasNoVariables: return false
+    true
+  of tpFn:
+    for argument in typ.vFn.arguments:
+      if not argument.hasNoVariables: return false
+    true
+  of tpVar: false
+  of tpTuple:
+    for element in typ.vTuple.elements:
+      if not element.hasNoVariables: return false
+    true
+
 proc specialiseType(self: ConstructorSpecialiser, typ: Type): Type =
+  # Upstream builds a new `Arc` for every type. One without variables comes
+  # out the same and is never changed (only variables are): shared here.
+  if typ.hasNoVariables:
+    return typ
   case typ.kind
   of tpNamed:
     var arguments: seq[Type]
@@ -1390,7 +1414,8 @@ proc isVariantCheck(self: var Compiler, index: int, constructor: TypeValueConstr
   ## Builds an `IsVariant` runtime check, coming up with new fresh variable names
   ## for its arguments.
   var labels = initOrderedTable[int, string]()
-  for i, parameter in constructor.parameters:
+  for i in 0 ..< constructor.parameters.len:  # `pairs` would copy each parameter
+    template parameter: untyped = constructor.parameters[i]
     if parameter.label.isSome: labels[i] = parameter.label.get
   var fields: seq[Variable]
   for parameter in constructor.parameters:
@@ -1950,10 +1975,9 @@ proc addClause*[E](self: var CaseToCompile, branch: Clause[E, Type]) =
   ##
   ## If you don't have a clause and just have a simple `TypedPattern` you want
   ## to generate a decision tree for you can use `addPattern`.
-  var allPatterns = @[branch.pattern]
-  allPatterns.add branch.alternativePatterns
-
-  for alternativeIndex, patterns in allPatterns:
+  # Upstream chains the pattern and the alternatives into one iterator; a
+  # `seq` of them here would copy every pattern.
+  template addAlternative(alternativeIndex: int, patterns: untyped) =
     var checks = newSeqOfCap[PatternCheck](patterns.len)
     for i in 0 ..< patterns.len:
       let pattern = self.register(patterns[i])
@@ -1962,6 +1986,10 @@ proc addClause*[E](self: var CaseToCompile, branch: Clause[E, Type]) =
 
     let hasGuard = branch.guard.isSome
     self.branches.add newBranch(self.numberOfClauses, alternativeIndex, checks, hasGuard)
+
+  addAlternative(0, branch.pattern)
+  for k in 0 ..< branch.alternativePatterns.len:
+    addAlternative(k + 1, branch.alternativePatterns[k])
 
   inc self.numberOfClauses
 

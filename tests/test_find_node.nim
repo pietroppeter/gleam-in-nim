@@ -90,8 +90,8 @@ proc answer(found: Option[Located]): Answer =
   let l = found.get
   result = Answer(some: true, located: ($l.kind)[2 .. ^1])
   if l.kind == loExpression:
-    result.exprKind = l.vExpression.expression.kindName
-    result.span = l.vExpression.expression.location
+    result.exprKind = l.vExpression.expression[].kindName
+    result.span = l.vExpression.expression[].location
     result.position = ($l.vExpression.position.kind)[2 .. ^1]
   elif l.kind == loRecordAccessLabel:
     result.span = l.vRecordAccessLabel.location

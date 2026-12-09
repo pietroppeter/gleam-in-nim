@@ -24,7 +24,7 @@
 
 import std/[algorithm, math, options, sets, strutils, tables]
 import pkg/bigints
-import ../[ast, bit_array, build, exhaustiveness, reference, reference_tracker, rust_debug, rust_enum, src_span]
+import ../[ast, bit_array, build, exhaustiveness, reference, reference_tracker, rust_debug, reinterpret, rust_enum, src_span]
 import ../hexpm/version
 import ../parse
 import ../parse/literals
@@ -321,7 +321,7 @@ proc inferUse(
   self: var ExprTyper,
   use: UntypedUse,
   sequenceLocation: SrcSpan,
-  followingExpressions: seq[UntypedStatement],
+  followingExpressions: openArray[UntypedStatement],
 ): TypedStatement
 proc inferAssignment(self: var ExprTyper, assignment: UntypedAssignment): TypedAssignment
 proc inferAssert(self: var ExprTyper, assert: UntypedAssert): TypedAssert
@@ -571,13 +571,16 @@ proc inferIterStatements(
   var statements = newSeqOfCap[TypedStatement](count)
   var i = 0
   while i < untyped.len:
-    let statement = untyped[i]
+    let index = i
+    template statement: untyped = untyped[index]  # `let` would copy it
     inc i
 
     case statement.kind
     of stUse:
-      let statement = self.inferUse(statement.vUse, location, untyped[i .. ^1])
-      statements.add statement
+      # Upstream hands the use the rest of the iterator: a view, not a copy.
+      let typedUse = self.inferUse(
+        statement.vUse, location, untyped.toOpenArray(i, untyped.high))
+      statements.add typedUse
       break # Inferring the use has consumed the rest of the exprs
     of stExpression:
       let location = statement.vExpression.location
@@ -953,6 +956,14 @@ proc narrowImplementations(
     fail variant(Error, er, UnsupportedExpressionTarget,
       target = self.environment.target, location = location)
 
+proc unknownModuleError(
+    self: ExprTyper, moduleAlias, label: string, moduleLocation: SrcSpan): Error =
+  variant(Error, er, UnknownModule,
+    name = moduleAlias,
+    location = moduleLocation,
+    suggestions = self.environment.suggestModules(
+      moduleAlias, variant(Imported, im, Value, label)))
+
 proc inferFieldAccess(
     self: var ExprTyper,
     container: UntypedExpr,
@@ -975,13 +986,19 @@ proc inferFieldAccess(
   var moduleAccess: TypedExpr
   var moduleAccessError: Option[Error]
   var moduleShadowed = false
+  var moduleUnknown = false
   if container.kind == ueVar:
     let name = container.vVar.name
     hasModuleAccess = true
-    try:
-      moduleAccess = self.inferModuleAccess(name, label, containerLocation, labelLocation)
-    except TypeFailure as failure:
-      moduleAccessError = some(failure.error)
+    if name notin self.environment.importedModules:
+      # Not a module: the `UnknownModule` error (and its suggestions, a walk of
+      # every importable module) is built below only if it is used.
+      moduleUnknown = true
+    else:
+      try:
+        moduleAccess = self.inferModuleAccess(name, label, containerLocation, labelLocation)
+      except TypeFailure as failure:
+        moduleAccessError = some(failure.error)
     # Returns the result and if it shadows an existing variable in scope
     moduleShadowed = name in self.environment.scope
 
@@ -1031,7 +1048,8 @@ proc inferFieldAccess(
           v.name, v.constructor.variant, v.location, variant(ReferenceKind, rk, Unqualified))
     return recordAccess
 
-  if hasModuleAccess and moduleAccessError.isNone and moduleAccess.kind == teModuleSelect:
+  if hasModuleAccess and not moduleUnknown and moduleAccessError.isNone and
+      moduleAccess.kind == teModuleSelect:
     # Record access is invalid but module access is valid
     let m = moduleAccess.vModuleSelect
     # We only register the reference here, if we know that this is a module access.
@@ -1045,8 +1063,12 @@ proc inferFieldAccess(
         moduleAlias = m.moduleAlias, moduleLocation = moduleLocation))
     return moduleAccess
 
-  if hasModuleAccess and moduleAccessError.isSome and not moduleShadowed:
-    let error = moduleAccessError.get
+  if hasModuleAccess and (moduleUnknown or moduleAccessError.isSome) and not moduleShadowed:
+    let error =
+      if moduleUnknown:
+        self.unknownModuleError(container.vVar.name, label, containerLocation)
+      else:
+        moduleAccessError.get
     if error.kind == erUnknownModuleValue:
       # If module access failed because the module exists but that module does not export
       # the referenced value, we return extra information about the invalid module select,
@@ -1095,11 +1117,7 @@ proc inferModuleAccess*(
   let location = moduleLocation.merge(selectLocation)
 
   if moduleAlias notin self.environment.importedModules:
-    fail variant(Error, er, UnknownModule,
-      name = moduleAlias,
-      location = moduleLocation,
-      suggestions = self.environment.suggestModules(
-        moduleAlias, variant(Imported, im, Value, label)))
+    fail self.unknownModuleError(moduleAlias, label, moduleLocation)
   template module: untyped = self.environment.importedModule(moduleAlias)  # no copy
 
   var constructor: ValueConstructor
@@ -1891,16 +1909,16 @@ proc inferCase(
       compiledCase = CompiledCase.failure(),
       subjects = typedSubjects,
       clauses = newSeq[TypedClause]())
-  let clauses = clauses.get
+  template clauseList: untyped = clauses.get  # `let` would copy every clause
 
-  var typedClauses = newSeqOfCap[TypedClause](clauses.len)
+  var typedClauses = newSeqOfCap[TypedClause](clauseList.len)
   var hasAGuard = false
   var allPatternsAreDiscards = true
   # NOTE: if there are 0 clauses then there are 0 panics
-  var allClausesPanic = clauses.len > 0
+  var allClausesPanic = clauseList.len > 0
   var patternsTypecheckedSuccessfully = true
 
-  for clause in clauses:
+  for clause in clauseList:
     hasAGuard = hasAGuard or clause.guard.isSome
     var allDiscards = true
     for pattern in clause.pattern:
@@ -2419,9 +2437,9 @@ proc extractTypedUseCallAssignments(
   # Note how we can't just `.expect` them to be a `Statement::Assignment`
   # because in case of type errors those might be invalid expressions and we
   # don't want to crash the compiler in that case!
-  let body = useCallbackBody.get
+  template body: untyped = useCallbackBody.get
   for i in 0 ..< min(assignmentsCount, body.len):
-    let statement = body[i]
+    template statement: untyped = body[i]
     case statement.kind
     of stExpression, stUse, stAssert:
       return @[]
@@ -2436,7 +2454,7 @@ proc inferUse(
     self: var ExprTyper,
     use: UntypedUse,
     sequenceLocation: SrcSpan,
-    followingExpressions: seq[UntypedStatement],
+    followingExpressions: openArray[UntypedStatement],
 ): TypedStatement =
   let useCallLocation = use.call[].location
   var call = getUseExpressionCall(use.call[])
@@ -2619,13 +2637,23 @@ proc doInferValueConstructor(
     registerReference: ReferenceRegistration,
 ): ValueConstructor =
   ## Raises `TypeFailure`.
-  var constructor: ValueConstructor
+  # Upstream clones the constructor it finds; here each part is copied once,
+  # straight from the scope or the module (a `ValueConstructor` holds strings
+  # and tables, so every copy of a whole one costs).
+  var publicity: Publicity
+  var valueVariant: ValueConstructorVariant
+  var typ: Type
+  var deprecation: Deprecation
+  template takeParts(found: untyped) =
+    publicity = found.publicity
+    valueVariant = found.variant
+    typ = found.typ
+    deprecation = found.deprecation
   if module.isNone:
     # Look in the current scope for a binding with this name
-    let found = self.environment.getVariable(name)
-    if found.isNone:
+    if name notin self.environment.scope:
       fail self.reportNameError(name, location, valueUsage)
-    constructor = found.get
+    takeParts(self.environment.scope[name])
   else:
     # Look in an imported module for a binding with this name
     let (moduleName, moduleLocation) = module.get
@@ -2647,12 +2675,7 @@ proc doInferValueConstructor(
         valueConstructors = importedModule.publicValueNames(),
         typeWithSameName = importedModule.getImportableType(name).isSome,
         context = mvuModuleAccess)
-    constructor = importedModule.values[name]
-
-  let publicity = constructor.publicity
-  let valueVariant = constructor.variant
-  let typ = constructor.typ
-  let deprecation = constructor.deprecation
+    takeParts(importedModule.values[name])
 
   self.checkRecursiveArgumentUsage(name, valueVariant, registerReference)
 
@@ -2695,9 +2718,11 @@ proc inferValueConstructor*(
   self.doInferValueConstructor(
     module, name, location, valueUsage, ReferenceRegistration(kind: rrRegister))
 
-proc getFieldMap(self: var ExprTyper, constructor: TypedExpr): Option[FieldMap] =
+proc getFieldMap(self: var ExprTyper, constructor: TypedExpr): Borrowed[FieldMap] =
   ## Raises `UnknownValueConstructorFailure` (upstream's
   ## `Err(UnknownValueConstructorError)`), from `getValueConstructor`.
+  ## Upstream's `Option<&FieldMap>`: here `nil` for `None`, and a borrow into
+  ## the scope or the module, not a copy of the constructor and its map.
   var module = none(string)
   var name: string
   case constructor.kind
@@ -2709,9 +2734,32 @@ proc getFieldMap(self: var ExprTyper, constructor: TypedExpr): Option[FieldMap] 
   of teInt, teFloat, teString, teBlock, tePipeline, teFn, teList, teCall, teBinOp, teCase,
       teRecordAccess, tePositionalAccess, teTuple, teTupleIndex, teTodo, tePanic, teEcho,
       teBitArray, teRecordUpdate, teNegateBool, teNegateInt, teInvalid:
-    return none(FieldMap)
+    return nil
 
-  self.environment.getValueConstructor(module, name).fieldMap
+  template borrowFieldMap(found: untyped): Borrowed[FieldMap] =
+    case found.variant.kind
+    of vcModuleFn:
+      if found.variant.vModuleFn.fieldMap.isSome: borrow(found.variant.vModuleFn.fieldMap.get)
+      else: nil
+    of vcRecord:
+      if found.variant.vRecord.fieldMap.isSome: borrow(found.variant.vRecord.fieldMap.get)
+      else: nil
+    of vcLocalVariable, vcModuleConstant: nil
+
+  # The lookups of `getValueConstructor`, without its copy.
+  if module.isNone:
+    if name in self.environment.scope:
+      return borrowFieldMap(self.environment.scope[name])
+  else:
+    let moduleName = module.get
+    if moduleName in self.environment.importedModules:
+      template values: untyped = self.environment.importedModule(moduleName).values
+      if name in values and values[name].publicity.isImportable:
+        self.environment.references.registerModuleReferenceByAlias(moduleName)
+        return borrowFieldMap(values[name])
+  # Anything else is an error: `getValueConstructor` raises it.
+  discard self.environment.getValueConstructor(module, name)
+  raiseAssert "getValueConstructor found a value the lookups above did not"
 
 proc inferCalledVar*(
     self: var ExprTyper, name: string, location: SrcSpan, arity: int
@@ -2934,7 +2982,7 @@ proc inferCallArgument(
 
 proc doInferCallWithKnownFun*(
     self: var ExprTyper,
-    fun: TypedExpr,
+    fun: sink TypedExpr,  # returned: moved, not copied
     arguments: seq[CallArg[UntypedExpr]],
     location: SrcSpan,
     kind: CallKind,
@@ -2949,10 +2997,10 @@ proc doInferCallWithKnownFun*(
         self.getFieldMap(fun)
       except UnknownValueConstructorFailure as failure:
         fail convertGetValueConstructorError(failure.error, location, none(SrcSpan))
-    if fieldMap.isSome:
+    if fieldMap != nil:
       # The fun has a field map so labelled arguments may be
       # present and need to be reordered.
-      fieldMap.get.reorder(arguments, location, iacFunction)
+      fieldMap[].reorder(arguments, location, iacFunction)
     # The fun or constructor has no field map and so we error
     # if arguments have been labelled.
     # There's an exception to this rule: if the function itself
@@ -3013,7 +3061,7 @@ proc doInferCallWithKnownFun*(
   var typedArguments: seq[TypedCallArg]
   for argumentIndex in 0 ..< min(argumentsTypes.len, arguments.len):
     let typ = argumentsTypes[argumentIndex]
-    let arg = arguments[argumentIndex]
+    template arg: untyped = arguments[argumentIndex]  # `let` would copy it
     if arg.usesLabelShorthand:
       self.trackFeatureUsage(fkLabelShorthandSyntax, arg.location)
 
