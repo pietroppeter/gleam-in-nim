@@ -1,4 +1,4 @@
-## devlog: 9 Dec 2026 L | What it took | The closing post. Every word Pietro wrote to the project, checked against his memory of giving almost no input, and an estimate of what the same port would ask of a team of people.
+## devlog: 9 Dec 2026 L | What it took | The closing post. Every word Pietro wrote to the project, checked against his memory of giving almost no input, and an estimate of what the same port would ask of a team of people, and what it cost in tokens.
 ## kind: research
 import std/[json, os, strutils, times, algorithm, tables, sequtils, math]
 import nimib
@@ -67,6 +67,44 @@ let rustTests = repo["rust"]["tests"].getInt
 let posts = repo["posts"]["total"].getInt + 1   # and this one
 let tests = repo["upstream_tests"]
 
+# usage.json: the last running total of each thread's session (see its note)
+let usage = parseJson(readFile(data / "usage.json"))
+let prices = usage["prices"]
+
+proc costOf(model: string, u: JsonNode): float =
+  let p = prices[model]
+  (u["input"].getFloat * p["input"].getFloat + u["output"].getFloat * p["output"].getFloat +
+   u["cache_read"].getFloat * p["cache_read"].getFloat +
+   u["write_5m"].getFloat * p["write_5m"].getFloat +
+   u["write_1h"].getFloat * p["write_1h"].getFloat) / 1e6 +
+  u["searches"].getFloat * prices["search"].getFloat
+
+var dollars, outTokens, readTokens, writeTokens, inTokens: float
+var byPart = initOrderedTable[string, float]()
+var byModel = initOrderedTable[string, float]()
+for part in ["output", "cache reads", "cache writes", "input and searches"]: byPart[part] = 0
+for t in usage["threads"]:
+  for model, u in t["models"]:
+    let p = prices[model]
+    dollars += costOf(model, u)
+    byModel[model] = byModel.getOrDefault(model) + costOf(model, u)
+    outTokens += u["output"].getFloat
+    readTokens += u["cache_read"].getFloat
+    writeTokens += u["write_5m"].getFloat + u["write_1h"].getFloat
+    inTokens += u["input"].getFloat
+    byPart["output"] += u["output"].getFloat * p["output"].getFloat / 1e6
+    byPart["cache reads"] += u["cache_read"].getFloat * p["cache_read"].getFloat / 1e6
+    byPart["cache writes"] += (u["write_5m"].getFloat * p["write_5m"].getFloat +
+                               u["write_1h"].getFloat * p["write_1h"].getFloat) / 1e6
+    byPart["input and searches"] += u["input"].getFloat * p["input"].getFloat / 1e6 +
+                                    u["searches"].getFloat * prices["search"].getFloat
+
+proc mil(x: float): string = formatFloat(x / 1e6, ffDecimal, 1) & " M"
+proc mils(x: float): string = th(int((x / 1e6).round)) & " M"
+proc usd(x: float): string = "$" & th(int(x.round))
+let shortName = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5",
+                 "claude-haiku-5-5": "Haiku 5.5"}.toTable
+
 nbText: """
 Pietro asked for this post on 9 December, once the port and its performance phase were done:
 review every interaction with the project, estimate the effort of the port, and check his
@@ -100,6 +138,8 @@ nbNote("""
   in """ & $clockHours & """ clock hours with a commit.
 - **A team of people** would need, by the estimate below, three to five person-years for the
   same result: four to six engineers for about a year.
+- **The tokens** the threads used are worth about """ & usd(dollars) & """ at list price, most of
+  it spent rereading long conversations from the prompt cache (added after Pietro asked).
 """, nkDone, "In short")
 
 nbText: """
@@ -360,10 +400,106 @@ fourteen months, and TypeScript's compiler took about a year in public to
 reach Go.
 """
 
+nbText: """
+## What it cost in tokens
+
+The first version of this post said the tokens could not be counted. Pietro asked again, and they
+can: the session behind each thread keeps a running total of what it sent to the model and what
+came back, model by model, with the price of it. The table below is that total for the eight
+threads that worked on the port, read on the evening of 9 December. The cost is recomputed here
+from the tokens and Anthropic's list prices, and it matches what each session reported to the
+cent, so the prices are the ones the sessions used.
+"""
+
+
+block:
+  type Row = object
+    thread, models, output, reads, cost: string
+  var rows: seq[Row]
+  var costs: seq[float]
+  for t in usage["threads"]:
+    var c, o, r: float
+    var ms: seq[string]
+    for model, u in t["models"]:
+      c += costOf(model, u)
+      o += u["output"].getFloat
+      r += u["cache_read"].getFloat
+      ms.add shortName[model]
+    rows.add Row(thread: t["thread"].getStr, models: ms.join(", "), output: formatFloat(o / 1e6, ffDecimal, 2) & " M",
+                 reads: mils(r), cost: usd(c))
+    costs.add c
+  rows.add Row(thread: "**All eight**", models: "", output: "**" & mil(outTokens) & "**",
+               reads: "**" & mils(readTokens) & "**", cost: "**" & usd(dollars) & "**")
+  let t = tabella(rows, rownameCol = "thread"):
+    tabHeader "What each thread used", "tokens, and their cost at list price"
+    colsLabel {"output": "written", "reads": "cache reads", "cost": "cost"}
+    fmtMarkdown "thread"
+    fmtMarkdown "output"
+    fmtMarkdown "reads"
+    fmtMarkdown "cost"
+    tabSourceNote "docs/devlog/data/what_it_took/usage.json: each session's running total, read on 9 Dec 2026. *written*: tokens the model wrote, its thinking included; *cache reads*: tokens it read again from the prompt cache. Thread titles as they are today."
+    optCssTheme()
+  nbTable t
+
+nbText: """
+**About """ & usd(dollars) & """ at list price, for """ & mil(outTokens) & """ tokens written.**
+That is """ & usd(dollars / merged.float) & """ for each merged pull request, and """ &
+usd(dollars / (srcLines.float / 1000)) & """ for each thousand lines of the compiler. Fable 5.2,
+the model the threads started with, took """ & usd(byModel["claude-fable-5-2"]) & """, Opus 5.5
+""" & usd(byModel["claude-opus-5-5"]) & """, and Haiku 5.5, which two threads used for a few web
+searches, less than a dollar.
+
+Where the money went is the surprise. The model wrote only """ & mil(outTokens) & """ tokens,
+about the length of eighty novels, but it read """ &
+formatFloat(readTokens / 1e9, ffDecimal, 1) & """ billion: every step of a thread sends its
+whole conversation again, and a thread that works for hours reads its own history thousands of
+times. The prompt cache makes each reread cheap, a twentieth of the price of new input or less, and still
+the rereads and the writes into the cache are most of the bill:
+"""
+
+block:
+  type Row = object
+    part, cost, share: string
+  var rows: seq[Row]
+  for part, c in byPart:
+    rows.add Row(part: part, cost: usd(c), share: $int((100 * c / dollars).round) & "%")
+  let t = tabella(rows, rownameCol = "part"):
+    tabHeader "What the cost is made of"
+    tabSourceNote "Tokens of each kind times their list price; cache writes kept for an hour cost twice the price of input, for five minutes 1.25 times."
+    optCssTheme()
+  nbTable t
+
+nbText: """
+Next to the team of the estimate above, the comparison is lopsided whatever a person-year is
+paid. The code below makes it with a salary that is an assumption, not a fact about anyone.
+"""
+
+nbCode:
+  # assumption: what a person-year of an experienced engineer costs an employer,
+  # in dollars, salary and overheads together
+  let personYear = (low: 100_000.0, high: 200_000.0)
+  echo "a team, by the estimate above: ", usd(low * personYear.low), " to ",
+       usd(high * personYear.high)
+  echo "the tokens: ", usd(dollars), ", about ",
+       formatFloat(100 * dollars / (low * personYear.low), ffDecimal, 1),
+       "% of the cheapest end"
+
 nbNote("""
-- **Tokens and money.** The project cannot see how many tokens the threads used, so this post
-  does not say what the port cost. The usage limits that stopped the first day are the only trace
-  of it here.
+- **Measured:** the tokens of each kind, per thread and per model, as each session counted them,
+  and their cost at list price, which this page recomputes and finds equal to the sessions' own
+  figure.
+- **Not in the total:** the coordinator, whose counter starts again with every turn, so it keeps
+  no total (its turns are short, and the few that can still be read cost about a dollar each);
+  this thread (about $7 before Pietro's question); and the thread that wrote a prompt for another
+  project.
+- **Guessed:** that a session's total covers its whole life. A total reads the same after its
+  process restarted, so it seems to carry over, but this was not checked against a bill.
+- **Not the bill:** list price is what the API charges. Work done through a subscription is
+  billed differently, and the usage limits that stopped the first day are part of that, so this
+  is the value of the tokens, not what the project was charged.
+""", nkWarning, "What is measured, and what is not")
+
+nbNote("""
 - **Pietro's reading time.** The record shows what he wrote, not what he read. If he read every
   post, at ten minutes each, that alone is """ & $(posts * 10 div 60) & """ hours, far more than the
   time he spent writing.
