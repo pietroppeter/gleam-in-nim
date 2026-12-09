@@ -150,6 +150,32 @@
         },
         "stdlib": 0.261
       }
+    },
+    {
+      "step": "perf-report",
+      "post": "how-close-it-got",
+      "date": "2026-12-09",
+      "build": "-d:release -d:lto (orc), gcc -fno-ipa-icf",
+      "port": {
+        "corpus": 18.549,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 3.23,
+          "gleam-lang__website": 1.95,
+          "zwubs__betamine": 2.19
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.208
+      },
+      "reference": {
+        "corpus": 15.198,
+        "lsp": {
+          "alii__arc": 3.125,
+          "gleam-lang__website": 2.27,
+          "zwubs__betamine": 2.365
+        },
+        "stdlib": 0.186
+      }
     }
   ]
 }
