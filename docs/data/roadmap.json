@@ -1196,15 +1196,15 @@
         {
           "id": "perf-report",
           "kind": "research",
-          "status": "planned",
-          "owner": "",
+          "status": "done",
+          "owner": "Plan the compiler port",
           "title": "How close it got",
           "what": "The benchmark again at the end: the gap with the reference on each of its three parts, what each step of the phase did to it, and what is left and why.",
           "done_when": "Milestone M8 report published.",
           "components": [
             "build"
           ],
-          "post": "",
+          "post": "how-close-it-got",
           "pr": ""
         }
       ]

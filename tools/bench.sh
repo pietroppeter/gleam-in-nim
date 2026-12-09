@@ -8,7 +8,7 @@
 #            hover and definition of every name (hover_over_the_corpus/drive.py, which also
 #            checks that the port answers as the reference does), median of 3
 #
-#   sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]
+#   sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' | NAME=@BINARY ...]
 #
 # With no variant, one: port='-d:release -d:lto' (decision 0023). Each variant is built at the
 # current checkout into build/bench/gleamc-NAME. OUT.json gets, per compiler, the three numbers in seconds (lsp per
@@ -27,9 +27,15 @@ names=""
 args="reference=$ref"
 for v in "$@"; do
   name=${v%%=*}; opts=${v#*=}
-  echo "bench: building $name ($opts)"
-  # shellcheck disable=SC2086
-  nim c --hints:off $opts -o:build/bench/gleamc-$name tools/gleamc.nim
+  case $opts in
+    @*) # a compiler built elsewhere (another commit, say): use it as it is
+      echo "bench: $name is ${opts#@}"
+      cp "${opts#@}" build/bench/gleamc-$name ;;
+    *)
+      echo "bench: building $name ($opts)"
+      # shellcheck disable=SC2086
+      nim c --hints:off $opts -o:build/bench/gleamc-$name tools/gleamc.nim ;;
+  esac
   names="$names $name"
   args="$args $name=build/bench/gleamc-$name"
 done

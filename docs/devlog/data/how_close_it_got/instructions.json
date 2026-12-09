@@ -1,0 +1,14 @@
+{
+ "reference": 673111283,
+ "before": 2262517445,
+ "after": 1115936293,
+ "parts": {
+  "total": 1263065336,
+  "typing": 569151084,
+  "reading caches": 120968716,
+  "writing caches": 97878895,
+  "generating Erlang": 192638679,
+  "parsing": 225090369,
+  "allocating and freeing": 122209660
+ }
+}

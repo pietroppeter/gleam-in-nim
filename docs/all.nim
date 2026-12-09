@@ -108,6 +108,7 @@ import devlog/a_faster_type_checker
 import devlog/fewer_allocations
 import devlog/faster_caches_and_erlang
 import devlog/link_time_optimisation
+import devlog/how_close_it_got
 import devlog/the_documentation_pages
 import devlog/gleam_new_and_fix
 import devlog/shipping_a_program

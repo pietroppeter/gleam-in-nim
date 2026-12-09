@@ -95,9 +95,10 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   the Erlang compiler's time (side quest *How much of a build is Erlang's?*), so measure a
   speed-up where the BEAM is not involved: `compile-package`, check, the language server, the
   JavaScript target, cached builds.
-- `sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]` runs the benchmark of the performance
+- `sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' | NAME=@BINARY ...]` runs the benchmark of the performance
   phase (the post *The benchmark and the plan*): gleam_stdlib, the corpus and three language
-  server sessions, the reference against builds of the port with the given options. A
+  server sessions, the reference against builds of the port with the given options (or a
+  compiler built elsewhere, `@BINARY`, such as an older commit's). A
   performance step runs it before and after and adds its result to `docs/data/perf.json`. Time
   is noisy here: when the reference's own times move between two runs, time the two builds in
   one `tools/speed.nim` run, where they take turns. To profile one part of a build, give

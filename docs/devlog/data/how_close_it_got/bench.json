@@ -1,0 +1,33 @@
+{
+ "after": {
+  "corpus": 18.549,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 3.23,
+   "gleam-lang__website": 1.95,
+   "zwubs__betamine": 2.19
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.208
+ },
+ "before": {
+  "corpus": 35.269,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 5.57,
+   "gleam-lang__website": 8.4,
+   "zwubs__betamine": 6.62
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.353
+ },
+ "reference": {
+  "corpus": 15.198,
+  "lsp": {
+   "alii__arc": 3.125,
+   "gleam-lang__website": 2.27,
+   "zwubs__betamine": 2.365
+  },
+  "stdlib": 0.186
+ }
+}
