@@ -1,0 +1,22 @@
+gdb ptype /o of the two structs (gcc 13.3, -d:release -d:lto --debugger:native)
+
+BitArraySize[Unit] (72 bytes): kind at 0, then the union of its branches at 8.
+Its int branch, BitArraySizeInt, at offset 8:
+/* offset      |    size */  type = struct tyObject_BitArraySizeInt {
+/*      0      |       1 */    tyObject_StructVariant Sup;
+/* XXX  7-byte hole      */
+/*      8      |      16 */    tyObject_SrcSpan location;
+/*     24      |      16 */    NimStringV2 value;        (len at 8+24 = 32, p at 40..47)
+/*     40      |      24 */    tyObject_BigInt intValue;
+                               /* total size (bytes):   64 */
+
+BitArraySegmentTruncation (72 bytes):
+/* offset      |    size */  type = struct tyObject_BitArraySegmentTruncation {
+/*      0      |      24 */    tyObject_BigInt truncatedValue;   (bool at 16, padding 17..23)
+/*     24      |      24 */    tyObject_BigInt truncatedInto;    (bool at 40, padding 41..47)
+/*     48      |      16 */    tyObject_SrcSpan valueLocation;
+/*     64      |       8 */    NI64 segmentBits;
+                               /* total size (bytes):   72 */
+
+A copy that skips the padding of BitArraySegmentTruncation keeps only byte 40 of the string
+pointer at 40..47: 0x00007ffff7bebbe0 becomes 0xe0.

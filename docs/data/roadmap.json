@@ -1181,7 +1181,7 @@
         {
           "id": "perf-lto",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Audit the finished port",
           "title": "Why link time optimisation crashes",
           "what": "Found by the-benchmark: a build with -flto crashes in parse.expectBitArraySize (a copy of the BitArraySize case object in nimAsgnStrV2) on 48 corpus packages; without LTO memcheck is clean and ASAN hides it. Find whether it is undefined behaviour in the port, in Nim's generated C or in gcc, fix or work around it, then measure what LTO is worth.",
@@ -1190,7 +1190,7 @@
             "build",
             "parser"
           ],
-          "post": "",
+          "post": "link-time-optimisation",
           "pr": "#161"
         },
         {

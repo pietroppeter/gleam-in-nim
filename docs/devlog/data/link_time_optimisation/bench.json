@@ -1,0 +1,33 @@
+{
+ "lto": {
+  "corpus": 20.468,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 3.44,
+   "gleam-lang__website": 2.14,
+   "zwubs__betamine": 2.16
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.281
+ },
+ "port": {
+  "corpus": 21.444,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 3.42,
+   "gleam-lang__website": 2.16,
+   "zwubs__betamine": 2.4
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.308
+ },
+ "reference": {
+  "corpus": 15.321,
+  "lsp": {
+   "alii__arc": 3.11,
+   "gleam-lang__website": 2.55,
+   "zwubs__betamine": 2.53
+  },
+  "stdlib": 0.261
+ }
+}
