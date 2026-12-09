@@ -24,6 +24,32 @@
           "zwubs__betamine": 2.38
         }
       }
+    },
+    {
+      "step": "perf-lsp",
+      "post": "a-language-server-that-borrows",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "corpus": 32.174,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 5.18,
+          "gleam-lang__website": 2.78,
+          "zwubs__betamine": 2.93
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.359
+      },
+      "reference": {
+        "corpus": 13.425,
+        "lsp": {
+          "alii__arc": 2.88,
+          "gleam-lang__website": 2.44,
+          "zwubs__betamine": 2.27
+        },
+        "stdlib": 0.198
+      }
     }
   ]
 }

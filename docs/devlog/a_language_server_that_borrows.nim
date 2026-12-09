@@ -27,6 +27,8 @@ proc billions(x: float): string = formatFloat(x / 1e9, ffDecimal, 1)
 proc times(a, b: float): string = formatFloat(a / b, ffDecimal, 1)
 proc secs(x: float): string = formatFloat(x, ffDecimal, 2)
 proc row(i: int, part: string): float = rows[i][part].getFloat
+proc arcOpen(who: string): float = min(steps["arcOpenOnly"][who][0].getFloat,
+  steps["arcOpenOnly"][who][1].getFloat)
 let first = 0
 let last = rows.len - 1
 proc lsp(e: JsonNode, who, project: string): float = e[who]["lsp"][project].getFloat
@@ -52,7 +54,13 @@ nbText: """
   `gleam-lang__website` the requests take """ & billions(row(last, "requests")) & """ billion
   instructions instead of """ & billions(row(first, "requests")) & """ billion, """ &
   times(row(first, "requests"), row(last, "requests")) & """ times fewer.
-- On the clock the three sessions now take about as long as gleam's. Every answer is the same as
+- On the clock, `gleam-lang__website` and `zwubs__betamine` now take about as long as with
+  gleam (""" & secs(lsp(after, "port", "gleam-lang__website")) & """ s and """ &
+  secs(lsp(after, "port", "zwubs__betamine")) & """ s, against """ &
+  secs(lsp(after, "reference", "gleam-lang__website")) & """ s and """ &
+  secs(lsp(after, "reference", "zwubs__betamine")) & """ s). `alii__arc`, the largest project,
+  still takes """ & times(lsp(after, "port", "alii__arc"), lsp(after, "reference", "alii__arc")) &
+  """ times as long, and that is opening it: the compiler's time. Every answer is the same as
   before, request by request.
 
 ## Where the time went
@@ -81,8 +89,8 @@ block:
 
 nbText: """
 Most of `findNode`'s time was spent in `=copy`, of sequences of call arguments and of
-expressions. The plan thread found that much and guessed the culprit: `Located` holds values
-where upstream holds borrows. That was half of it.
+expressions. The profile of [the plan](../the-benchmark/) found that much and named a suspect:
+`Located` holds values where upstream holds borrows. That was half of it.
 
 ## Copy one: a loop
 
@@ -137,8 +145,8 @@ found, and every one is zeroed, whether anything is found or not.
 
 Upstream's `Located<'a>` borrows those nodes (`&'a TypedExpr`). The port's comment said why it
 copied instead: Nim passes a small object to a function by copy, so a pointer to a parameter
-could dangle, and only the node that is found gets copied, once. Both halves are true, and the
-second missed the size. Every node `Located` names is larger than three machine words, which
+could dangle, and only the node that is found gets copied, once. The first half turned out to
+be true in a way the next section tells; the second missed the size. Every node `Located` names is larger than three machine words, which
 Nim passes by reference, so its address is the tree's own. `Located` now holds `Borrowed[T]`,
 the pointer of [decision 0021](../../decisions/#0021-a-reference-kept-in-a-struct-is-a-key-or-a-pointer-not-a-copy),
 and the module, a `ref` that each answer keeps, outlives it. The sizes, now:
@@ -228,16 +236,20 @@ block:
 nbNote("""
 The answers are the same. In the benchmark the driver compares every answer with the
 reference's (""" & $after["port"]["lsp_differences"].getInt & """ differ), and the session
-above printed the same bytes after each change. The tests pass (`tests/all.nim`), upstream's
-language server tests too (`tools/lspcheck.nim`), and the driver of
-[Every request, everywhere](../every-request-everywhere/) finds every request on the corpus
-answered as before.
+above printed the same bytes after each change. The tests pass (`tests/all.nim`, upstream's
+language server tests and recorded sessions among them), on a build with `-d:checkBorrows` too,
+and so do upstream's tests on Nim's JavaScript backend. On the same checked build the driver of
+[Every request, everywhere](../every-request-everywhere/) answers every request of its corpus
+sample (a hundred names per project) as the reference does.
 """, nkDone, "Same answers")
 
 nbText: """
 ## What is left
 
-The sessions now take about as long as gleam's, and `findNode` is still most of a request: it
+Opening `alii__arc` with a single hover takes the port """ & secs(arcOpen("port")) &
+""" s and gleam """ & secs(arcOpen("reference")) & """ s (two runs each, the faster one), so
+nearly all of that session's gap is the compiler, before the first request. Within the
+requests, `findNode` is still most of the work: it
 visits the same nodes upstream does, and each visit still builds and drops an `Option` a hundred
 bytes wide where Rust's fits in a few words. What remains of the session is opening the
 project, """ & billions(row(last, "compile")) & """ billion instructions of
