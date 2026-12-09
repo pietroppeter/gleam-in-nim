@@ -182,6 +182,10 @@ type
     ekHexPackageSquatting
     ekCannotPublishWithDefaultMain
     ekCannotPublishWrongVersion
+    ekHexPublishReplaceRequired
+    ekHexPublishAccessDenied
+    ekFailedToEncryptLocalHexApiKey
+    ekFailedToDecryptLocalHexApiKey
     ekTarPathOutsideOfProjectRoot
     ekAddedDependenciesAreAlreadyDevDependencies
     ekAddedDevDependenciesAreAlreadyDependencies
@@ -270,6 +274,10 @@ type
   StandardIoAction* = enum
     siaRead
     siaWrite
+
+  ErrorHexPublishAccessDenied* = object of StructVariant
+    name*: string
+    version*: string
 
   ErrorStandardIo* = object of StructVariant
     action*: StandardIoAction
@@ -421,6 +429,10 @@ type
     of ekHexPackageSquatting: discard
     of ekCannotPublishWithDefaultMain: vCannotPublishWithDefaultMain*: string ## package_name
     of ekCannotPublishWrongVersion: vCannotPublishWrongVersion*: ErrorCannotPublishWrongVersion
+    of ekHexPublishReplaceRequired: vHexPublishReplaceRequired*: string ## the version
+    of ekHexPublishAccessDenied: vHexPublishAccessDenied*: ErrorHexPublishAccessDenied
+    of ekFailedToEncryptLocalHexApiKey: vFailedToEncryptLocalHexApiKey*: string ## `detail`
+    of ekFailedToDecryptLocalHexApiKey: discard
     of ekTarPathOutsideOfProjectRoot: vTarPathOutsideOfProjectRoot*: string ## the path
     of ekAddedDependenciesAreAlreadyDevDependencies:
       vAddedDependenciesAreAlreadyDevDependencies*: seq[string]
@@ -889,6 +901,38 @@ via the Hex website: https://hex.pm/dashboard/security
       text: wrap("Packages with the default main function cannot be published\n\n" &
         "Remove or modify the main function that contains only:\n" &
         "    `io.println(\"Hello from " & self.vCannotPublishWithDefaultMain & "!\")`"),
+      level: Level.Error)]
+
+  of ekHexPublishReplaceRequired:
+    @[Diagnostic(title: "Version already published",
+      text: wrap("Version v" & self.vHexPublishReplaceRequired & " has already been published.\n" &
+        "This release has been recently published so you can replace it " &
+        "or you can publish it using a different version number"),
+      hint: some("Please add the --replace flag if you want to replace the release."),
+      level: Level.Error)]
+
+  of ekHexPublishAccessDenied:
+    let e = self.vHexPublishAccessDenied
+    @[Diagnostic(title: "Access denied",
+      text: wrap("You are not one of the maintainers of the " & e.name & " package, so " &
+        "you cannot publish a new " & e.version & " version. Are you logged into the " &
+        "correct account?\n\nIf you are trying to publish a new package then you will " &
+        "need to pick another, as this one is already in use.\n"),
+      level: Level.Error)]
+
+  of ekFailedToEncryptLocalHexApiKey:
+    @[Diagnostic(title: "Failed to encrypt data",
+      text: wrap("A problem was encountered encrypting the local Hex API key with the " &
+        "given password.\nThe error from the encryption library was:\n\n    " &
+        self.vFailedToEncryptLocalHexApiKey),
+      level: Level.Error)]
+
+  of ekFailedToDecryptLocalHexApiKey:
+    @[Diagnostic(title: "Failed to decrypt local Hex API key",
+      text: wrap("Unable to decrypt the local Hex API key with the given password.\n" &
+        "Did you make a typo? Please try again."),
+      hint: some("If you have forgotten your local password you can create a new one\n" &
+        "with `gleam hex authenticate`."),
       level: Level.Error)]
 
   of ekCannotPublishWrongVersion:

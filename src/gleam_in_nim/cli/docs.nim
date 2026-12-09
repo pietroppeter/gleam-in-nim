@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/docs.rs
-## (`build` and `build_documentation`; `remove` and `publish` talk to Hex and wait for the step hex-client)
+## (`remove`, `build`, `build_documentation` and `publish`; not yet `open_docs`)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -7,10 +7,9 @@
 # compiler-cli/src/docs.rs.
 
 ## `gleam docs build`: check the project (no code generation), then write
-## its HTML documentation to build/dev/docs/NAME.
-##
-## `download_dependencies` is still the stand-in of `cli/build.nim` (the step
-## hex-client): the packages must be in build/packages already.
+## its HTML documentation to build/dev/docs/NAME. `gleam docs publish` builds
+## the same pages for Hex and sends them, as a tarball, to HexDocs;
+## `gleam docs remove` takes a version's pages down.
 ##
 ## Errors: `CompileFailure` is raised, as in `build.nim`.
 
@@ -19,7 +18,24 @@ import ../[build, config, docs, io, manifest, package_interface, paths]
 import ../analyse/inferred
 import ../build/[module, project_compiler]
 import ../typ/module_interface
-import ./[build as clibuild, cli, fs]
+import ./[build as clibuild, cli, fs, http]
+import ./hex/auth
+from ../hexpm import newConfig, apiRemoveDocsRequest, apiRemoveDocsResponse, ApiError, HttpRequest
+import ../hex as corehex
+import ../io/tar_http
+
+proc remove*(package, version: string) =
+  let http = newHttpClient()
+  let hexConfig = newConfig()
+  let credentials = newHexAuthentication(http, hexConfig).getOrCreateApiCredentials()
+  # Remove docs from API
+  var request: HttpRequest
+  try: request = apiRemoveDocsRequest(package, version, writeCredentials(credentials), hexConfig)
+  except ApiError as error: raise hexError(error)
+  let response = http.send(request)
+  try: apiRemoveDocsResponse(response)
+  except ApiError as error: raise hexError(error)
+  echo "The docs for " & package & " " & version & " have been removed from HexDocs"
 
 type
   BuildOptions* = object
@@ -100,3 +116,39 @@ proc build*(paths: ProjectPaths, options: BuildOptions, renderingTimestamp = get
 
   let indexHtml = io.joinPath(output, "index.html")
   echo "\nThe documentation for " & config.name & " has been rendered to \n" & indexHtml
+
+proc publish*(paths: ProjectPaths) =
+  let config = readRootConfig(paths)
+  let http = newHttpClient()
+  let hexConfig = newConfig()
+  let credentials = newHexAuthentication(http, hexConfig).getOrCreateApiCredentials()
+
+  # Reset the build directory so we know the state of the project
+  deleteDirectory(paths.buildDirectoryForTarget(mdProd, config.target))
+
+  let manifest = downloadDependencies(paths, newReporter())
+  var dependencies = initTable[string, Dependency]()
+  for package in manifest.packages:
+    let kind = case package.source.kind
+      of mpsHex: dkHex
+      of mpsGit: dkGit
+      of mpsLocal: dkPath
+    dependencies[package.name] = Dependency(version: package.version, kind: kind)
+
+  var built = clibuild.main(paths, Options(
+    rootTargetSupport: tsEnforced,
+    warningsAsErrors: false,
+    codegen: cgAll,
+    compile: cpAll,
+    mode: mdProd,
+    target: none(Target),
+    noPrintProgress: false,
+    erlangOutput: eoBinary), manifest)
+  let outputs = buildDocumentation(paths, config, dependencies, built.rootPackage, dcHexPublish,
+                                   built.moduleInterfaces)
+  let archive = createTarArchive(outputs)
+
+  printPublishingDocumentation()
+  corehex.publishDocumentation(config.name, config.version, archive,
+                               writeCredentials(credentials), hexConfig, http)
+  printPublished("documentation")

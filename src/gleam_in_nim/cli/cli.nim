@@ -1,5 +1,5 @@
 ## port-part-of: compiler-cli/src/cli.rs
-## (`Reporter`, the telemetry of the command line; `seconds`, `print_colourful_prefix`, `stderr_buffer_writer`, and the lines of resolution and downloads)
+## (`Reporter`, the telemetry of the command line; `seconds`, `print_colourful_prefix`, `stderr_buffer_writer`, the questions, and the lines of resolution, downloads, publishing and owners)
 #
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2020 The Gleam contributors
@@ -13,8 +13,8 @@
 ##     Compiling gleam_stdlib
 ##      Compiled in 0.42s
 ##
-## Not ported yet: the questions (`ask`, `confirm`), and the lines of
-## publishing.
+## `ask_password` is the crate rpassword 7's `prompt_password`: the prompt
+## goes to `/dev/tty` and the password is read from it with echo off.
 
 import std/[algorithm, monotimes, options, os, strformat, strutils, terminal, times]
 import ../[error, manifest, termcolor]
@@ -133,3 +133,114 @@ proc confirm*(question: string): bool =
 proc confirmWithText*(response: string): bool =
   ## The answer must be `response`, typed.
   ask("Type '" & response & "' to continue") == response
+
+proc standardIoRead(text: string): ref CompileFailure =
+  compileFailure(Error(kind: ekStandardIo,
+    vStandardIo: ErrorStandardIo(action: siaRead, err: some(text))))
+
+proc standardIoRead(errno: int32): ref CompileFailure = standardIoRead(stdIoErrorKindText(errno))
+
+when defined(posix):
+  import std/[posix, termios]
+
+  proc readPassword(prompt: string): string =
+    ## rpassword's `prompt_password` on Unix: write the prompt to the
+    ## terminal, read a line from it in raw mode without echo; backspace,
+    ## Ctrl-U and Ctrl-W edit, Ctrl-C interrupts, Ctrl-D on an empty line is
+    ## the end of the input, escape sequences are skipped.
+    let output = posix.open("/dev/tty", O_WRONLY)
+    if output < 0: raise standardIoRead(errno)
+    defer: discard posix.close(output)
+    if posix.write(output, prompt.cstring, prompt.len) < 0: raise standardIoRead(errno)
+    let input = posix.open("/dev/tty", O_RDONLY)
+    if input < 0: raise standardIoRead(errno)
+    defer: discard posix.close(input)
+    let inputIsTty = isatty(input) != 0
+    let outputIsTty = isatty(output) != 0
+    # Both settings are kept before either is changed (both descriptors are
+    # the same terminal), and put back in the same order, as rpassword does.
+    var inputOrig, outputOrig: Termios
+    if inputIsTty and tcGetAttr(input, addr inputOrig) != 0: raise standardIoRead(errno)
+    if outputIsTty and tcGetAttr(output, addr outputOrig) != 0: raise standardIoRead(errno)
+    proc raw(fd: cint) =
+      var term: Termios
+      if tcGetAttr(fd, addr term) != 0: raise standardIoRead(errno)
+      term.c_lflag = term.c_lflag and not Cflag(ECHO or ICANON or ECHONL or ISIG)
+      term.c_cc[VMIN] = char(1)
+      term.c_cc[VTIME] = char(0)
+      if tcSetAttr(fd, TCSANOW, addr term) != 0: raise standardIoRead(errno)
+    if inputIsTty: raw(input)
+    if outputIsTty: raw(output)
+    defer:
+      if inputIsTty: discard tcSetAttr(input, TCSANOW, addr inputOrig)
+      if outputIsTty: discard tcSetAttr(output, TCSANOW, addr outputOrig)
+    let terminal = inputIsTty  # `needs_terminal_configuration`
+    proc readByte(): int =
+      var b: char
+      let n = posix.read(input, addr b, 1)
+      if n < 0: raise standardIoRead(errno)
+      if n == 0: -1 else: ord(b)
+    var password: seq[string]  # by character, as rpassword keeps them
+    while true:
+      let b = readByte()
+      if b < 0: break
+      case b
+      of ord('\n'), ord('\r'):
+        if terminal: discard posix.write(output, "\n".cstring, 1)
+        break
+      of 0x7f, 0x08:
+        if password.len > 0: password.setLen(password.len - 1)
+      of 0x15: password.setLen(0)
+      of 0x17:
+        while password.len > 0 and password[^1] != " ": password.setLen(password.len - 1)
+      of 0x03:
+        if terminal: discard posix.write(output, "\n".cstring, 1)
+        discard kill(getpid(), SIGINT)
+        raise standardIoRead(EINTR)
+      of 0x04:
+        if password.len == 0: raise standardIoRead("The end of file was reached before it was expected")
+      of 0x1b:
+        let next = readByte()
+        if next == ord('[') or next == ord('O'):
+          while true:
+            let c = readByte()
+            if c < 0 or c in 0x40 .. 0x7e: break
+      else:
+        var ch = $char(b)
+        let width = if b in 0xc2 .. 0xdf: 2 elif b in 0xe0 .. 0xef: 3 elif b in 0xf0 .. 0xf4: 4 else: 1
+        for _ in 1 ..< width:
+          let c = readByte()
+          if c < 0: break
+          ch.add char(c)
+        password.add ch
+    password.join("")
+
+proc askPassword*(question: string): string =
+  ## Asks for a password on the terminal, without showing it; trimmed.
+  let prompt = question & " (will not be printed as you type): "
+  when defined(posix):
+    readPassword(prompt).strip
+  else:
+    stdout.write prompt
+    readPasswordFromStdin("").strip
+
+proc printPublishing*(name: string, version: Version) =
+  printColourfulPrefix("Publishing", name & " v" & $version)
+
+proc printPublished*(detail: string) = printColourfulPrefix("Published", detail)
+
+proc printRetired*(package, version: string) =
+  printColourfulPrefix("Retired", package & " " & version)
+
+proc printUnretired*(package, version: string) =
+  printColourfulPrefix("Unretired", package & " " & version)
+
+proc printPublishingDocumentation*() = printColourfulPrefix("Publishing", "documentation")
+
+proc printTransferringOwnership*() = printColourfulPrefix("Transferring", "ownership")
+
+proc printTransferredOwnership*() = printColourfulPrefix("Transferred", "ownership")
+
+proc printAddingOwner*() = printColourfulPrefix("Adding", "owner")
+
+proc printAddedOwner*() = printColourfulPrefix("Added", "owner")

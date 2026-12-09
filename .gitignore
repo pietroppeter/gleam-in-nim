@@ -23,3 +23,5 @@ tools/corpus
 /build/
 tools/links
 tools/drift
+tests/differential/*/target/
+__pycache__/

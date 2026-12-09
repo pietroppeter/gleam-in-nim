@@ -2,6 +2,7 @@
 ## sorted, so two branches adding tests rarely conflict.
 {.warning[UnusedImport]: off.}
 import test_add
+import test_age
 import test_ast
 import test_ast_typed
 import test_beam_compiler
@@ -31,8 +32,10 @@ import test_find_node
 import test_fix
 import test_format
 import test_graphemes
+import test_hex_auth
 import test_hex_downloader
 import test_hex_release
+import test_hexpm_api
 import test_hexpm_registry
 import test_hexpm_version
 import test_hydrator

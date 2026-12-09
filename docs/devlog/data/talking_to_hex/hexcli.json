@@ -1,0 +1,638 @@
+{
+ "scenarios": [
+  {
+   "scenario": "retire",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, no message",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, not found",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, rate limited",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, bad key",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, forbidden",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "retire, server error",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "unretire",
+   "args": [
+    "hex",
+    "unretire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "unretire, not found",
+   "args": [
+    "hex",
+    "unretire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "revert, yes",
+   "args": [
+    "hex",
+    "revert",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "revert, no",
+   "args": [
+    "hex",
+    "revert",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "revert, too late",
+   "args": [
+    "hex",
+    "revert",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "revert, the project's release",
+   "args": [
+    "hex",
+    "revert"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "revert, asks the version",
+   "args": [
+    "hex",
+    "revert",
+    "--package",
+    "wibble"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "revert, a bad name",
+   "args": [
+    "hex",
+    "revert",
+    "--package",
+    "Wibble!",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "owner add",
+   "args": [
+    "hex",
+    "owner",
+    "add",
+    "--package",
+    "wibble",
+    "--user",
+    "lucy@example.com",
+    "--level",
+    "full"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "owner add, default level",
+   "args": [
+    "hex",
+    "owner",
+    "add",
+    "--package",
+    "wibble",
+    "--user",
+    "lucy"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "owner transfer",
+   "args": [
+    "hex",
+    "owner",
+    "transfer",
+    "--package",
+    "wibble",
+    "--user",
+    "lucy"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "owner transfer, no",
+   "args": [
+    "hex",
+    "owner",
+    "transfer",
+    "--package",
+    "wibble",
+    "--user",
+    "lucy"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "docs remove",
+   "args": [
+    "docs",
+    "remove",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "docs remove, not found",
+   "args": [
+    "docs",
+    "remove",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "docs publish",
+   "args": [
+    "docs",
+    "publish"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "docs publish, forbidden",
+   "args": [
+    "docs",
+    "publish"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "publish",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 2
+  },
+  {
+   "scenario": "publish, replace",
+   "args": [
+    "publish",
+    "--yes",
+    "--replace"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 2
+  },
+  {
+   "scenario": "publish, confirm",
+   "args": [
+    "publish"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 2
+  },
+  {
+   "scenario": "publish, declined",
+   "args": [
+    "publish"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "publish, already published",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "publish, someone else's",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "publish, version zero, agreed",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 2
+  },
+  {
+   "scenario": "publish, version zero, refused",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "publish, repository answers",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 3
+  },
+  {
+   "scenario": "publish, repository missing, continue",
+   "args": [
+    "publish"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 3
+  },
+  {
+   "scenario": "publish, repository missing, stop",
+   "args": [
+    "publish"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": false,
+   "requests": 1
+  },
+  {
+   "scenario": "publish, core team name, no terminal",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  },
+  {
+   "scenario": "publish, core team name, wrong password",
+   "args": [
+    "publish",
+    "--yes"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": true,
+   "requests": 0
+  },
+  {
+   "scenario": "authenticate, no terminal",
+   "args": [
+    "hex",
+    "authenticate"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 4
+  },
+  {
+   "scenario": "authenticate",
+   "args": [
+    "hex",
+    "authenticate"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": true,
+   "requests": 5
+  },
+  {
+   "scenario": "authenticate, denied",
+   "args": [
+    "hex",
+    "authenticate"
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": true,
+   "requests": 3
+  },
+  {
+   "scenario": "authenticate, replacing a legacy key",
+   "args": [
+    "hex",
+    "authenticate"
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": true,
+   "requests": 7
+  },
+  {
+   "scenario": "retire, with the stored token",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": true,
+   "requests": 2
+  },
+  {
+   "scenario": "retire, wrong local password",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": true,
+   "requests": 0
+  },
+  {
+   "scenario": "retire, wrong two-factor code",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": true,
+   "requests": 2
+  },
+  {
+   "scenario": "retire, session revoked",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 0,
+   "tty": true,
+   "requests": 6
+  },
+  {
+   "scenario": "retire, broken credentials file",
+   "args": [
+    "hex",
+    "retire",
+    "--package",
+    "wibble",
+    "--version",
+    "1.0.0",
+    "--reason",
+    "security",
+    "A message, with \"quotes\""
+   ],
+   "same": true,
+   "exit": 1,
+   "tty": false,
+   "requests": 0
+  }
+ ],
+ "same": 45,
+ "total": 45,
+ "crossed": 2
+}
