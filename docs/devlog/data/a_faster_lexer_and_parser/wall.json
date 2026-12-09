@@ -1,0 +1,19 @@
+{
+  "about": "tools/frontbench.nim on every source of the corpus (--runs:5), run three times for each build, interleaved; the fastest of all runs is kept, in seconds. before: main at 7a47369; after: this pull request.",
+  "sources": 2813,
+  "bytes": 18630161,
+  "tokens": 3597618,
+  "parsed": 2789,
+  "before": {
+    "lexer": 0.275965439,
+    "parser": 1.366953299
+  },
+  "after": {
+    "lexer": 0.243288928,
+    "parser": 0.979958507
+  },
+  "digest": {
+    "before": "142193914916646353",
+    "after": "142193914916646353"
+  }
+}

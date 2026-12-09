@@ -1,0 +1,12 @@
+{
+  "about": "callgrind instructions of tools/frontbench.nim on a 20% sample of the corpus sources (--runs:1 --fast:20; 563 sources): lexer = every token of every source, parser = parseModule of every source (it runs its own lexer). One row per change, each on top of the ones before.",
+  "steps": [
+    {"change": "main (before)", "lexer": 855406181, "parser": 2077512042},
+    {"change": "lexer: queue read by index, tokens moved into it, small integers without the big-integer parser, keywords looked up only when they can be one", "lexer": 778789037, "parser": 2001671164},
+    {"change": "parser: call arguments and the parsed module moved, not copied", "lexer": 778802401, "parser": 1876443827},
+    {"change": "parser: tokens taken from the lexer without an Option around each", "lexer": 778802401, "parser": 1818865666},
+    {"change": "parser: the two lookahead slots shifted with swap", "lexer": 778802401, "parser": 1731061363},
+    {"change": "parser: tokens moved out where they are unpacked", "lexer": 778802401, "parser": 1689451425},
+    {"change": "parser: operators moved through the precedence parser", "lexer": 778802401, "parser": 1675826154}
+  ]
+}

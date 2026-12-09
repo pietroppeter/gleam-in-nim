@@ -39,6 +39,7 @@ type
     source: string
     cursor: int
     pending: seq[Spanned]
+    pendingHead: int ## upstream pops the front of `pending`; here the front is this index
     char0: int32
     char1: int32
     location0: int
@@ -192,7 +193,7 @@ func consumedBytePos(lexer: Lexer): int =
   if lexer.char0 != noChar: lexer.location0 else: lexer.source.len
 
 # Helper function to emit a lexed token to the queue of tokens.
-proc emit(lexer: var Lexer, spanned: Spanned) =
+proc emit(lexer: var Lexer, spanned: sink Spanned) =
   lexer.pending.add spanned
 
 proc emit(lexer: var Lexer, start: int, kind: TokenKind, stop: int) =
@@ -268,7 +269,13 @@ proc lexName(lexer: var Lexer): Spanned =
   let endPosition = lexer.getPosition()
   let name = lexer.source[startPosition ..< endPosition]
 
-  let keyword = stringToKeyword(name)
+  # Every keyword has 2 to 9 letters and starts with one of these: most names
+  # are known not to be one without comparing them to every keyword.
+  let keyword =
+    if name.len in 2 .. 9 and name[0] in {'a', 'c', 'd', 'e', 'f', 'i', 'l', 'm', 'o', 'p', 't', 'u'}:
+      stringToKeyword(name)
+    else:
+      none(Token)
   if keyword.isSome:
     (startPosition, keyword.get, endPosition)
   elif name.startsWith('_'):
@@ -286,11 +293,9 @@ proc lexUpname(lexer: var Lexer): Spanned =
   let endPosition = lexer.getPosition()
   let name = lexer.source[startPosition ..< endPosition]
 
-  let keyword = stringToKeyword(name)
-  if keyword.isSome:
-    (startPosition, keyword.get, endPosition)
-  else:
-    (startPosition, Token(kind: tkUpName, name: name), endPosition)
+  # Upstream also looks this name up among the keywords, but they are all
+  # lowercase and an upname starts with a capital: it is never one.
+  (startPosition, Token(kind: tkUpName, name: name), endPosition)
 
 # Lex a hex/octal/decimal/binary number without a decimal point.
 proc lexNumberRadix(
@@ -872,13 +877,17 @@ proc consumeNormal(lexer: var Lexer) =
 proc innerNext(lexer: var Lexer): LexResult =
   try:
     # top loop, keep on processing, until we have something pending.
-    while lexer.pending.len == 0:
-      lexer.consumeNormal()
+    if lexer.pendingHead == lexer.pending.len:
+      # All taken: empty the queue rather than shift it at every token.
+      lexer.pending.setLen 0
+      lexer.pendingHead = 0
+      while lexer.pending.len == 0:
+        lexer.consumeNormal()
   except LexicalException as exception:
     return LexResult(isOk: false, error: exception.error)
 
-  result = LexResult(isOk: true, spanned: move lexer.pending[0])
-  lexer.pending.delete(0)
+  result = LexResult(isOk: true, spanned: move lexer.pending[lexer.pendingHead])
+  inc lexer.pendingHead
 
 proc next*(lexer: var Lexer): Option[LexResult] =
   ## The next token or error, or none at the end of the source.
@@ -891,6 +900,13 @@ proc next*(lexer: var Lexer): Option[LexResult] =
     none(LexResult)
   else:
     some(move item)
+
+proc next*(lexer: var Lexer, item: var LexResult): bool =
+  ## `next` without the `Option`: puts the next token or error in `item` and
+  ## returns true, or returns false at the end of the source. The parser asks
+  ## for every token this way, which saves wrapping each one.
+  item = lexer.innerNext()
+  not (item.isOk and item.spanned.token.kind == tkEndOfFile)
 
 iterator items*(lexer: var Lexer): LexResult =
   var item = lexer.next()

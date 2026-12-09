@@ -1134,7 +1134,7 @@
         {
           "id": "perf-front-end",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the Gleam lexer and parser to Nim",
           "title": "A faster lexer and parser",
           "what": "The parser is the largest part after the type checker (about a seventh of a session after part four). Tokens, spans and trees built once and moved, not copied; the lexer's character handling.",
@@ -1143,8 +1143,8 @@
             "lexer",
             "parser"
           ],
-          "post": "",
-          "pr": ""
+          "post": "a-faster-lexer-and-parser",
+          "pr": "152"
         },
         {
           "id": "perf-back-end",

@@ -108,6 +108,10 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   rename, completion, signature help, highlights, code actions, type definition) and for each
   module (folding, symbols, formatting), at LIMIT names per project (100 by default), and
   compares the answers request by request.
+- `nim r -d:release tools/frontbench.nim [--digest] [--fast:N]` times the port's lexer and
+  parser alone on every source of the corpus; `--digest` hashes every token and tree, and must
+  print the same number before and after a change to the front end (the post *A faster lexer
+  and parser*).
 - `tools/audit.nim` keeps the ledger of upstream's tests (the post *The audit, part one*): run
   `nim r -d:release tests/all.nim` (and the Smoke-only tests) with `GLEAM_AUDIT_LOG=build/audit.log`
   set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by
