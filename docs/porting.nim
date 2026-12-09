@@ -259,6 +259,11 @@ guarantees. Where a `u8` or a `u64` is kept unsigned, mind the wrap.
   item, so at the last use write `moveOut(item.get)` on a `var` (a `move` that JavaScript can
   do, below). A slot upstream takes out and puts back (`self.tok0.take()`) can often be read
   in place. From [Where the time goes, part four](../devlog/where-the-time-goes-part-four/).
+  A parameter that keeps its argument (`emit(spanned)`, `ok(value)`, `makeCall(fun, arguments)`)
+  is a `sink`, or each call copies. `let (start, token, stop) = t0.get` copies every field:
+  `moveOut(t0.get)` where `t0` is not read again. Values shifted through `Option` slots
+  (upstream's `take()` chains, `tok0 = tok1.take()`) move with no hooks at all with `swap`.
+  From [A faster lexer and parser](../devlog/a-faster-lexer-and-parser/).
 - **A field and a method of one name.** Rust keeps them apart: `clause.location` is the field,
   `clause.location()` the method. In Nim `clause.location` is always the field, and a `func
   location(clause)` beside it compiles and is never called. Give the method another name and

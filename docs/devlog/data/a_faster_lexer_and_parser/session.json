@@ -1,0 +1,5 @@
+{
+  "about": "callgrind instructions of the language server session of the earlier posts (opening alii__arc and one hover), gleamc built with -d:release from main at 7a47369 (before) and with this pull request (after). parseModule is inclusive: the lexer it runs is in it. Both sessions' answers are byte for byte the same.",
+  "before": {"total": 19044163181, "parseModule": 2581866259},
+  "after": {"total": 18568823718, "parseModule": 2058856191}
+}
