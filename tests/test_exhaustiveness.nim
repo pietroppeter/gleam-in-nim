@@ -8,7 +8,7 @@
 ## (tests/differential/exhaustiveness).
 import std/[options, tables, unittest]
 import pkg/bigints
-import ../src/gleam_in_nim/[exhaustiveness, src_span, strings]
+import ../src/gleam_in_nim/[exhaustiveness, src_span, reinterpret, strings]
 import ../src/gleam_in_nim/exhaustiveness/missing_patterns
 
 func big(x: int): BigInt = initBigInt(x)
@@ -145,7 +145,7 @@ suite "printer":
   test "test_value_in_current_module":
     var names = initNames()
     names.namedConstructorInScope("module", "Wibble", "Wibble")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let subjects = @[makeVariable(0)]
     let terms = @[variant(subjects[0], "Wibble", "module")]
     check printer.printTerms(subjects, terms, getMapping(terms)) == "Wibble"
@@ -153,7 +153,7 @@ suite "printer":
   test "test_value_in_current_module_with_arguments":
     var names = initNames()
     names.namedConstructorInScope("module", "Wibble", "Wibble")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let var1 = makeVariable(1)
     let var2 = makeVariable(2)
     let subjects = @[makeVariable(0)]
@@ -167,7 +167,7 @@ suite "printer":
   test "test_value_in_current_module_with_labelled_arguments":
     var names = initNames()
     names.namedConstructorInScope("module", "Wibble", "Wibble")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let var1 = makeVariable(1)
     let var2 = makeVariable(2)
     let subjects = @[makeVariable(0)]
@@ -181,7 +181,7 @@ suite "printer":
   test "test_module_alias":
     var names = initNames()
     check names.importedModule("mod", "shapes", SrcSpan(start: 50, stop: 60)).isNone
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let subjects = @[makeVariable(0)]
     let terms = @[variant(subjects[0], "Rectangle", "mod")]
     check printer.printTerms(subjects, terms, getMapping(terms)) == "shapes.Rectangle"
@@ -189,7 +189,7 @@ suite "printer":
   test "test_unqualified_value":
     var names = initNames()
     names.namedConstructorInScope("regex", "Regex", "Regex")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let arg = makeVariable(1)
     let subjects = @[makeVariable(0)]
     let terms = @[
@@ -201,7 +201,7 @@ suite "printer":
     var names = initNames()
     names.namedConstructorInScope("regex", "Regex", "Reg")
     names.namedConstructorInScope("gleam", "None", "None")
-    let printer = newPrinter("current_module", names)
+    let printer = newPrinter("current_module", names.borrow)
     let arg = makeVariable(1)
     let subjects = @[makeVariable(0)]
     let terms = @[
@@ -212,7 +212,7 @@ suite "printer":
   test "test_list_pattern":
     var names = initNames()
     names.namedConstructorInScope("module", "Type", "Type")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let var1 = makeVariable(1)
     let var2 = makeVariable(2)
     let var3 = makeVariable(3)
@@ -228,7 +228,7 @@ suite "printer":
     var names = initNames()
     names.namedConstructorInScope("gleam", "Ok", "Ok")
     names.namedConstructorInScope("gleam", "False", "False")
-    let printer = newPrinter("module", names)
+    let printer = newPrinter("module", names.borrow)
     let subjects = @[makeVariable(0), makeVariable(1), makeVariable(2)]
     let terms = @[
       variant(subjects[0], "Ok", "gleam", @[field(makeVariable(3), none(string))]),

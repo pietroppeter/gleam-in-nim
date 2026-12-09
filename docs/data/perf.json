@@ -100,6 +100,32 @@
         },
         "stdlib": 0.268
       }
+    },
+    {
+      "step": "perf-allocator",
+      "post": "fewer-allocations",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "corpus": 16.924,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 2.93,
+          "gleam-lang__website": 1.79,
+          "zwubs__betamine": 1.96
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.234
+      },
+      "reference": {
+        "corpus": 12.551,
+        "lsp": {
+          "alii__arc": 2.66,
+          "gleam-lang__website": 2.12,
+          "zwubs__betamine": 2.15
+        },
+        "stdlib": 0.194
+      }
     }
   ]
 }

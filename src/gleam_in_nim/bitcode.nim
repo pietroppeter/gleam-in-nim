@@ -240,8 +240,10 @@ proc writeLe(w: var Writer, v: uint64, size: int) =
   for i in 0 ..< size: w.bytes.add uint8((v shr (8 * i)) and 0xFF)
 
 proc readLe(r: var Reader, size: int): uint64 =
-  let bytes = r.consumeBytes(size)
-  for i in countdown(size - 1, 0): result = result shl 8 or uint64(bytes[i])
+  # Reads in place: a `consumeBytes` here allocated a seq for every integer.
+  if size > r.input.len - r.pos: fail("EOF")
+  for i in countdown(size - 1, 0): result = result shl 8 or uint64(r.input[r.pos + i])
+  r.pos += size
 
 func skipIntPacking(bits, n: int): bool =
   bits == 8 or n == 0 or (bits == 16 and n == 1)
@@ -413,7 +415,7 @@ type
   NodeKind = enum
     nkUnspecified, nkBool, nkInt, nkStr, nkSeq, nkMap, nkTuple, nkEnum
 
-  EncoderNode* = ref object
+  EncoderNode* {.acyclic.} = ref object
     ## `LazyEncoder`.
     kind: NodeKind
     index: int
@@ -542,7 +544,7 @@ proc finish*(s: Serializer): seq[uint8] =
   w.bytes
 
 type
-  DecoderNode* = ref object
+  DecoderNode* {.acyclic.} = ref object
     ## `SerdeDecoder`: populated (its buffer read) when first specified.
     kind: NodeKind
     populated: bool

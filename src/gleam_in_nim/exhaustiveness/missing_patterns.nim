@@ -13,7 +13,7 @@
 ## an include file of this module (`printer.nim`).
 
 import std/[options, sets, strutils, tables]
-import ../exhaustiveness
+import ../[exhaustiveness, reinterpret]
 
 type
   VariantField* = object
@@ -80,7 +80,7 @@ proc newMissingPatternsGenerator(
   MissingPatternsGenerator(
     subjects: subjects,
     environment: environment,
-    printer: newPrinter(environment.currentModule, environment.names))
+    printer: newPrinter(environment.currentModule, environment.names.borrow))
 
 func printTerms(self: MissingPatternsGenerator, mapping: Table[int, int]): string =
   self.printer.printTerms(self.subjects, self.terms, mapping)

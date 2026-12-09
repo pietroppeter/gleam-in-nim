@@ -28,33 +28,42 @@ func initModuleExtra*(): ModuleExtra =
   ## Upstream `ModuleExtra::new`.
   ModuleExtra()
 
-func binarySearchBy*(spans: seq[SrcSpan], cmp: proc(span: SrcSpan): int {.noSideEffect.}
-): Option[int] =
+template binarySearchIt*(spans: seq[SrcSpan], cmpExpr: untyped): Option[int] =
   ## Rust's `binary_search_by`, when it finds: the index of an element for
-  ## which `cmp` is 0. `cmp` says where the element is relative to the target:
-  ## negative for before (`Less`), positive for after (`Greater`).
+  ## which `cmpExpr` is 0. `cmpExpr` reads the element as `it` and says where
+  ## it is relative to the target: negative for before (`Less`), positive for
+  ## after (`Greater`). A template, so that no closure is allocated per search.
   ##
   ## Same steps as Rust's standard library (checked against rustc 1.97 on
   ## random inputs, see tests/test_parse_extra.nim), so that among several
   ## matching elements this returns the same one.
-  var size = spans.len
-  if size == 0:
-    return none(int)
-  var base = 0
-  while size > 1:
-    let half = size div 2
-    let mid = base + half
-    if cmp(spans[mid]) <= 0:
-      base = mid
-    size -= half
-  if cmp(spans[base]) == 0:
-    some(base)
-  else:
-    none(int)
+  block:
+    template cmpAt(i: int): int =
+      block:
+        let it {.inject.} = spans[i]
+        cmpExpr
+    var found = none(int)
+    var size = spans.len
+    if size > 0:
+      var base = 0
+      while size > 1:
+        let half = size div 2
+        let mid = base + half
+        if cmpAt(mid) <= 0:
+          base = mid
+        size -= half
+      if cmpAt(base) == 0:
+        found = some(base)
+    found
+
+func binarySearchBy*(spans: seq[SrcSpan], cmp: proc(span: SrcSpan): int {.noSideEffect.}
+): Option[int] =
+  ## `binarySearchIt` with a function.
+  spans.binarySearchIt(cmp(it))
 
 func isWithinComment*(self: ModuleExtra, byteIndex: int): bool =
   ## Detects if a byte index is in a comment context
-  let cmp = proc(span: SrcSpan): int =
+  template cmp(span: SrcSpan): int =
     if byteIndex < span.start:
       1
     elif byteIndex > span.stop:
@@ -62,18 +71,18 @@ func isWithinComment*(self: ModuleExtra, byteIndex: int): bool =
     else:
       0
 
-  self.comments.binarySearchBy(cmp).isSome or self.docComments.binarySearchBy(cmp).isSome or
-    self.moduleComments.binarySearchBy(cmp).isSome
+  self.comments.binarySearchIt(cmp(it)).isSome or
+    self.docComments.binarySearchIt(cmp(it)).isSome or
+    self.moduleComments.binarySearchIt(cmp(it)).isSome
 
 func indexOfFirstCommentBetween(self: ModuleExtra, start, stop: int): Option[int] =
-  self.comments.binarySearchBy(
-    proc(comment: SrcSpan): int =
-      if comment.stop < start:
-        -1
-      elif comment.start > stop:
-        1
-      else:
-        0
+  self.comments.binarySearchIt(
+    if it.stop < start:
+      -1
+    elif it.start > stop:
+      1
+    else:
+      0
   )
 
 func firstCommentBetween*(self: ModuleExtra, start, stop: int): Option[SrcSpan] =
