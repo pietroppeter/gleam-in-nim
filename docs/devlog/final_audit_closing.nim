@@ -59,11 +59,9 @@ nbText: """
   pct(after["replayed"].getInt, after["tests"].getInt) & """), and every one passes. Of the
   rest, """ & $after["windows"].getInt & """ run on Windows only and """ &
   $after["repository"].getInt & """ check Gleam's own repository, not its compiler. """ &
-  (if missing == 0: "None is left to port." else: $missing & " are left.") & """
-- **The last """ & $(errorCases.mapIt(it["name"].getStr.replace("NoSuggestion", "")).deduplicate.len) &
-  """ variants of the error enum are in**, and their messages are checked against upstream's
+  (if missing == 0: "None is left to port." else: $missing & " are left.") & "\n" & """- **The last nine variants of the error enum are in**, and their messages are checked against upstream's
   own code, rendering the same values (""" & $errorCases.len & """ of """ & $errorCases.len & """ identical).
-- **Every comparison ran once more** on the final code: """ & $runs.len & """ tools, from the
+- **Every comparison ran once more** on the final code: """ & $runs.len & """ checks, from the
   lexer to the language server. """ &
   (if runs.allIt(it[3] == "same"): "All of them agree with the reference, "
    else: "All but those marked in the table agree with the reference, ") &
@@ -90,10 +88,10 @@ already there under another shape:
 
 The other nine are new: `UnknownImport`, `NonUtf8Path`, `ZipFinish`,
 `ProjectRootAlreadyExist`, `VersionDoesNotMatch`, `DependencyCanonicalizationFailed`,
-`JavaScriptPreludeRequired`, `CannotPublishLeakedInternalType` and `CorruptManifest`. Most are
-raised by code paths that upstream itself no longer reaches, or reaches only from Windows or
-from a broken disk, so no build of a project can show them side by side. The check is direct
-instead: a small Rust program (`tests/differential/crate_errors`) links `gleam-core` of the
+`JavaScriptPreludeRequired`, `CannotPublishLeakedInternalType` and `CorruptManifest`. Most of them
+are hard to bring about from a build (a path that is not UTF-8, a zip file that cannot be
+finished, a broken manifest), so comparing whole builds would not show them. The check is
+direct instead: a small Rust program (`tests/differential/crate_errors`) links `gleam-core` of the
 pinned snapshot, builds """ & $errorCases.len & """ values of these variants, and prints
 each message; `tests/test_crate_errors.nim` builds the same values in the port and compares
 the text, colours off.
