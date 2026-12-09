@@ -1,0 +1,61 @@
+{
+ "about": "callgrind instructions (Ir) of the port compiling gleam_stdlib to Erlang (compile-package --no-beam), -d:release --debugger:native; each row adds one change to the rows before it. Parts are the inclusive counts of metadata::decode, metadata::encode and codegen::render.",
+ "steps": [
+  {
+   "change": "main, before this step",
+   "total": 2210874811,
+   "reading caches": 396776941,
+   "writing caches": 360373361,
+   "generating Erlang": 358286049
+  },
+  {
+   "change": "the shapes checked once, not at every value; names looked up once",
+   "total": 1760117688,
+   "reading caches": 171381836,
+   "writing caches": 134702246,
+   "generating Erlang": 358286751
+  },
+  {
+   "change": "bitcode: struct fields without a list; strings moved and copied whole",
+   "total": 1715779995,
+   "reading caches": 147221501,
+   "writing caches": 114460115,
+   "generating Erlang": 358325453
+  },
+  {
+   "change": "ids renumbered in place",
+   "total": 1711919549,
+   "reading caches": 143313958,
+   "writing caches": 114503198,
+   "generating Erlang": 358320476
+  },
+  {
+   "change": "Erlang: indentation, integers, atoms and strings without temporary strings",
+   "total": 1628882472,
+   "reading caches": 143313926,
+   "writing caches": 114504329,
+   "generating Erlang": 275285848
+  },
+  {
+   "change": "map keys printed once to sort them",
+   "total": 1614364691,
+   "reading caches": 143308121,
+   "writing caches": 99980007,
+   "generating Erlang": 275285848
+  },
+  {
+   "change": "Erlang: no copies of the typed tree's parts",
+   "total": 1558754925,
+   "reading caches": 143308201,
+   "writing caches": 99988674,
+   "generating Erlang": 219752392
+  },
+  {
+   "change": "Erlang: the two sides of an assert, reserved words, doc strings",
+   "total": 1545240093,
+   "reading caches": 143308153,
+   "writing caches": 99993270,
+   "generating Erlang": 206208492
+  }
+ ]
+}
