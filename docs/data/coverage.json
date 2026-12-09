@@ -153,9 +153,9 @@
       "rust_code": 1712,
       "rust_tests": 0,
       "status": "done",
-      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim, config/stale_package_remover.nim",
-      "post": "reading-gleam-toml",
-      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, upstream tests replayed. locked and the stale package remover (config/stale_package_remover.nim) with upstream's tests. gleam.toml is edited, not rewritten, by gleam add and gleam remove (cli/toml_edit.nim)."
+      "nim": "src/gleam_in_nim/config.nim, spdx.nim, http_uri.nim, globset.nim, config/stale_package_remover.nim, config/read.nim",
+      "post": "the-rest-of-config",
+      "notes": "Reads gleam.toml (PackageConfig) and shares its readers with manifest.toml; identical to the reference on the corpus and on fuzzed files, all of upstream's tests replayed, the error snapshots in full. locked and the stale package remover (config/stale_package_remover.nim) with upstream's tests. gleam.toml is edited, not rewritten, by gleam add and gleam remove (cli/toml_edit.nim). PackageConfig::read in config/read.nim."
     },
     {
       "module": "compiler-core/dep_tree",

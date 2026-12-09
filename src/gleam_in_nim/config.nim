@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/config.rs
-## (the types and their reading from TOML; `locked`, the stale package remover and the writing are not ported yet)
+## (all of it but `locked`, in config/stale_package_remover.nim, and `read`, in config/read.nim)
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 The Gleam contributors
 #

@@ -5,12 +5,12 @@
 #
 # The tests of compiler-core/src/config.rs (Gleam v1.19.2) that read gleam.toml, translated;
 # their snapshots are upstream's, copied unchanged to tests/golden/config/snapshots/. The
-# `locked_*` tests wait for the port of `locked`. Three snapshots wrap the TOML error in
-# `Error::FileIoError` and its `pretty_string`, which is not ported yet: for those the TOML
-# part is compared. Then the reference's answers for every document of
+# `locked_*` tests are in tests/test_manifest_writing.nim, with `locked`.
+# Then the reference's answers for every document of
 # tests/golden/config/config_cases.txt (tests/differential/config/run.sh).
 import std/[json, options, os, strutils, unittest]
-import ../src/gleam_in_nim/[config, globset, rust_debug, toml]
+import ../src/gleam_in_nim/[config, error, globset, rust_debug, toml]
+import ../src/gleam_in_nim/config/read
 import ../src/gleam_in_nim/hexpm/version
 import ../tools/snapshots
 import differential/config/driver
@@ -20,6 +20,15 @@ const golden = currentSourcePath().parentDir / "golden" / "config"
 proc snapshot(name: string): string =
   ## Insta compares without the trailing newlines.
   parseSnap(readFile(golden / "snapshots" / "gleam_core__config__" & name & ".snap")).section("").strip(leading = false)
+
+proc deserialiseError(input: string): string =
+  ## `deserialise_config("gleam.toml", input).expect_err(..).pretty_string()`
+  try:
+    discard deserialiseConfig("gleam.toml", input)
+    checkpoint "no error"
+    fail()
+  except CompileFailure as failure:
+    result = failure.error.prettyString.strip(leading = false)
 
 proc errorOf(input: string): string =
   let r = parsePackageConfig(input)
@@ -36,15 +45,15 @@ proc docsPage(field: string): string =
 
 suite "config: upstream's tests":
   test "deny_extra_deps_properties":
-    let e = errorOf("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dependencies]\n" &
+    let e = deserialiseError("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dependencies]\n" &
       "aide_generator = { git = \"git@github.com:crowdhailer/aide.git\", ref = \"f559c5bc\", extra = \"idk what this is\" }\n")
-    check "    " & e in snapshot("deny_extra_deps_properties")
+    check e == snapshot("deny_extra_deps_properties")
   test "invalid_dependency_name":
-    let e = errorOf("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dependencies]\nHello = \"> 1.0.0\"\n")
-    check "    " & e in snapshot("invalid_dependency_name")
+    let e = deserialiseError("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dependencies]\nHello = \"> 1.0.0\"\n")
+    check e == snapshot("invalid_dependency_name")
   test "invalid_dev_dependency_name":
-    let e = errorOf("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dev_dependencies]\n\"yes.\" = \"> 1.0.0\"\n")
-    check "    " & e in snapshot("invalid_dev_dependency_name")
+    let e = deserialiseError("\nname = \"wibble\"\nversion = \"1.0.0\"\n\n[dev_dependencies]\n\"yes.\" = \"> 1.0.0\"\n")
+    check e == snapshot("invalid_dev_dependency_name")
 
   test "default_internal_modules":
     var c = defaultPackageConfig()

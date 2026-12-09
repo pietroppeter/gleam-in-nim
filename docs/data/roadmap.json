@@ -676,15 +676,15 @@
           "kind": "port",
           "status": "done",
           "title": "Files, configuration and metadata",
-          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; what is left is config.rs's locked and writing back. Closed on 9 Dec by the plan thread: locked and the stale package remover came with the dependency steps, the manifest is written by deps download (PR 128), gleam.toml is edited by add and remove (PR 132), every upstream test of config.rs is replayed (the audit, part five), and the metadata round trips on 435 cache files (tools/metadatacheck.nim).",
+          "what": "The IO abstraction with an in-memory file system, gleam.toml and manifest parsing, the module metadata cache. The FS traits (io.rs) and metadata.rs came with the package compiler (PRs 74 and 85); config.rs reads gleam.toml since the step toml; what is left is config.rs's locked and writing back. Closed on 9 Dec by the plan thread: locked and the stale package remover came with the dependency steps, the manifest is written by deps download (PR 128), gleam.toml is edited by add and remove (PR 132), every upstream test of config.rs is replayed (the audit, part five), and the metadata round trips on 435 cache files (tools/metadatacheck.nim). PackageConfig::read, the last function, came in PR 167.",
           "done_when": "Config tests pass; metadata round trips.",
           "components": [
             "io",
             "config",
             "metadata"
           ],
-          "post": "reading-gleam-toml",
-          "pr": "",
+          "post": "the-rest-of-config",
+          "pr": "167",
           "owner": "Research Gleam, its community and corpus"
         },
         {
