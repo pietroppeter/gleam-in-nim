@@ -1,0 +1,16 @@
+{
+ "stdlib": {
+  "total": 2211316729,
+  "typing": 759679569,
+  "reading caches": 397233601,
+  "writing caches": 360370661,
+  "generating Erlang": 358285789,
+  "parsing": 223535577,
+  "allocating and freeing": 253888247
+ },
+ "website": {
+  "total": 39593166495,
+  "finding the node under the cursor": 30243652784,
+  "compiling the project": 7573002681
+ }
+}

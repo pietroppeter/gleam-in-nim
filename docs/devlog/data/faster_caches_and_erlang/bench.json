@@ -1,0 +1,59 @@
+{
+ "about": "Seconds. stdlib and corpus: tools/speed.nim with the three compilers in one run, so that they alternate on the same machine (gleam_stdlib median of 15; every corpus package with goldens, median of 3 each, summed). bench_before and bench_after: tools/bench.sh on main and on this branch, an hour apart, as they go in docs/data/perf.json.",
+ "reference": {
+  "stdlib": 0.328,
+  "corpus": 15.471
+ },
+ "before": {
+  "stdlib": 0.525,
+  "corpus": 37.772
+ },
+ "after": {
+  "stdlib": 0.428,
+  "corpus": 27.341
+ },
+ "bench_before": {
+  "reference": {
+   "corpus": 16.059,
+   "lsp": {
+    "alii__arc": 3.68,
+    "gleam-lang__website": 2.97,
+    "zwubs__betamine": 2.95
+   },
+   "stdlib": 0.238
+  },
+  "release": {
+   "corpus": 38.416,
+   "failures": 0,
+   "lsp": {
+    "alii__arc": 6.92,
+    "gleam-lang__website": 9.62,
+    "zwubs__betamine": 7.71
+   },
+   "lsp_differences": 0,
+   "stdlib": 0.412
+  }
+ },
+ "bench_after": {
+  "reference": {
+   "corpus": 17.295,
+   "lsp": {
+    "alii__arc": 3.93,
+    "gleam-lang__website": 2.94,
+    "zwubs__betamine": 3.11
+   },
+   "stdlib": 0.268
+  },
+  "release": {
+   "corpus": 29.725,
+   "failures": 0,
+   "lsp": {
+    "alii__arc": 6.42,
+    "gleam-lang__website": 10.7,
+    "zwubs__betamine": 7.86
+   },
+   "lsp_differences": 0,
+   "stdlib": 0.443
+  }
+ }
+}

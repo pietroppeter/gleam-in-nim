@@ -29,6 +29,16 @@ func hash*(self: LiteralFloatValue): Hash =
   ## Upstream hashes the bits of the `f64`.
   hash(toBits(float(self)))
 
+const maxSmallDigits* = block:
+  ## How many digits of each radix always fit an int64 (radix 10: 18).
+  var table: array[17, int]
+  for radix in [2, 8, 10, 16]:
+    var limit = high(int64)
+    while limit >= radix:
+      limit = limit div radix
+      inc table[radix]
+  table
+
 func parseIntValue*(value: string): Option[BigInt] =
   ## Parses an Int value to a bigint.
   var radix = 10
@@ -67,7 +77,19 @@ func parseIntValue*(value: string): Option[BigInt] =
     if digit >= radix:
       return none(BigInt)
     clean.add c
-  var parsed = initBigInt(clean, radix)
+  var parsed =
+    if clean.len <= maxSmallDigits[radix]:
+      # Fits an int64 whatever the digits: no need for the general parser.
+      var small = 0'i64
+      for c in clean:
+        small = small * radix + (
+          case c
+          of '0' .. '9': ord(c) - ord('0')
+          of 'a' .. 'z': ord(c) - ord('a') + 10
+          else: ord(c) - ord('A') + 10)
+      initBigInt(small)
+    else:
+      initBigInt(clean, radix)
   if negative:
     parsed = -parsed
   some(parsed)

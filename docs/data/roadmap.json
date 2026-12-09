@@ -47,6 +47,12 @@
       "title": "Port complete",
       "after": "6",
       "proof": "Every row of the coverage map is verified or listed as an intentional divergence; the language server answers an editor."
+    },
+    {
+      "id": "M8",
+      "title": "Close to the reference",
+      "after": "7",
+      "proof": "One benchmark (gleam_stdlib, the corpus build, a language server session) compares the port with gleam 1.19.2; every step of phase 7 narrowed the gap, and what is left is explained."
     }
   ],
   "phases": [
@@ -1072,6 +1078,134 @@
           "components": [],
           "post": "final-audit-part-five",
           "pr": "#136, #137, #140, #142, #145, #147"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Performance",
+      "goal": "Asked by Pietro after the port: make it fast. Close the gap with the reference on the corpus build and on language server sessions, one measured step at a time, outputs unchanged. Ends with milestone M8.",
+      "steps": [
+        {
+          "id": "perf-plan",
+          "kind": "plan",
+          "status": "done",
+          "owner": "Plan the compiler port",
+          "title": "The benchmark and the plan",
+          "what": "Asked by Pietro on 9 Dec: after the port, an effort to make it fast. One benchmark for the whole phase, run by tools/speed.nim and kept in docs/data/perf.json: gleam_stdlib, the corpus build, and a language server session (opening alii__arc and the requests of every-request), each against the reference, on the clock and in instructions. Then the cheap wins of the build itself, measured: -d:danger, --mm:arc against orc, link time optimisation, profile guided optimisation with gcc. Ends with the order of the steps below, from a fresh profile.",
+          "done_when": "perf.json holds the baseline and the best build options; the post shows both and the profile that orders the phase.",
+          "components": [
+            "build"
+          ],
+          "post": "the-benchmark",
+          "pr": ""
+        },
+        {
+          "id": "perf-typer",
+          "kind": "port",
+          "status": "done",
+          "owner": "Port the Gleam lexer and parser to Nim",
+          "title": "A faster type checker",
+          "what": "The type checker is about three fifths of a language server session (part four of where-the-time-goes). Upstream's algorithms with Nim's costs: unification and type variable links, instantiate and generalise, environment lookups, the errors that record access builds and throws away (every record access first tries a module access), exceptions as Result.",
+          "done_when": "The type checker's share of the benchmark is lower, measured; the corpus difftest and wildtypes are still identical.",
+          "components": [
+            "typer",
+            "analyse"
+          ],
+          "post": "a-faster-type-checker",
+          "pr": "158"
+        },
+        {
+          "id": "perf-allocator",
+          "kind": "port",
+          "status": "started",
+          "owner": "Port the Gleam lexer and parser to Nim",
+          "title": "Fewer allocations",
+          "what": "About an eighth of a session is Nim's allocator. Names shared instead of copied (upstream's EcoString is reference counted), temporary seqs and strings avoided, and the question of the side quest that filed it: how much would a region per compile save?",
+          "done_when": "Allocations per compile counted before and after; the benchmark is faster; outputs identical.",
+          "components": [
+            "ast",
+            "typer",
+            "parser"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
+          "id": "perf-front-end",
+          "kind": "port",
+          "status": "done",
+          "owner": "Port the Gleam lexer and parser to Nim",
+          "title": "A faster lexer and parser",
+          "what": "The parser is the largest part after the type checker (about a seventh of a session after part four). Tokens, spans and trees built once and moved, not copied; the lexer's character handling.",
+          "done_when": "The front end's share of the benchmark is lower; the formatter and parser goldens are identical.",
+          "components": [
+            "lexer",
+            "parser"
+          ],
+          "post": "a-faster-lexer-and-parser",
+          "pr": "152"
+        },
+        {
+          "id": "perf-back-end",
+          "kind": "port",
+          "status": "done",
+          "owner": "Audit the finished port",
+          "title": "Faster code generation and caches",
+          "what": "What a build does after typing: the Erlang and JavaScript generators and the pretty printer under them, the .cache and .cache_meta files written and read again, the files written, and the start of the program.",
+          "done_when": "The build's share after typing is lower, measured on the corpus build; difftest and projectcheck identical.",
+          "components": [
+            "erlgen",
+            "javascript",
+            "pretty",
+            "metadata",
+            "io"
+          ],
+          "post": "faster-caches-and-erlang",
+          "pr": "#155"
+        },
+        {
+          "id": "perf-lsp",
+          "kind": "port",
+          "status": "done",
+          "owner": "Port the Gleam lexer and parser to Nim",
+          "title": "A faster language server",
+          "what": "What only the language server does: the compile in the loop after each change, the views it builds, each request's own work. Measured on the benchmark's session and on a replayed editing session (didChange messages from a repository's history).",
+          "done_when": "The session of the benchmark is faster, and lspcheck and every-request still answer as the reference does.",
+          "components": [
+            "lsp"
+          ],
+          "post": "a-language-server-that-borrows",
+          "pr": "156"
+        },
+        {
+          "id": "perf-lto",
+          "kind": "port",
+          "status": "planned",
+          "owner": "",
+          "title": "Why link time optimisation crashes",
+          "what": "Found by the-benchmark: a build with -flto crashes in parse.expectBitArraySize (a copy of the BitArraySize case object in nimAsgnStrV2) on 48 corpus packages; without LTO memcheck is clean and ASAN hides it. Find whether it is undefined behaviour in the port, in Nim's generated C or in gcc, fix or work around it, then measure what LTO is worth.",
+          "done_when": "A -flto build compiles the whole corpus identically to the reference; its benchmark is in perf.json, and the build options are decided from it.",
+          "components": [
+            "build",
+            "parser"
+          ],
+          "post": "",
+          "pr": ""
+        },
+        {
+          "id": "perf-report",
+          "kind": "research",
+          "status": "planned",
+          "owner": "",
+          "title": "How close it got",
+          "what": "The benchmark again at the end: the gap with the reference on each of its three parts, what each step of the phase did to it, and what is left and why.",
+          "done_when": "Milestone M8 report published.",
+          "components": [
+            "build"
+          ],
+          "post": "",
+          "pr": ""
         }
       ]
     }

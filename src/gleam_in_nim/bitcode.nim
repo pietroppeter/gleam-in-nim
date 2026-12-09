@@ -28,6 +28,7 @@
 ## (the elements of an empty list) is not written.
 
 import std/sequtils
+import ./reinterpret
 from std/unicode import validateUtf8
 
 type
@@ -364,29 +365,36 @@ proc unpackLengths*(r: var Reader, n: int): seq[int] =
 # --- str.rs: the lengths, then the bytes of every string.
 
 proc packStrs*(w: var Writer, strs: openArray[string]) =
-  var lengths: seq[int]
-  for s in strs: lengths.add s.len
-  w.packLengths(lengths)
+  var lengths = newSeqOfCap[int](strs.len)
+  var total = 0
   for s in strs:
-    for c in s: w.bytes.add uint8(c)
+    lengths.add s.len
+    total += s.len
+  w.packLengths(lengths)
+  var at = w.bytes.len
+  w.bytes.setLen at + total
+  for s in strs:
+    when defined(js):
+      for c in s: w.bytes[at] = uint8(c); inc at
+    else:
+      if s.len > 0: copyMem(addr w.bytes[at], unsafeAddr s[0], s.len)
+      at += s.len
 
 proc unpackStrs*(r: var Reader, n: int): seq[string] =
   let lengths = r.unpackLengths(n)
   var total = 0
   for l in lengths: total += l
-  let bytes = r.consumeBytes(total)
+  if total > r.input.len - r.pos: fail("EOF")
+  let all = asString(r.input.toOpenArray(r.pos, r.pos + total - 1))
+  r.pos += total
+  # Upstream checks the bytes are UTF-8 and every string starts at a character.
+  if validateUtf8(all) != -1: fail("invalid utf8")
+  result = newSeqOfCap[string](lengths.len)
   var start = 0
   for l in lengths:
-    var s = newString(l)
-    for i in 0 ..< l: s[i] = char(bytes[start + i])
+    if l > 0 and (uint8(all[start]) and 0xC0) == 0x80: fail("invalid utf8")
+    result.add all.substr(start, start + l - 1)
     start += l
-    result.add s
-  # Upstream checks the bytes are UTF-8 and every string starts at a character.
-  for s in result:
-    if s.len > 0 and (uint8(s[0]) and 0xC0) == 0x80: fail("invalid utf8")
-  var all = newString(total)
-  for i, b in bytes: all[i] = char(b)
-  if validateUtf8(all) != -1: fail("invalid utf8")
 
 # --- serde/ser.rs, serde/de.rs, serde/variant.rs: the lazy tree of buffers.
 #
@@ -475,15 +483,23 @@ proc encMap*(s: var Serializer, n: EncoderNode, len: int): (EncoderNode, Encoder
   if n.children.len == 0: n.children = @[EncoderNode(), EncoderNode()]
   (n.children[0], n.children[1])
 
-proc encTuple*(s: var Serializer, n: EncoderNode, len: int): seq[EncoderNode] =
-  ## The nodes of the fields of a tuple or struct; one field is the node
-  ## itself.
-  if len == 1: return @[n]
+type
+  Fields*[N] = object
+    ## The nodes of the fields of a tuple or struct, read with `[]`: one
+    ## field is the node itself. Not a `seq`, so that a struct costs no copy.
+    node: N
+    one: bool
+
+func `[]`*[N](f: Fields[N], i: int): N {.inline.} =
+  if f.one: f.node else: f.node.children[i]
+
+proc encTuple*(s: var Serializer, n: EncoderNode, len: int): Fields[EncoderNode] =
+  if len == 1: return Fields[EncoderNode](node: n, one: true)
   if n.kind != nkTuple:
     s.specify(n, nkTuple)
     for i in 0 ..< len: n.children.add EncoderNode()
   elif n.children.len != len: typeChanged()
-  n.children
+  Fields[EncoderNode](node: n)
 
 proc encUnitVariant*(s: var Serializer, n: EncoderNode, index: int) =
   if index > 255: raise newException(BitcodeError,
@@ -609,7 +625,9 @@ func signedValue*(v: uint64, k: IntKind): int64 = signExtend(v, k.bits)
 
 proc decStr*(d: var Deserializer, n: DecoderNode): string =
   d.specify(n, nkStr)
-  n.next(n.strs)
+  if n.pos >= n.strs.len: raise newException(BitcodeError, "length mismatch")
+  result = moveOut(n.strs[n.pos]) # each string is read once
+  inc n.pos
 
 proc decSeq*(d: var Deserializer, n: DecoderNode): (int, DecoderNode) =
   ## The length and the node of the elements.
@@ -620,10 +638,10 @@ proc decMap*(d: var Deserializer, n: DecoderNode): (int, DecoderNode, DecoderNod
   d.specify(n, nkMap, children = 2)
   (n.next(n.lengths), n.children[0], n.children[1])
 
-proc decTuple*(d: var Deserializer, n: DecoderNode, len: int): seq[DecoderNode] =
-  if len == 1: return @[n]
+proc decTuple*(d: var Deserializer, n: DecoderNode, len: int): Fields[DecoderNode] =
+  if len == 1: return Fields[DecoderNode](node: n, one: true)
   d.specify(n, nkTuple, children = len)
-  n.children
+  Fields[DecoderNode](node: n)
 
 proc decVariant*(d: var Deserializer, n: DecoderNode): (int, DecoderNode) =
   ## The variant index and the node of its content.

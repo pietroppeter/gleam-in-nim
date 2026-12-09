@@ -377,7 +377,7 @@ func constantProducesLiteralString(constant: Constant[Type]): bool =
   case constant.kind
   of coString: true
   of coVar:
-    let constructor = constant.vVar.constructor
+    template constructor: untyped = constant.vVar.constructor
     if constructor.isSome and constructor.get.variant.kind == vcModuleConstant:
       constantProducesLiteralString(constructor.get.variant.vModuleConstant.literal)
     else:
@@ -396,7 +396,7 @@ func producesLiteralString(value: TypedExpr): bool =
     value.vVar.constructor.variant.kind == vcModuleConstant and
       constantProducesLiteralString(value.vVar.constructor.variant.vModuleConstant.literal)
   of teBlock:
-    let statements = value.vBlock.statements
+    template statements: untyped = value.vBlock.statements
     statements.len == 1 and statements[0].kind == stExpression and
       producesLiteralString(statements[0].vExpression)
   else: false
@@ -431,7 +431,7 @@ type
 
 func expressionSegmentStringEncoding(
     segment: TypedExprBitArraySegment): Option[ExpressionSegmentStringEncoding] =
-  let endiannes = segment.endianness
+  template endiannes: untyped = segment.endianness
   for option in segment.options:
     case option.kind
     of baUtf8: return some(ExpressionSegmentStringEncoding(kind: esUtf8))
@@ -450,7 +450,7 @@ func needsBeginEndWrapping(expression: TypedExpr): bool =
   # Binary operations that require division might have to be turned into
   # multiple statements!
   of teBinOp:
-    let binop = expression.vBinOp
+    template binop: untyped = expression.vBinOp
     if binop.operator notin {boDivFloat, boDivInt, boRemainderInt}:
       return false
     let how = howToDivide(binop.left[], binop.right[])
@@ -632,7 +632,7 @@ proc functionArgumentsNames(
   ## argument made of just underscores would be a syntax error in the
   ## generated call. So in this case we use a generated name.
   for argument in arguments:
-    let names = argument.names
+    template names: untyped = argument.names
     case names.kind
     of agDiscard, agLabelledDiscard:
       let location =
@@ -688,13 +688,13 @@ proc resultTypeVarIds(ids: var Table[uint64, uint64], argOk, argErr: Type) =
 proc typeVarIds(typ: Type, ids: var Table[uint64, uint64]) =
   case typ.kind
   of tpVar:
-    let variable = typ.vVar.typ
+    template variable: untyped = typ.vVar.typ
     case variable.kind
     of tvGeneric: ids.mgetOrPut(variable.vGeneric.id, 0) += 1
     of tvUnbound: ids.mgetOrPut(variable.vUnbound.id, 0) += 1
     of tvLink: typeVarIds(variable.vLink.typ, ids)
   of tpNamed:
-    let named = typ.vNamed
+    template named: untyped = typ.vNamed
     if named.arguments.len == 2 and isPreludeModule(named.module) and named.name == "Result":
       resultTypeVarIds(ids, named.arguments[0], named.arguments[1])
     else:
@@ -759,7 +759,7 @@ proc genType[B](self: TypeGenerator, builder: var B, typ: Type) =
   case typ.kind
   of tpVar: self.typeVariable(builder, typ.vVar.typ)
   of tpNamed:
-    let named = typ.vNamed
+    template named: untyped = typ.vNamed
     if isPreludeModule(named.module):
       self.preludeType(builder, named.name, named.arguments)
     else:
@@ -856,7 +856,7 @@ proc findReferencedPrivateFunctions(constant: TypedConstant, alreadyFound: var H
   of coRecordUpdate: raiseAssert "record updates should not reach code generation"
   of coInt, coFloat, coString, coBitArray: discard
   of coVar:
-    let constructor = constant.vVar.constructor
+    template constructor: untyped = constant.vVar.constructor
     if constructor.isSome and constructor.get.typ.kind == tpFn:
       alreadyFound.incl constant.vVar.name
   of coRecord:
@@ -915,7 +915,7 @@ proc typeParameterName(typ: Type): string =
   ## If the type passed is not generic this will panic!
   if typ.kind != tpVar:
     raiseAssert "non generic type as type parameter"
-  let variable = typ.vVar.typ
+  template variable: untyped = typ.vVar.typ
   case variable.kind
   of tvUnbound: idToTypeVarStr(variable.vUnbound.id)
   of tvGeneric: idToTypeVarStr(variable.vGeneric.id)
@@ -954,7 +954,7 @@ proc typeExport(customType: TypedCustomType): (string, int) =
 proc newGenerator*(module: TypedModule, lineNumbers: LineNumbers, moduleRoot: string): Generator =
   ## The arguments must outlive the generator: it keeps their addresses, as
   ## upstream borrows them.
-  let srcPath = module.typeInfo.srcPath
+  template srcPath: untyped = module.typeInfo.srcPath
   var relative = srcPath
   # `Utf8Path::strip_prefix`: whole components only.
   let root = moduleRoot.strip(leading = false, chars = {'/'})
@@ -1038,7 +1038,7 @@ proc typeDefinition[B](self: Generator, builder: var B, customType: TypedCustomT
   # errors!
   let phantomTypeVariables = phantomTypeVariables(customType)
   let hasPhantomTypeVariables = phantomTypeVariables.len > 0
-  let constructors = customType.constructors
+  template constructors: untyped = customType.constructors
   if constructors.len == 0 and customType.externalErlang.isSome:
     # This is an external type with an annotation telling us what type
     # it corresponds to in Erlang.
@@ -1199,7 +1199,7 @@ proc moduleFunction[B](self: FunctionGenerator, builder: var B, function: TypedF
   # Finally we start generating code for the function itself, how we do
   # it depends if the function is external or not.
   let arity = function.arguments.len
-  let functionFullLocation = function.fullLocation
+  template functionFullLocation: untyped = function.fullLocation
   if function.externalErlang.isNone:
     # If the function is not external we generate the code for all of
     # its statements.
@@ -1224,13 +1224,13 @@ proc statementSequence[B](self: FunctionGenerator, builder: var B,
     statements: openArray[TypedStatement]) =
   # We go over each statement one by one and produce the code they need.
   for i in 0 ..< statements.len:
-    let statement = statements[i]
+    template statement: untyped = statements[i]
     case statement.kind
     of stExpression: self.expression(builder, statement.vExpression)
     of stUse: self.expression(builder, statement.vUse.call[])
     of stAssert: self.assertStatement(builder, statement.vAssert)
     of stAssignment:
-      let assignment = statement.vAssignment
+      template assignment: untyped = statement.vAssignment
       case assignment.kind.kind
       of akLet, akGenerated:
         self.letAssign(builder, assignment.location, assignment.value, assignment.pattern)
@@ -1242,7 +1242,7 @@ proc statementSequence[B](self: FunctionGenerator, builder: var B,
         # this cycle and pass it all the remaining statements so
         # that it can put those under the correct branch of the
         # case expression it's going to produce.
-        let kind = assignment.kind.vAssert
+        template kind: untyped = assignment.kind.vAssert
         self.letAssert(builder, assignment.value, assignment.pattern, kind.message,
           kind.location, statements.toOpenArray(i + 1, statements.high))
         return
@@ -1257,10 +1257,10 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
     builder.floatExpression(expression.vFloat.location, expression.vFloat.floatValue.value)
   of teString: builder.stringExpression(expression.vString.location, expression.vString.value)
   of teVar:
-    let v = expression.vVar
+    template v: untyped = expression.vVar
     self.variable(builder, v.location, v.name, v.constructor)
   of teBlock:
-    let statements = expression.vBlock.statements
+    template statements: untyped = expression.vBlock.statements
     # If the block has a single expression we don't bother wrapping
     # it in an additional `begin ... end` block.
     # It's going to be added only if strictly needed.
@@ -1281,7 +1281,7 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
     builder.unaryOperator(expression.vNegateInt.location, "-")
     self.maybeBlockExpr(builder, expression.vNegateInt.value[])
   of teBinOp:
-    let b = expression.vBinOp
+    template b: untyped = expression.vBinOp
     self.binaryOperator(builder, b.location, b.operator, b.left[], b.right[])
 
   #
@@ -1293,7 +1293,7 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
       self.bitArrayExpressionSegment(builder, segment)
     builder.endBitArray(bitArray)
   of teList:
-    let list = expression.vList
+    template list: untyped = expression.vList
     # We generate all the items of the list as cons cells.
     for element in list.elements:
       builder.consList(element.location)
@@ -1315,30 +1315,30 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
   # They're all tuple accesses at the end of the day!
   #
   of teTupleIndex:
-    let t = expression.vTupleIndex
+    template t: untyped = expression.vTupleIndex
     self.tupleIndex(builder, t.location, t.tupl[], t.index)
   of teRecordAccess:
-    let r = expression.vRecordAccess
+    template r: untyped = expression.vRecordAccess
     self.tupleIndex(builder, r.location, r.record[], r.index + 1)
   of tePositionalAccess:
-    let r = expression.vPositionalAccess
+    template r: untyped = expression.vPositionalAccess
     self.tupleIndex(builder, r.location, r.record[], r.index + 1)
 
   #
   # Records and record updates, module selects.
   #
   of teModuleSelect:
-    let select = expression.vModuleSelect
+    template select: untyped = expression.vModuleSelect
     let constructor = select.constructor
     case constructor.kind
     of mvRecord:
-      let record = constructor.vRecord
+      template record: untyped = constructor.vRecord
       if record.arity == 0:
         builder.atomExpression(select.location, toSnakeCase(record.name))
       else:
         self.recordBuilderAnonymousFunction(builder, select.location, record.name, record.arity)
     of mvFn:
-      let fn = constructor.vFn
+      template fn: untyped = constructor.vFn
       let (module, name) =
         if fn.externalErlang.isSome: fn.externalErlang.get
         else: (fn.module, fn.name)
@@ -1354,7 +1354,7 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
     of mvConstant:
       self.inlinedConstant(builder, constructor.vConstant.literal)
   of teRecordUpdate:
-    let update = expression.vRecordUpdate
+    template update: untyped = expression.vRecordUpdate
     # If the record value itself needs to be bound to a variable
     # before the update, we define it.
     if update.updatedRecordAssignedName.isSome:
@@ -1369,7 +1369,7 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
   # All kinds of anonymous functions.
   #
   of teFn:
-    let fn = expression.vFn
+    template fn: untyped = expression.vFn
     let outerScope = self.takenNames
     let argumentNames = self.functionArgumentsNames(fn.arguments, false)
     let function = builder.startAnonymousFunction(fn.location, argumentNames)
@@ -1381,27 +1381,27 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
   # Calling functions.
   #
   of teCall:
-    let c = expression.vCall
+    template c: untyped = expression.vCall
     self.call(builder, c.location, c.fun[], c.arguments)
   of tePipeline:
-    let p = expression.vPipeline
+    template p: untyped = expression.vPipeline
     self.pipeline(builder, p.firstValue, p.assignments, p.final[])
 
   #
   # Todo, panic, and echo.
   #
   of teTodo:
-    let t = expression.vTodo
+    template t: untyped = expression.vTodo
     let error = self.startRuntimeError(builder, reTodo, t.location,
       if t.message.isSome: some(t.message.get[]) else: none(TypedExpr))
     self.endRuntimeError(builder, error)
   of tePanic:
-    let p = expression.vPanic
+    template p: untyped = expression.vPanic
     let error = self.startRuntimeError(builder, rePanic, p.location,
       if p.message.isSome: some(p.message.get[]) else: none(TypedExpr))
     self.endRuntimeError(builder, error)
   of teEcho:
-    let e = expression.vEcho
+    template e: untyped = expression.vEcho
     if e.expression.isNone:
       raiseAssert "echo with no expression outside of pipe"
     self.echoExpression(builder, e.location,
@@ -1412,7 +1412,7 @@ proc expression[B](self: FunctionGenerator, builder: var B, expression: TypedExp
   # Control flow.
   #
   of teCase:
-    let c = expression.vCase
+    template c: untyped = expression.vCase
     self.caseExpression(builder, c.location, c.subjects, c.clauses)
 
   #
@@ -1634,7 +1634,7 @@ proc pipeline[B](self: FunctionGenerator, builder: var B,
 
     # In case of a pipe we need to manually pass the previous step to
     # echo as an argument.
-    let value = assignment.value[]
+    template value: untyped = assignment.value[]
     if value.kind == teEcho and value.vEcho.expression.isNone:
       if previousStepVariableName.isNone:
         raiseAssert "echo with no previous step in a pipe"
@@ -1888,9 +1888,9 @@ proc assertOr[B](self: FunctionGenerator, builder: var B, left, right: TypedExpr
 
 proc assertStatement[B](self: FunctionGenerator, builder: var B, assert: TypedAssert) =
   ## Upstream `FunctionGenerator::assert`.
-  let value = assert.value
-  let location = assert.location
-  let message = assert.message
+  let value {.cursor.} = assert.value
+  template location: untyped = assert.location
+  template message: untyped = assert.message
 
   case value.kind
   of teBinOp:
@@ -1898,7 +1898,7 @@ proc assertStatement[B](self: FunctionGenerator, builder: var B, assert: TypedAs
     # of each side in the error that is produced.
     # So we will bind the two sides of the operator to variables and
     # shove them in the error map too!
-    let binop = value.vBinOp
+    template binop: untyped = value.vBinOp
     let erlangOperator =
       case binop.operator
       # Writing asserts on binops requires some extra care, check
@@ -1922,7 +1922,8 @@ proc assertStatement[B](self: FunctionGenerator, builder: var B, assert: TypedAs
     # need to first assign those to generated variables and keep
     # track of those names.
     var sides: array[2, AssertionExpression]
-    for i, side in [binop.left[], binop.right[]]:
+    for i, sideRef in [binop.left, binop.right]:
+      template side: untyped = sideRef[]
       sides[i] =
         if not side.isVar:
           let name = self.newGeneratedVariable()
@@ -1959,7 +1960,7 @@ proc assertStatement[B](self: FunctionGenerator, builder: var B, assert: TypedAs
     # This means we first have to evaluate each argument and bind
     # it to a variable so that we can later reference them from the
     # error message without evaluating each argument twice!
-    let c = value.vCall
+    template c: untyped = value.vCall
     var callArguments: seq[AssertionExpression]
     for argument in c.arguments:
       callArguments.add(
@@ -2015,7 +2016,7 @@ func moduleFnTarget(fn: ValueConstructorVariantModuleFn): (string, string) =
 func howToCall(function: TypedExpr): FunctionCall =
   case function.kind
   of teModuleSelect:
-    let constructor = function.vModuleSelect.constructor
+    template constructor: untyped = function.vModuleSelect.constructor
     case constructor.kind
     of mvRecord:
       # This is a record constructor from the current module: on the
@@ -2026,7 +2027,7 @@ func howToCall(function: TypedExpr): FunctionCall =
       # external definition we will always directly call that and not go
       # through the Gleam function. This enables the Erlang compiler to
       # further optimise those calls.
-      let fn = constructor.vFn
+      template fn: untyped = constructor.vFn
       let (module, name) = if fn.externalErlang.isSome: fn.externalErlang.get
                            else: (fn.module, fn.name)
       FunctionCall(kind: fcCall, module: module, name: name)
@@ -2052,7 +2053,7 @@ func howToCall(function: TypedExpr): FunctionCall =
     of vcModuleConstant:
       # The variable is a module constant, if it refers to a module
       # function we want to call it directly.
-      let literal = variant.vModuleConstant.literal
+      template literal: untyped = variant.vModuleConstant.literal
       if literal.kind == coVar and literal.vVar.constructor.isSome and
           literal.vVar.constructor.get.variant.kind == vcModuleFn:
         let (module, name) = moduleFnTarget(literal.vVar.constructor.get.variant.vModuleFn)
@@ -2068,7 +2069,7 @@ proc variable[B](self: FunctionGenerator, builder: var B, variableLocation: SrcS
   let variant = constructor.variant
   case variant.kind
   of vcRecord:
-    let recordName = variant.vRecord.name
+    template recordName: untyped = variant.vRecord.name
     case constructor.typ.kind
     of tpNamed, tpVar, tpTuple:
       # We have a variable referencing a record: we are either
@@ -2083,7 +2084,7 @@ proc variable[B](self: FunctionGenerator, builder: var B, variableLocation: SrcS
   of vcModuleConstant:
     self.inlinedConstant(builder, variant.vModuleConstant.literal)
   of vcModuleFn:
-    let fn = variant.vModuleFn
+    template fn: untyped = variant.vModuleFn
     if fn.externalErlang.isSome:
       let (module, externalName) = fn.externalErlang.get
       let name = escapeErlangExistingName(externalName)
@@ -2290,7 +2291,7 @@ proc patternAssignments[B](self: FunctionGenerator, builder: var B,
 
   for gleamName in names:
     let value = variablesToAddLater[gleamName]
-    let location = value.location
+    template location: untyped = value.location
     builder.matchOperator(location)
     builder.variablePattern(location, self.newErlangVariable(gleamName, location))
     case value.kind
@@ -2336,7 +2337,7 @@ proc bitArrayConstantSegment[B](self: FunctionGenerator, builder: var B,
     segment: TypedConstantBitArraySegment) =
   builder.bitArraySegment(segment.location)
   self.inlinedConstant(builder, segment.value[])
-  let size = segment.size
+  template size: untyped = segment.size
   if size.isNone:
     builder.bitArraySegmentDefaultSize()
   elif size.get[].kind == coInt and size.get[].vInt.intValue.isNegative:
@@ -2389,7 +2390,7 @@ proc inlinedConstant[B](self: FunctionGenerator, builder: var B, constant: Typed
   of coFloat: builder.floatExpression(constant.vFloat.location, constant.vFloat.floatValue.value)
   of coString: builder.stringExpression(constant.vString.location, constant.vString.value)
   of coVar:
-    let v = constant.vVar
+    template v: untyped = constant.vVar
     if v.constructor.isNone:
       raiseAssert "This is guaranteed to hold a value."
     self.variable(builder, v.location, v.name, v.constructor.get[])
@@ -2401,7 +2402,7 @@ proc inlinedConstant[B](self: FunctionGenerator, builder: var B, constant: Typed
     builder.endTuple(tupl)
 
   of coList:
-    let list = constant.vList
+    template list: untyped = constant.vList
     let ending = SrcSpan(start: list.location.stop, stop: list.location.stop)
     for element in list.elements:
       builder.consList(element.location)
@@ -2412,7 +2413,7 @@ proc inlinedConstant[B](self: FunctionGenerator, builder: var B, constant: Typed
       builder.emptyList(ending)
     else:
       let tail = list.tail.get[]
-      let listElements = tail.listElements
+      template listElements: untyped = tail.listElements
       if listElements.isNone:
         # If there's a tail and we don't statically know the
         # elements it's made of, we add it as a regular Erlang
@@ -2433,11 +2434,11 @@ proc inlinedConstant[B](self: FunctionGenerator, builder: var B, constant: Typed
     builder.endBitArray(bitArray)
 
   of coRecord:
-    let record = constant.vRecord
+    template record: untyped = constant.vRecord
     let tag = constant.constantRecordTag
     if tag.isNone:
       raiseAssert "record without inferred constructor made it to code generation"
-    let location = record.location
+    template location: untyped = record.location
     if record.arguments.isSome:
       # This is a regular record call, we're building a record as
       # usual as a tagged tuple.
@@ -2458,7 +2459,7 @@ proc inlinedConstant[B](self: FunctionGenerator, builder: var B, constant: Typed
           typ.vFn.arguments.len)
 
   of coBinaryOperator:
-    let binop = constant.vBinaryOperator
+    template binop: untyped = constant.vBinaryOperator
     if binop.operator == boConcatenate:
       self.constantStringConcatenate(builder, binop.location, binop.left[], binop.right[])
     else:
@@ -2655,7 +2656,7 @@ proc bitArrayExpressionSegmentSize[B](self: FunctionGenerator, builder: var B,
     segment: TypedExprBitArraySegment) =
   ## This generates the code that will produce the size expression of a bit
   ## array segment.
-  let size = segment.size
+  template size: untyped = segment.size
   if size.isNone:
     builder.bitArraySegmentDefaultSize()
     return
@@ -2766,10 +2767,10 @@ proc clauseGuard[B](self: FunctionGenerator, builder: var B, guard: TypedClauseG
   of cgConstant: self.inlinedConstant(builder, guard.vConstant)
   of cgBlock: self.clauseGuard(builder, guard.vBlock.value[], assignments)
   of cgTupleIndex:
-    let t = guard.vTupleIndex
+    template t: untyped = guard.vTupleIndex
     self.clauseGuardTupleIndex(builder, t.location, t.tupl[], t.index)
   of cgFieldAccess:
-    let f = guard.vFieldAccess
+    template f: untyped = guard.vFieldAccess
     if f.index.isNone:
       raiseAssert "Unable to find index"
     self.clauseGuardTupleIndex(builder, f.container[].location.merge(f.labelLocation),
@@ -2778,7 +2779,7 @@ proc clauseGuard[B](self: FunctionGenerator, builder: var B, guard: TypedClauseG
     builder.unaryOperator(guard.vNot.location, "not")
     self.clauseGuard(builder, guard.vNot.expression[], assignments)
   of cgBinaryOperator:
-    let b = guard.vBinaryOperator
+    template b: untyped = guard.vBinaryOperator
     let operator =
       case b.operator
       of boOr: "orelse"
@@ -2809,7 +2810,7 @@ proc clauseGuard[B](self: FunctionGenerator, builder: var B, guard: TypedClauseG
     # we need to replace it with its actual literal value: in the
     # generated code the variable is only defined later, so just
     # referencing its name would result in an error.
-    let v = guard.vVar
+    template v: untyped = guard.vVar
     if v.name in assignments:
       let value = assignments[v.name]
       case value.kind

@@ -1,0 +1,55 @@
+{
+ "arcdanger": {
+  "corpus": 33.944,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 5.78,
+   "gleam-lang__website": 8.17,
+   "zwubs__betamine": 6.38
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.398
+ },
+ "danger": {
+  "corpus": 36.004,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 5.69,
+   "gleam-lang__website": 8.66,
+   "zwubs__betamine": 6.59
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.392
+ },
+ "reference": {
+  "corpus": 15.128,
+  "lsp": {
+   "alii__arc": 3.025,
+   "gleam-lang__website": 2.47,
+   "zwubs__betamine": 2.38
+  },
+  "stdlib": 0.255
+ },
+ "release": {
+  "corpus": 38.123,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 6.27,
+   "gleam-lang__website": 9.08,
+   "zwubs__betamine": 6.19
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.408
+ },
+ "rustlike": {
+  "corpus": 37.253,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 6.52,
+   "gleam-lang__website": 7.9,
+   "zwubs__betamine": 7.04
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.437
+ }
+}

@@ -37,7 +37,11 @@ type
   Format = ref object
     case kind: FormatKind
     of fkInt: intKind: IntKind
-    of fkName: name: string
+    of fkName:
+      name: string
+      resolved: Container ## The container of `name`, linked once the shapes are read.
+    of fkTuple:
+      tupleShape: Shape ## The tuple as a shape of fields without names, for `serShape`.
     else: discard
     inner: seq[Format] ## option, seq: the element; map: key, value; tuple: all.
 
@@ -128,13 +132,30 @@ proc parseShapes(): Table[string, Container] =
     else:
       result[name] = Container(shape: parseShape(name, j, true))
 
-let shapes = parseShapes()
+proc link(f: Format, shapes: Table[string, Container]) =
+  ## Does once, for every format, what the walk would otherwise do for every
+  ## value: find the container of a name, and see a tuple as a shape.
+  case f.kind
+  of fkName:
+    if f.name in shapes: f.resolved = shapes[f.name]
+  of fkTuple:
+    f.tupleShape = Shape(kind: skFields, fields: f.inner.mapIt(("", it)))
+  else: discard
+  for g in f.inner: link(g, shapes)
 
-proc container(f: Format): Container =
-  {.cast(gcsafe).}:
-    if f.kind != fkName or f.name notin shapes:
-      raise newException(BitcodeError, "shape: no container for " & $f.kind)
-    shapes[f.name]
+proc linked(shapes: Table[string, Container]): Table[string, Container] =
+  for c in shapes.values:
+    for field in c.shape.fields: link(field.format, shapes)
+    for v in c.variants:
+      for field in v.fields: link(field.format, shapes)
+  shapes
+
+let shapes = linked(parseShapes())
+
+proc container(f: Format): Container {.inline.} =
+  if f.kind != fkName or f.resolved.isNil:
+    raise newException(BitcodeError, "shape: no container for " & $f.kind)
+  f.resolved
 
 # ---------------------------------------------------------------------------
 # Names: a Rust field is `snake_case`, a Nim one `camelCase`; some are
@@ -243,8 +264,17 @@ proc sortedKeys[T](x: T): auto =
   else:
     var keys: seq[typeof(keyType(x))]
     for k, _ in x.pairs: keys.add k
-  keys.sort(keyCmp)
-  keys
+  when compiles(cmp(keys[0], keys[0])):
+    keys.sort(keyCmp)
+    keys
+  else:
+    # Ordered by `$`, each key printed once rather than at every comparison.
+    var printed = newSeqOfCap[(string, int)](keys.len)
+    for i, k in keys: printed.add ($k, i)
+    printed.sort(proc (a, b: (string, int)): int = cmp(a[0], b[0]))
+    var sorted = newSeqOfCap[typeof(keys[0])](keys.len)
+    for (_, i) in printed: sorted.add keys[i]
+    sorted
 
 # ---------------------------------------------------------------------------
 # Serialize.
@@ -264,7 +294,6 @@ proc serShape[T](s: var Serializer, n: EncoderNode, x: T, shape: Shape, where: s
       var i = 0
       for fname, fval in fieldPairs(x):
         if i >= shape.fields.len: shapeError(where & ": the Nim field " & fname & " is not in Rust")
-        checkName(fname, shape.fields[i].name, where)
         serValue(s, nodes[i], fval, shape.fields[i].format)
         inc i
       if i != shape.fields.len: shapeError(where & ": Rust has more fields than Nim")
@@ -334,20 +363,18 @@ proc serValue[T](s: var Serializer, n: EncoderNode, x: T, f: Format) =
       for e in x: serValue(s, element, e, f.inner[0])
   elif T is tuple:
     expect fkTuple
-    serShape(s, n, x, Shape(kind: skFields, fields: f.inner.mapIt(("", it))), $T)
+    serShape(s, n, x, f.tupleShape, $T)
   elif T is enum:
     let c = container(f)
     if not c.isEnum: shapeError($T & " is not an enum in Rust")
     if ord(x) >= c.variants.len: shapeError($T & " has more variants than in Rust")
-    checkVariant(x, c.variants[ord(x)])
     s.encUnitVariant(n, ord(x))
   elif isCaseObject(T):
     let c = container(f)
     if not c.isEnum: shapeError($T & " is not an enum in Rust")
     let index = ord(x.kind)
     if index >= c.variants.len: shapeError($T & " has more variants than in Rust")
-    let shape = c.variants[index]
-    checkVariant(x.kind, shape)
+    template shape: Shape = c.variants[index]
     if shape.kind == skUnit:
       s.encUnitVariant(n, index)
     else:
@@ -355,7 +382,8 @@ proc serValue[T](s: var Serializer, n: EncoderNode, x: T, f: Format) =
       var found = false
       for fname, fval in fieldPairs(x):
         when fname != "kind":
-          serShape(s, content, fval, shape, $T & "." & fname)
+          const where = $T & "." & fname
+          serShape(s, content, fval, c.variants[index], where)
           found = true
       if not found: shapeError($T & "." & shape.name & " has no content in Nim")
   elif T is object:
@@ -381,7 +409,6 @@ proc deShape[T](d: var Deserializer, n: DecoderNode, x: var T, shape: Shape, whe
       var i = 0
       for fname, fval in fieldPairs(x):
         if i >= shape.fields.len: shapeError(where & ": the Nim field " & fname & " is not in Rust")
-        checkName(fname, shape.fields[i].name, where)
         deValue(d, nodes[i], fval, shape.fields[i].format)
         inc i
       if i != shape.fields.len: shapeError(where & ": Rust has more fields than Nim")
@@ -471,7 +498,7 @@ proc deValue[T](d: var Deserializer, n: DecoderNode, x: var T, f: Format) =
       for i in 0 ..< len: deValue(d, element, x[i], f.inner[0])
   elif T is tuple:
     expect fkTuple
-    deShape(d, n, x, Shape(kind: skFields, fields: f.inner.mapIt(("", it))), $T)
+    deShape(d, n, x, f.tupleShape, $T)
   elif T is enum:
     let c = container(f)
     if not c.isEnum: shapeError($T & " is not an enum in Rust")
@@ -479,7 +506,6 @@ proc deValue[T](d: var Deserializer, n: DecoderNode, x: var T, f: Format) =
     if index > ord(high(T)) or index >= c.variants.len:
       raise newException(BitcodeError, "invalid variant of " & $T)
     x = T(index)
-    checkVariant(x, c.variants[index])
   elif isCaseObject(T):
     let c = container(f)
     if not c.isEnum: shapeError($T & " is not an enum in Rust")
@@ -487,15 +513,15 @@ proc deValue[T](d: var Deserializer, n: DecoderNode, x: var T, f: Format) =
     type K = typeof(x.kind)
     if index > ord(high(K)) or index >= c.variants.len:
       raise newException(BitcodeError, "invalid variant of " & $T)
-    let shape = c.variants[index]
+    template shape: Shape = c.variants[index]
     {.cast(uncheckedAssign).}:
       x = T(kind: K(index))
-    checkVariant(x.kind, shape)
     if shape.kind != skUnit:
       var found = false
       for fname, fval in fieldPairs(x):
         when fname != "kind":
-          deShape(d, content, fval, shape, $T & "." & fname)
+          const where = $T & "." & fname
+          deShape(d, content, fval, c.variants[index], where)
           found = true
       if not found: shapeError($T & "." & shape.name & " has no content in Nim")
   elif T is object:
@@ -616,7 +642,10 @@ proc checkType[T](x: var T, f: Format, seen: var HashSet[string]) =
   else:
     {.error: "no serde shape for " & $T.}
 
-let moduleInterfaceFormat = Format(kind: fkName, name: "ModuleInterface")
+let moduleInterfaceFormat = block:
+  let f = Format(kind: fkName, name: "ModuleInterface")
+  {.cast(gcsafe).}: link(f, shapes)
+  f
 
 proc checkShapes*() =
   ## Checks every type a `ModuleInterface` holds against the serde shape of
@@ -630,8 +659,19 @@ proc checkShapes*() =
 # ---------------------------------------------------------------------------
 # Upstream.
 
+var shapesChecked = false
+
+proc checkShapesOnce() =
+  ## The walk of `encode` and `decode` does not check names: `checkShapes`
+  ## does, for every type and variant at once, before the first of them.
+  {.cast(gcsafe).}:
+    if not shapesChecked:
+      checkShapes()
+      shapesChecked = true
+
 proc encode*(module: ModuleInterface): seq[uint8] =
   ## Upstream `bitcode::serialize(module)`.
+  checkShapesOnce()
   var s = initSerializer()
   {.cast(gcsafe).}:
     serValue(s, s.root, module, moduleInterfaceFormat)
@@ -640,6 +680,7 @@ proc encode*(module: ModuleInterface): seq[uint8] =
 proc decodeWithoutRemap*(bytes: openArray[uint8]): ModuleInterface =
   ## `bitcode::deserialize`, keeping the ids of the type variables as they
   ## were written. Raises `BitcodeError`.
+  checkShapesOnce()
   var d = initDeserializer(bytes)
   {.cast(gcsafe).}:
     deValue(d, d.root, result, moduleInterfaceFormat)
@@ -736,43 +777,34 @@ proc recordAccessor(self: var RemapIds, accessor: var RecordAccessor) =
 
 proc module(self: var RemapIds, module: var ModuleInterface) =
   ## The tables are walked in the order of their keys: upstream walks its
-  ## `HashMap`s in their own order, which is random.
+  ## `HashMap`s in their own order, which is random. Each value is changed
+  ## where it is, not copied out and back.
   for name in sortedKeys(module.types):
-    var t = module.types[name]
+    template t: untyped = module.types[name]
     for parameter in t.parameters.mitems: parameter = self.typ(parameter)
     t.typ = self.typ(t.typ)
-    module.types[name] = t
   for name in sortedKeys(module.typesValueConstructors):
-    var t = module.typesValueConstructors[name]
+    template t: untyped = module.typesValueConstructors[name]
     for id in t.typeParametersIds.mitems: id = self.id(id)
     for variant in t.variants.mitems:
       for parameter in variant.parameters.mitems:
         parameter.typ = self.typ(parameter.typ)
-    module.typesValueConstructors[name] = t
   for name in sortedKeys(module.values):
-    var v = module.values[name]
-    self.valueConstructor(v)
-    module.values[name] = v
+    self.valueConstructor(module.values[name])
   for name in sortedKeys(module.accessors):
-    var a = module.accessors[name]
+    template a: untyped = module.accessors[name]
     a.typ = self.typ(a.typ)
     for label in sortedKeys(a.sharedAccessors):
-      var accessor = a.sharedAccessors[label]
-      self.recordAccessor(accessor)
-      a.sharedAccessors[label] = accessor
+      self.recordAccessor(a.sharedAccessors[label])
     for variant in a.variantSpecificAccessors.mitems:
       for label in sortedKeys(variant):
-        var accessor = variant[label]
-        self.recordAccessor(accessor)
-        variant[label] = accessor
+        self.recordAccessor(variant[label])
     for variant in a.variantPositionalAccessors.mitems:
       for t in variant.mitems: t = self.typ(t)
-    module.accessors[name] = a
   for name in sortedKeys(module.typeAliases):
-    var t = module.typeAliases[name]
+    template t: untyped = module.typeAliases[name]
     t.typ = self.typ(t.typ)
     for parameter in t.parameters.mitems: parameter = self.typ(parameter)
-    module.typeAliases[name] = t
 
 proc decode*(bytes: openArray[uint8], ids: UniqueIdGenerator): Option[ModuleInterface] =
   ## Upstream `decode`: the interface, with fresh ids for its type variables

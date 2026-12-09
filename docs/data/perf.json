@@ -1,0 +1,105 @@
+{
+  "about": "The benchmark of the performance phase (post the-benchmark, tools/bench.sh): seconds, median of runs. stdlib: compile-package of gleam_stdlib (9 runs); corpus: compile-package of every corpus package with goldens (3 runs); lsp: a language server session per project, drive.py of every-request-everywhere at 2000 names (3 runs). Each later step adds an entry with its post.",
+  "entries": [
+    {
+      "step": "perf-plan",
+      "post": "the-benchmark",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "stdlib": 0.408,
+        "corpus": 38.123,
+        "lsp": {
+          "alii__arc": 6.27,
+          "gleam-lang__website": 9.08,
+          "zwubs__betamine": 6.19
+        }
+      },
+      "reference": {
+        "stdlib": 0.255,
+        "corpus": 15.128,
+        "lsp": {
+          "alii__arc": 3.025,
+          "gleam-lang__website": 2.47,
+          "zwubs__betamine": 2.38
+        }
+      }
+    },
+    {
+      "step": "perf-lsp",
+      "post": "a-language-server-that-borrows",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "corpus": 32.174,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 5.18,
+          "gleam-lang__website": 2.78,
+          "zwubs__betamine": 2.93
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.359
+      },
+      "reference": {
+        "corpus": 13.425,
+        "lsp": {
+          "alii__arc": 2.88,
+          "gleam-lang__website": 2.44,
+          "zwubs__betamine": 2.27
+        },
+        "stdlib": 0.198
+      }
+    },
+    {
+      "step": "perf-typer",
+      "post": "a-faster-type-checker",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "corpus": 30.304,
+        "failures": 0,
+        "lsp": {
+          "alii__arc": 4.01,
+          "gleam-lang__website": 2.32,
+          "zwubs__betamine": 2.27
+        },
+        "lsp_differences": 0,
+        "stdlib": 0.374
+      },
+      "reference": {
+        "corpus": 13.367,
+        "lsp": {
+          "alii__arc": 2.86,
+          "gleam-lang__website": 2.14,
+          "zwubs__betamine": 2.1
+        },
+        "stdlib": 0.23
+      }
+    },
+    {
+      "step": "perf-back-end",
+      "post": "faster-caches-and-erlang",
+      "date": "2026-12-09",
+      "build": "-d:release (orc)",
+      "port": {
+        "stdlib": 0.443,
+        "corpus": 29.725,
+        "lsp": {
+          "alii__arc": 6.42,
+          "gleam-lang__website": 10.7,
+          "zwubs__betamine": 7.86
+        }
+      },
+      "reference": {
+        "corpus": 17.295,
+        "lsp": {
+          "alii__arc": 3.93,
+          "gleam-lang__website": 2.94,
+          "zwubs__betamine": 3.11
+        },
+        "stdlib": 0.268
+      }
+    }
+  ]
+}

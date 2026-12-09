@@ -95,6 +95,13 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   the Erlang compiler's time (side quest *How much of a build is Erlang's?*), so measure a
   speed-up where the BEAM is not involved: `compile-package`, check, the language server, the
   JavaScript target, cached builds.
+- `sh tools/bench.sh OUT.json [NAME='NIM OPTIONS' ...]` runs the benchmark of the performance
+  phase (the post *The benchmark and the plan*): gleam_stdlib, the corpus and three language
+  server sessions, the reference against builds of the port with the given options. A
+  performance step runs it before and after and adds its result to `docs/data/perf.json`. Time
+  is noisy here: when the reference's own times move between two runs, time the two builds in
+  one `tools/speed.nim` run, where they take turns. To profile one part of a build, give
+  callgrind `--toggle-collect='codegen::render*'` (the post *Faster caches and Erlang*).
 - `python3 docs/devlog/data/how_much_is_erlang/measure.py [--reps N] [--corpus]` times whole
   clean Erlang builds with the reference and `build/gleamc`, and how much of each is spent
   waiting for the BEAM compiler (a stand-in `escript` on the `PATH` logs the requests).
@@ -107,7 +114,13 @@ the site as *For coding agents*, so a change here is reviewed like any page.
   [PROJECT ...]` does the same with every request the server answers at a name (references,
   rename, completion, signature help, highlights, code actions, type definition) and for each
   module (folding, symbols, formatting), at LIMIT names per project (100 by default), and
-  compares the answers request by request.
+  compares the answers request by request. After a change to `located.nim`, run the drivers on
+  a build with `-d:checkBorrows` too, which fails on a borrow of a copy (the post *A language
+  server that borrows*).
+- `nim r -d:release tools/frontbench.nim [--digest] [--fast:N]` times the port's lexer and
+  parser alone on every source of the corpus; `--digest` hashes every token and tree, and must
+  print the same number before and after a change to the front end (the post *A faster lexer
+  and parser*).
 - `tools/audit.nim` keeps the ledger of upstream's tests (the post *The audit, part one*): run
   `nim r -d:release tests/all.nim` (and the Smoke-only tests) with `GLEAM_AUDIT_LOG=build/audit.log`
   set, then `nim r tools/audit.nim build/audit.log [OUT.json] [--evidence:DIR]`; it lists, file by

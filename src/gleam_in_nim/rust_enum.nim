@@ -39,6 +39,17 @@
 import std/hashes
 export hashes
 
+# `xs[^1]` on a `seq` that is not `var` is system's `[](openArray, BackwardsIndex)`,
+# which returns `T`: a copy of the whole element (a statement, a clause, a
+# constructor), for each read of `xs[^1].location`. These two, more specific
+# than system's (a `seq` beats an `openArray`), return a borrow instead, as
+# `xs[xs.high]` does. Every module that imports this one (through `ast`) gets them.
+proc `[]`*[T](s: seq[T]; i: BackwardsIndex): lent T {.inline.} =
+  s[s.len - int(i)]
+
+proc `[]`*[T](s: var seq[T]; i: BackwardsIndex): var T {.inline.} =
+  s[s.len - int(i)]
+
 type
   StructVariant* {.inheritable, pure.} = object
     ## The marker of the object that holds the fields of a struct variant.

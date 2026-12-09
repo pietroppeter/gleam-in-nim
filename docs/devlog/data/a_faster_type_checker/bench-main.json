@@ -1,0 +1,22 @@
+{
+ "port": {
+  "corpus": 31.9,
+  "failures": 0,
+  "lsp": {
+   "alii__arc": 4.57,
+   "gleam-lang__website": 2.53,
+   "zwubs__betamine": 2.51
+  },
+  "lsp_differences": 0,
+  "stdlib": 0.384
+ },
+ "reference": {
+  "corpus": 13.067,
+  "lsp": {
+   "alii__arc": 3.02,
+   "gleam-lang__website": 2.09,
+   "zwubs__betamine": 2.27
+  },
+  "stdlib": 0.202
+ }
+}
