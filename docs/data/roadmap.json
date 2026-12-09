@@ -1118,17 +1118,17 @@
         {
           "id": "perf-allocator",
           "kind": "port",
-          "status": "started",
+          "status": "done",
           "owner": "Port the Gleam lexer and parser to Nim",
           "title": "Fewer allocations",
-          "what": "About an eighth of a session is Nim's allocator. Names shared instead of copied (upstream's EcoString is reference counted), temporary seqs and strings avoided, and the question of the side quest that filed it: how much would a region per compile save?",
+          "what": "About an eighth of a session is Nim's allocator. Names shared instead of copied (upstream's EcoString is reference counted), temporary seqs and strings avoided, and the question of the side quest that filed it: how much would a region per compile save? Answered in the post Fewer allocations: measured with a region that never frees, it saves instructions and loses time and memory, so no region.",
           "done_when": "Allocations per compile counted before and after; the benchmark is faster; outputs identical.",
           "components": [
             "ast",
             "typer",
             "parser"
           ],
-          "post": "",
+          "post": "fewer-allocations",
           "pr": ""
         },
         {

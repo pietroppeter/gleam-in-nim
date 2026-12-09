@@ -15,7 +15,7 @@
 ## `gleam.toml`. And the `ConsoleWarningEmitter` of fs.rs.
 
 import std/[options, sets, tables]
-import ../[build, config, error, io, metadata, paths, uid, warning]
+import ../[build, config, error, io, metadata, paths, reinterpret, uid, warning]
 import ../build/[module, package_compiler, package_loader]
 import ../typ/module_interface
 import ./fs
@@ -65,11 +65,12 @@ proc loadLibraries(ids: UniqueIdGenerator, lib: string): TableRef[string, Module
       continue
     for module in withFileIo(moduleCachesPaths(path)):
       let bytes = withFileIo(fs.readBytes(module))
-      let decoded = metadata.decode(bytes, ids)
+      var decoded = metadata.decode(bytes, ids)
       if decoded.isNone:
         fail Error(kind: ekFileIo, vFileIo: FileIoError(kind: fkFile, action: action(fiaParse),
           path: module, cause: FileIoCause(kind: ficCacheMetadataFormatIncorrect)))
-      result[decoded.get.name] = decoded.get
+      let name = decoded.get.name
+      result[name] = moveOut(decoded.get)
 
 proc command*(options: CompilePackage) =
   ## Raises `CompileFailure` on an error, which the caller prints.

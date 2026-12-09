@@ -865,9 +865,9 @@ proc doAnalyseCustomType(
     if constructor.deprecation.isDeprecated:
       self.trackFeatureUsage(fkVariantWithDeprecatedAnnotation, constructor.location)
 
-    let preregisteredFn = environment.getVariable(constructor.name)
-    doAssert preregisteredFn.isSome, "Could not find preregistered type for function"
-    let preregisteredType = preregisteredFn.get.typ
+    let preregisteredFn = environment.getVariableRef(constructor.name)
+    doAssert preregisteredFn != nil, "Could not find preregistered type for function"
+    let preregisteredType = preregisteredFn.typ
 
     var arguments: seq[TypedRecordConstructorArg]
     let fnTypes = preregisteredType.fnTypes
@@ -1073,10 +1073,10 @@ proc inferFunction(
   let target = environment.target
   let bodyLocation =
     if f.body.len > 0: f.body[^1].location else: f.location
-  let preregisteredFn = environment.getVariable(name)
-  doAssert preregisteredFn.isSome, "Could not find preregistered type for function"
-  let fieldMap = preregisteredFn.get.fieldMap
-  let preregisteredType = preregisteredFn.get.typ
+  let preregisteredFn = environment.getVariableRef(name)
+  doAssert preregisteredFn != nil, "Could not find preregistered type for function"
+  let fieldMap = preregisteredFn[].fieldMap
+  let preregisteredType = preregisteredFn.typ
   let fnTypes = preregisteredType.fnTypes
   doAssert fnTypes.isSome, "Preregistered type for fn was not a fn"
   let (preregArgumentsTypes, preregReturnType) = fnTypes.get
@@ -1297,10 +1297,10 @@ proc generaliseFunction(
   let name = function.name.get[1]
 
   # Lookup the inferred function information
-  let found = environment.getVariable(name)
-  doAssert found.isSome, "Could not find preregistered type for function"
-  let fieldMap = found.get.fieldMap
-  let typ = generalise(found.get.typ)
+  let found = environment.getVariableRef(name)
+  doAssert found != nil, "Could not find preregistered type for function"
+  let fieldMap = found[].fieldMap
+  let typ = generalise(found.typ)
 
   # Insert the function into the module's interface
   let variant = variant(ValueConstructorVariant, vc, ModuleFn,
@@ -1327,7 +1327,7 @@ proc generaliseFunction(
 # -- The module ---------------------------------------------------------------------
 
 proc inferModule(
-    self: var ModuleAnalyzer, module: UntypedModule
+    self: var ModuleAnalyzer, module: var UntypedModule
 ): Outcome[TypedModule, seq[Error]] =
   try:
     validateModuleName(self.moduleName)
@@ -1347,10 +1347,7 @@ proc inferModule(
     devDependencies: self.devDependencies,
   ).build()
 
-  var definitionList: seq[UntypedDefinition]
-  for definition in module.iterDefinitions(self.target):
-    definitionList.add definition
-  var definitions = initGroupedDefinitions(definitionList)
+  var definitions = module.takeGroupedDefinitions(self.target)
 
   # Register any modules, types, and values being imported
   # We process imports first so that anything imported can be referenced
@@ -1400,7 +1397,7 @@ proc inferModule(
   var typedConstants: seq[TypedModuleConstant]
   var definitionGroups: seq[seq[CallGraphNode]]
   try:
-    definitionGroups = intoDependencyOrder(definitions.functions, definitions.constants)
+    definitionGroups = intoDependencyOrder(move definitions.functions, move definitions.constants)
   except TypeFailure as failure:
     return self.allErrors[:TypedModule](failure.error)
 
@@ -1470,18 +1467,19 @@ proc inferModule(
   for (_, name) in env.importedModules.values:
     importedModules.incl name
 
+  # The environment ends here: its tables move into the module, as upstream's do.
   let typedModule = TypedModule(
     documentation: documentation,
     name: self.moduleName,
     definitions: move typedDefinitions,
-    names: env.names,
+    names: move env.names,
     unusedDefinitionPositions: unusedDefinitionPositions,
     typeInfo: ModuleInterface(
       name: self.moduleName,
-      types: env.moduleTypes,
-      typesValueConstructors: env.moduleTypesConstructors,
-      values: env.moduleValues,
-      accessors: env.accessors,
+      types: move env.moduleTypes,
+      typesValueConstructors: move env.moduleTypesConstructors,
+      values: move env.moduleValues,
+      accessors: move env.accessors,
       origin: self.origin,
       package: self.packageConfig.name,
       isInternal: isInternal,
@@ -1489,16 +1487,16 @@ proc inferModule(
       srcPath: self.srcPath,
       warnings: warnings,
       minimumRequiredVersion: self.minimumRequiredVersion,
-      typeAliases: env.moduleTypeAliases,
+      typeAliases: move env.moduleTypeAliases,
       documentation: documentation,
       containsEcho: env.echoFound,
       references: References(
         importedModules: importedModules,
-        valueReferences: env.references.valueReferences,
-        typeReferences: env.references.typeReferences,
-        moduleReferences: env.references.moduleReferences,
-        labelReferences: env.references.labelReferences,
-        labelDefinitions: env.references.labelDefinitions,
+        valueReferences: move env.references.valueReferences,
+        typeReferences: move env.references.typeReferences,
+        moduleReferences: move env.references.moduleReferences,
+        labelReferences: move env.references.labelReferences,
+        labelDefinitions: move env.references.labelDefinitions,
       ),
     ),
   )
@@ -1512,7 +1510,7 @@ proc inferModule(
 
 proc inferModule*(
     self: ModuleAnalyzerConstructor,
-    module: UntypedModule,
+    module: sink UntypedModule,
     lineNumbers: LineNumbers,
     srcPath: string,
 ): Outcome[TypedModule, seq[Error]] =
@@ -1536,4 +1534,5 @@ proc inferModule*(
     moduleName: module.name,
     minimumRequiredVersion: Version.new(0, 1, 0),
   )
+  var module = module
   analyzer.inferModule(module)

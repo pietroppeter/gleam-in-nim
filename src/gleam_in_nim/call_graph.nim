@@ -429,7 +429,7 @@ proc registerReferences(self: var CallGraphBuilder, function: UntypedFunction) =
   self.restore names
 
 proc intoDependencyOrder*(
-    functions: seq[UntypedFunction], constants: seq[UntypedModuleConstant]
+    functions: sink seq[UntypedFunction], constants: sink seq[UntypedModuleConstant]
 ): seq[seq[CallGraphNode]] =
   ## Determine the order in which functions and constants should be compiled and if any
   ## mutually recursive functions need to be compiled together. Raises `TypeFailure`.
@@ -455,10 +455,12 @@ proc intoDependencyOrder*(
   # We got node indices back, so we need to map them back to the functions
   # they represent.
   var definitions: seq[CallGraphNode]
-  for function in functions:
-    definitions.add CallGraphNode(kind: cgnFunction, vFunction: function)
-  for constant in constants:
-    definitions.add CallGraphNode(kind: cgnModuleConstant, vModuleConstant: constant)
+  var functions = functions
+  var constants = constants
+  for function in functions.mitems:
+    definitions.add CallGraphNode(kind: cgnFunction, vFunction: move function)
+  for constant in constants.mitems:
+    definitions.add CallGraphNode(kind: cgnModuleConstant, vModuleConstant: move constant)
   var taken = newSeq[bool](definitions.len)
 
   for level in indices:
@@ -467,5 +469,5 @@ proc intoDependencyOrder*(
       doAssert index < definitions.len, "Index out of bounds"
       doAssert not taken[index], "Function already taken"
       taken[index] = true
-      nodes.add definitions[index]
+      nodes.add move definitions[index]
     result.add nodes
