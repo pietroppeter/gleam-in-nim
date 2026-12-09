@@ -1,0 +1,18 @@
+{
+  "about": "callgrind (instructions, Ir) on compile-package of alii__arc (Erlang target, --no-beam, its dependencies from its build/dev/erlang), builds -d:release --debugger:native of tools/gleamc.nim. typing: analyse.inferFunction, inclusive, measured alone with --toggle-collect='analyse::inferFunction(*' (one row per change, cumulative); suggestModules: environment.suggestModules inclusive within that, before. whole: a full run of the same command before (main at 31c7465) and after: total, analyse.inferModule (typing a module, inclusive) and analyse.inferFunction (inclusive). stdlib: the same for gleam-lang__stdlib. Every build wrote the same files as the one before (diff -r).",
+  "suggestModulesBefore": 2149739374,
+  "steps": [
+    {"change": "Before (main after the language server step)", "typing": 10471533523},
+    {"change": "The module error of a record access built only when it is used", "typing": 8317923406},
+    {"change": "Statements, clauses and constructors read in place", "typing": 7534841313},
+    {"change": "Field maps borrowed, unchanged types shared, patterns read in place", "typing": 6742914995}
+  ],
+  "whole": {
+    "before": {"total": 26183619537, "module": 12445005124, "functions": 10471533523},
+    "after": {"total": 21949323609, "module": 8548690593, "functions": 6685243040}
+  },
+  "stdlib": {
+    "before": {"total": 2211147820, "module": 727272079, "functions": 531013814},
+    "after": {"total": 2119500234, "module": 646062583, "functions": 459174149}
+  }
+}
