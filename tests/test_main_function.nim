@@ -1,5 +1,5 @@
 ## port-part-of: compiler-core/src/type_/tests.rs
-## port-part-of-note: the five `assert_suitable_main_function_*` tests
+## port-part-of-note: the five `assert_suitable_main_function_*` tests, and the three on the publicity of a type of an internal module
 ## port-status: conformant
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -60,4 +60,25 @@ block assertSuitableMainFunctionJavascriptNotSupported:
     usesJavascriptExternals: true, canRunOnErlang: true), externals = true)
   doAssert not value.isOk(tgJavaScript)
 
-echo "main function: 5 tests passed"
+# The publicity of the types of an internal module (`thepackage/internal`).
+
+import ./module_typing
+import gleam_in_nim/typ/module_interface
+
+proc internalModule(src: string): ModuleInterface =
+  let outcome = typeModule(src, name = "thepackage/internal")
+  doAssert outcome.kind == ocOk, src
+  outcome.vOk.typeInfo
+
+block publicTypeFromInternalModuleHasInternalPublicity:
+  let typ = internalModule("pub type Wibble").getImportableType("Wibble")
+  doAssert typ.isSome and typ.get.publicity.isInternal
+
+block internalTypeFromInternalModuleHasInternalPublicity:
+  let typ = internalModule("@internal pub type Wibble").getImportableType("Wibble")
+  doAssert typ.isSome and typ.get.publicity.isInternal
+
+block privateTypeFromInternalModuleIsNotExposedAsInternal:
+  doAssert internalModule("type Wibble").getImportableType("Wibble").isNone
+
+echo "main function and internal types: 8 tests passed"

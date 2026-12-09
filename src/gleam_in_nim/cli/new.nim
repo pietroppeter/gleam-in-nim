@@ -311,7 +311,7 @@ proc newCreatorWithConfirmation*(options: NewOptions, gleamVersion: string,
 proc newCreator*(options: NewOptions, gleamVersion: string): Creator =
   newCreatorWithConfirmation(options, gleamVersion, askConfirm)
 
-proc isInsideGitWorkTree(path: string): bool =
+proc isInsideGitWorkTree*(path: string): bool =
   ## `git rev-parse --is-inside-work-tree` in `path`; false without git.
   if findExe("git").len == 0: return false
   try:

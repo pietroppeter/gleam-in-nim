@@ -1,5 +1,6 @@
 ## The inputs of the errors oracle (tests/differential/errors): every test of
-## upstream's type checker tests that prints an error or a warning, with the
+## upstream's type checker tests (and of the code generators' tests that use its
+## macros) that prints an error or a warning, or checks there is none, with the
 ## modules it imports, one JSON line each.
 ##
 ##   nim r tools/errorcases.nim [--ref:PATH] > build/errors/cases.jsonl
@@ -26,7 +27,17 @@ const kinds = {
   "assert_error": "statements",
   "assert_warnings_with_gleam_version": "module",
   "assert_js_warnings_with_gleam_version": "js_module",
+  "assert_no_warnings_with_gleam_version": "module",
+  "assert_js_no_warnings_with_gleam_version": "js_module",
 }.toTable
+
+const otherFiles = [
+  # tests of the code generators that use the type checker's macros
+  "compiler-core/src/erlang/tests/external_fn.rs",
+  "compiler-core/src/javascript/tests/bit_arrays.rs",
+  "compiler-core/src/javascript/tests/externals.rs",
+  "compiler-core/src/javascript/tests/numbers.rs",
+]
 
 proc dependency(code: string): seq[string] =
   ## `("name", "src")` as strings, by reading it as the arguments of a call.
@@ -47,7 +58,7 @@ when isMainModule:
       refArg = val
   let refDir = refDirFrom(refArg)
   var count, skipped = 0
-  for file in rustFiles(refDir, "compiler-core/src/type_"):
+  for file in rustFiles(refDir, "compiler-core/src/type_") & @otherFiles:
     for c in harvestFile(refDir, file):
       if c.macroName notin kinds:
         continue

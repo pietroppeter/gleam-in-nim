@@ -11,6 +11,7 @@ import test_cache_metadata
 import test_call_graph
 import test_cli
 import test_cli_config
+import test_cli_fs
 import test_codegen
 import test_config
 import test_crypto
@@ -26,6 +27,7 @@ import test_error_messages
 import test_error_units
 import test_exhaustiveness
 import test_feedback
+import test_find_node
 import test_fix
 import test_format
 import test_graphemes
@@ -50,6 +52,7 @@ import test_manifest_errors
 import test_manifest_writing
 import test_messages
 import test_metadata
+import test_module_infer_deps
 import test_module_loader
 import test_native_file_copier
 import test_new
