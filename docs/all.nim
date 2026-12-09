@@ -100,6 +100,7 @@ import devlog/where_the_time_goes_part_two
 import devlog/where_the_time_goes_part_three
 import devlog/where_the_time_goes_part_four
 import devlog/eighteen_tests_left
+import devlog/every_request_everywhere
 import devlog/the_documentation_pages
 import devlog/gleam_new_and_fix
 import devlog/shipping_a_program
